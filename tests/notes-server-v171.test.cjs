@@ -1,0 +1,24 @@
+'use strict';
+const {test}=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),{spawn}=require('node:child_process');
+const C=require('../src/core.js'),J=require('../src/journal.js'),A=require('../server/local-auth.cjs');
+const ROOT=path.resolve(__dirname,'..'),base='http://127.0.0.1:8893',password='reFOUM_TEST_ONLY_1';
+test('notes preference shares across real authenticated clients, originals survive restart, only public guide paths are served',async()=>{
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'care-notes171-'));let proc,vault;const checks=[];const sleep=n=>new Promise(r=>setTimeout(r,n));
+ async function start(){proc=spawn(process.execPath,['server/server.cjs'],{cwd:ROOT,env:{...process.env,APP_MODE:'local-secure',PORT:'8893',HOST:'127.0.0.1',PUBLIC_ORIGIN:base,DATA_DIR:dir,LOCAL_AUTH_FILE:path.join(dir,'accounts.json'),PT_DATA_KEY:vault.key.toString('base64')},stdio:['ignore','pipe','pipe']});let err='';proc.stderr.on('data',x=>err+=x);for(let i=0;i<150;i++){try{if((await fetch(base+'/api/config')).ok)return;}catch{}if(proc.exitCode!==null)throw Error(err);await sleep(50);}throw Error('server timeout '+err);}
+ async function stop(){if(proc&&proc.exitCode===null)await new Promise(r=>{proc.once('exit',r);proc.kill('SIGTERM');});}
+ async function req(route,cookie,body){const res=await fetch(base+route,{method:body?'POST':'GET',headers:{'X-Care-Version':require('../package.json').version,Origin:base,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},body:body?JSON.stringify(body):undefined});return {code:res.status,data:await res.json(),cookie:res.headers.getSetCookie().map(s=>s.split(';')[0]).join('; ')};}
+ const login=async user=>(await req('/api/auth/login',null,{email:user,password})).cookie;
+ const state=async cookie=>(await req('/api/state',cookie)).data.state;
+ async function cmd(cookie,c,rev){return req('/api/command',cookie,{command:c,revision:rev??(await state(cookie)).revision,requestId:crypto.randomUUID()});}
+ try{
+ vault=await A.createVault(dir,'owner',password);vault.cfg.users.push({id:crypto.randomUUID(),username:'staff',role:'staff',...A.passwordRecord(password)});await fs.writeFile(path.join(dir,'accounts.json'),JSON.stringify(vault.cfg));await start();let owner=await login('owner'),second=await login('owner'),staff=await login('staff');
+ a.equal((await cmd(staff,{type:'ADMIT',bedId:'bed-1',chart:'0000171',name:'가상일지공유',note:'길고 자세한 원본 입실 메모',therapies:[{therapyId:'manual'}]})).code,200);
+ let s=await state(owner),v=s.visits[0];await cmd(staff,{type:'SET_RECORD_NOTE',visitId:v.id,note:'간단한 일지 전달사항'});s=await state(owner);const unchanged=JSON.stringify(s.sessions),tpl=J.template(s);tpl.noteMode='memo';
+ a.equal((await cmd(staff,{type:'SET_RECORD_TEMPLATE',template:tpl})).code,403);a.equal((await cmd(owner,{type:'SET_RECORD_TEMPLATE',template:tpl})).code,200);s=await state(second);a.equal(s.settings.recordTemplate.noteMode,'memo');a.equal(J.build(s,C.day()).rows[0].note,'간단한 일지 전달사항');a.ok(J.build(s,C.day()).rows[0].noteDetails.some(d=>d.value==='길고 자세한 원본 입실 메모'));a.equal(JSON.stringify(s.sessions),unchanged);checks.push('admin shared notes preference, staff denied template writes, source records unchanged');
+ a.equal((await cmd(second,{type:'SET_RECORD_TEMPLATE',template:{...tpl,noteMode:'detailed'}},s.revision-1)).code,409);checks.push('stale concurrent configuration rejected');
+ for(const [url,type,prefix] of [['/user-guide.pdf','application/pdf','%PDF'],['/guide.html','text/html','<!DOCTYPE']]){const res=await fetch(base+url);a.equal(res.status,200);a.ok(res.headers.get('content-type').startsWith(type));const buf=Buffer.from(await res.arrayBuffer());a.ok(buf.toString().startsWith(prefix));a.ok(buf.length>10000);}checks.push('real public PDF and full HTML guide paths with correct MIME types');
+ for(const url of ['/accounts.json','/data-secure/board.enc','/docs/manual-screens/clinic.png','/src/core.js'])a.equal((await fetch(base+url)).status,404);a.equal((await req('/api/state')).code,401);checks.push('guide allow-list does not expose source, account or patient files');
+ const disk=await fs.readFile(path.join(dir,'board.enc'),'utf8');a.ok(!disk.includes('가상일지공유')&&!disk.includes('간단한 일지 전달사항'));await stop();await start();owner=await login('owner');s=await state(owner);a.equal(s.settings.recordTemplate.noteMode,'memo');a.equal(J.build(s,C.day()).rows[0].note,'간단한 일지 전달사항');a.equal(s.visits[0].note,'길고 자세한 원본 입실 메모');a.equal(JSON.stringify(s.sessions),unchanged);checks.push('encrypted disk and restart preserve preference, original notes and exact therapy session');
+ await fs.writeFile(path.join(ROOT,'docs/notes-server-v171-results.json'),JSON.stringify({checks,actualHTTP:true,actualEncryptedDisk:true,physicalDevices:false},null,2));
+ }finally{await stop();await fs.rm(dir,{recursive:true,force:true});}
+});
