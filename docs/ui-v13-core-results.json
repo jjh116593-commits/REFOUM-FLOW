@@ -1,0 +1,79 @@
+{
+  "scope": "Chromium DOM with explicit storage fixtures, not OS or native browser persistence",
+  "passed": 30,
+  "checks": [
+    "default four columns, 100 percent, no permanently open side panel",
+    "one-time display migration persisted separately from patient records",
+    "1920x1080: all four columns visible without horizontal scrolling; four treatment names per bed remain one line",
+    "1440x900: all four columns visible without horizontal scrolling; four treatment names per bed remain one line",
+    "1366x768: all four columns visible without horizontal scrolling; four treatment names per bed remain one line",
+    "1280x800: all four columns visible without horizontal scrolling; four treatment names per bed remain one line",
+    "1024x900: all four columns visible without horizontal scrolling; four treatment names per bed remain one line",
+    "detail drawer opens and closes without changing four-column geometry",
+    "Escape closes the non-destructive detail drawer",
+    "exceptionally long names retain full original/title text with one-line minimum-size ellipsis fallback",
+    "one-line titles and chart tooltip honor patient identity masking",
+    "115–200 percent text settings do not introduce page/board horizontal overflow or broken label lines",
+    "two-column choice retained for enlarged text",
+    "390px phone viewport uses one column with large text and no horizontal overflow",
+    "basic-screen button resets only four-column/font preferences, preserving all 32 treatments",
+    "snapped drag insertion preserves patient IDs and all exact timer deadlines",
+    "keyboard drag ordering remains functional",
+    "bedside discharge uses clicked bed and shows correct patient/chart regardless of selected drawer",
+    "cancel leaves patient and treatment state unchanged",
+    "ready treatment cannot be skipped without non-performed reason",
+    "confirmed discharge preserves daily history, changes only target bed to cleanup, removes its discharge button",
+    "separate cleanup confirmation enables next patient registration",
+    "running treatment blocks bedside discharge",
+    "blocked discharge has direct link to correct bed treatment controls",
+    "time elapsed without explicit alarm acknowledgement still blocks discharge",
+    "completed acknowledged treatment can discharge without rewriting its completed record",
+    "concurrent revision change rejects stale discharge rather than silently changing a patient",
+    "large-view mode has a visible direct exit independent of settings menu",
+    "all eight existing alarm sound choices remain available",
+    "daily summary still has one row per patient; all individual therapy records remain selectable"
+  ],
+  "geometry": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "boardTop": 207.8125,
+      "boardBottom": 886.78125,
+      "fourColumns": true,
+      "oneLineLabels": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "boardTop": 207.8125,
+      "boardBottom": 886.78125,
+      "fourColumns": true,
+      "oneLineLabels": true
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "boardTop": 161.828125,
+      "boardBottom": 765.203125,
+      "fourColumns": true,
+      "oneLineLabels": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "boardTop": 161.828125,
+      "boardBottom": 765.203125,
+      "fourColumns": true,
+      "oneLineLabels": true
+    },
+    {
+      "width": 1024,
+      "height": 900,
+      "boardTop": 234.21875,
+      "boardBottom": 913.1875,
+      "fourColumns": true,
+      "oneLineLabels": true
+    }
+  ],
+  "jsErrors": []
+}

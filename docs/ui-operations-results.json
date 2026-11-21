@@ -1,0 +1,15 @@
+{
+  "scope": "Chromium DOM with test storage/API fixtures; not native persistence or audio",
+  "passed": 8,
+  "checks": [
+    "available bed count excludes cleaning and maintenance beds",
+    "session expiry forcibly clears focused patient fields, cached board, and dialogs",
+    "unauthenticated login dialog cannot be dismissed by Escape or menu actions",
+    "a late successful state response cannot repopulate data after session invalidation",
+    "offline logout clears the local view but explicitly does not claim remote revocation",
+    "partial readiness report retains unverified second-PC status and excludes patient identities",
+    "same-device readiness history is shown without changing incomplete checks into completed tests",
+    "readiness screen fits a 390px mobile viewport"
+  ],
+  "jsErrors": []
+}

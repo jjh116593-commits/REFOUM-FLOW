@@ -1,0 +1,31 @@
+{
+  "scope": "Chromium DOM with explicit storage substitutes; native persistence NOT tested",
+  "passed": 24,
+  "checks": [
+    "8-bed dashboard boots with no JavaScript errors",
+    "new device masks names and chart numbers by default",
+    "large display hides edit controls and returns to normal layout",
+    "explicit sample reset yields empty board and retains pre-reset snapshot",
+    "admission preserves leading-zero chart and treatment body",
+    "template editor saves selected treatments and independent durations",
+    "confirmed template adds treatments without starting or changing catalog",
+    "therapy timers start independently",
+    "patient transfer preserves exact deadline and marks old bed for cleaning",
+    "manual stop requires and preserves a reason",
+    "discharge checklist protects omissions and preserves reason in daily history",
+    "bed becomes usable only after explicit cleanup confirmation",
+    "waiting list registers a separate unassigned patient",
+    "closing review includes waiting patients from all dates",
+    "queue assignment updates visit and queue atomically",
+    "one-second treatment becomes a persisted unacknowledged completion alert",
+    "closing alarm window is not acknowledgment; explicit ACK persists",
+    "masked Excel contains 8-column summary and preserved 24-column detail",
+    "explicit original export is separate from masked export",
+    "health panel distinguishes enabled audio from physical speaker verification",
+    "fully acknowledged treatment can be discharged without omission reason",
+    "closing completion requires empty workflow and explicit equipment/backup checks",
+    "backup import validates and previews before explicit confirmed replacement",
+    "390px mobile layout fits viewport without horizontal page overflow"
+  ],
+  "jsErrors": []
+}

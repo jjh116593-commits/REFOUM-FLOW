@@ -1,0 +1,4 @@
+{
+  "realNavigation": "blocked or failed",
+  "error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://localhost:8896/\nCall log:\n  - navigating to \"http://localhost:8896/\", waiting until \"networkidle\"\n"
+}

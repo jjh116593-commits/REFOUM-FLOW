@@ -1,0 +1,48 @@
+{
+  "app": "PT-CARE-BOARD-READINESS",
+  "version": "1.9.4",
+  "checkedAt": "2026-10-11T02:27:36.393Z",
+  "mode": "local",
+  "manual": {
+    "scope": "multi",
+    "checks": {
+      "workflow": true,
+      "speaker": true,
+      "restart": true,
+      "backup": true,
+      "power": true,
+      "approval": true,
+      "second-device": false,
+      "phone": false
+    }
+  },
+  "required": 7,
+  "confirmed": 6,
+  "automatic": [
+    {
+      "label": "실행 모드",
+      "ok": false
+    },
+    {
+      "label": "서버 연결·종료 감시",
+      "ok": false
+    },
+    {
+      "label": "최근 저장 오류",
+      "ok": true
+    },
+    {
+      "label": "소리 재생·볼륨",
+      "ok": false
+    },
+    {
+      "label": "외부 자동 백업",
+      "ok": false
+    },
+    {
+      "label": "내부 자동 백업",
+      "ok": false
+    }
+  ],
+  "notice": "직접 확인한 항목의 기기별 점검 기록이며 기관 운영 승인·보안 인증이 아닙니다."
+}

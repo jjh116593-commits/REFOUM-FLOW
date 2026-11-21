@@ -1,0 +1,14 @@
+{
+  "source": "App-generated XLSX downloaded in the explicit-fixture browser test; imported with artifact_tool and inspected as OOXML",
+  "sheets": 3,
+  "registerColumns": 12,
+  "detailColumns": 24,
+  "manualRows": 24,
+  "confirmedManualRows": 1,
+  "unmeasuredTimesBlank": true,
+  "confirmationActorAndTimestampPresent": true,
+  "leadingZeroStringPreserved": true,
+  "defaultRegisterO": true,
+  "formulaCells": 0,
+  "realExcelOrGoogleSheetsUI": false
+}

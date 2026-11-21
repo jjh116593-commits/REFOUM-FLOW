@@ -1,0 +1,16 @@
+
+.refoum-queue-menu {
+  position: fixed;
+  z-index: 1000;
+  padding: 6px;
+  border: 1px solid #b9c8de;
+  border-radius: 14px;
+  background: #f8fbff;
+  box-shadow: 0 8px 22px #1838653d, inset 0 1px 0 #fff;
+}
+.refoum-queue-menu .btn { min-height: 42px; padding-inline: 16px; color: #952b3e; }
+[data-queue-drag]:focus-visible, [data-queue-gesture]:focus-visible {
+  outline: 2px solid #2969db;
+  outline-offset: -3px;
+}
+.refoum-settings-actions { display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 0; }

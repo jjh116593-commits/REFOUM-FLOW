@@ -1,0 +1,406 @@
+html body #workNavSurface.unified-sidebar{overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable;scrollbar-width:thin}
+@supports not (scrollbar-gutter:stable){html body #workNavSurface.unified-sidebar{overflow-y:scroll}}
+html body #workNavSurface .work-group-panel .work-menu-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#frontdeskSurface .fd-desk-look{display:inline-flex;flex-wrap:nowrap;align-items:center;max-width:100%;gap:8px}
+#frontdeskSurface .fd-desk-look>span{white-space:nowrap;flex:none}
+#frontdeskSurface .fd-desk-look select{width:auto;min-width:0;max-width:100%}
+.admit-search-results:not(:empty){display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.admit-search-results .btn{white-space:normal;justify-content:flex-start;text-align:left;gap:6px;min-height:36px}
+.admit-search-results small{color:var(--muted)}
+#admitForm .therapy-choice-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr))}
+#frontdeskSurface[data-desk-look=radiology]{--fd-workspace-gap:12px;padding:clamp(10px,2vw,22px);border-radius:20px}
+html body #frontdeskSurface[data-desk-look=radiology] :is(.fd-header,.fd-stats,.fd-box,.fd-quick-form,.fd-bed,.fd-patient){
+ background:var(--surface-raised)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:14px;box-shadow:var(--shadow)
+}
+html body #frontdeskSurface[data-desk-look=radiology] .fd-header{padding:14px 16px;gap:12px;align-items:center;flex-wrap:wrap}
+html body #frontdeskSurface[data-desk-look=radiology] .fd-header>div{min-width:0}
+html body #frontdeskSurface[data-desk-look=radiology] .fd-header h1{font-size:clamp(20px,2vw,28px);line-height:1.3;color:var(--text)!important}
+html body #frontdeskSurface[data-desk-look=radiology] .fd-call-grid{grid-template-columns:minmax(145px,.8fr) minmax(0,2fr);gap:var(--fd-workspace-gap);align-items:stretch}
+html body #frontdeskSurface[data-desk-look=radiology] :is(.fd-quick-form,.fd-general-call){min-height:0;padding:13px 16px}
+html body #frontdeskSurface[data-desk-look=radiology] .fd-general-call strong{font-size:clamp(18px,1.65vw,24px);line-height:1.25}
+html body #frontdeskSurface[data-desk-look=radiology] .fd-main-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--fd-workspace-gap);align-items:start}
+html body #frontdeskSurface[data-desk-look=radiology] .fd-bed-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr));gap:8px}
+html body #frontdeskSurface[data-desk-look=radiology] :is(.fd-box,.fd-bed,.fd-patient){min-width:0}
+html body #frontdeskSurface[data-desk-look=radiology] :is(.fd-bed-status,.fd-room-hint,.fd-eyebrow,.fd-footer,.fd-quick-form small,.fd-box-title span){color:var(--muted)!important}
+html body #frontdeskSurface[data-desk-look=radiology] :is(.fd-general-call,.fd-name-send,.fd-register-primary){background:var(--brand-icon-bg)!important;color:var(--brand-icon-fg)!important;border-color:var(--brand-icon-bg)!important}
+html body #frontdeskSurface[data-desk-look=radiology] .fd-general-call :is(strong,span,small){color:inherit!important}
+html body #frontdeskSurface[data-desk-look=radiology] :is(input,select){background:var(--surface)!important;color:var(--text)!important;border-color:var(--line)!important}
+html body #frontdeskSurface[data-desk-look=radiology] :is(.fd-name-send,.fd-general-call,.fd-register-primary):disabled{opacity:.65}
+@media(max-width:960px){
+ html body #frontdeskSurface[data-desk-look=radiology] :is(.fd-call-grid,.fd-main-grid){grid-template-columns:minmax(0,1fr)}
+}
+html body #frontdeskSurface[data-desk-look=radiology] .fd-patient{
+ grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding:10px;
+}
+html body #frontdeskSurface[data-desk-look=radiology] .fd-order{
+ color:var(--text);background:var(--surface-soft);border:1px solid var(--line)
+}
+html body #frontdeskSurface[data-desk-look=radiology] .fd-patient-call{
+ color:var(--text)!important;background:var(--surface-soft)!important;border-color:var(--line)!important
+}
+html body #frontdeskSurface[data-desk-look=radiology] .fd-patient-call small{color:var(--muted)!important}
+@media(max-width:560px){
+ html body #frontdeskSurface[data-desk-look=radiology] .fd-patient{grid-template-columns:30px minmax(0,1fr)}
+ html body #frontdeskSurface[data-desk-look=radiology] .fd-patient-call{grid-column:2;justify-self:start}
+}
+
+/* REFOUM_FLOW_WORKFLOW_FIX17 */
+html body .fix13-picker .therapy-choice-grid,
+html body #receptionTherapies .therapy-choice-grid{gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,146px),1fr))}
+html body .fix13-picker .therapy-choice,
+html body #receptionTherapies .therapy-choice{min-height:44px!important;padding:8px 10px!important;gap:8px}
+html body .fix13-picker .therapy-search-row{gap:8px}
+.daily-patient-counts,.daily-count-options,.flow-alert-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.daily-patient-counts[hidden]{display:none}
+.daily-patient-counts>span{padding:4px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface-soft);white-space:nowrap;font-size:.82em}
+.flow-alert-actions{justify-content:flex-end}
+.flow-call-dismiss-all{align-self:flex-end;pointer-events:auto}
+
+/* REFOUM_FLOW_REFINEMENT_FIX18 */
+#bedStatusStrip .bed-status-entry{display:flex;flex:0 0 auto;align-items:stretch;gap:3px}
+#bedStatusStrip .bed-status-entry .bed-status-item{flex:1}
+#bedStatusStrip .bed-status-more{min-width:32px;padding:0 4px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-weight:700;cursor:pointer}
+@media(pointer:coarse){#bedStatusStrip .bed-status-more{min-width:44px;min-height:44px}}
+#board>.bed-jump-highlight{outline:3px solid var(--focus-ring,var(--blue));outline-offset:-4px}
+.fix13-picker [data-therapy-selected]{margin:8px 0 0;padding:7px 9px;border-radius:8px;background:var(--surface-soft);white-space:nowrap;overflow-x:auto}
+.daily-patient-counts>small{font-weight:600;color:var(--text)}
+
+.work19-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.work19-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px;border-bottom:1px solid var(--line)}
+.work19-row[hidden]{display:none}
+.work19-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.work19-pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#work19Pin{position:fixed;right:16px;bottom:16px;z-index:1000;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text)}
+body.work19-locked>:not(#work19Away){visibility:hidden!important}
+#work19Away{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;z-index:4000;gap:12px;text-align:center;background:var(--surface,#f8fafc);color:var(--text,#172033)}
+#work19Away[open]{display:grid;place-content:center}
+.work-away-logo{cursor:pointer}
+.work-personal-tools{display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 10px 8px;border-bottom:1px solid var(--line)}
+.work-personal-tools[hidden],#dailyStaffGuide[hidden]{display:none}
+.work-personal-tools .text-btn{font-size:.82rem;text-align:left}
+.work-daily-item{display:flex;align-items:flex-start;gap:10px;padding:9px;border-bottom:1px solid var(--line)}
+.work-daily-item span{overflow-wrap:anywhere}
+.work-daily-item:has(input:checked) span{color:var(--muted);text-decoration:line-through}
+.bed-finish{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px;margin:5px 8px;padding:5px 8px;border-radius:7px;background:var(--surface-soft);color:var(--text);font-size:.78rem}
+.bed-finish>span{color:var(--muted);white-space:nowrap}
+.bed-finish>strong{font-variant-numeric:tabular-nums}
+.fd-bed .bed-finish{margin:4px 0 0}
+
+/* Fix22: each waiting row keeps its natural height inside a resized dock. */
+html body #waitingDock.waiting-dock { container: refoum-queue / inline-size; }
+html body #waitingDock.waiting-dock .waiting-ticket-list {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr);
+ grid-auto-rows: max-content;
+ align-content: start;
+ gap: 4px;
+}
+html body #waitingDock.waiting-dock .waiting-ticket {
+ display: grid;
+ grid-template-columns: auto minmax(0, 1fr) auto;
+ align-items: center;
+ align-self: start;
+ width: 100%;
+ max-width: none;
+ min-height: 0;
+ gap: 5px 8px;
+ padding: 6px 8px;
+}
+html body #waitingDock.waiting-dock .waiting-grip { grid-column: 1; }
+html body #waitingDock.waiting-dock .waiting-ticket-copy {
+ grid-column: 2;
+ justify-content: flex-start;
+ min-width: 0;
+}
+html body #waitingDock.waiting-dock .waiting-ticket-copy > * {
+ max-width: 100%;
+ overflow-wrap: anywhere;
+}
+html body #waitingDock.waiting-dock .waiting-ticket-copy > small { flex: 0 1 auto; }
+html body #waitingDock.waiting-dock .waiting-ticket-actions {
+ grid-column: 3;
+ flex-wrap: wrap;
+ gap: 4px !important;
+ justify-content: flex-end;
+ min-width: 0;
+ margin: 0;
+ padding: 0;
+}
+@container refoum-queue (max-width: 520px) {
+ html body #waitingDock.waiting-dock .waiting-ticket { grid-template-columns: auto minmax(0, 1fr); }
+ html body #waitingDock.waiting-dock .waiting-ticket-actions { grid-column: 2; justify-content: flex-start; }
+}
+.queue-entry-preference, #queueBodyMatches { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.queue-entry-preference { margin: 8px 0; }
+.queue-entry-preference select { width: auto; max-width: 100%; }
+#queueBodyMatches:empty { display: none; }
+#detailPanel[data-queue-entry] :is(.form-two, .therapy-choice-grid) {
+ grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+}
+#detailPanel[data-queue-entry] .therapy-search-row { flex-wrap: wrap; }
+
+.queue-bulk-actions {
+ display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px;
+ position: sticky; top: 0; z-index: 1; pointer-events: auto;
+ flex: none; align-self: stretch; min-height: 36px; background: var(--surface);
+}
+.legacy-journal { margin-block: 14px; }
+.legacy-journal details { margin-block: 8px; }
+.legacy-journal-scroll { max-height: 55vh; overflow: auto; }
+
+.daily-journal-tools {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: space-between;
+ gap: 7px;
+ padding: 6px 10px;
+}
+.daily-patient-counts .daily-arrival-total { font-weight: 700; }
+#fullDailyPatientCounts { margin-block: 8px; }
+.work19-compare > section { min-width: 0; }
+@media (max-width: 740px) {
+ .work19-compare { grid-template-columns: minmax(0, 1fr); }
+}
+
+.queue-call-card { border-radius: 18px; background: var(--surface); box-shadow: 0 7px 24px #17344020, inset 0 1px 0 #ffffff80; }
+.queue-call-card .queue-call-confirm-row:has(.call-primary-replies) { display:grid; gap:6px; }
+.call-primary-replies { display:grid; grid-template-columns: 1.45fr 1fr; gap:7px; }
+.call-extra-replies summary,.room-reply-more summary { cursor:pointer; padding:6px; }
+.call-extra-replies > div { display:flex; flex-wrap:wrap; gap:6px; }
+
+#board > .bed-card.bed-jump-highlight{outline:3px solid var(--accent-text);outline-offset:-3px}
+#bedStatusStrip .bed-finish{margin:0;padding:3px 6px;font-size:11px;white-space:nowrap}
+.fd-bed .bed-finish,.manual-bed-card .bed-finish{align-items:start;flex-direction:column;gap:2px}
+body.work19-locked #work19Away,body.work19-locked #work19Away *{visibility:visible!important}
+body.frontdesk-mode>#work19Pin{display:block!important}
+
+
+/* Keep related controls grouped without squeezing the surrounding text. */
+#workStatusSurface #connectionAlert .connection-alert-actions {
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:9px 0 7px;
+}
+#workStatusSurface #connectionAlert .connection-alert-actions .btn {margin:0;}
+#workStatusSurface #connectionAlert>small {display:block;margin:0;line-height:1.5;}
+
+#modal .journal-date-fields {display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;}
+#modal .journal-date-field {display:flex;align-items:center;gap:8px;min-width:0;}
+#modal .journal-date-field>label {flex:none;margin:0;white-space:nowrap;}
+#modal .journal-date-field .flow-date-control {min-width:0;gap:8px;}
+#modal .journal-date-field input[type=date] {min-width:0;}
+#modal .journal-date-fields>[data-action="journal-week"] {min-height:36px;margin:0;}
+#modal .journal-date-fields>#fullReportCount {margin:0;align-self:center;}
+
+html body #workNavSurface .work-sidebar-quick {padding-bottom:4px;margin-bottom:6px;}
+#workNavSurface .work-personal-tools {padding:0 4px 7px;gap:6px;}
+
+html body :is(#modalBody,#detailPanel) .queue-entry-section>summary {
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ box-sizing:border-box;min-height:36px;padding:8px 14px;
+ list-style:none;cursor:pointer;
+}
+html body :is(#modalBody,#detailPanel) .queue-entry-section>summary::-webkit-details-marker {display:none;}
+html body :is(#modalBody,#detailPanel) .queue-entry-section>summary::after {
+ content:"";flex:none;width:7px;height:7px;margin:0 2px 3px;
+ border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);
+}
+html body :is(#modalBody,#detailPanel) .queue-entry-section[open]>summary::after {transform:rotate(225deg);margin-top:5px;}
+html body :is(#modalBody,#detailPanel) .queue-entry-section>summary:focus-visible {
+ outline:2px solid var(--accent-text);outline-offset:2px;
+}
+
+#workNavSurface .work-chat-launch:not([hidden]){display:flex;align-items:center;gap:8px;justify-content:center}
+#staffChatWindow[hidden],#staffChatWindow [hidden]{display:none!important}
+html body #staffChatWindow:not([hidden]){
+ --chat-gap:7px;--chat-control:32px;--chat-radius:11px;
+ display:grid!important;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:var(--chat-gap);
+ position:fixed;z-index:140;right:12px;bottom:12px;
+ width:min(410px,calc(100vw - 24px));height:min(410px,calc(100dvh - 24px));
+ min-width:min(290px,100vw);min-height:min(280px,100dvh);
+ max-width:100vw;max-height:100dvh;resize:both;overflow:hidden;box-sizing:border-box;
+ padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--surface-raised);
+ color:var(--text);box-shadow:var(--shadow,0 10px 30px #0003);
+}
+html body #staffChatWindow[data-layout="popup"]:not([data-host]):has([data-chat-page]:not([hidden]) [data-empty=true]){height:min(295px,calc(100dvh - 24px))}
+html body #staffChatWindow[data-layout="sidebar"]:not([hidden]){
+ top:0;right:0;bottom:0;height:100dvh;resize:none;border-radius:14px 0 0 14px;
+}
+html body.work19-locked #staffChatWindow{visibility:hidden!important}
+#staffChatWindow :is(.staff-chat-heading,.staff-chat-heading>div,nav){display:flex;align-items:center;gap:var(--chat-gap)}
+#staffChatWindow .staff-chat-heading{justify-content:space-between}
+#staffChatWindow .staff-chat-heading label{display:flex;align-items:center;gap:3px;font-size:11px;white-space:nowrap}
+#staffChatWindow .staff-chat-heading strong{white-space:nowrap}
+#staffChatWindow .staff-chat-heading>div{gap:5px;flex:none}
+#staffChatWindow .staff-chat-heading select{width:max-content;padding:3px 4px;height:var(--chat-control);font-size:12px;border-radius:8px}
+#staffChatWindow [data-chat-control=close]:hover{background:var(--surface-soft)}
+#staffChatWindow [data-chat-control=close]:active{box-shadow:inset 0 1px 4px #183e5526}
+#staffChatWindow [data-chat-control=close]{width:var(--chat-control);height:var(--chat-control);padding:0;font-size:19px;justify-content:center}
+#staffChatWindow [aria-pressed=true]{color:var(--accent-text);border-color:var(--accent-border);background:var(--surface-soft)}
+#staffChatWindow [data-chat-page]{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:var(--chat-gap);min-height:0;position:relative}
+#staffChatWindow [data-chat-page=notes]{grid-template-rows:minmax(0,1fr) auto}
+#staffChatWindow form{display:grid;gap:var(--chat-gap)}
+#staffChatWindow :is([data-chat-form=chat],[data-chat-form=notes]){grid-template-columns:minmax(0,1fr) auto;align-items:end}
+#staffChatWindow [data-chat-form=notes]>label:first-child{grid-column:1/-1}
+#staffChatWindow label{display:grid;gap:3px;min-width:0}
+#staffChatWindow textarea[name=message]{box-sizing:border-box;resize:none;min-height:var(--chat-control);max-height:min(88px,16dvh);padding:6px 8px;overflow:auto}
+#staffChatWindow [data-chat-page] button[type=submit]{min-height:var(--chat-control);align-self:end;white-space:nowrap}
+#staffChatWindow .chat-input-label{font-size:11px;color:var(--muted)}
+#staffChatWindow .staff-chat-games{padding:4px 8px;border:1px solid var(--line);border-radius:8px}
+#staffChatWindow .staff-chat-games[open]{position:absolute;bottom:47px;left:0;right:0;z-index:2;max-height:min(235px,48dvh);overflow:auto;background:var(--surface-raised);box-shadow:var(--shadow)}
+#staffChatWindow .staff-chat-games[open] summary{margin-bottom:7px}
+#staffChatWindow .staff-chat-history{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:1px 3px}
+#staffChatWindow .staff-chat-lines{display:grid;justify-items:start;align-content:start;gap:6px}
+#staffChatWindow .staff-chat-item{min-width:0;width:fit-content;max-width:94%;padding:6px 8px;border:1px solid var(--line);border-radius:3px var(--chat-radius) var(--chat-radius) var(--chat-radius);background:var(--surface-raised)}
+#staffChatWindow .staff-chat-item.is-own{justify-self:end;border-radius:var(--chat-radius) 3px var(--chat-radius) var(--chat-radius);background:var(--surface-soft);border-color:var(--accent-border)}
+#staffChatWindow .staff-chat-item header{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#staffChatWindow .staff-chat-item strong{overflow-wrap:anywhere}
+#staffChatWindow .staff-chat-item time{white-space:nowrap}
+#staffChatWindow .staff-chat-item time,#staffChatWindow .staff-chat-status{font-size:11px;color:var(--muted)}
+#staffChatWindow .staff-chat-item p{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#staffChatWindow .staff-chat-status{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#staffChatWindow .staff-chat-status:empty{display:none}
+@media(max-height:400px){
+ #staffChatWindow [data-chat-form=notes]>label:first-child{display:flex;align-items:center;gap:6px}
+ #staffChatWindow [data-chat-form=notes]>label:first-child select{width:auto;max-width:75%}
+ #staffChatWindow textarea[name=message]{max-height:54px}
+}
+@media(max-height:330px){html body #staffChatWindow:not([hidden]){gap:3px;padding:6px}}
+
+#workNavSurface .work-call-launch[hidden]{display:none!important}
+#staffChatWindow .staff-game{--game-color:#6943c9;display:grid;gap:8px;padding:12px;margin-top:6px;border:1px solid color-mix(in srgb,var(--game-color) 34%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--game-color) 10%,var(--surface-raised));}
+#staffChatWindow .staff-game.draw{--game-color:#a84e12}
+#staffChatWindow .game-eyebrow{font-size:10px;letter-spacing:.15em;font-weight:800;color:var(--muted)}
+#staffChatWindow .staff-game>strong{font-size:17px}
+#staffChatWindow .game-labels{display:grid;grid-template-columns:repeat(var(--game-count),minmax(0,1fr));gap:3px;text-align:center}
+#staffChatWindow .game-labels>*{font:inherit;color:var(--text);font-size:11px;padding:5px 2px;border-radius:6px;background:var(--surface);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#staffChatWindow .game-labels>button{cursor:pointer;border:1px solid var(--line)}
+#staffChatWindow .staff-game svg{width:100%;height:148px;display:block}
+#staffChatWindow .staff-game svg path{fill:none;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round}
+#staffChatWindow .game-grid{stroke:var(--muted);opacity:.65}
+#staffChatWindow .game-route{stroke:#7146e6;stroke-width:4!important;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+#staffChatWindow .game-route.active{opacity:1;animation:refoum-ladder-path 1.5s ease-out forwards}
+#staffChatWindow .game-route-results:not(:empty){min-height:1em}
+#staffChatWindow .game-tickets{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:6px}
+#staffChatWindow .game-tickets>span{display:grid;gap:4px;padding:8px;border-radius:8px;border:1px dashed var(--line);overflow-wrap:anywhere;background:var(--surface)}
+#staffChatWindow .game-tickets b{font-size:10px;color:var(--muted)}
+#staffChatWindow .game-tickets .winner{border:2px solid #c16a20;background:color-mix(in srgb,#e19a40 22%,var(--surface));font-weight:800}
+#staffChatWindow .staff-game.playing .game-tickets>span{animation:refoum-ticket .42s ease-out both;animation-delay:calc(var(--ticket-order) * 75ms)}
+#staffChatWindow .staff-game.playing .game-result{animation:refoum-ticket .55s ease-out .72s both}
+#staffChatWindow .staff-game .btn{justify-self:start}
+@keyframes refoum-ladder-path{to{stroke-dashoffset:0}}
+@keyframes refoum-ticket{from{transform:rotateY(85deg) scale(.87);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#staffChatWindow .staff-game *{animation:none!important}#staffChatWindow .game-route.active{stroke-dashoffset:0}}
+/* Fix32: keep requested work controls usable at narrow widths. */
+.work19-actions{gap:10px;row-gap:10px;padding-block:6px}
+.work19-actions>label{min-width:0;display:grid;gap:6px}
+.work19-row{gap:10px 12px;padding:10px 8px}
+.work19-row>.btn{flex-shrink:0;min-height:36px}
+#work19Pin{max-width:calc(100vw - 32px);box-sizing:border-box;overflow-wrap:anywhere;box-shadow:8px 8px 20px #00000018,-4px -4px 14px #ffffff66;border-radius:18px}
+#work19Pin p{margin:8px 0}
+.work-daily-item{display:flex;align-items:flex-start;gap:10px;padding:9px 4px;line-height:1.5}
+.work-daily-item>input{flex:none;margin-top:4px}
+.connection-alert-actions{display:flex;flex-wrap:wrap;gap:10px;margin-block:10px}
+.journal-date-fields{gap:10px 14px}
+.journal-date-field{gap:6px}
+@media(max-width:600px){.work19-actions>label{flex:1 1 140px}.work19-row>span:first-child{flex-basis:100%}.report-export-buttons{flex-wrap:wrap;gap:8px}.report-export-buttons .btn{white-space:normal;min-height:38px}}
+
+/* Fix33: reception controls belong to communication. */
+#workNavSurface .work-sidebar-audio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 4px}
+#workNavSurface .work-sidebar-audio button{width:100%;min-width:0;min-height:32px;padding:6px 3px;font-size:11px;text-align:center;justify-content:center;white-space:nowrap}
+
+/* Fix33 shared workspace spacing and controls. */
+body.hide-board-brand .clinic-heading #headerLogo,body.hide-board-brand .clinic-heading .refoum-brandline{display:none!important}
+body.hide-board-brand #fdClinicName,body.hide-board-brand .fd-eyebrow{display:none}
+#staffChatWindow .staff-chat-heading{cursor:move;user-select:none}
+#staffChatWindow .chat-quick-call{grid-template-columns:minmax(0,1fr) max-content;gap:4px;padding:4px;border:1px solid var(--line);border-radius:var(--chat-radius);background:var(--surface-soft)}
+#staffChatWindow .chat-quick-call :is(input,button,select){min-width:0;min-height:var(--chat-control);padding:4px 8px}
+#staffChatWindow .chat-quick-call button{white-space:nowrap}
+#staffChatWindow .chat-quick-call select{grid-column:1/-1}
+#board .bed-admission-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr);gap:8px;width:100%;padding:8px 0}
+#board .bed-admission-actions .btn{min-width:0;width:100%;margin:0;padding:8px 4px;font-size:clamp(10px,.85vw,13px);line-height:1.4;white-space:nowrap;justify-content:center}
+#board .empty-bed{padding:12px 10px}
+#board .empty-card .flow-bed-tools:empty,#board .split-empty-hint{display:none!important}
+#board .workspace-bed-icon{color:#28796f}
+
+
+html[data-theme] body #board .reference-empty{display:grid!important;grid-template-columns:1fr 1fr 1.25fr!important;gap:8px!important;padding:12px!important;container-type:inline-size}
+#board .reference-empty>.reference-avatar{grid-column:1/-1;justify-self:center}
+html[data-theme] body #board .reference-empty .btn{min-width:0!important;width:100%!important;padding:8px 3px!important;font-size:clamp(9px,3cqw,13px)!important;white-space:nowrap!important;margin:0!important;justify-content:center!important}
+/* Fix34 booking, shift and display controls */
+.fix34-board-tools,.fix34-repeat{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.fix34-board-tools{margin-block:4px 8px}
+.fix34-board-tools strong{color:var(--accent)}
+.fix34-list{max-height:55vh;overflow:auto}
+.fix34-list p{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.fix34-repeat{padding-block:6px;border-bottom:1px solid var(--border)}
+.fix34-repeat input[type="date"],.fix34-repeat input[type="time"]{width:auto}
+.fix34-preview{display:grid;gap:8px;margin-block:12px}
+.fix34-preview article{padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow-wrap:anywhere}
+.fix34-body{display:inline-flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere}
+.fix34-wait{display:inline-block;margin-inline:6px;font-weight:600}
+.fix34-test-popup{position:fixed;z-index:9000;inset:auto 14px 14px auto;display:flex;align-items:center;flex-wrap:wrap;gap:8px;max-width:calc(100vw - 28px);background:var(--surface,#fff)}
+
+
+
+body[data-staff-chat-host=window]{min-height:100dvh;margin:0;overflow:hidden;background:var(--surface-raised)}
+body[data-staff-chat-host=window]>:not(#staffChatWindow):not(.staff-chat-host-status){display:none}
+body[data-staff-chat-host=window] .staff-chat-host-status{margin:16px;color:var(--text)}
+html body #staffChatWindow[data-host=window]:not([hidden]){
+ inset:0;width:auto;height:auto;min-width:0;min-height:0;max-width:none;max-height:none;
+ resize:none;border-radius:0;box-shadow:none;
+}
+#staffChatWindow[data-host=window] .staff-chat-heading{cursor:default}
+#staffChatWindow [data-chat-form=notes]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+#staffChatWindow [data-chat-form=notes]>label:first-child{grid-column:1/2}
+#staffChatWindow .staff-note-quick{grid-column:2/-1}
+#staffChatWindow [data-chat-form=notes]>label:nth-child(3){grid-column:1/3}
+#staffChatWindow .staff-chat-aux{display:flex;flex-wrap:wrap;gap:4px;margin-block:4px}
+
+/* Fix66 R1: staff chat only; retain existing message, read, call and permission handlers. */
+#staffChatWindow{--chat-radius:13px;--chat-control:34px;font-size:13px}
+#staffChatWindow .staff-chat-heading{padding:4px 2px;gap:6px;min-width:0}
+#staffChatWindow .staff-chat-heading>strong{font-size:14px;white-space:nowrap}
+#staffChatWindow .staff-chat-heading>div{gap:4px;min-width:0}
+#staffChatWindow nav{display:flex;gap:5px;padding:3px;border-radius:12px;background:var(--surface-soft)}
+#staffChatWindow nav>.btn{flex:1;min-width:0;white-space:nowrap;border-radius:9px}
+#staffChatWindow .staff-chat-history{padding:8px 5px;background:var(--surface-soft);border:1px solid var(--line);border-radius:13px}
+#staffChatWindow .staff-chat-lines{gap:10px}
+#staffChatWindow .staff-chat-item{max-width:88%;padding:7px 10px;border-radius:4px 13px 13px 13px;box-shadow:0 2px 5px #1734400c}
+#staffChatWindow .staff-chat-item.is-own{border-radius:13px 4px 13px 13px;background:color-mix(in srgb,var(--accent-border) 24%,var(--surface-raised))}
+#staffChatWindow .staff-chat-item header{flex-wrap:wrap;gap:2px 8px;font-size:11px}
+#staffChatWindow .staff-chat-item p{font-size:13px;line-height:1.5}
+#staffChatWindow [data-chat-form=chat]{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:5px}
+#staffChatWindow [data-chat-form=notes]{gap:5px;align-items:end}
+#staffChatWindow textarea[name=message]{box-sizing:border-box;width:100%;min-width:0;min-height:38px;border-radius:11px;padding:8px 10px}
+#staffChatWindow :is([data-chat-form=chat],[data-chat-form=notes]) button[type=submit]{min-width:48px;width:auto;max-width:90px;white-space:nowrap;padding:7px 9px;border-radius:10px}
+#staffChatWindow .chat-quick-call{border-radius:12px;gap:5px}
+#staffChatWindow .chat-quick-call input{min-width:0;border-radius:9px}
+#staffChatWindow .chat-quick-call button{border-radius:9px}
+@media(max-width:420px){#staffChatWindow .staff-chat-heading>div label{font-size:11px}#staffChatWindow .staff-chat-item{max-width:94%}#staffChatWindow [data-chat-form=notes]>label:first-child select{max-width:100%;min-width:0}}
+
+/* Fix66 R2: compact chat surface; only the existing chat UI, no handler changes. */
+#staffChatWindow{--chat-radius:12px;--chat-control:30px}
+#staffChatWindow .staff-chat-heading{min-height:28px;padding:3px 2px}
+#staffChatWindow .staff-chat-history{min-height:0;padding:6px;overscroll-behavior:contain}
+#staffChatWindow .staff-chat-item{width:fit-content;max-width:88%;overflow-wrap:anywhere}
+#staffChatWindow .staff-chat-item.is-own{margin-inline-start:auto;margin-inline-end:0}
+#staffChatWindow .staff-chat-item:not(.is-own){margin-inline-start:0;margin-inline-end:auto}
+#staffChatWindow :is(input,select,textarea,button){min-width:0;box-sizing:border-box}
+#staffChatWindow .staff-chat-aux{gap:4px}
+#staffChatWindow textarea[name=message]{min-height:36px;resize:vertical}
+#staffChatWindow [data-chat-form=chat]{grid-template-columns:minmax(0,1fr) minmax(42px,auto)}
+#staffChatWindow [data-chat-form=chat] button[type=submit]{width:auto;min-width:42px;max-width:76px}
+@media(max-width:420px){#staffChatWindow .staff-chat-item{max-width:94%}#staffChatWindow .staff-chat-heading{flex-wrap:wrap}#staffChatWindow .staff-chat-heading>div{flex:1;justify-content:flex-end}#staffChatWindow [data-chat-form=notes]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#staffChatWindow [data-chat-form=notes]>label:first-child,#staffChatWindow .staff-note-quick{grid-column:1/-1}#staffChatWindow [data-chat-form=notes]>label:nth-child(3){grid-column:1/2}}
+
+/* Fix66 R3 – scoped UI only */
+#staffChatWindow .staff-chat-heading{padding:2px 4px;min-height:26px}
+#staffChatWindow .staff-chat-history{background:var(--surface-soft);border-radius:12px;scrollbar-gutter:stable}
+#staffChatWindow .staff-chat-item{max-width:85%;min-width:0;line-height:1.45;overflow-wrap:anywhere}
+#staffChatWindow .staff-chat-item p{white-space:pre-wrap;overflow-wrap:anywhere}
+#staffChatWindow .staff-chat-item header{font-size:11px}
+#staffChatWindow .r3-quick-replies{padding:4px;border-radius:9px;background:var(--surface-soft)}
+#staffChatWindow .r3-quick-replies>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:4px}
+#staffChatWindow .r3-quick-replies button{white-space:normal;min-width:0;padding:4px;font-size:11px}
+#staffChatWindow [data-chat-form=chat] button[type=submit]{max-width:60px;min-width:44px}
+#staffChatWindow textarea[name=message]{max-height:120px;overflow-y:auto}
+#staffChatWindow [data-chat-jump]{align-self:center;margin:2px}

@@ -1,0 +1,23 @@
+{
+  "checks": [
+    "default hospital register columns match screenshot; extra edit control is not exported",
+    "weekly range, original FREE note, and unacknowledged completion shown correctly",
+    "table-copy button produces exact 12-column TSV with chart leading-zero protection",
+    "header-free append copy omits header without dropping data",
+    "discharged-only preview excludes current patients but preserves source records",
+    "actual browser-triggered XLSX download generated",
+    "post-discharge report memo saved with audit and shown in other column",
+    "custom label/hide/reorder edits save and immediately change preview without touching catalog",
+    "canceling settings does not save draft changes",
+    "extra multi-therapy column maps selected IDs and exports one combined status",
+    "privacy mode masks both preview and clipboard and excludes report notes",
+    "explicit original-info approval updates preview to match export",
+    "previous patient-summary and per-treatment-detail views remain selectable",
+    "EMR status explicitly disconnected and vendor inquiry copy has no patient records",
+    "390px page bounded; wide register scrolls only inside table region"
+  ],
+  "count": 15,
+  "errors": [],
+  "storage": "explicit fixture",
+  "clipboard": "explicit fixture"
+}

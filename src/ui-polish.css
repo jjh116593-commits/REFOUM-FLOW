@@ -1,0 +1,987 @@
+/* RE:FOUM FLOW 1.9.90 — shared spacing, surfaces and action alignment.
+   Uses the existing appearance tokens so custom palettes and dark mode survive. */
+:root{--ui-gap:8px;--ui-radius:12px;--ui-shadow:0 3px 14px color-mix(in srgb,var(--text) 6%,transparent)}
+#modal{border-radius:16px;border-color:var(--line);background:var(--surface)}
+#modal .modal-head{padding:16px 20px;gap:16px;background:var(--surface);border-bottom-color:var(--line);box-shadow:0 2px 8px color-mix(in srgb,var(--text) 3%,transparent)}
+#modal .modal-head h2{font-size:calc(18px * var(--font-scale,1));font-weight:650;letter-spacing:-.4px;line-height:1.45}
+#modal .modal-head>.btn{flex:0 0 34px;width:34px;min-height:34px;padding:6px;border-radius:10px}
+#modal .modal-body{padding:20px;scroll-padding:20px;background:var(--surface)}
+#modal .modal-body>:first-child{margin-top:0}
+#modal .btn{display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:36px;padding:8px 12px;border-radius:9px;font-weight:500;line-height:1.4;vertical-align:middle;box-sizing:border-box}
+#modal .btn.small{min-height:32px;padding:6px 10px;font-size:calc(12px * var(--font-scale,1))}
+#modal .btn.primary{box-shadow:0 3px 8px color-mix(in srgb,var(--blue) 17%,transparent)}
+#modal .btn .icon{width:16px;height:16px;flex-shrink:0}
+#modal :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:9px;box-sizing:border-box;min-width:0;border-color:var(--line)}
+#modal :is(input[type=date],select){min-height:36px}
+#modal :is(.modal-footer,.panel-tools,.appointment-row-actions,.directory-buttons,.queue-entry-actions,.queue-import-actions,.mg-actions,.mg-toolbar-actions,.mini-options,.ui-action-row){display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#modal .modal-footer{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+#modal :is(.notice,.mg-card,.settings-hub-card){border-radius:12px}
+#modal .notice{padding:12px 14px;line-height:1.65}
+#modal :is(.directory-heading,.appointment-heading){padding-bottom:4px}
+#modal :is(.directory-heading,.appointment-heading) h3{font-weight:650;letter-spacing:-.4px}
+#modal .backup-grid{gap:10px;margin:14px 0 18px}
+#modal .backup-grid .btn{min-height:40px;padding:10px 12px}
+#modal .no-data,.ui-empty-state{padding:20px 16px;background:var(--surface-raised);border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px;line-height:1.7;text-align:center}
+.ui-action-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+/* 1. Waiting dock and side panel: compact, but with a deliberate gutter. */
+html body #waitingDock.waiting-dock{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--ui-shadow)}
+#waitingDock .waiting-dock-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+#waitingDock .waiting-dock-heading>div{min-width:0}
+#waitingDock .waiting-dock-heading h3{display:flex;align-items:center;gap:8px;margin:0;font-weight:650;font-size:15px}
+#waitingDock .waiting-dock-heading p{margin:5px 0 0;line-height:1.5;font-size:12px;color:var(--muted)}
+#waitingDock .waiting-dock-heading>.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0;min-height:34px;padding:7px 10px;font-size:12px;border-radius:8px}
+#waitingDock .waiting-empty{margin:0;padding:12px 14px;background:var(--surface-raised);border-radius:9px;font-size:12px;line-height:1.6;color:var(--muted)}
+#sidePanelList .side-panel-toolbar{justify-content:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface);box-shadow:var(--ui-shadow)}
+#sidePanelList .side-panel-toolbar>[data-action=resize-reset]{margin-left:auto;min-height:30px;padding:5px 9px;white-space:nowrap}
+#sidePanelList .side-panel-choices{margin-left:auto;gap:6px}
+#sidePanelList .side-panel-choices button{min-height:32px;padding:6px 10px;border-radius:8px}
+/* 2. QR labels must sit below, never beside, the SVG. */
+#modal .mobile-qr-grid{gap:16px;margin:18px 0}
+#modal .mobile-qr-grid article{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:18px;background:var(--surface-raised);border:1px solid var(--line);border-radius:14px;min-width:0;box-shadow:var(--ui-shadow)}
+#modal .mobile-qr-grid h3{margin:0;font-size:16px;font-weight:650;line-height:1.5}
+#modal .mobile-qr-grid svg{display:block;flex-shrink:0;width:190px;max-width:100%;height:auto;aspect-ratio:1;margin:0 auto;padding:8px;box-sizing:border-box;border-radius:8px;background:#fff;color:#000}
+#modal .mobile-qr-grid label{display:flex;flex-direction:column;gap:7px;font-size:12px;text-align:left;line-height:1.5;color:var(--muted)}
+#modal .mobile-qr-grid input{margin:0;width:100%;min-height:36px;background:var(--surface);color:var(--text)}
+#modal .mobile-qr-grid .btn{align-self:stretch;margin:0}
+/* 3, 4, 9. Operational status surfaces. */
+#modal .flow-availability-grid{gap:12px;margin:16px 0}
+#modal .flow-availability-grid article{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--ui-shadow)}
+#modal .flow-availability-grid article header{display:flex;align-items:center;gap:10px;width:100%}
+#modal .flow-availability-grid article header strong{font-size:16px;font-weight:650}
+.ui-bed-symbol{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--surface-soft);color:var(--accent-text)}
+.ui-bed-symbol .icon{width:20px;height:20px}
+#modal .flow-availability-grid article[data-state=ready]{border-inline-start:3px solid var(--good-line)}
+#modal .flow-availability-grid article[data-state=review]{border-inline-start:3px solid var(--warning-line)}
+#modal .flow-availability-grid article p{margin:0;line-height:1.6;font-size:13px}
+#modal .flow-availability-grid article>.btn{margin-top:auto;align-self:flex-end}
+.ui-summary-card{padding:18px;margin:14px 0;background:var(--surface-raised);border:1px solid var(--line);border-radius:12px}
+.ui-summary-card h3{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:6px 0 16px;font-weight:650;font-size:18px}
+.ui-summary-card .eyebrow{color:var(--accent-text);letter-spacing:.6px;font-weight:550}
+.ui-review-card{border-inline-start:3px solid var(--warning-line)}
+.ui-status-list{display:grid;gap:8px}
+#modal .ui-status-list p{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0;padding:12px;background:var(--surface);border-radius:8px;color:var(--text);font-size:13px}
+#modal .ui-status-list strong{font-weight:550;font-variant-numeric:tabular-nums}
+#loadBoardBody .health-grid{gap:10px;margin:0 0 16px}
+#loadBoardBody .health-grid>div{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface-raised);font-size:12px}
+#loadBoardBody .health-grid strong{font-weight:650;font-size:25px;margin-top:8px}
+#loadBoardBody .appointment-card{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin:10px 0;padding:13px 16px;border:1px solid var(--line);border-radius:11px;background:var(--surface);box-shadow:var(--ui-shadow)}
+#loadBoardBody .appointment-card>strong{display:grid;place-items:center;min-width:42px;min-height:34px;padding:3px 8px;box-sizing:border-box;border-radius:8px;background:var(--surface-soft);color:var(--accent-text);font-size:14px}
+#loadBoardBody .appointment-card>span{font-size:13px;line-height:1.5}
+/* 5, 6, 7. Labels above fields, controls on a shared baseline. */
+#modal .appointment-toolbar{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px;margin:18px 0}
+#modal .appointment-toolbar>label{display:flex;flex-direction:column;gap:7px;margin:0;font-size:12px;color:var(--muted)}
+#modal .ui-date-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#modal .ui-date-controls input{margin:0;min-height:38px;width:auto}
+#modal .appointment-toolbar>.btn{min-height:38px}
+#modal .directory-controls{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:16px 0 0}
+#modal .directory-controls>label{display:flex;flex-direction:column;gap:7px;margin:0;font-size:12px;color:var(--muted)}
+#modal .directory-controls>.grow{flex:1 1 280px;min-width:0}
+#modal .directory-controls input,#modal .directory-controls select{margin:0;min-height:40px}
+#modal .directory-controls>.btn{min-height:40px}
+#modal .directory-secondary{margin:12px 0 16px}
+#modal .directory-row{border-radius:12px;padding:16px;gap:12px;background:var(--surface);box-shadow:var(--ui-shadow)}
+#modal .mg-calendar-toolbar{display:flex;align-items:flex-end;gap:16px;padding:16px;margin:16px 0;border:1px solid var(--line);background:var(--surface-raised);border-radius:12px}
+#modal .mg-calendar-toolbar>label{display:flex;flex-direction:column;gap:7px;margin:0;font-size:12px;color:var(--muted)}
+#modal .mg-calendar-toolbar select{margin:0;min-width:140px;min-height:36px}
+#modal .mg-calendar-nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:36px}
+#modal .mg-calendar-nav strong{font-size:15px;min-width:92px;text-align:center;font-weight:650}
+#modal .mg-calendar-toolbar .mg-toolbar-actions{margin:0 0 0 auto;gap:8px}
+#modal .mg-calendar-toolbar .btn{min-height:36px}
+/* 10. Quiet status badge, safely wrapped in the narrow sidebar. */
+#workNavSurface #presenceStatus{display:flex;align-items:flex-start;gap:6px;margin:8px 0 4px;padding:8px;background:var(--surface-raised);border-radius:8px;border:1px solid var(--line);font-size:10px!important;line-height:1.5;white-space:normal;overflow-wrap:anywhere;color:var(--muted);box-sizing:border-box;width:100%}
+#presenceStatus:before{content:'';flex:0 0 6px;width:6px;height:6px;margin-top:4px;border-radius:50%;background:var(--warning-line)}
+#presenceStatus[data-state=connected]:before{background:var(--good-line)}
+/* 11. Response actions separated from message copy and from one another. */
+#flowCallRows{display:grid;gap:12px}
+#flowCallRows .next-task{padding:16px;margin:0;border:1px solid var(--line);border-radius:12px;background:var(--surface-raised);box-shadow:var(--ui-shadow);gap:12px}
+#flowCallRows .next-task>div{min-width:0;flex:1}
+#flowCallRows .next-task p{margin:6px 0;font-size:13px;line-height:1.6}
+#flowCallRows .next-task strong{font-weight:650}
+#modal .flow-call-response{gap:8px;margin-top:12px}
+#modal .flow-call-response>strong{flex-basis:100%;margin-bottom:2px;font-weight:500}
+#flowCallRows .ui-action-row:empty{display:none}
+#flowCallRows [data-status=ready]{background:var(--surface-soft);border-color:var(--accent-border);color:var(--accent-text)}
+/* Shared screens beyond the marked examples. */
+#modal :is(.mg-card,.settings-hub-card,.history-hit){box-shadow:var(--ui-shadow)}
+#modal .mg-card h3{font-weight:650;font-size:16px}
+#modal .mg-toolbar{gap:12px}
+#modal .mg-form label{gap:7px}
+#modal .mg-tabs{gap:8px;padding:10px 0}
+#modal .mg-history p{padding:12px 0;line-height:1.65}
+#modal .flow-estimate-form{gap:12px;padding:16px 0}
+#modal .flow-estimate-form label{display:flex;flex-direction:column;gap:7px}
+@media(max-width:620px){
+ #modal .modal-body{padding:16px}#modal .modal-head{padding:14px 16px}
+ #modal .mobile-qr-grid{grid-template-columns:minmax(0,1fr)}
+ #modal .directory-controls>.grow{flex-basis:100%}
+ #modal .directory-controls>label:nth-child(2){flex:1}
+ #modal .mg-calendar-toolbar{gap:14px;padding:12px}
+ #modal .mg-calendar-toolbar .mg-toolbar-actions{margin-left:0;width:100%}
+ #modal .mg-calendar-toolbar .mg-toolbar-actions>.btn{flex:1}
+ #modal .appointment-toolbar>.btn{flex:1 1 140px}
+ #modal .appointment-toolbar>label{flex-basis:100%}
+ #waitingDock .waiting-dock-heading{align-items:flex-start}
+ #sidePanelList .side-panel-choices{width:100%;margin-left:0}
+ #sidePanelList .side-panel-choices button{flex:1}
+ #loadBoardBody .appointment-card>span:not(.pill){flex:1 1 140px}
+}
+@media(prefers-reduced-motion:no-preference){#modal .btn{transition:background-color .15s,border-color .15s,box-shadow .15s}}
+#modal .flow-date-control{gap:8px;align-items:center}
+#modal .flow-date-control input[type=date]{min-height:36px;height:36px}
+#modal .flow-date-launch{min-height:36px;padding:7px 10px;border-radius:9px}
+/* v1.9.91 — one shared status rail and compact bedside actions. */
+#bedStatusStrip{display:flex;align-items:center;gap:10px;min-width:0;width:100%;box-sizing:border-box;padding:9px 12px;margin:0 0 10px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:10px;background:var(--surface);box-shadow:var(--ui-shadow)}
+#bedStatusStrip[hidden]{display:none}
+.bed-status-caption{flex:0 0 auto;font-size:12px;font-weight:600;color:var(--accent-text)}
+.bed-status-track{display:flex;align-items:stretch;gap:8px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:2px}
+.bed-status-item{display:flex;align-items:center;gap:9px;flex:0 0 auto;max-width:none;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-raised);color:var(--text);font:inherit;font-size:12px;text-align:left;white-space:nowrap;cursor:pointer}
+.bed-status-item.is-occupied{background:var(--surface-soft)}
+.bed-status-item>strong{font-size:13px;font-weight:650;color:var(--accent-text)}
+.bed-status-empty{font-size:11px;color:var(--muted)}
+#bedStatusStrip .bed-summary-line{min-height:24px;overflow:visible;font-size:12px;gap:8px}
+#bedStatusStrip .bed-summary-current{flex:none;overflow:visible}
+#bedStatusStrip .bed-summary-rest{flex:none;overflow:visible;gap:4px;padding:0}
+#bedStatusStrip .bed-summary-icon .therapy-icon{height:21px!important;width:21px!important;min-width:21px!important;font-size:11px!important}
+html body #board .bed-card :is(.therapy-stack,.reference-bed-bottom).bed-summary-collapsed{display:none!important}
+#board .bed-summary-toggle{margin:2px 10px 6px;min-height:28px;padding:4px 8px;align-self:flex-start;background:var(--surface-raised);border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:11px}
+#board .bed-inline-memo{display:flex;align-items:center;gap:6px;margin:2px 10px 6px;padding:5px 8px;width:calc(100% - 20px);box-sizing:border-box;min-width:0;min-height:28px;flex:0 0 auto;border:1px dashed var(--line);border-radius:7px;background:var(--surface-raised);color:var(--muted);text-align:left;font-size:12px;font-weight:450;line-height:1.5}
+#board .bed-inline-memo.has-note{border-style:solid;color:var(--text);background:var(--warning-bg)}
+#board .bed-inline-memo>span:first-child{display:flex;flex-shrink:0}
+#board .bed-inline-memo .icon{width:13px;height:13px}
+#board .bed-inline-memo>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+html body #board .bed-card .bed-footer{display:flex!important;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:5px;padding:7px 9px;margin:0;border-top:1px solid var(--line);min-height:0;flex:0 0 auto}
+html body #board .bed-card .bed-footer .btn{width:auto!important;min-width:0!important;flex:0 0 auto!important;min-height:28px;height:auto;padding:4px 7px!important;font-size:11px!important;font-weight:450;margin:0!important;line-height:1.4;white-space:nowrap}
+html body #board .bed-card .bed-footer .discharge-bed{margin-left:auto!important;order:9}
+#board .bed-card .eff-bed-tools{margin:0;padding:0 9px;gap:0}
+#board .bed-card .eff-bed-tools:not(:has(form)){display:none}
+#board .bed-card .eff-bed-tools:has(form){padding:8px 9px}
+#board .flow-bed-tools{padding:4px 10px;margin:0;font-size:10px;line-height:1.4;border-top:0}
+#board .flow-bed-tools .text-btn{font-size:10px;padding:3px 0;min-height:24px}
+html body #sidePanelList .appointment-side-box .box-head{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:12px}
+html body #sidePanelList .appointment-side-box .report-controls{display:flex!important;flex-direction:row!important;align-items:center;flex-wrap:nowrap!important;gap:8px;width:auto;max-width:100%;margin-left:auto}
+html body #sidePanelList .appointment-side-box .report-controls input{width:136px;min-width:0;max-width:136px;height:34px;min-height:34px;box-sizing:border-box}
+html body #sidePanelList .appointment-side-box .report-controls .btn{flex:0 0 auto;width:auto;min-height:34px;padding:6px 9px;white-space:nowrap}
+html body #sidePanelList .appointment-side-box .flow-date-control{gap:6px;flex:0 1 auto;min-width:0}
+@media(max-width:620px){#bedStatusStrip{gap:7px;padding:7px 8px}.bed-status-caption{font-size:11px}#board .bed-inline-memo{font-size:11px}}
+
+/* v1.9.93: board chrome follows the same user accent in light/dark themes. */
+html body #boardArea .board-heading{background:var(--surface-soft);color:var(--accent-text);border-color:var(--accent-border)}
+html body #boardArea .board-heading h2{color:var(--accent-text)}
+html body #boardArea .board-heading>span{color:var(--muted)}
+html body #board .bed-card .bed-top,html body #board .reference-bed-head{background:var(--surface-soft);color:var(--text);border-color:var(--line)}
+html body #board .care-area-heading,html body #board .care-area-heading[data-area=manual]{background:var(--surface-soft)!important;color:var(--text)!important;border-color:var(--accent-border)!important}
+html body #board .care-area-heading strong{color:var(--accent-text)!important}
+html body #board .care-area-heading span{color:var(--muted)!important}
+html body #board .therapy-row{background:var(--surface)}
+html body #board :is(.therapy-name,.patient-name-text){color:var(--text)}
+
+/* Collapsed controls retain a compact, theme-aware treatment summary. */
+html body #board .bed-collapsed-summary{min-width:0;margin:0 10px 6px;padding:4px 8px;border:1px solid var(--accent-border);border-radius:8px;background:var(--surface-soft);color:var(--text)}
+html body #board .bed-collapsed-summary .bed-summary-line{min-height:26px;flex-wrap:nowrap;gap:8px;font-size:12px}
+html body #board .bed-collapsed-summary .bed-summary-current{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #board .bed-collapsed-summary .bed-summary-rest{min-width:0;flex-wrap:nowrap;overflow-x:auto}
+html body #board .bed-collapsed-summary .bed-summary-rest small{flex-shrink:0}
+html body #board .bed-collapsed-summary .bed-summary-icon{width:21px;height:21px;flex:0 0 21px}
+
+/* Fit the collapsed summary on one line without nested scrollbars. */
+html body #board .bed-collapsed-summary{padding:5px 7px;overflow:visible}
+html body #board .bed-collapsed-summary .bed-summary-line{display:flex;min-height:28px;height:auto;gap:6px;overflow:visible}
+html body #board .bed-collapsed-summary .bed-summary-current{flex:0 1 auto;font-size:12px}
+html body #board .bed-collapsed-summary .bed-summary-rest{flex:1 1 auto;justify-content:flex-end;gap:3px;overflow:visible;padding:0}
+html body #board .bed-collapsed-summary .bed-summary-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 1 26px;min-width:0;width:26px;height:28px;padding:0;border:0;background:transparent;cursor:pointer;line-height:1;overflow:visible}
+html body #board .bed-collapsed-summary .bed-summary-icon .therapy-icon{display:flex;align-items:center;justify-content:center;width:100%!important;min-width:0!important;max-width:26px;height:26px!important;font-size:12px!important;line-height:1;border-radius:6px}
+html body #board .bed-collapsed-summary .bed-summary-icon:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+html body #board .bed-collapsed-summary .bed-summary-icon:hover{filter:brightness(.92)}
+
+#bedStatusStrip[data-rows="2"] .bed-status-track{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content;align-items:stretch}
+#bedStatusStrip[data-rows="2"]{align-items:flex-start}
+#bedStatusStrip[data-rows="2"] .bed-status-caption{padding-top:9px}
+
+/* v1.9.97 — bedside information and actions in the supplied order. */
+html body #board .bed-card .bed-top{padding:7px 9px;min-height:40px;gap:6px}
+html body #board .bed-card .bed-top>.flex{margin-right:auto;gap:5px}
+html body #board .bed-card .patient-line{position:relative;display:block;padding:10px 10px 7px;min-height:58px}
+html body #board .bed-card .patient-line>.mini-bed{display:none}
+html body #board .bed-card .patient-line>.grow{min-width:0}
+html body #board .bed-card .patient-name{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding-right:60px}
+html body #board .bed-card .patient-name-text{font-size:17px;font-weight:600;flex:0 1 auto}
+html body #board .bed-card .patient-name .policy-chips{display:flex;flex-wrap:wrap;gap:4px;margin:0}
+html body #board .bed-card .patient-name .policy-chip{font-size:10px;font-weight:450;padding:2px 5px}
+html body #board .bed-card .patient-meta{display:block;margin-top:5px;font-size:12px}
+html body #board .bed-card .patient-meta .body-tag{position:absolute;right:10px;top:9px;max-width:55px;white-space:normal;overflow-wrap:anywhere;font-size:14px;font-weight:550;padding:3px 5px;background:var(--surface-soft);border-radius:5px}
+html body #board .bed-card .bed-inline-memo{margin:0 10px 8px;width:calc(100% - 20px);min-height:29px;padding:5px 8px}
+html body #board .bed-treatment-overview{display:flex;align-items:center;gap:8px;min-width:0;margin:3px 10px 9px}
+html body #board .bed-treatment-overview .bed-collapsed-summary{flex:1 1 auto;min-width:0;margin:0;padding:5px 7px}
+html body #board .bed-treatment-overview .bed-summary-toggle{flex:0 0 auto;margin:0;padding:5px 8px;min-height:30px;align-self:center;font-size:11px;white-space:nowrap}
+html body #board .bed-card .bed-footer{gap:5px;padding:8px 10px;border-top:1px solid var(--line);flex-wrap:wrap}
+html body #board .bed-card .bed-footer [data-action="delete-visit"]{order:0}
+html body #board .bed-card .bed-footer [data-action="add-treatment"]{order:1}
+html body #board .bed-card .bed-footer [data-action="select-bed"]{order:2}
+html body #board .bed-card .bed-footer .temp-away-badge{order:3;position:static;min-height:28px;margin:0;padding:4px 7px;font-size:11px}
+html body #board .bed-card .bed-footer [data-action="work-eff-inline"]{order:4}
+html body #board .bed-card .bed-footer .discharge-bed{order:9;margin-left:auto!important;color:var(--red)}
+html body #board .bed-card .flow-bed-tools{margin:0;padding:6px 10px;border-top:1px solid var(--line)}
+html body #board .bed-card .flow-bed-tools .text-btn{font-size:11px;font-weight:400;text-align:left}
+html body #board .bed-card .eff-bed-tools{margin:0;padding:0}
+html body #board .bed-card .eff-bed-tools:has(form){padding:8px 10px}
+/* Preserve the compact view while sharing the memo, overview and action rows. */
+html body #board .reference-patient-row .reference-avatar{display:none}
+html body #board .reference-patient-row{padding:10px;gap:7px;min-height:58px}
+html body #board .reference-patient{padding:0}
+html body #board .reference-patient-copy strong{font-size:17px;font-weight:600}
+@media(max-width:420px){html body #board .bed-treatment-overview{gap:4px}html body #board .bed-treatment-overview .bed-summary-toggle{padding:5px;font-size:10px}}
+
+/* v1.9.98 — reserve responsive space for the full single-line body label. */
+html body #board .bed-card .patient-line>.grow{display:grid;grid-template-columns:minmax(0,1fr) minmax(65px,40%);column-gap:8px;row-gap:4px;align-items:start}
+html body #board .bed-card .patient-name{grid-column:1;grid-row:1;padding-right:0;margin:0;min-width:0}
+html body #board .bed-card .patient-meta{display:contents}
+html body #board .bed-card .patient-chart{grid-column:1;grid-row:2;margin:0}
+html body #board .bed-card .patient-meta .body-tag{position:static;grid-column:2;grid-row:1 / span 2;justify-self:end;align-self:start;display:block;box-sizing:border-box;width:max-content;max-width:100%;min-width:0;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;font-size:var(--fit-size,14px)!important;line-height:1.4;overflow:visible;text-overflow:clip;padding:3px 5px}
+html body #board .reference-body.fit-line{white-space:nowrap;min-width:0;max-width:100%;font-size:var(--fit-size,14px)!important;line-height:1.4;text-overflow:clip}
+html body #board .bed-card .bed-footer :is(.btn,.temp-away-badge){display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;height:28px!important;min-height:28px!important;max-height:28px!important;padding:0 7px!important;line-height:1!important;font-size:11px!important;border-width:1px;vertical-align:middle}
+
+/* v1.9.101 — quiet raised surfaces, clear hierarchy, compact registration.
+   All color comes from appearance tokens; clinical status and user settings stay intact. */
+:root{--flow-edge:color-mix(in srgb,var(--line) 65%,var(--surface));--flow-elevation:0 6px 20px color-mix(in srgb,var(--text) 7%,transparent),0 1px 3px color-mix(in srgb,var(--text) 4%,transparent)}
+html body :is(#waitingDock.waiting-dock,#sidePanelList>.box,#sidePanelList>.side-panel-toolbar){border-color:var(--flow-edge);border-radius:14px;box-shadow:var(--flow-elevation);background:var(--surface)}
+html:not(.fit-eight) body #board>.bed-card{border-color:var(--flow-edge);border-radius:14px;box-shadow:var(--flow-elevation)}
+html body #board .bed-card.selected{border-color:var(--accent-border);box-shadow:0 0 0 1px var(--accent-border),var(--flow-elevation)}
+html body #boardArea .board-heading{border:0;border-radius:10px;padding:9px 12px!important;background:var(--surface-soft)}
+html body #boardArea .board-heading h2{font-size:calc(15px * var(--font-scale,1));font-weight:650;letter-spacing:-.25px}
+html body #boardArea .board-heading>span{font-size:11px;font-weight:400}
+html body #board .care-area-heading{border-radius:9px;min-height:0;padding:9px 12px;margin:2px 0 0}
+html body #board .care-area-heading strong{font-size:13px;font-weight:600}
+html body #board .care-area-heading span{font-size:11px;font-weight:450}
+html body #board .bed-top{border-color:var(--flow-edge);border-radius:9px;background:var(--surface-raised)}
+html body #board .bed-number{font-weight:600}
+html body #board .empty-bed{display:flex;flex-direction:row;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;gap:8px;min-height:160px;padding:18px 10px}
+html body #board .empty-bed>.icon{flex:0 0 100%;width:28px;height:28px;color:var(--muted);margin:0}
+html body #board .empty-bed>p{flex:0 0 100%;font-size:12px;font-weight:450;margin:0 0 8px;line-height:1.5;color:var(--muted)}
+html body #board .empty-bed>.btn{min-height:34px;padding:7px 10px;font-size:12px;font-weight:500;border-radius:9px;gap:6px}
+html body #board .empty-bed>.text-btn{flex:0 0 100%;font-size:11px;min-height:28px;margin:0;color:var(--muted)}
+html body #bedStatusStrip{border-color:var(--flow-edge);border-left:3px solid var(--accent-border);border-radius:12px;box-shadow:var(--ui-shadow)}
+html body #bedStatusStrip .bed-status-item{border-color:var(--flow-edge);border-radius:9px}
+html body .topbar{padding-top:10px;padding-bottom:10px;gap:16px;min-height:0}
+html body .topbar .date-clock .time{font-size:clamp(24px,2.2vw,34px);font-weight:550;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+html body #waitingDock .waiting-dock-heading{align-items:center;gap:10px;margin-bottom:12px}
+html body #waitingDock .waiting-dock-heading h3{font-size:14px!important;font-weight:600;line-height:1.45}
+html body #waitingDock .waiting-dock-heading p{font-size:12px;line-height:1.5;font-weight:400}
+html body #waitingDock .waiting-dock-eyebrow{display:none}
+html body #waitingDock .waiting-ticket-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+html body #waitingDock .waiting-ticket{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:start;gap:8px 10px;width:auto;min-width:0;box-sizing:border-box;padding:12px;border:1px solid var(--flow-edge);border-radius:11px;background:var(--surface-raised)}
+html body #waitingDock .waiting-grip{grid-column:1;grid-row:1;margin-top:3px}
+html body #waitingDock .waiting-ticket-copy{grid-column:2;display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0}
+html body #waitingDock .waiting-ticket-copy>.waiting-patient-name{font-size:calc(16px * var(--font-scale,1));font-weight:600;line-height:1.4;color:var(--text);white-space:normal;overflow-wrap:anywhere}
+html body #waitingDock .waiting-ticket-copy>small{font-size:12px;line-height:1.5;white-space:normal;color:var(--muted)}
+html body #waitingDock .waiting-ticket-copy>.waiting-body-label{font-size:13px;font-weight:450;line-height:1.5;color:var(--text);white-space:normal;overflow-wrap:anywhere}
+html body #waitingDock .queue-origin{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 0;padding:0;border:0;min-width:0}
+html body #waitingDock .queue-origin :is(span,strong){font-size:11px;font-weight:450;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+html body #waitingDock .queue-origin .queue-identity-pending{color:var(--orange)}
+html body #waitingDock .queue-origin>.btn{margin-left:auto;min-height:30px;padding:5px 8px;font-size:11px;font-weight:500;white-space:normal}
+html body #waitingDock .waiting-ticket-actions{grid-column:2;display:flex;flex-direction:row;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px!important;padding-top:8px;border-top:1px solid var(--flow-edge)}
+html body #waitingDock .waiting-ticket-actions>.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:6px 10px;font-size:12px;font-weight:500;line-height:1.4;border-radius:8px;margin:0}
+html body #waitingDock .waiting-ticket-actions>.danger{margin-right:auto;background:transparent}
+html body #waitingDock .waiting-ticket-actions>[data-action=assign-queue]{background:var(--surface-soft);border-color:var(--accent-border);color:var(--accent-text)}
+html body #sidePanelList .side-panel-toolbar{gap:10px;padding:10px 12px}
+html body #sidePanelList .side-panel-toolbar>strong{white-space:nowrap}
+html body #sidePanelList .side-panel-toolbar>[data-action=resize-reset]{padding:5px 8px;min-height:30px}
+html body #sidePanelList .side-panel-choices{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:10px;background:var(--surface-raised);margin-left:auto}
+html body #sidePanelList .side-panel-choices>button{min-height:30px;padding:5px 9px;border:1px solid transparent;border-radius:7px}
+html body #sidePanelList .side-panel-choices>button.active{background:var(--surface);color:var(--accent-text);border-color:var(--flow-edge);box-shadow:var(--ui-shadow)}
+html body #sidePanelList :is(.box-head h3,.side-journal-head>strong){}
+html body #sidePanelList .report-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+html body #sidePanelList .report-controls :is(button,input){min-height:32px;padding:6px 8px;border-radius:8px}
+html body #sidePanelList .side-journal-card{border-color:var(--flow-edge);border-radius:11px;background:var(--surface-raised);padding:12px}
+html body #sidePanelList .side-journal-identity strong{}
+html body #sidePanelList .side-journal-mark{border-color:var(--flow-edge);border-radius:6px}
+html body #sidePanelList .side-journal-mark :is(b,em){}
+/* Registration: one primary submit, secondary imports outside the form. */
+#modal[data-kind=queue]{width:min(700px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);border-color:var(--flow-edge);box-shadow:0 20px 70px color-mix(in srgb,var(--text) 18%,transparent)}
+#modal[data-kind=queue] .modal-body{padding:18px 20px;background:var(--surface)}
+#modal[data-kind=queue] .modal-head{padding:14px 20px}
+#modal[data-kind=queue] .modal-head h2{font-size:17px;font-weight:600}
+#modal .queue-intro{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface-soft);border-radius:12px;margin:0 0 16px}
+#modal .queue-intro-icon{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:10px;background:var(--surface);color:var(--accent-text)}
+#modal .queue-intro strong{font-size:14px;font-weight:600;color:var(--text)}
+#modal .queue-intro strong span{color:var(--accent-text);margin-left:5px}
+#modal .queue-intro p{font-size:12px;line-height:1.6;color:var(--muted);margin:4px 0 0}
+#modal .queue-entry-section>summary{font-size:13px;font-weight:600;color:var(--text);padding:2px 0 8px;cursor:pointer}
+#modal .queue-patient-search{padding:14px;margin:4px 0 16px;background:var(--surface-raised);border:1px solid var(--flow-edge);border-radius:12px}
+#modal .queue-search-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#modal .queue-search-heading>label{margin:0;font-size:13px;font-weight:550;color:var(--text)}
+#modal .queue-search-heading>.btn{float:none;margin:0;min-height:30px;padding:5px 8px;font-size:11px;font-weight:450}
+#modal .queue-patient-search .patient-history-search{gap:8px}
+#modal .queue-patient-search .patient-history-search>.btn{min-width:66px;min-height:38px;padding:7px 12px}
+#modal .queue-patient-search p.small{font-size:12px;line-height:1.6;margin:9px 0 0;color:var(--muted)}
+#modal[data-kind=queue] :is(input,select){min-height:38px;padding:9px 11px;font-size:14px;line-height:1.4;background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:inset 0 1px 3px color-mix(in srgb,var(--text) 4%,transparent)}
+#modal #queueForm .form-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 12px}
+#modal #queueForm .form-two>.field{margin:0;min-width:0}
+#modal #queueForm .field>label{display:block;font-size:12px;font-weight:500;line-height:1.5;margin:0 0 6px;color:var(--muted)}
+#modal #queueForm .field>input{width:100%}
+#modal #queueForm .queue-next-action{padding:12px 14px;margin:4px 0 0;background:var(--surface-raised);border-radius:10px}
+#modal #queueForm .queue-next-action p{font-size:11px;line-height:1.6;color:var(--muted);margin:7px 0 0}
+#modal #queueForm .queue-entry-actions{display:flex;justify-content:flex-end;gap:10px;margin:14px 0 0}
+#modal #queueForm .queue-entry-actions>.btn{width:auto;min-width:180px;min-height:40px;padding:9px 16px;font-size:13px;line-height:1.5}
+#modal .queue-import-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 0;margin:14px 0 0;border-top:1px solid var(--flow-edge)}
+#modal .queue-import-actions>.btn{width:100%;min-height:38px;margin:0;padding:8px 10px;font-size:12px;white-space:normal;background:var(--surface);box-shadow:none;color:var(--muted)}
+#modal .queue-assignment-help{display:flex;align-items:flex-start;gap:7px;margin:0 0 14px;font-size:12px;line-height:1.6;color:var(--muted)}
+#modal .queue-assignment-help>.icon{flex:0 0 14px;width:14px;height:14px;margin-top:3px}
+#modal[data-kind=queue] .queue-row{padding:12px;border:1px solid var(--flow-edge);border-radius:10px;margin:10px 0;gap:10px;background:var(--surface-raised);flex-wrap:wrap}
+#modal[data-kind=queue] .queue-row .grow{min-width:0;flex:1 1 250px}
+#modal[data-kind=queue] .queue-row strong{font-size:15px;font-weight:600}
+#modal[data-kind=queue] .queue-row p{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+#modal :is(.settings-hub-card,.mg-card){border-color:var(--flow-edge);box-shadow:var(--ui-shadow)}
+#modal :is(.settings-hub-card h3,.mg-card h3,.directory-heading h3){font-weight:600;font-size:16px}
+#modal .service-fields input{font-size:18px;font-weight:550}
+html body :is(.btn,.side-panel-choices>button):focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
+html[data-contrast=high]{--flow-edge:var(--line)}
+html[data-card-style=flat],html[data-card-style=outline]{--flow-elevation:none}
+@media(max-width:600px){
+ #modal[data-kind=queue] .modal-body{padding:14px}
+ #modal[data-kind=queue] .modal-head{padding:12px 14px}
+ #modal #queueForm .queue-detail-fields{grid-template-columns:1fr}
+ #modal #queueForm .queue-entry-actions>.btn{width:100%}
+ #modal .queue-import-actions{grid-template-columns:1fr;gap:8px}
+ html body #sidePanelList .side-panel-choices{margin-left:0;flex:1 1 100%}
+ html body #sidePanelList .side-panel-choices>button{flex:1}
+}
+@media(pointer:coarse){
+ html body #waitingDock :is(.waiting-ticket-actions>.btn,.queue-origin>.btn),html body #board .empty-bed>.btn,html body #sidePanelList .side-panel-choices>button{min-height:44px}
+ #modal[data-kind=queue] :is(.btn,input,select){min-height:44px}
+}
+
+/* v1.9.102: horizontal waiting rows and a single compact header. */
+html body #waitingDock.waiting-dock{padding:9px 11px;margin-top:0;margin-bottom:10px}
+html body #waitingDock .waiting-dock-heading{margin-bottom:7px;gap:8px}
+html body #waitingDock .waiting-dock-heading>div{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px}
+html body #waitingDock .waiting-dock-heading p{margin:0;font-size:11px}
+html body #waitingDock .waiting-ticket-list{display:flex;flex-direction:column;gap:6px}
+html body #waitingDock .waiting-ticket{display:flex;align-items:center;flex-wrap:nowrap;gap:7px;width:100%;padding:7px 9px;min-height:44px}
+html body #waitingDock .waiting-grip{margin:0;flex:0 0 14px}
+html body #waitingDock .waiting-ticket-copy{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;column-gap:8px;row-gap:3px;flex:1 1 auto;min-width:0}
+html body #waitingDock .waiting-ticket-copy>.waiting-patient-name{font-size:calc(14px * var(--font-scale,1));font-weight:600;line-height:1.35;flex:0 0 auto;max-width:100%}
+html body #waitingDock .waiting-ticket-copy>small{font-size:11px;line-height:1.4;flex:0 0 auto}
+html body #waitingDock .waiting-ticket-copy>.waiting-body-label{font-size:12px;line-height:1.4;flex:0 1 auto}
+html body #waitingDock .queue-origin{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:0;flex:0 1 auto;padding:0}
+html body #waitingDock .queue-origin :is(span,strong){font-size:10px;line-height:1.4}
+html body #waitingDock .waiting-ticket-actions{display:flex;align-items:center;flex-wrap:nowrap;gap:5px!important;flex:0 0 auto;margin:0 0 0 auto;padding:0;border:0}
+html body #waitingDock .waiting-ticket-actions>.btn{min-height:30px;padding:5px 7px;font-size:11px;line-height:1.3;white-space:nowrap;border-radius:7px;margin:0}
+html body #waitingDock .waiting-ticket-actions>.danger{margin-right:0}
+html body #waitingDock .waiting-ticket-actions>[data-action=queue-identity]{font-size:10px;padding:5px 6px;background:var(--surface);color:var(--muted)}
+html body .topbar{display:flex;align-items:center;flex-wrap:nowrap;gap:12px;padding:6px 0!important;margin:0 0 8px!important;min-height:0!important}
+html body .topbar .clinic-heading{gap:8px;flex:0 1 auto}
+html body .topbar .clinic-header-logo{box-sizing:border-box;width:44px;height:34px;padding:3px;border-radius:6px;align-self:center}
+html body .topbar .clinic-heading-text{gap:0}
+html body .topbar .refoum-brandline{margin:0!important;padding:0!important}
+html body .topbar .rf-approved{gap:7px}
+html body .topbar .rf-approved-name{font-size:17px;line-height:1.3;white-space:nowrap}
+html body .topbar .rf-static-vector{width:27px;height:22px}
+html body .topbar .subtitle{display:none}
+html body .topbar #boardTitle:not(.flow-default-title){font-size:14px;line-height:1.3;margin:2px 0 0}
+html body .topbar #kpis{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;flex:1 1 auto;padding:0;margin:0;min-width:0}
+html body .topbar #kpis .kpi{display:inline-flex;align-items:center;flex:0 0 auto;gap:5px;padding:0;margin:0;min-height:22px;background:none;border:0;box-shadow:none;font-size:11px;line-height:1.3;white-space:nowrap}
+html body .topbar #kpis .kpi strong{font-size:16px;font-weight:600;line-height:1.2}
+html body .topbar #kpis .kpi.right{margin-left:auto;font-size:10px}
+html body .topbar .top-actions{margin:0;gap:5px;flex:0 0 auto}
+html body .topbar .date-clock{margin:0}
+html body .topbar .date-clock .date{font-size:10px;line-height:1.2;margin:0}
+html body .topbar .date-clock .time{font-size:22px;line-height:1.2;letter-spacing:-.6px}
+@media(max-width:1100px){html body .topbar{flex-wrap:wrap;gap:5px 10px}html body .topbar #kpis{order:3;flex:1 1 100%}html body .topbar .top-actions{margin-left:auto}}
+@media(max-width:600px){
+ html body #waitingDock .waiting-dock-heading p{display:none}
+ html body #waitingDock .waiting-ticket{flex-wrap:wrap}
+ html body #waitingDock .waiting-ticket-copy{flex:1 1 calc(100% - 25px)}
+ html body #waitingDock .waiting-ticket-actions{margin-left:21px;flex:1 1 auto;justify-content:flex-end}
+ html body .topbar #kpis{gap:4px 9px}
+}
+@media(pointer:coarse){html body #waitingDock .waiting-ticket-actions>.btn{min-height:40px}}
+
+/* 1.9.104 — soft panels, consistent control scale and calmer typography.
+ * Layout regions, DOM, clinical actions and saved appearance settings are retained. */
+:root{--flow-paper:var(--surface);--flow-stroke:color-mix(in srgb,var(--line) 50%,var(--surface));--flow-lift:0 7px 22px color-mix(in srgb,var(--text) 7%,transparent);--flow-inset:inset 2px 2px 5px color-mix(in srgb,var(--text) 6%,transparent),inset -2px -2px 5px color-mix(in srgb,var(--surface) 85%,transparent);--flow-round:calc(var(--radius,12px) + 4px)}
+html body{background:color-mix(in srgb,var(--bg) 45%,var(--surface-soft));color:var(--text)}
+/* White panels on a clearly tinted canvas, instead of borders around every layer. */
+html body :is(#waitingDock.waiting-dock,#sidePanelList>.box,#sidePanelList .side-panel-toolbar,#bedStatusStrip,.fd-box,.fd-quick-form){background:var(--flow-paper);border-color:var(--flow-stroke);border-radius:var(--flow-round);box-shadow:var(--flow-lift)}
+/* The information bar stays compact; typography carries hierarchy. */
+html body .topbar .rf-approved-name{font-size:18px;letter-spacing:-.03em}
+html body .topbar .date-clock .time{font-size:23px;font-weight:500;letter-spacing:-.04em}
+html body .topbar #kpis .kpi{color:var(--muted);gap:6px}
+html body .topbar #kpis .kpi strong{font-size:18px;font-weight:550;color:var(--text)}
+html body :is(.board-heading,.display-toolbar){background:transparent;border-color:var(--flow-stroke);box-shadow:none}
+html body .display-toolbar :is(.btn,select){font-size:12px;font-weight:500;min-height:32px;border-radius:9px}
+/* Neutral controls are flat; only primary actions carry an elevation. */
+html body .btn{border-radius:var(--control-radius,10px);font-weight:500;box-shadow:none}
+html body .btn.primary,
+html body #frontdeskSurface :is(.fd-general-call,.fd-name-send){background:linear-gradient(130deg,var(--blue),var(--blue-dark))!important;color:#fff!important;box-shadow:0 3px 8px color-mix(in srgb,var(--blue) 20%,transparent)}
+html body .btn.primary:hover{background:var(--blue-dark)!important}
+html body .btn:not(:disabled):focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
+/* Waiting patients stay in horizontal rows with a shared action baseline. */
+html body #waitingDock.waiting-dock{padding:12px 14px}
+html body #waitingDock .waiting-dock-heading{margin-bottom:9px}
+html body #waitingDock .waiting-ticket{background:var(--surface-raised);border-color:transparent;border-radius:10px;padding:8px 10px;gap:9px;box-shadow:none}
+html body #waitingDock .waiting-ticket:hover{background:var(--surface-soft)}
+html body #waitingDock .waiting-ticket-copy>.waiting-patient-name{font-weight:600}
+html body #waitingDock .waiting-ticket-actions>.btn{min-height:30px;padding:5px 9px;border-radius:8px;font-weight:500}
+/* Bed cards: patient identity > treatment title > time > supporting controls. */
+html body #board>.bed-card{background:var(--surface);border-color:var(--flow-stroke);border-radius:var(--flow-round)!important;box-shadow:var(--flow-lift)}
+html body #board>.bed-card.selected{border-color:var(--accent-border);box-shadow:0 0 0 1px var(--accent-border),var(--flow-lift)}
+html body #board>.bed-card.near{border-color:var(--danger-line)}
+html body #board>.bed-card:is(.drop-target,.queue-drop-target){background:var(--surface-soft)}
+html:not(.fit-eight) body #board{gap:var(--hy-board-gutters,12px)!important}
+html:not(.fit-eight) body #board>.bed-card{padding:12px!important;gap:8px!important}
+html:not(.fit-eight) body #board .bed-top{background:transparent;border-bottom:1px solid var(--flow-stroke);padding:0 0 8px!important;margin:0!important;border-radius:0}
+html body #board .bed-number{font-weight:600;color:var(--accent-text)}
+html:not(.fit-eight) body #board .patient-line{padding:5px 1px 7px!important;gap:10px}
+html:not(.fit-eight) body #board .patient-name-text{font-size:calc(18px * var(--font-scale,1))!important;font-weight:600;letter-spacing:-.025em}
+html:not(.fit-eight) body #board .patient-chart{font-size:calc(11px * var(--font-scale,1))!important;color:var(--muted)}
+html:not(.fit-eight) body #board .therapy-stack{gap:8px!important}
+html:not(.fit-eight) body #board .therapy-row{padding:8px 9px!important;border-radius:10px!important;background:var(--surface-raised);border-top-color:transparent;border-right-color:transparent;border-bottom-color:transparent;box-shadow:none}
+html:not(.fit-eight) body #board .therapy-name{font-size:calc(13px * var(--font-scale,1))!important;font-weight:550;letter-spacing:-.015em}
+html:not(.fit-eight) body #board .therapy-title>.therapy-icon,html:not(.fit-eight) body #board .therapy-title>.therapy-letter,html:not(.fit-eight) body #board .manual-check-target>.therapy-letter{width:25px;height:25px;flex-basis:25px;border-radius:7px;font-size:14px}
+html:not(.fit-eight) body #board :is(.free-mini,.mode-switch,.check-record,.round-btn){border-radius:7px;font-weight:500;box-shadow:none}
+html:not(.fit-eight) body #board .timer{border-radius:8px;font-size:calc(21px * var(--font-scale,1))!important;font-weight:550;box-shadow:var(--flow-inset);border-color:var(--flow-stroke)}
+html:not(.fit-eight) body #board .timer:is(.completed,.stopped,.cancelled){font-size:calc(12px * var(--font-scale,1))!important}
+html:not(.fit-eight) body #board .bed-footer{gap:6px!important;border-color:var(--flow-stroke);padding-top:8px}
+html:not(.fit-eight) body #board .bed-footer :is(.btn,.reference-note-button){border-radius:8px;font-weight:500;min-height:30px;line-height:1.4}
+html body #board .bed-assignee{font-weight:500;border-radius:8px}
+html.fit-eight body #board :is(.reference-bed-head,.reference-patient-row){border-color:var(--flow-stroke)}
+html.fit-eight body #board .reference-chip{border-radius:8px;box-shadow:none}
+html.fit-eight body #board .reference-chip-state{font-weight:550}
+html body .bed-status-item{border-color:transparent;border-radius:9px;box-shadow:none}
+/* Dialogs share one control scale and one panel rhythm across every work module. */
+html body #modal{border-color:var(--flow-stroke);border-radius:calc(var(--flow-round) + 2px);box-shadow:0 24px 80px color-mix(in srgb,var(--text) 22%,transparent);background:var(--surface)}
+html body #modal .modal-head{background:var(--surface);border-color:var(--flow-stroke);box-shadow:none;padding:16px 20px}
+html body #modal .modal-head h2{font-size:calc(18px * var(--font-scale,1));font-weight:600;letter-spacing:-.025em}
+html body #modal .modal-body{background:var(--surface-raised);padding:20px}
+html body #modal .btn{min-height:36px;padding:8px 12px;gap:7px;font-size:calc(13px * var(--font-scale,1));font-weight:500;border-radius:10px;box-shadow:none}
+html body #modal .btn.small{min-height:30px;padding:5px 9px;font-size:calc(11px * var(--font-scale,1))}
+html body #modal .modal-head>.btn:not(.primary){min-height:32px;width:32px;padding:6px}
+html body #modal :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){border-color:var(--flow-stroke);border-radius:10px;background:var(--surface);color:var(--text);box-shadow:var(--flow-inset);font-size:calc(13px * var(--font-scale,1));font-weight:400}
+html body #modal :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select){min-height:36px;padding:8px 10px}
+html body #modal :is(.mg-card,.mg-run-card,.settings-hub-card,.directory-row,.appointment-card,.queue-row,.flow-availability-grid article){background:var(--surface);border-color:var(--flow-stroke);border-radius:var(--flow-round);box-shadow:var(--flow-lift)}
+html body #modal :is(.mg-card,.mg-run-card){padding:18px}
+html body #modal :is(.mg-card h3,.mg-run-head h3,.directory-heading h3){font-size:16px;font-weight:600;letter-spacing:-.02em}
+html body #modal :is(.mg-number,.mg-progress-count){font-size:28px;font-weight:500;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+html body #modal .mg-page-title{font-size:21px!important;font-weight:600;letter-spacing:-.03em}
+html body #modal .mg-tabs{background:var(--surface-raised);border-color:var(--flow-stroke)}
+html body #modal :is(.queue-intro,.queue-next-action,.mg-start-panel,.mg-calendar-toolbar){background:var(--surface-soft);border-color:transparent;border-radius:12px;box-shadow:none}
+html body #modal .mg-shell label.mg-check{min-height:56px;padding:11px 13px;border-radius:12px;background:var(--surface-raised);border-color:transparent;box-shadow:none;gap:12px}
+html body #modal .mg-shell label.mg-check:hover{background:var(--surface-soft);border-color:var(--accent-border)}
+html body #modal .mg-shell label.mg-check.is-checked{background:var(--surface-soft);border-color:var(--accent-border);box-shadow:inset 3px 0 0 var(--blue)}
+html body #modal .mg-shell .mg-check strong{font-size:13px;font-weight:500}
+html body #modal .mg-shell .mg-switch-track{box-shadow:var(--flow-inset)}
+html body #modal .mg-shell .mg-switch-thumb{box-shadow:0 1px 4px #00000024}
+html body #modal :is(th,.mg-calendar-day){border-color:var(--flow-stroke)}
+html body #sidePanelList :is(.box-head,.side-journal-card){border-color:var(--flow-stroke);background:var(--surface)}
+html body #sidePanelList .side-panel-choices{background:var(--surface-raised);box-shadow:var(--flow-inset);border-radius:10px}
+html body #sidePanelList .side-panel-choices>button.active{box-shadow:0 2px 5px color-mix(in srgb,var(--text) 8%,transparent)}
+html[data-theme=dark]{--flow-stroke:var(--line);--flow-lift:0 6px 20px #00000025;--flow-inset:inset 2px 2px 5px #00000028,inset -1px -1px 3px #ffffff04}
+html:is([data-card-style=flat],[data-card-style=outline]){--flow-lift:none;--flow-inset:none}
+html[data-contrast=high]{--flow-stroke:var(--line)}
+html[data-contrast=high] body #modal .mg-shell label.mg-check{border-color:var(--line)}
+@media(max-width:760px){html body #modal .modal-body{padding:14px}html body #modal :is(.mg-card,.mg-run-card){padding:14px}}
+@media(pointer:coarse){html body #modal .btn,html body #waitingDock .waiting-ticket-actions>.btn,html:not(.fit-eight) body #board .bed-footer :is(.btn,.reference-note-button){min-height:44px}}
+@media(forced-colors:active){html body .btn.primary,html body #frontdeskSurface :is(.fd-general-call,.fd-name-send){background:ButtonFace!important;color:ButtonText!important;box-shadow:none}}
+
+/* 1.9.105 — Soft Studio visual system. Covers the default reference board too.
+   No clinical markup, actions, persistence or synchronization changes. */
+:root{
+ --studio-canvas:color-mix(in srgb,var(--bg) 86%,var(--accent-border));
+ --studio-card:var(--surface);
+ --studio-well:color-mix(in srgb,var(--surface) 94%,var(--blue));
+ --studio-edge:color-mix(in srgb,var(--surface) 76%,var(--line));
+ --studio-radius:calc(var(--radius,12px) + 8px);
+ --studio-control-radius:calc(var(--control-radius,10px) + 3px);
+ --studio-shadow:0 8px 26px color-mix(in srgb,var(--blue-dark) 9%,transparent),0 1px 2px color-mix(in srgb,var(--text) 4%,transparent);
+ --studio-inset:inset 2px 2px 5px color-mix(in srgb,var(--text) 7%,transparent),inset -2px -2px 5px color-mix(in srgb,var(--surface) 90%,transparent);
+}
+html[data-theme=dark]{--studio-canvas:var(--bg);--studio-well:var(--surface-raised);--studio-edge:var(--line);--studio-shadow:0 8px 26px #00000030;--studio-inset:inset 2px 2px 5px #00000030,inset -1px -1px 3px #ffffff05}
+html body{background:var(--studio-canvas)!important;color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+html body :is(.shell,#frontdeskSurface){background:transparent}
+/* A quiet white rail, capsule controls, and unboxed category labels. */
+html body #workStatusSurface{background:var(--studio-card);border-bottom-color:transparent;box-shadow:none}
+html body #workConnectionState{border-radius:20px;font-weight:500}
+/* The application canvas and white content islands make the change visible. */
+html body :is(#waitingDock.waiting-dock,#bedStatusStrip,#sidePanelList>.box,#sidePanelList .side-panel-toolbar,.fd-box,.fd-quick-form){background:var(--studio-card)!important;border-color:transparent!important;border-radius:var(--studio-radius)!important;box-shadow:var(--studio-shadow)!important}
+html body #boardArea .board-heading{background:transparent!important;border:0;box-shadow:none;padding:7px 2px!important}
+html body #boardArea .board-heading h2{font-size:14px!important;font-weight:600;letter-spacing:-.02em}
+html body .topbar .rf-approved-name{font-size:20px;letter-spacing:-.04em}
+html body .topbar .date-clock .time{font-weight:450;letter-spacing:-.05em}
+html body .topbar #kpis .kpi strong{font-weight:550}
+html body .display-toolbar{background:transparent;box-shadow:none;border-color:transparent;gap:8px!important}
+html body .display-toolbar :is(.btn,select),html.fit-eight body .display-toolbar :is(.btn,select,.segmented button){border-radius:11px!important;font-size:11px!important;font-weight:500;min-height:30px!important;box-shadow:none}
+html body .display-toolbar .segmented{background:var(--studio-card);border-color:transparent;border-radius:13px}
+html body .display-toolbar .segmented button.active{background:var(--studio-well);color:var(--accent-text)}
+/* Every board mode, including high-specificity legacy reference-card rules. */
+html body #board>.bed-card,
+html.fit-eight body #board>.bed-card.reference-card{
+ background:var(--studio-card)!important;
+ border-color:transparent!important;
+ border-radius:var(--studio-radius)!important;
+ box-shadow:var(--studio-shadow)!important;
+}
+html body #board>.bed-card.selected,
+html.fit-eight body #board>.bed-card.reference-card.selected{border-color:var(--accent-border)!important;box-shadow:0 0 0 1px var(--accent-border),var(--studio-shadow)!important}
+html body #board>.bed-card.near,
+html.fit-eight body #board>.bed-card.reference-card.near{border-color:var(--danger-line)!important}
+html body #board>.bed-card:is(.drop-target,.queue-drop-target),html.fit-eight body #board>.bed-card.reference-card:is(.drop-target,.queue-drop-target){background:var(--surface-soft)!important}
+/* Keep row/column counts and drag/resize behavior; open a consistent visual gutter. */
+html.fit-eight body #board{gap:var(--hy-board-gutters,10px)!important}
+html.fit-eight body #board>.bed-card.reference-card{padding:0!important;gap:0!important}
+html body #board .reference-bed-head{background:transparent!important;border:0;min-height:34px;height:34px;padding:5px 12px;gap:7px}
+html body #board .reference-number{font-size:12px;font-weight:550;color:var(--muted)}
+html body #board .reference-dot{width:6px;height:6px}
+html.fit-eight body #board .reference-status{font-size:10px!important;font-weight:500;padding:4px 7px!important;border-radius:20px}
+html body #board .reference-edit{background:var(--studio-well);color:var(--muted);border-radius:50%;width:25px;height:25px}
+html body #board .reference-patient-row{padding:6px 12px 8px;min-height:52px;gap:6px;background:transparent;border:0}
+html body #board .reference-patient-copy strong{font-size:calc(19px * var(--font-scale,1));font-weight:550;letter-spacing:-.035em;line-height:1.3}
+html body #board .reference-chart{font-size:11px;font-weight:400;color:var(--muted)}
+html body #board .reference-body{font-weight:500;color:var(--accent-text);background:var(--studio-well);border-radius:8px;padding:3px 6px}
+html.fit-eight body #board .reference-patient-meta{gap:5px}
+html.fit-eight body #board .reference-bed-bottom{padding:6px 12px 10px;min-height:0}
+html.fit-eight body #board .reference-chips{gap:6px;background:transparent}
+html.fit-eight body #board .reference-chip{
+ border:1px solid transparent;border-left:3px solid var(--chip-color);
+ background:color-mix(in srgb,var(--chip-color) 9%,var(--surface));color:var(--text);
+ border-radius:11px;padding:6px 8px;min-height:32px;font-size:11px;font-weight:500;
+ box-shadow:none;text-shadow:none;gap:4px;
+}
+html.fit-eight body #board .reference-chip-state{font-size:10px!important;font-weight:500!important}
+html.fit-eight body #board .reference-chip.is-checked{border-color:var(--good-line);border-left-color:var(--green);background:var(--good-bg);outline:none}
+html.fit-eight body #board .reference-chip-clock.timer,
+html.fit-eight body #board .reference-time.timer{font-weight:550!important;border-radius:8px!important;border-color:var(--studio-edge)!important;box-shadow:var(--studio-inset)!important}
+html.fit-eight body #board .reference-time.timer{padding:4px 7px!important}
+html.fit-eight body #board .reference-chip-clock.timer.paused,
+html.fit-eight body #board .reference-time.timer.paused{border-color:var(--warning-line)!important}
+html.fit-eight body #board .reference-chip-clock.timer.near,
+html.fit-eight body #board .reference-time.timer.near{border-color:var(--danger-line)!important}
+html body #board .reference-quick-stop{border-radius:0 9px 9px 0;border-color:var(--danger-line);background:var(--danger-bg);color:var(--red)}
+html body #board .reference-empty{background:transparent;gap:12px}
+html body #board .reference-empty .reference-avatar{width:42px;height:42px;background:var(--studio-well);color:var(--accent-text);border-radius:14px;box-shadow:var(--studio-inset)}
+html body #board .reference-empty .btn{border-radius:12px;padding:8px 12px;font-weight:500;border-color:transparent}
+html body #board :is(.bed-inline-memo,.bed-collapsed-summary){background:var(--studio-well);border-color:transparent;border-radius:10px;box-shadow:var(--studio-inset)}
+html body #board .bed-summary-toggle{border-color:transparent;border-radius:9px;background:var(--studio-well);color:var(--accent-text);font-weight:500}
+html body #board .bed-card .bed-footer{background:transparent;border-top-color:var(--studio-edge)}
+html body #board .bed-card .bed-footer :is(.btn,.temp-away-badge){border-radius:9px!important;font-weight:500;box-shadow:none}
+html body #board .bed-card .flow-bed-tools{border-top-color:var(--studio-edge)}
+html:not(.fit-eight) body #board .bed-card .bed-top{background:transparent!important;border-color:var(--studio-edge)}
+html:not(.fit-eight) body #board .bed-card .therapy-row{border-radius:13px!important;background:var(--studio-well);box-shadow:none}
+/* Waiting list and status rail get the same card language. */
+html body #waitingDock .waiting-ticket{background:var(--studio-well);border-color:transparent;border-radius:13px;padding:9px 11px}
+html body #waitingDock .waiting-ticket-actions>.btn{border-radius:10px;border-color:transparent;font-weight:500}
+html body #waitingDock .waiting-ticket-copy>.waiting-patient-name{font-size:15px;font-weight:550}
+html body #bedStatusStrip{border-left-color:transparent!important}
+html body #bedStatusStrip .bed-status-item{background:var(--studio-well);border-color:transparent;border-radius:12px;padding:6px 10px}
+html body #bedStatusStrip .bed-status-item>strong{font-weight:550}
+/* Internal screens: a tinted canvas containing white cards and inset form fields. */
+html body #modal{border:1px solid var(--studio-edge);border-radius:calc(var(--studio-radius) + 4px);background:var(--studio-card);box-shadow:0 24px 90px color-mix(in srgb,var(--text) 22%,transparent)}
+html body #modal .modal-head{background:var(--studio-card);border-bottom-color:transparent;padding:18px 22px}
+html body #modal .modal-head h2{font-weight:550;font-size:calc(20px * var(--font-scale,1));letter-spacing:-.035em}
+html body #modal .modal-body{background:var(--studio-well);padding:20px 22px}
+html body #modal :is(.mg-card,.mg-run-card,.settings-hub-card,.directory-row,.appointment-card,.queue-row,.flow-availability-grid article,.mobile-qr-grid article,.ui-summary-card){background:var(--studio-card);border-color:transparent;border-radius:var(--studio-radius);box-shadow:var(--studio-shadow)}
+html body #modal :is(.mg-card,.mg-run-card){padding:20px}
+html body #modal :is(.mg-card h3,.mg-run-head h3,.directory-heading h3){font-weight:550;letter-spacing:-.025em}
+html body #modal .mg-tabs{background:var(--studio-well);border:0;padding:8px 0 12px;gap:7px}
+html body #modal .mg-tabs .btn{border-color:transparent;border-radius:12px;min-height:36px;padding:8px 13px}
+html body #modal .mg-shell .mg-stats button{background:var(--studio-card);border-color:transparent;border-radius:16px;box-shadow:var(--studio-shadow)}
+html body #modal .mg-shell .mg-stats strong{font-weight:500;letter-spacing:-.04em}
+html body #modal :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){background:var(--studio-card);border-color:var(--studio-edge);border-radius:var(--studio-control-radius);box-shadow:var(--studio-inset);font-size:calc(13px * var(--font-scale,1))}
+html body #modal :is(input,textarea,select):focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+html body #modal .btn{border-radius:var(--studio-control-radius);font-weight:500}
+html body #modal .mg-shell label.mg-check{background:var(--studio-well);border:1px solid transparent;border-radius:15px;min-height:60px;padding:12px 14px;box-shadow:none}
+html body #modal .mg-shell label.mg-check.is-checked{background:var(--surface-soft);border-color:var(--accent-border);box-shadow:inset 4px 0 0 var(--blue)}
+html body #modal .mg-shell .mg-check strong{font-size:14px;font-weight:500}
+html body #modal .mg-shell .mg-switch-track{background:var(--studio-card);border-color:var(--studio-edge);box-shadow:var(--studio-inset)}
+html body #modal .mg-shell .is-checked .mg-switch-track{background:var(--blue);border-color:var(--blue)}
+html body #modal .mg-shell .mg-switch-thumb{box-shadow:0 2px 4px #00000020}
+html body #modal :is(.queue-patient-search,.queue-next-action,.queue-intro,.mg-calendar-toolbar){background:var(--studio-card);border-color:transparent;border-radius:16px;box-shadow:none}
+html body #modal :is(.no-data,.mg-empty,.ui-empty-state){background:var(--studio-card);border-color:var(--studio-edge);border-radius:16px}
+html body #modal :is(th,td){border-color:var(--studio-edge)}
+html body #modal th{background:var(--studio-well);font-weight:550}
+html body #sidePanelList :is(.box-head,.side-panel-toolbar){background:var(--studio-card);border-color:transparent}
+html body #sidePanelList .side-panel-choices{border-radius:14px;background:var(--studio-well);padding:4px;box-shadow:var(--studio-inset)}
+html body #sidePanelList .side-panel-choices>button{border-radius:10px}
+html body #sidePanelList .side-panel-choices>button.active{border-color:transparent;background:var(--studio-card)}
+html body #sidePanelList .side-journal-card{background:var(--studio-well);border-color:transparent;border-radius:14px}
+/* Keep clinical states and customized menu fills; do not recolor semantic alerts. */
+html body .btn.primary,
+html body #frontdeskSurface :is(.fd-general-call,.fd-name-send){background:var(--blue)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 4px 10px color-mix(in srgb,var(--blue) 20%,transparent)}
+html body .btn.primary:hover{background:var(--blue-dark)!important}
+html:is([data-card-style=flat],[data-card-style=outline]){--studio-shadow:none;--studio-inset:none}
+html[data-card-style=outline] body #board>.bed-card,html[data-card-style=outline].fit-eight body #board>.reference-card{border-color:var(--line)!important}
+html[data-contrast=high]{--studio-edge:var(--line)}
+html[data-contrast=high] body #board>.bed-card,html[data-contrast=high].fit-eight body #board>.reference-card,html[data-contrast=high] body #modal .mg-shell label.mg-check{border-color:var(--line)!important}
+@media(max-width:760px){html body #modal .modal-head{padding:15px}html body #modal .modal-body{padding:14px}html body #modal :is(.mg-card,.mg-run-card){padding:16px}}
+@media(pointer:coarse){html body #modal .btn,html body #waitingDock .waiting-ticket-actions>.btn{min-height:44px}}
+@media(forced-colors:active){html body .btn.primary,html body #frontdeskSurface :is(.fd-general-call,.fd-name-send){background:ButtonFace!important;color:ButtonText!important;box-shadow:none}}
+
+/* 1.9.106: original canvas/sidebar, compact work panel; preserve user scaling. */
+html body{background:var(--bg)!important}
+html body #sidePanelList{}
+html body #sidePanelList :is(.box-head h3,.side-journal-head>strong){}
+html body #sidePanelList :is(button,.btn){min-height:30px;height:auto;padding:5px 9px;gap:5px;border-radius:8px;box-sizing:border-box}
+html body #sidePanelList :is(.side-panel-toolbar,.box-head){padding:9px 11px;gap:7px;align-items:center;flex-wrap:wrap}
+html body #sidePanelList .side-panel-choices{padding:3px;gap:4px;border-radius:10px;box-shadow:none}
+html body #sidePanelList .side-panel-choices>button{padding:5px 8px;min-height:30px;border-radius:7px}
+html body #sidePanelList :is(.side-journal-actions,.side-journal-head){gap:6px}
+html body #sidePanelList .side-journal-card{padding:10px;border-radius:10px}
+html body #sidePanelList :is(.box-head,.side-panel-toolbar) .icon{width:15px;height:15px;flex:0 0 15px}
+@media(pointer:coarse){html body #sidePanelList :is(button,.btn){min-height:44px}}
+
+/* 1.9.107 — Soft relief, matched to the supplied reference.
+   Shared low-chroma surfaces, raised controls and inset fields; no layout or data changes. */
+:root{
+ --relief-paper:var(--bg);
+ --relief-light:rgba(255,255,255,.94);
+ --relief-shade:rgba(24,43,67,.14);
+ --relief-raised:3px 3px 7px var(--relief-shade),-3px -3px 7px var(--relief-light);
+ --relief-inset:inset 2px 2px 5px var(--relief-shade),inset -2px -2px 5px var(--relief-light);
+ --relief-card:5px 5px 14px var(--relief-shade),-5px -5px 14px var(--relief-light);
+ --studio-card:var(--relief-paper);--studio-well:var(--relief-paper);
+ --studio-radius:14px;--studio-control-radius:10px;--studio-shadow:var(--relief-card);--studio-inset:var(--relief-inset);
+ --flow-lift:var(--relief-card);--flow-inset:var(--relief-inset);
+}
+@supports (color:color-mix(in srgb,white,black)){
+ :root{--relief-paper:color-mix(in srgb,var(--bg) 72%,var(--surface));--relief-light:color-mix(in srgb,var(--surface) 94%,transparent);--relief-shade:color-mix(in srgb,var(--text) 14%,transparent)}
+}
+html body{background:var(--bg)!important}
+/* Navigation retains the same groups, dimensions and custom menu fills. */
+html body #workNavSurface.unified-sidebar{background:var(--relief-paper)!important;border-right:1px solid var(--line);box-shadow:none}
+html body #workNavSurface :is(.work-menu-group>summary,.work-submenu>summary){background:transparent!important;border-color:transparent!important;box-shadow:none;border-radius:0;font-weight:600;font-size:11px;letter-spacing:0;padding:7px 8px}
+html body #workNavSurface .work-group-panel{gap:7px;padding:5px 3px 9px}
+html body #workNavSurface .work-group-panel button{background:var(--menu-bg)!important;color:var(--menu-text)!important;border:1px solid transparent!important;border-radius:9px;box-shadow:var(--relief-raised)!important;font-weight:500;font-size:12px;line-height:1.35;padding:7px 10px;min-height:32px}
+html body #workNavSurface .work-mode-switch{background:var(--relief-paper);border-color:transparent;border-radius:11px;padding:4px;gap:5px;box-shadow:var(--relief-inset)}
+html body #workNavSurface .work-mode-switch button{font-size:12px;font-weight:500;padding:6px 8px;border-radius:8px;min-height:30px}
+html body #workNavSurface :is(.work-call-launch,.work-receiver,.work-max-volume,.speed-launch){border-radius:10px;font-size:12px!important;font-weight:500!important;padding:7px 9px;min-height:32px;box-shadow:var(--relief-raised)}
+/* Raised neutral actions, inset pressed states; keep semantic colors intact. */
+html body :is(.display-toolbar,#waitingDock,#sidePanelList,#modal) .btn:not(.primary):not(.danger):not(.success):not(.active){background:var(--relief-paper);color:var(--text);border-color:transparent;box-shadow:var(--relief-raised);border-radius:10px}
+html body #modal .btn.small,html body #sidePanelList .btn{border-radius:8px}
+html body #workNavSurface .work-group-panel button:active,
+html body :is(.display-toolbar,#waitingDock,#sidePanelList,#modal) .btn:active{box-shadow:var(--relief-inset)!important}
+html body .btn.primary,
+html body #workNavSurface :is(.work-call-launch,.work-mode-switch button.active,.work-station-buttons button.active){background:var(--blue)!important;color:#fff!important;border-color:transparent!important;box-shadow:2px 2px 5px var(--relief-shade),-2px -2px 5px var(--relief-light)!important}
+html body :is(.btn,button,input,select,textarea):focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
+html body :is(.btn,button):disabled{box-shadow:none!important}
+/* Cards use the same material as controls, rather than bright white islands. */
+html body :is(#waitingDock.waiting-dock,#bedStatusStrip,#sidePanelList>.box,#sidePanelList .side-panel-toolbar){background:var(--relief-paper)!important;border-radius:14px!important;box-shadow:var(--relief-card)!important}
+html body #board>.bed-card,html.fit-eight body #board>.bed-card.reference-card{background:var(--relief-paper)!important;border-radius:14px!important;box-shadow:var(--relief-card)!important}
+html body #board>.bed-card.selected,html.fit-eight body #board>.bed-card.reference-card.selected{box-shadow:0 0 0 1px var(--accent-border),var(--relief-card)!important}
+html body #board .reference-edit,html body #board .reference-empty .reference-avatar{background:var(--relief-paper);box-shadow:var(--relief-raised);color:var(--accent-text)}
+html body #board .reference-body{background:transparent;box-shadow:none;color:var(--text)}
+html.fit-eight body #board .reference-chip{border-radius:9px;box-shadow:2px 2px 4px var(--relief-shade),-2px -2px 4px var(--relief-light);font-weight:500}
+html.fit-eight body #board .reference-chip.is-checked{box-shadow:var(--relief-inset);background:var(--good-bg);border-color:var(--good-line)}
+html body #board :is(.bed-inline-memo,.bed-collapsed-summary){background:var(--relief-paper);box-shadow:var(--relief-inset);border-radius:9px}
+html body #waitingDock .waiting-ticket{background:var(--relief-paper);border-bottom:1px solid var(--line);border-radius:9px;box-shadow:none}
+html body #bedStatusStrip .bed-status-item{background:var(--relief-paper);box-shadow:var(--relief-inset);border-radius:9px}
+/* Compact work panel: material changes without inflating controls. */
+html body #sidePanelList :is(.box-head,.side-panel-toolbar){background:var(--relief-paper)}
+html body #sidePanelList .side-panel-choices{background:var(--relief-paper);box-shadow:var(--relief-inset);gap:5px;padding:4px}
+html body #sidePanelList .side-panel-choices>button{background:transparent;box-shadow:none;color:var(--muted)}
+html body #sidePanelList .side-panel-choices>button.active{background:var(--relief-paper);color:var(--accent-text);box-shadow:var(--relief-raised)}
+html body #sidePanelList .side-journal-card{background:var(--relief-paper);border:1px solid var(--line);box-shadow:none}
+/* Modal forms/checklists share the same reference material. */
+html body #modal{background:var(--relief-paper);border-radius:18px}
+html body #modal :is(.modal-head,.modal-body){background:var(--relief-paper)}
+html body #modal .modal-head{padding:13px 18px;border-bottom:1px solid var(--line)}
+html body #modal .modal-head h2{font-size:calc(17px * var(--font-scale,1));font-weight:600}
+html body #modal .modal-body{padding:18px}
+html body #modal :is(.mg-card,.mg-run-card,.settings-hub-card,.directory-row,.appointment-card,.queue-row){background:var(--relief-paper);border-radius:13px;box-shadow:var(--relief-card)}
+html body #modal :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){background:var(--relief-paper);color:var(--text);border:1px solid transparent;border-radius:10px;box-shadow:var(--relief-inset);font-size:calc(13px * var(--font-scale,1))}
+html body #modal .mg-shell label.mg-check{background:var(--relief-paper);border-color:transparent;border-radius:11px;box-shadow:var(--relief-raised);min-height:48px;padding:10px 12px}
+html body #modal .mg-shell label.mg-check.is-checked{border-color:var(--accent-border);box-shadow:var(--relief-inset);background:var(--relief-paper)}
+html body #modal .mg-shell .mg-switch-track{background:var(--relief-paper);box-shadow:var(--relief-inset)}
+html body #modal .mg-shell .is-checked .mg-switch-track{background:var(--blue)}
+html body #modal .mg-shell .mg-check strong{font-size:13px;font-weight:500}
+html[data-theme=dark]{--relief-paper:var(--surface);--relief-light:#ffffff08;--relief-shade:#00000050}
+html:is([data-card-style=flat],[data-card-style=outline]){--relief-raised:none;--relief-inset:none;--relief-card:none}
+html[data-contrast=high] body :is(#modal,#sidePanelList,#workNavSurface) :is(button,input,select,textarea){border:1px solid var(--line)!important;box-shadow:none!important}
+@media(pointer:coarse){html body #workNavSurface :is(.work-group-panel button,.work-mode-switch button,.work-call-launch,.work-receiver,.work-max-volume,.speed-launch){min-height:44px}}
+@media(forced-colors:active){html body :is(button,.btn,input,textarea,select){box-shadow:none!important;border:1px solid ButtonText!important}html body .btn.primary{background:ButtonFace!important;color:ButtonText!important}}
+
+.saved-call-section{margin:0 0 12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--relief-paper);box-shadow:var(--relief-inset)}
+.call-mode-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.call-mode-tabs [aria-pressed=true]{box-shadow:var(--relief-inset)!important;border-color:var(--accent-border)!important;color:var(--accent-text)!important}#deskCallForm [data-call-detail][hidden]{display:none!important}#deskCallForm[data-call-mode=simple]>.form-two{grid-template-columns:1fr}#deskCallForm[data-call-mode=simple] #deskCallName{min-height:44px;font-size:17px}#deskCallForm .desk-call-preview{margin:12px 0}
+.saved-call-section>.between{gap:10px;margin-bottom:10px}.saved-call-section strong{font-size:13px;font-weight:600}.saved-call-section .desk-call-preset-grid{gap:8px;margin-bottom:12px}.saved-call-section .flex{gap:8px;flex-wrap:wrap}.saved-call-section .btn{white-space:normal;min-height:34px}.saved-call-section p{line-height:1.6}
+/* 1.9.108: one type scale and control system for all right-panel views. */
+html body #sidePanelList.bottom-grid{
+ --work-title:calc(var(--panel-text-title,20px) * .75);
+ --work-body:calc(var(--panel-text-body,16px) * .8125);
+ --work-small:calc(var(--panel-text-body,16px) * .6875);
+ --work-control:calc(var(--panel-text-body,16px) * .75);
+ font-family:inherit;font-size:var(--work-body);font-weight:400;line-height:1.5;letter-spacing:normal;
+}
+html body #sidePanelList.bottom-grid :where(*){font-family:inherit;letter-spacing:normal}
+html body #sidePanelList.bottom-grid :is(p,td,th,label,input,select,button,small,.small,.muted,.no-data,.alert-title,.alert-desc,.side-journal-identity,.side-journal-identity>*,.side-journal-clock,.side-journal-mark,.side-journal-mark b,.side-journal-mark em,.side-journal-body,.side-journal-note,.appointment-side-list,.appointment-side-list span,.appointment-side-list strong,.alert-list span,.alert-list strong,.table-footer,.table-footer span,.alert-item time){font-size:var(--work-body)!important;font-weight:400;line-height:1.5!important;font-style:normal}
+html body #sidePanelList.bottom-grid :is(h2,h3,.side-panel-toolbar>strong){font-size:var(--work-title)!important;font-weight:600!important;line-height:1.4!important;letter-spacing:-.02em;margin:0}
+html body #sidePanelList.bottom-grid :is(h2,h3)>span{font-size:inherit!important;font-weight:inherit!important}
+html body #sidePanelList.bottom-grid :is(.side-journal-head>strong,.side-journal-identity strong,.side-journal-identity button,.appointment-side-row strong,.alert-item strong,th){font-size:var(--work-body)!important;font-weight:600!important;line-height:1.5!important}
+html body #sidePanelList.bottom-grid :is(small,.small,.side-journal-intro,.side-journal-clock,.side-journal-note,.side-journal-empty,.appointment-side-count,.appointment-side-help,.table-footer,.table-footer span,.alert-item time,.pill){font-size:var(--work-small)!important;font-weight:400!important;line-height:1.5!important}
+html body #sidePanelList.bottom-grid :is(.side-journal-clock,.appointment-side-time,.alert-item time){font-variant-numeric:tabular-nums;font-family:inherit;color:var(--muted)}
+html body #sidePanelList.bottom-grid :is(button,.btn,input,select){font-size:var(--work-control)!important;font-weight:500!important;line-height:1.35!important;min-height:32px;height:auto;box-sizing:border-box;padding:6px 9px;border-radius:9px;vertical-align:middle}
+html body #sidePanelList.bottom-grid :is(button,.btn){display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:normal}
+html body #sidePanelList.bottom-grid :is(button,.btn)>:is(span,strong,small){font-size:inherit!important;font-weight:inherit!important}
+html body #sidePanelList.bottom-grid .report-patient-name{min-height:0;padding:0;border:0;background:transparent;box-shadow:none;font-size:var(--work-body)!important;font-weight:600!important;justify-content:flex-start}
+html body #sidePanelList.bottom-grid input[type=date]{background:var(--relief-paper);color:var(--text);border:1px solid transparent;box-shadow:var(--relief-inset);max-width:100%;min-width:0}
+html body #sidePanelList.bottom-grid :is(.box-head,.side-panel-toolbar){padding:10px 12px;gap:8px;background:var(--relief-paper);border-bottom:1px solid var(--line)}
+html body #sidePanelList.bottom-grid .box-head h2{display:flex;align-items:center;gap:7px}
+html body #sidePanelList.bottom-grid :is(.box-head,.report-controls,button) svg{width:15px;height:15px;flex-shrink:0}
+html body #sidePanelList.bottom-grid .report-controls{gap:6px;align-items:center}
+html body #sidePanelList.bottom-grid .side-panel-choices{gap:5px;padding:4px;border-radius:11px;box-shadow:var(--relief-inset)}
+html body #sidePanelList.bottom-grid .side-panel-choices>button{min-height:30px;padding:5px 9px;border-radius:8px}
+html body #sidePanelList.bottom-grid .side-journal-row{background:var(--relief-paper);border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:10px 0;gap:8px}
+html body #sidePanelList.bottom-grid .side-journal-mark{font-size:var(--work-small)!important;padding:3px 6px;border:0;border-radius:6px;background:var(--surface);box-shadow:none;gap:4px}
+html body #sidePanelList.bottom-grid .side-journal-mark :is(b,em){font-size:inherit!important;font-weight:500!important;font-style:normal}
+html body #sidePanelList.bottom-grid .side-journal-mark b{color:var(--muted)}
+html body #sidePanelList.bottom-grid .side-journal-mark em{color:var(--text)}
+html body #sidePanelList.bottom-grid :is(.appointment-side-row,.alert-item){padding:10px 12px;gap:9px;border-bottom:1px solid var(--line)}
+html body #sidePanelList.bottom-grid .alert-dot{width:28px;height:28px;min-width:28px;border-radius:9px;box-shadow:none}
+html body #sidePanelList.bottom-grid .alert-item p{margin:3px 0 0;color:var(--muted)}
+html body #sidePanelList.bottom-grid .table-footer{padding:8px 12px;gap:8px}
+@media(pointer:coarse){html body #sidePanelList.bottom-grid :is(button,.btn,input,select){min-height:44px}html body #sidePanelList.bottom-grid .report-patient-name{min-height:32px}}
+
+/* 1.9.109: summary caption and actual four-column desktop layout only. */
+html body #bedStatusStrip .bed-status-caption{white-space:nowrap;line-height:1.3;text-align:center;align-self:center;padding:0;flex:0 0 auto}
+html[data-board-columns="4"] #waitingDock{container-type:inline-size;container-name:flow-waiting}
+html[data-board-columns="4"] body #waitingDock .waiting-ticket-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch}
+html[data-board-columns="4"] body #waitingDock .waiting-ticket{display:grid;grid-template-columns:12px minmax(0,1fr);gap:5px 7px;align-content:start;align-items:center;padding:8px;min-width:0;min-height:0}
+html[data-board-columns="4"] body #waitingDock .waiting-ticket-copy{min-width:0;gap:3px 7px;flex-wrap:wrap}
+html[data-board-columns="4"] body #waitingDock .waiting-ticket-copy>*{max-width:100%;overflow-wrap:anywhere}
+html[data-board-columns="4"] body #waitingDock .waiting-ticket-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px!important;margin:0;padding:4px 0 0;border:0;min-width:0}
+html[data-board-columns="4"] body #waitingDock .waiting-ticket-actions>.btn{font-size:11px;min-height:28px;padding:4px 6px;gap:3px}
+html[data-board-columns="4"] body #waitingDock .waiting-ticket-actions .icon{width:13px;height:13px}
+html[data-board-columns="4"] body #waitingDock .waiting-empty{grid-column:1/-1}
+@container flow-waiting (max-width:879px){html[data-board-columns="4"] body #waitingDock .waiting-ticket-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container flow-waiting (max-width:439px){html[data-board-columns="4"] body #waitingDock .waiting-ticket-list{grid-template-columns:minmax(0,1fr)}}
+/* One treatment across each narrow bed; names and actions have independent rows. */
+html[data-board-columns="4"]:not(.fit-eight) body #board .therapy-stack:not(.bed-summary-collapsed){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;min-width:0}
+html[data-board-columns="4"]:not(.fit-eight) body #board .therapy-row{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;padding:7px 8px!important;min-width:0;max-width:100%}
+html[data-board-columns="4"]:not(.fit-eight) body #board .therapy-row>.therapy-name{width:100%;min-width:0;flex:0 0 auto;font-size:calc(13px * var(--font-scale,1))!important;line-height:1.35;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important}
+html[data-board-columns="4"]:not(.fit-eight) body #board .therapy-title{display:flex!important;align-items:center;justify-content:space-between;gap:6px;min-width:0;flex-wrap:wrap}
+html[data-board-columns="4"]:not(.fit-eight) body #board .therapy-options{display:flex;flex:0 1 auto;flex-wrap:wrap;gap:4px;min-width:0}
+html[data-board-columns="4"]:not(.fit-eight) body #board .therapy-options button{max-width:100%;white-space:normal;font-size:11px;min-height:28px;padding:4px 6px}
+html[data-board-columns="4"]:not(.fit-eight) body #board .therapy-bottom{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:5px;min-width:0;width:100%}
+html[data-board-columns="4"]:not(.fit-eight) body #board .timer-block{display:flex!important;align-items:center;justify-content:space-between!important;flex:1 1 150px;min-width:0;max-width:100%;gap:6px;flex-wrap:wrap}
+html[data-board-columns="4"]:not(.fit-eight) body #board .timer{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:0;max-width:100%;padding:5px 6px;font-size:calc(20px * var(--font-scale,1))!important;font-variant-numeric:tabular-nums;line-height:1.2}
+html[data-board-columns="4"]:not(.fit-eight) body #board .timer:is(.completed,.stopped,.cancelled){font-size:calc(13px * var(--font-scale,1))!important;white-space:normal}
+html[data-board-columns="4"]:not(.fit-eight) body #board .row-controls{display:flex;flex-wrap:wrap;gap:5px;margin:0;flex:0 0 auto}
+html[data-board-columns="4"]:not(.fit-eight) body #board .round-btn{width:30px;height:30px;min-width:30px;padding:5px}
+html[data-board-columns="4"]:not(.fit-eight) body #board .manual-check-target{display:flex;align-items:center;justify-content:flex-start;flex:1 1 60px;width:auto;min-width:0;padding:0;gap:8px;min-height:30px}
+html[data-board-columns="4"]:not(.fit-eight) body #board .manual-slash{position:static;inset:auto;transform:none;font-size:24px;line-height:1;min-width:24px}
+html[data-board-columns="4"]:not(.fit-eight) body #board .manual-meta{flex:1 1 80px;min-width:0;white-space:normal;overflow:visible;font-size:11px}
+html[data-board-columns="4"]:not(.fit-eight) body #board .check-record{min-height:28px;padding:4px 6px;font-size:11px}
+@media(pointer:coarse){html[data-board-columns="4"] body #waitingDock .waiting-ticket-actions>.btn,html[data-board-columns="4"]:not(.fit-eight) body #board :is(.round-btn,.manual-check-target,.check-record){min-height:44px}html[data-board-columns="4"]:not(.fit-eight) body #board .round-btn{width:44px}}
+
+/* 1.9.110: complete the relief material across summaries and secondary controls.
+   Paint only: retain dimensions, ordering, clinical colors and all hit targets. */
+html body #bedStatusStrip{background:var(--relief-paper)!important;box-shadow:var(--relief-card)!important;border-color:transparent!important}
+html body #bedStatusStrip .bed-status-caption{color:var(--text);text-shadow:none}
+html body #bedStatusStrip .bed-status-item{background:var(--relief-paper);box-shadow:var(--relief-raised);border-color:transparent;border-radius:10px}
+html body #bedStatusStrip .bed-status-item:is(:active,:focus-visible){box-shadow:var(--relief-inset)}
+html body #bedStatusStrip .bed-status-item.is-occupied{border-color:var(--accent-border)}
+html body #bedStatusStrip .bed-summary-icon .therapy-icon{box-shadow:1px 1px 3px var(--relief-shade),-1px -1px 3px var(--relief-light)}
+/* Bed controls, in both overview and detailed modes. */
+html body #board .bed-card :is(.bed-summary-toggle,.reference-note-button,.free-mini,.temp-away-badge,.bed-footer .btn,.round-btn,.mode-switch,.check-record,.reference-more,.reference-quick-stop){box-shadow:var(--relief-raised)!important}
+html body #board .bed-card :is(.bed-summary-toggle,.reference-note-button,.reference-more){background:var(--relief-paper);border-color:transparent}
+html body #board .bed-card .bed-footer .btn:not(.primary):not(.green):not(.danger):not(.active){background:var(--relief-paper);border-color:transparent}
+html body #board .bed-card :is(.free-mini.active,.mode-switch.active,[aria-pressed=true]):not(.manual-check-target){box-shadow:var(--relief-inset)!important}
+html body #board .bed-card :is(.bed-summary-toggle,.reference-note-button,.bed-footer .btn,.round-btn,.mode-switch,.check-record,.reference-more,.reference-quick-stop):active{box-shadow:var(--relief-inset)!important}
+html body #board .bed-card :is(.timer,.bed-inline-memo,.bed-collapsed-summary){box-shadow:var(--relief-inset)!important}
+/* Top controls and layout menus use the same raised/inset vocabulary. */
+html body :is(.topbar,.display-toolbar,.tools-popover,.workflow-bar) :is(.btn,.stepper button,.segmented button){box-shadow:var(--relief-raised)!important}
+html body :is(.topbar,.display-toolbar,.tools-popover,.workflow-bar) .btn:not(.primary):not(.green):not(.danger):not(.active):not([aria-pressed=true]){background:var(--relief-paper);border-color:transparent}
+html body .display-options{background:var(--relief-paper);border-color:transparent;box-shadow:var(--relief-raised)}
+html body .display-options>summary{background:transparent;color:var(--text)}
+html body .display-toolbar :is(.segmented,.stepper,select){background:var(--relief-paper);border-color:transparent;box-shadow:var(--relief-inset)}
+html body .display-toolbar .segmented button{background:var(--relief-paper);border-color:transparent}
+html body .display-toolbar .segmented button.active{color:var(--accent-text);box-shadow:var(--relief-inset)!important}
+html body :is(.topbar,.display-toolbar,.tools-popover,.workflow-bar) :is(.btn,.stepper button,.segmented button):is(:active,[aria-pressed=true]){box-shadow:var(--relief-inset)!important}
+html body .tools-popover{background:var(--relief-paper);border-color:var(--line);box-shadow:var(--relief-card)}
+/* Remaining internal menu tiles, tabs and desk actions. Keep their state colors. */
+html body #modal :is(.settings-hub-card,.mg-stats button,.mg-tabs .btn,.backup-grid .btn,.theme-preset,.ui-summary-card){box-shadow:var(--relief-raised)!important}
+html body #modal :is(.settings-hub-card,.theme-preset,.ui-summary-card){background:var(--relief-paper);border-color:var(--line)}
+html body #modal :is(.mg-tabs .btn.active,.theme-preset[aria-pressed=true]){box-shadow:var(--relief-inset)!important}
+html body #frontdeskSurface :is(.fd-box,.fd-quick-form){background:var(--relief-paper);box-shadow:var(--relief-card)!important;border-color:var(--line)}
+html body #frontdeskSurface :is(.btn,.fd-general-call,.fd-name-send,.fd-patient-call){box-shadow:var(--relief-raised)!important}
+html body #frontdeskSurface :is(input,select,textarea){background:var(--relief-paper);color:var(--text);box-shadow:var(--relief-inset);border-color:var(--line)}
+html body #frontdeskSurface :is(.btn,.fd-general-call,.fd-name-send,.fd-patient-call):active{box-shadow:var(--relief-inset)!important}
+/* Disabled, high-contrast and forced-color states remain distinguishable. */
+html body :is(#board,#modal,#frontdeskSurface,.topbar,.display-toolbar) :is(button,.btn):disabled{box-shadow:none!important}
+html[data-card-style=outline] body #bedStatusStrip .bed-status-item{border-color:var(--line)}
+html[data-contrast=high] body :is(#bedStatusStrip .bed-status-item,#board .bed-card button,.topbar .btn,.display-toolbar button,#modal button,#frontdeskSurface button){box-shadow:none!important;border-color:var(--line)!important}
+@media(forced-colors:active){html body :is(#bedStatusStrip,#board,#modal,#frontdeskSurface,.topbar,.display-toolbar) :is(button,.btn,input,select,textarea){box-shadow:none!important;border-color:ButtonText!important}}
+/* v1.9.111 — readable therapy artwork and direct body editing */
+.body-edit-link{font:inherit;color:inherit;border:0;background:transparent;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;max-width:100%;min-width:0}
+.patient-name-text[data-action]{border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}
+.reference-patient-row{flex-wrap:wrap}.reference-patient-row>.reference-body{order:3;flex:1 1 100%;padding:2px 0 0}
+.therapy-icon img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit;pointer-events:none}
+.reference-chip>.therapy-icon{width:22px;height:22px;min-width:22px}
+.therapy-row,.panel-therapy,.fit-therapy,.reference-chip,.therapy-art-preview{position:relative;isolation:isolate}
+.therapy-row::before,.panel-therapy::before,.fit-therapy::before,.reference-chip::before,.therapy-art-preview::before{content:"";position:absolute;inset:0;border-radius:inherit;background-image:var(--therapy-art,none);background-position:center;background-size:cover;opacity:var(--therapy-art-opacity,0);z-index:-1;pointer-events:none}
+.visual-upload-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}.visual-upload-grid section{min-width:0;padding:12px;border:1px solid var(--border);border-radius:14px}.visual-upload-grid input{max-width:100%;font-size:12px}
+.therapy-art-preview{display:flex;align-items:center;gap:16px;padding:20px;border-radius:14px;background:var(--relief-paper,var(--bg));box-shadow:var(--relief-card);margin:16px 0}.therapy-art-preview .therapy-icon{width:36px;height:36px}
+#bodyEditValue{width:100%;margin:8px 0}#therapyArtOpacity{width:100%}#therapyArtError,.body-popup-error{color:var(--danger,#c0392b)}
+@media(max-width:560px){.visual-upload-grid{grid-template-columns:1fr}.therapy-art-preview{gap:10px;padding:14px}}
+@media(forced-colors:active){.therapy-row::before,.panel-therapy::before,.fit-therapy::before,.reference-chip::before{display:none}}
+
+html[data-contrast="high"] :is(.therapy-row,.panel-therapy,.fit-therapy,.reference-chip)::before{display:none}
+/* v1.9.112 — summary console, portrait metrics and frequent actions */
+html body #bedStatusStrip{background:var(--relief-paper)!important;border:1px solid var(--line)!important;box-shadow:var(--relief-card),inset 0 1px 0 var(--relief-light)!important}
+html body #bedStatusStrip .bed-status-caption{color:var(--blue);font-weight:600;text-shadow:0 1px 0 var(--relief-light);border-radius:9px;background:color-mix(in srgb,var(--blue) 8%,var(--relief-paper));box-shadow:var(--relief-inset),inset 3px 0 0 var(--blue);padding:7px 9px}
+html body #bedStatusStrip .bed-status-track{padding:6px;gap:10px}
+html body #bedStatusStrip .bed-status-item{background:var(--relief-paper);border:1px solid color-mix(in srgb,var(--line) 55%,transparent);box-shadow:var(--relief-raised);border-radius:12px;gap:8px}
+html body #bedStatusStrip .bed-status-item>strong{display:inline-flex;align-items:center;justify-content:center;align-self:center;white-space:nowrap;border-radius:7px;padding:4px 6px;background:var(--relief-paper);box-shadow:var(--relief-inset);color:var(--muted);font-weight:600}
+html body #bedStatusStrip .bed-status-item.is-occupied{border-color:color-mix(in srgb,var(--blue) 28%,var(--line));box-shadow:var(--relief-raised),inset 0 -2px 0 color-mix(in srgb,var(--blue) 50%,transparent)}
+html body #bedStatusStrip .bed-status-item.is-occupied>strong{background:color-mix(in srgb,var(--blue) 11%,var(--relief-paper));color:var(--text)}
+html body #bedStatusStrip .bed-status-empty{color:var(--muted)}
+html body #bedStatusStrip .bed-status-item:active{box-shadow:var(--relief-inset)}
+/* #kpis may sit outside .topbar on narrow/portrait layouts. */
+html body #kpis .kpi,html body .topbar #kpis .kpi{background:var(--relief-paper);border:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:10px;box-shadow:var(--relief-raised);padding:6px 9px;color:var(--muted)}
+html body #kpis .kpi strong{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+html body #kpis .kpi.right{box-shadow:var(--relief-inset)}
+html body #workMiniMenu button,html body :is(#workExternalTop,#workCloudSync).external-shortcut,html body #workExternalTop .external-shortcut{background:var(--menu-bg,var(--relief-paper));color:var(--menu-text,var(--text));border-color:transparent;border-radius:9px;box-shadow:var(--relief-raised)}
+html body #workMiniMenu .mini-caption{font-weight:500;color:var(--muted)}
+html body #workMiniMenu .mini-shortcuts{gap:8px;padding:5px}
+html body #workMiniMenu .mini-config{background:var(--relief-paper);color:var(--text);box-shadow:var(--relief-inset)}
+html body #workMiniMenu button:active,html body #workExternalTop .external-shortcut:active,html body #workCloudSync:active{box-shadow:var(--relief-inset)}
+@media(hover:hover){html body #workMiniMenu button:hover,html body #bedStatusStrip .bed-status-item:hover{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 6%,var(--relief-paper))}}
+@media(max-width:760px),(orientation:portrait){html body #kpis{gap:9px}html body #kpis .kpi,html body .topbar #kpis .kpi{box-shadow:var(--relief-raised);padding:7px 9px}html body #kpis .kpi.right{box-shadow:var(--relief-inset)}}
+html[data-card-style=flat] body :is(#bedStatusStrip,#bedStatusStrip .bed-status-item,#bedStatusStrip .bed-status-caption,#bedStatusStrip .bed-status-item>strong,#kpis .kpi,#workMiniMenu button,#workExternalTop .external-shortcut,#workCloudSync),
+html[data-card-style=outline] body :is(#bedStatusStrip,#bedStatusStrip .bed-status-item,#bedStatusStrip .bed-status-caption,#bedStatusStrip .bed-status-item>strong,#kpis .kpi,#workMiniMenu button,#workExternalTop .external-shortcut,#workCloudSync){box-shadow:none!important;border-color:var(--line)!important}
+html[data-contrast=high] body :is(#bedStatusStrip .bed-status-item,#bedStatusStrip .bed-status-caption,#bedStatusStrip .bed-status-item>strong,#kpis .kpi,#workMiniMenu button,#workExternalTop .external-shortcut,#workCloudSync){box-shadow:none!important;border:1px solid var(--text)!important;color:var(--text)!important}
+@media(forced-colors:active){html body :is(#bedStatusStrip,#bedStatusStrip .bed-status-item,#bedStatusStrip .bed-status-caption,#bedStatusStrip .bed-status-item>strong,#kpis .kpi,#workMiniMenu button,#workExternalTop .external-shortcut,#workCloudSync){box-shadow:none!important;border:1px solid CanvasText!important;color:CanvasText!important}}
+/* v1.9.113 — larger two-line title; accent edge only on the outer summary. */
+html body #bedStatusStrip{border-left:3px solid var(--blue)!important}
+html body #bedStatusStrip .bed-status-caption{font-size:14px;line-height:1.35;box-shadow:var(--relief-inset);border-left:0}
+@media(max-width:620px){html body #bedStatusStrip .bed-status-caption{font-size:13px}}
+@media(forced-colors:active){html body #bedStatusStrip{border-left:3px solid CanvasText!important}}
+
+/* v1.9.114 — one outer accent edge, unboxed three-line caption. */
+html body #bedStatusStrip{border-left-width:4px!important;border-left-style:solid!important;border-left-color:var(--blue)!important}
+html body #bedStatusStrip .bed-status-caption{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-shadow:none!important;padding:0 4px;font-size:14px;line-height:1.15;font-weight:600;align-self:center;color:var(--text)}
+@media(max-width:620px){html body #bedStatusStrip .bed-status-caption{font-size:13px;padding:0 2px}}
+@media(forced-colors:active){html body #bedStatusStrip{border-left-color:CanvasText!important}}
+/* v1.9.115 — neutral number badges, including occupied beds. */
+html body #bedStatusStrip .bed-status-item.is-occupied>strong{background:var(--relief-paper);color:var(--text)}
+/* v1.9.116 — shared dialog surfaces, typography and action rhythm. */
+html body :is(#modal,#alarmModal){--dialog-body:calc(13px * var(--font-scale,1));--dialog-small:calc(12px * var(--font-scale,1));--dialog-title:calc(17px * var(--font-scale,1));background:var(--relief-paper);color:var(--text);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 64px color-mix(in srgb,var(--text) 20%,transparent),inset 1px 1px 0 var(--relief-light);max-height:90dvh}
+html body :is(#modal,#alarmModal) .modal-head{background:var(--relief-paper);padding:14px 18px;gap:12px;align-items:center;border-bottom:1px solid var(--line)}
+html body :is(#modal,#alarmModal) .modal-head h2{font-size:var(--dialog-title);font-weight:600;line-height:1.4;letter-spacing:-.3px;min-width:0;overflow-wrap:anywhere}
+html body :is(#modal,#alarmModal) .modal-head>.btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:34px;min-height:34px;padding:7px;border-radius:10px;background:var(--relief-paper);color:var(--text);box-shadow:var(--relief-raised)}
+html body :is(#modal,#alarmModal) .modal-body{padding:18px;max-height:calc(90dvh - 78px);background:var(--relief-paper);font-size:var(--dialog-body);line-height:1.6;overscroll-behavior:contain;scroll-padding-block:16px}
+html body #modal :is(p,label,legend,li,td){font-size:var(--dialog-body);line-height:1.6}
+html body #modal :is(h3,h4,.mg-page-title){font-size:calc(15px * var(--font-scale,1))!important;line-height:1.45;font-weight:600;letter-spacing:-.2px}
+html body #modal :is(.small,small,.muted.small,.notice,.panel-tip,.setting-row-head){font-size:var(--dialog-small);line-height:1.55}
+html body #modal :is(.field>label,form>label,legend){font-weight:500;color:var(--text)}
+html body #modal :is(.field,.form-two,.form-three){min-width:0}
+html body #modal :is(.form-two,.form-three){gap:12px}
+html body #modal :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){box-sizing:border-box;max-width:100%;min-height:36px;padding:8px 10px;border:1px solid var(--line);background:var(--relief-paper);color:var(--text);border-radius:10px;box-shadow:var(--relief-inset);font-size:var(--dialog-body);font-weight:400;line-height:1.4}
+html body #modal textarea{min-height:80px;resize:vertical}
+html body #modal :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--blue)}
+html body #modal input[type=file]{white-space:normal;overflow-wrap:anywhere}
+html body #modal input[type=file]::file-selector-button{font:inherit;border:1px solid var(--line);border-radius:7px;padding:6px 9px;margin-right:8px;background:var(--relief-paper);color:var(--text);box-shadow:var(--relief-raised)}
+html body :is(#modal,#alarmModal) .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:8px 12px;border-radius:9px;font-size:var(--dialog-body);line-height:1.35;font-weight:500;white-space:normal;text-align:center;max-width:100%;vertical-align:middle}
+html body :is(#modal,#alarmModal) .btn .icon{width:16px;height:16px;flex:0 0 16px}
+html body :is(#modal,#alarmModal) .btn:not(.primary):not(.danger):not(.success):not(.green):not(.active){background:var(--relief-paper);color:var(--text);border-color:var(--line);box-shadow:var(--relief-raised)}
+html body #modal :is(.chip,.preset,.presets button,.icon-choice button,.hub-tabs button,.mg-tabs button,.mini-options button){border-radius:9px;box-shadow:var(--relief-raised);font-size:var(--dialog-small);font-weight:500;line-height:1.4}
+html body #modal :is(.mg-tabs,.hub-tabs,.mini-options,.presets){gap:8px;padding:6px;background:var(--relief-paper);border-radius:12px}
+html body #modal :is(.mg-tabs,.hub-tabs) .active,html body #modal :is(.chip,.preset,.icon-choice button)[aria-pressed=true]{box-shadow:var(--relief-inset)!important}
+html body #modal :is(.mg-toolbar,.hub-filters,.appointment-toolbar,.queue-call-confirm-row,.time-editor,.volume-box,.shortcut-section,.history-hit,.change-entry,.short-visit-card){background:var(--relief-paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--relief-inset);padding:12px;gap:10px;min-width:0}
+html body #modal :is(.mg-card,.directory-row,.appointment-card,.queue-row,.settings-hub-card,.service-default-row){border:1px solid var(--line);border-radius:12px;box-shadow:var(--relief-raised)}
+html body #modal :is(.mg-actions,.mg-toolbar-actions,.appointment-row-actions,.appointment-import-actions,.directory-buttons,.queue-entry-actions,.queue-import-actions,.ui-action-row,.eff-tools,.hub-request-actions,.short-visit-actions,.register-edit-actions){display:flex;align-items:center;flex-wrap:wrap;gap:10px;min-width:0}
+html body :is(#modal,#alarmModal) .modal-footer{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;padding-top:14px;margin-top:18px;border-top:1px solid var(--line)}
+html body :is(#modal,#alarmModal) .modal-footer>.btn{min-width:88px;margin:0}
+html body #modal form>.btn.primary.full{display:flex;width:fit-content;min-width:120px;max-width:100%;margin:16px 0 0 auto}
+html body #modal .time-numbers input{font-size:calc(28px * var(--font-scale,1));font-weight:600;padding:10px 5px;line-height:1.2}
+html body #modal .time-editor h3{font-size:calc(16px * var(--font-scale,1))!important}
+html body #modal :is(.mg-number,.mg-stats strong){font-size:calc(23px * var(--font-scale,1));font-weight:600;line-height:1.3}
+html body #modal .setting-row{grid-template-columns:28px minmax(130px,1fr) 100px 90px 42px 72px 36px 36px;gap:9px;align-items:center;padding:9px 4px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+html body #modal .therapy-settings .min-row-width{min-width:640px}
+html body #modal .setting-row :is(input,select,.btn){min-width:0;width:100%;padding:7px 5px;font-size:var(--dialog-small)}
+html body #modal .setting-row input[type=color]{height:36px;border-radius:8px}
+html body #modal .setting-row-head{padding-bottom:8px;border-bottom:1px solid var(--line);box-shadow:none}
+html body :is(#modal,#alarmModal) button:active:not(:disabled){box-shadow:var(--relief-inset)!important}
+html body :is(#modal,#alarmModal) :is(button,input,select,textarea):focus-visible{outline:2px solid var(--focus-ring,var(--blue));outline-offset:3px}
+html body :is(#modal,#alarmModal) :disabled{box-shadow:none!important;cursor:not-allowed}
+@media(max-width:620px){
+ html body :is(#modal,#alarmModal){width:calc(100vw - 20px);max-height:92dvh;border-radius:14px}
+ html body :is(#modal,#alarmModal) .modal-head{padding:12px 14px}
+ html body :is(#modal,#alarmModal) .modal-body{padding:14px;max-height:calc(92dvh - 76px)}
+ html body #modal :is(.form-two,.form-three){grid-template-columns:minmax(0,1fr)}
+ html body :is(#modal,#alarmModal) .modal-footer>.btn{flex:1 1 110px}
+ html body #modal :is(.mg-actions,.mg-toolbar-actions,.appointment-row-actions,.queue-entry-actions,.eff-tools){gap:9px}
+ html body #modal .time-numbers{gap:8px;flex-wrap:wrap}
+ html body #modal .time-numbers input{width:90px}
+ html body #modal :is(.history-hit,.queue-call-confirm-row){flex-wrap:wrap}
+}
+@media(pointer:coarse){html body :is(#modal,#alarmModal) .btn{min-height:44px}html body #modal :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){font-size:max(16px,var(--dialog-body));min-height:44px}html body #modal .time-numbers input{font-size:calc(28px * var(--font-scale,1))}}
+html[data-card-style=flat] body :is(#modal,#alarmModal) :is(.btn,.mg-card,.mg-toolbar,.history-hit,input,select,textarea),html[data-card-style=outline] body :is(#modal,#alarmModal) :is(.btn,.mg-card,.mg-toolbar,.history-hit,input,select,textarea){box-shadow:none!important}
+html[data-contrast=high] body :is(#modal,#alarmModal) :is(button,input,select,textarea,.mg-card,.mg-toolbar,.history-hit){box-shadow:none!important;border-color:var(--text)!important}
+@media(forced-colors:active){html body :is(#modal,#alarmModal) :is(button,input,select,textarea,.mg-card,.mg-toolbar,.history-hit){box-shadow:none!important;border:1px solid CanvasText!important}}
+
+/* v1.9.117: consistent states, measured density and persistent form actions. */
+html body .bed-card[data-flow-state]{border-inline-start:3px solid var(--line)}
+html body .bed-card[data-flow-state=green]{border-inline-start-color:var(--accent-border)}
+html body .bed-card[data-flow-state=blue]{border-inline-start-color:var(--accent-border)}
+html body .bed-card[data-flow-state=amber]{border-inline-start-color:var(--amber,#b97812)}
+html body .bed-card[data-flow-state=red]{border-inline-start-color:var(--red)}
+html body .bed-card[data-flow-state=away]{border-inline-start-style:dashed;border-inline-start-color:var(--muted)}
+html body #board [data-flow-treatment]{position:relative;isolation:isolate}
+html[data-card-style=soft] body #board button[data-flow-treatment=ready]{box-shadow:var(--relief-raised)}
+html body #board button[data-flow-treatment=running]{outline:1px solid var(--accent-border);outline-offset:-1px}
+html[data-card-style=soft] body #board button[data-flow-treatment=done]{box-shadow:var(--relief-inset)!important;background-color:var(--surface-soft)}
+html body #board button[data-flow-treatment=paused]{border-style:dashed}
+.flow-timer-progress{position:absolute;left:7px;right:7px;bottom:2px;height:3px;border-radius:5px;pointer-events:none;background:var(--line);overflow:hidden;z-index:1}
+.flow-timer-progress::before{content:'';display:block;width:var(--progress,0%);height:100%;background:var(--accent-border);border-radius:inherit}
+.flow-near .flow-timer-progress::before{background:var(--red)}
+html body #modal .flow-sticky-footer{position:sticky;bottom:-14px;z-index:4;background:var(--surface);padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);margin:18px 0 -14px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;box-shadow:0 -6px 12px color-mix(in srgb,var(--text) 4%,transparent)}
+html body #modal .flow-sticky-footer>.btn{width:auto;flex:0 1 auto;min-width:88px;margin:0}
+.flow-memo-tools{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft);display:grid;gap:8px}
+.flow-memo-tools>div,.flow-memo-tags{display:flex;gap:6px;flex-wrap:wrap}
+.flow-memo-tags:empty{display:none}
+html body .flow-task-tag{font:inherit;font-size:calc(11px * var(--font-scale,1));font-weight:550;padding:5px 9px;border:1px solid var(--accent-border);border-radius:8px;background:var(--surface-soft);color:var(--accent-text);cursor:pointer;min-height:28px}
+html body .flow-task-tag.is-done{border-color:var(--line);color:var(--muted);background:var(--surface);box-shadow:none}
+html body #flowSaveBadge{font:inherit;font-size:12px;font-weight:550;white-space:nowrap;min-height:32px;padding:6px 10px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:9px}
+html body #flowSaveBadge[data-error=true]{color:var(--red);border-color:var(--red)}
+#flowUndoBar{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:1500;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:12px;background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:0 6px 22px #0002;font-size:13px}
+#flowUndoBar>span{min-width:0}#flowUndoBar .btn{white-space:nowrap;flex-shrink:0}
+html[data-density=standard] body .board{gap:14px}
+html[data-density=standard] body .bed-card{padding:13px}
+html[data-density=standard] body :is(.therapy-stack,.reference-chips){gap:7px}
+html[data-density=comfortable] body :is(.therapy-stack,.reference-chips){gap:10px}
+html[data-density=comfortable] body :is(.waiting-ticket,.reference-patient-row){padding-block:12px}
+html[data-density=compact] body :is(.waiting-ticket,.reference-patient-row){padding-block:6px}
+html[data-density=compact] body :is(.reference-chip,.therapy-row){padding-block:6px}
+html[data-density=compact] body .waiting-grip{display:none}
+html[data-density=comfortable] body .bed-card{padding:16px}
+html body :is(.flow-memo-tools,#flowUndoBar,.flow-save-summary){font-family:inherit;line-height:1.5}
+html body :is(.flow-memo-tools small,.flow-save-summary p){font-weight:400;color:var(--muted)}
+@media(pointer:coarse){html body .flow-task-tag,html body #flowSaveBadge{min-height:44px}#flowUndoBar .btn{min-height:44px}}
+@media(max-width:620px){html body #modal .flow-sticky-footer>.btn{flex:1 1 90px}#flowUndoBar{bottom:calc(12px + env(safe-area-inset-bottom));gap:8px;font-size:12px}html body #flowSaveBadge{font-size:11px}.flow-memo-tags{gap:7px}}
+html[data-card-style=flat] body #board [data-flow-treatment],html[data-card-style=outline] body #board [data-flow-treatment],html[data-contrast=high] body #board [data-flow-treatment]{box-shadow:none!important}
+@media(forced-colors:active){.flow-timer-progress::before{background:Highlight}.flow-task-tag{border:1px solid ButtonText!important}}
+
+/* Shared physical equipment dock; low-height neumorphic badges. */
+.equipment-dock{margin:8px 0 12px;padding:10px 12px;border:1px solid var(--line,#d8dee7);border-radius:14px;background:var(--panel,var(--bg,#edf0f4));box-shadow:3px 3px 8px #0000000c,-3px -3px 8px #ffffff32;color:var(--text);}
+.equipment-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.equipment-heading strong{font-size:13px;font-weight:600}.equipment-heading small{margin-right:auto;opacity:.7}.equipment-idle{display:flex;gap:7px;flex-wrap:wrap;min-height:40px;align-items:center;padding:7px 0}.equipment-dock p{margin:2px 0 0;font-size:11px;opacity:.7}
+.equipment-badge{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:5px 8px;border-radius:10px;border:1px solid var(--line,#d8dee7);background:var(--panel,var(--bg,#edf0f4));color:var(--text);box-shadow:2px 2px 5px #00000015,-2px -2px 5px #ffffff38;cursor:grab;font:inherit}.equipment-badge b{font-size:11px;font-weight:600;white-space:nowrap}.equipment-badge svg{width:16px;height:16px}.equipment-badge:focus-visible{outline:2px solid var(--accent,#4085d6);outline-offset:3px}.equipment-bed{display:flex;flex-wrap:wrap;gap:5px;padding:6px 10px;border-top:1px solid var(--line,#d8dee7)}.equipment-bed[hidden]{display:none}.equipment-targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.queue-call-confirm-row{display:flex;gap:7px;flex-wrap:wrap}.queue-call-confirm-row .btn{font-size:12px;min-height:34px;padding:6px 10px}.next-tag-button{max-width:100%;white-space:normal;font-size:11px;font-weight:500}
+
+/* v1.9.122: navigation hierarchy and separated nested actions. */
+html body #workNavSurface .work-menu-group>summary{font-size:calc(14px * var(--font-scale,1));font-weight:600;min-height:38px;padding:9px 8px;line-height:1.4}
+html body #workNavSurface .work-group-panel{gap:8px;padding:6px 3px 12px}
+html body #workNavSurface .work-submenu{margin:3px 0 0;padding-top:5px;min-width:0}
+html body #workNavSurface .work-submenu>summary{font-size:calc(12px * var(--font-scale,1));font-weight:600;line-height:1.45;padding:8px 5px;min-height:34px;box-sizing:border-box;white-space:normal}
+html body #workNavSurface .work-submenu>div{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:3px 0 9px 6px;padding:5px 4px 6px 9px;border-left:1px solid var(--line);min-width:0}
+html body #workNavSurface .work-inline-section{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;padding:6px 0 8px}
+html body #workNavSurface .work-inline-section>h3{margin:4px 5px 0;font-size:calc(12px * var(--font-scale,1));font-weight:600;line-height:1.45}
+html body #workNavSurface .work-group-panel button{display:flex;align-items:center;gap:7px;box-sizing:border-box;width:100%;min-width:0;margin:0;min-height:34px;padding:7px 9px;font-size:calc(12px * var(--font-scale,1));line-height:1.4;font-weight:500;text-align:left}
+html body #workNavSurface .work-submenu>div>button{min-height:30px;padding:6px 8px;font-size:calc(11px * var(--font-scale,1));border-radius:7px;box-shadow:2px 2px 5px color-mix(in srgb,var(--text) 9%,transparent),-2px -2px 5px color-mix(in srgb,var(--surface) 75%,transparent)!important}
+html body #workNavSurface .work-group-panel .work-menu-label{display:block;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;line-height:1.45}
+html body #workNavSurface .work-group-panel button .icon{width:15px;height:15px;flex:0 0 15px}
+html body #workNavSurface :is(.work-mode-switch,.work-sidebar-audio,.work-station-buttons){gap:7px}
+html body #workNavSurface .work-call-options>summary{padding-block:8px}
+html body #workNavSurface .work-sidebar-audio{padding:5px 0}
+html body #modal :is(.chips,.desk-call-preset-grid,.desk-call-preset,.call-mode-tabs){gap:8px}
+html body #modal .saved-call-section>.flex{gap:8px;flex-wrap:wrap}
+@media(pointer:coarse){html body #workNavSurface .work-group-panel button{min-height:44px}html body #workNavSurface .work-submenu>div{gap:9px}}
+html[data-card-style=flat] body #workNavSurface .work-submenu>div>button,html[data-card-style=outline] body #workNavSurface .work-submenu>div>button,html[data-contrast=high] body #workNavSurface .work-submenu>div>button{box-shadow:none!important}
+@media(forced-colors:active){html body #workNavSurface .work-submenu>div>button{box-shadow:none!important;border:1px solid ButtonText!important}}
+html body #workNavSurface .work-group-panel button[hidden]{display:none!important}

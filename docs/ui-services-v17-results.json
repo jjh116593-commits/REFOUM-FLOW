@@ -1,0 +1,21 @@
+{
+  "checks": [
+    "generated app loads with real source and explicit fixture storage, no JS errors",
+    "manual cost input 43850 and time input30 are separate readonly fields; shots disabled",
+    "manual timer click shows fixed specification rather than editable generic time",
+    "shockwave fee and shots save per session with reason and no invented duration",
+    "configured shockwave supports original slash completion",
+    "spray input maps cost to fee and3 minutes to180 planned seconds",
+    "hospital service defaults save and do not rewrite prior patient specifications",
+    "Free confirmation updates only visit report flag and preserves all source timers and completed checks",
+    "web register merges same dates as two date cells spanning two rows each, different days stay separate",
+    "Free visit treatment cells are actual empty strings, not dashes, and note contains Free",
+    "copy repeats actual dates in TSV without pretending to preserve spreadsheet merge",
+    "real app creates XLSX containing merged dates, Free treatment blanks and original cost/time sheet",
+    "Free removal is audited and does not undo real slash completion",
+    "390px mobile fields stack correctly, readonly manual values and buttons remain available with no page overflow"
+  ],
+  "count": 14,
+  "jsErrors": [],
+  "environment": "Chromium DOM with explicit IndexedDB/localStorage/API/clipboard fixtures; not actual macOS/Windows"
+}

@@ -1,0 +1,16 @@
+/* Approved RE:FOUM static identity. Color follows each surface's existing theme text. */
+.rf-static-lockup{display:inline-flex!important;align-items:center;gap:10px;vertical-align:middle;max-width:100%;line-height:1.15;flex-shrink:0;color:inherit}
+.rf-static-symbol{display:inline-block;width:43px;height:30px;flex:0 0 auto;background:currentColor;-webkit-mask:url('./symbol.svg') center/contain no-repeat;mask:url('./symbol.svg') center/contain no-repeat}
+.rf-static-name{font:600 22px/1.15 Arial,sans-serif;letter-spacing:.055em;white-space:nowrap;color:inherit}
+body .refoum-logo.rf-static-lockup{width:auto;height:auto;aspect-ratio:auto;margin-left:0;color:var(--text,var(--ink,inherit));max-width:100%}
+.refoum-auth-brand .rf-static-symbol{width:57px;height:40px}.refoum-auth-brand .rf-static-name{font-size:28px}
+.brand>.rf-static-lockup{color:inherit}.brand small{display:block}.window-top .rf-static-symbol{width:26px;height:19px}.window-top .rf-static-name{font-size:14px}.notification-head>.rf-static-symbol{width:28px;height:20px}
+body .refoum-lockup .rf-static-name{font-size:20px}body .refoum-lockup .rf-static-symbol{width:36px;height:26px}
+body .refoum-icon-wrap .rf-static-symbol{display:block!important;width:100%;height:100%;background:var(--text,currentColor)}
+body .refoum-wordmark-recolor.rf-static-lockup{display:inline-flex!important;width:auto;height:auto;color:var(--text,currentColor)}
+@media(max-width:600px){.rf-static-lockup{gap:7px}.rf-static-symbol{width:34px;height:24px}.rf-static-name{font-size:18px}body .refoum-logo.rf-static-lockup .rf-static-name{font-size:18px}body .refoum-lockup .rf-static-name{font-size:16px}body .refoum-lockup .rf-static-symbol{width:29px;height:21px}}
+@media(forced-colors:active){.rf-static-symbol{background:CanvasText;forced-color-adjust:none}}
+
+.rf-static-lockup{color:var(--brand-ink,var(--green,var(--accent,inherit)))}
+body .refoum-logo.rf-static-lockup{color:var(--brand-ink,var(--accent,var(--text,inherit)))}
+html[data-theme="dark"] .rf-static-lockup,html[data-mode="dark"] .rf-static-lockup,body.dark .rf-static-lockup,body[data-theme="dark"] .rf-static-lockup{color:var(--text,var(--ink,inherit))}

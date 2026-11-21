@@ -1,0 +1,289 @@
+[
+  {
+    "id": "work",
+    "label": "업무",
+    "items": [
+      [
+        "work-board",
+        "현황판"
+      ],
+      [
+        "queue",
+        "입실 대기"
+      ],
+      [
+        "appointments",
+        "예약 확인"
+      ],
+      [
+        "mgmt-checklists",
+        "체크리스트"
+      ]
+    ],
+    "sections": [
+      {
+        "label": "팀 업무",
+        "inline": false,
+        "items": [
+          [
+            "mgmt-shifts",
+            "근무·휴가 캘린더"
+          ],
+          [
+            "mgmt-notices",
+            "업무 공지"
+          ],
+          [
+            "staff-message",
+            "직원 메시지"
+          ],
+          [
+            "mgmt-handovers",
+            "인수인계"
+          ],
+          [
+            "next-tasks",
+            "처리할 일"
+          ],
+          [
+            "team",
+            "담당자 · 알림 분담"
+          ],
+          [
+            "flow-calls",
+            "호출 응답 확인"
+          ],
+          [
+            "work-hub",
+            "업무 허브"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "patient",
+    "label": "환자 · 치료 기록",
+    "items": [
+      [
+        "patients",
+        "환자 목록"
+      ],
+      [
+        "report",
+        "일일 치료 일지"
+      ],
+      [
+        "record-export",
+        "RECORD 내보내기"
+      ],
+      [
+        "chart-copy",
+        "차트 복사"
+      ],
+      [
+        "history",
+        "환자 이력"
+      ]
+    ],
+    "sections": [
+      {
+        "label": "환자 등록 · 안내",
+        "items": [
+          [
+            "batch-queue",
+            "일괄 등록"
+          ],
+          [
+            "work-queue-nav",
+            "대기목록 조작"
+          ],
+          [
+            "patient-translation",
+            "환자 안내 · 번역"
+          ]
+        ]
+      },
+      {
+        "label": "치료 도구",
+        "items": [
+          [
+            "temp-away-list",
+            "임시 이탈 · 복귀"
+          ],
+          [
+            "flow-availability",
+            "베드 가용 시간"
+          ],
+          [
+            "templates",
+            "치료 묶음"
+          ],
+          [
+            "next-undo",
+            "직전 작업 되돌리기"
+          ],
+          [
+            "bed-qr",
+            "베드 QR · NFC"
+          ],
+          [
+            "end-clusters",
+            "3분 내 종료 겹침"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "operations",
+    "label": "물품 · 장비",
+    "items": [
+      [
+        "mgmt-inventory",
+        "소모품 재고 · 주문"
+      ],
+      [
+        "mgmt-equipment",
+        "장비 점검 이력"
+      ],
+      [
+        "mgmt-overview",
+        "운영 요약"
+      ]
+    ]
+  },
+  {
+    "id": "records",
+    "label": "통계 · 마감",
+    "items": [
+      [
+        "statistics",
+        "치료 통계"
+      ],
+      [
+        "closing",
+        "일일 마감 점검"
+      ],
+      [
+        "timeline-view",
+        "과거 현황판 조회"
+      ],
+      [
+        "policy-center",
+        "보험 · 횟수 관리"
+      ]
+    ]
+  },
+  {
+    "id": "settings",
+    "label": "설정",
+    "items": [
+      [
+        "display-settings",
+        "화면 설정"
+      ],
+      [
+        "appearance",
+        "색상 · 다크 모드"
+      ],
+      [
+        "work-notification-settings",
+        "알림 설정"
+      ],
+      [
+        "work-shortcuts",
+        "키보드 단축키"
+      ],
+      [
+        "storage",
+        "백업 · 저장 · 연결"
+      ]
+    ],
+    "sections": [
+      {
+        "label": "병원 · 업무 설정",
+        "items": [
+          [
+            "clinic",
+            "병원명 · 로고"
+          ],
+          [
+            "care-areas",
+            "베드 추가·삭제 · 구역 설정"
+          ],
+          [
+            "staff-accounts",
+            "직원 계정"
+          ],
+          [
+            "therapies",
+            "치료 항목"
+          ],
+          [
+            "flow-settings",
+            "업무 편의 설정"
+          ],
+          [
+            "automation-rules",
+            "업무 자동화 규칙"
+          ],
+          [
+            "automation-tasks",
+            "자동 확인 목록"
+          ],
+          [
+            "work-external-settings",
+            "외부 링크 · 광고"
+          ]
+        ]
+      },
+      {
+        "label": "AI 도구 · 베타",
+        "items": [
+          [
+            "ai-input",
+            "AI 업무 입력"
+          ],
+          [
+            "ai-search",
+            "AI 현황 검색"
+          ],
+          [
+            "ai-analysis",
+            "AI 지연 분석"
+          ],
+          [
+            "ai-beta",
+            "AI 베타 설정"
+          ]
+        ]
+      },
+      {
+        "label": "도움말 · 점검",
+        "items": [
+          [
+            "user-guide",
+            "기능 설명서"
+          ],
+          [
+            "health",
+            "저장 · 알람 점검"
+          ],
+          [
+            "safe-update",
+            "안전 업데이트"
+          ],
+          [
+            "training",
+            "직원 연습"
+          ],
+          [
+            "logout",
+            "로그아웃"
+          ]
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "artifact_tool_import": true,
+  "sheets": 5,
+  "rows": 8,
+  "merged_date": "A4:A11",
+  "free_therapy_blanks": true,
+  "leading_zero": "000001",
+  "clean_note": "도수치료 O · 체외충격파치료 O · 다음 방문 시 부위 재확인",
+  "separate_original_notes": true,
+  "privacy_originals_excluded": true,
+  "formula_errors": 0,
+  "scope": "Generated XLSX + artifact_tool and OOXML inspection; not actual Excel/Google Sheets UI"
+}

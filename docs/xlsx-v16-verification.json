@@ -1,0 +1,15 @@
+{
+  "sheets": [
+    "일일 물리치료 기록",
+    "치료별 상세",
+    "양식 안내",
+    "출력 수정 이력"
+  ],
+  "editedChart": "000099",
+  "chartCell": "C4 inlineStr text",
+  "originalInDetail": true,
+  "editAudit": true,
+  "formulaCells": 0,
+  "artifactInspect": "{\"kind\":\"sheet\",\"id\":\"ws/si2vtj\",\"name\":\"일일 물리치료 기록\",\"index\":0,\"range\":\"A1:L4\",\"address\":\"A1:L4\"}\n{\"kind\":\"sheet\",\"id\":\"ws/zcc4ma\",\"name\":\"치료별 상세\",\"index\":1,\"range\":\"A1:X4\",\"address\":\"A1:X4\"}\n{\"kind\":\"sheet\",\"id\":\"ws/9nrrg6\",\"name\":\"양식 안내\",\"index\":2,\"range\":\"A1:B16\",\"address\":\"A1:B16\"}\n{\"kind\":\"sheet\",\"id\":\"ws/cwmr0s\",\"name\":\"출력 수정 이력\",\"index\":3,\"range\":\"A1:J5\",\"address\":\"A1:J5\"}",
+  "errorScan": "{\"kind\":\"notice\",\"message\":\"Cell search matched 0 entries.\"}"
+}

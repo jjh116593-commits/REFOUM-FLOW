@@ -1,0 +1,16 @@
+{
+  "sheets": 4,
+  "dateMerges": [
+    "A1:L2",
+    "A4:A5",
+    "A6:A7"
+  ],
+  "manualRows": 4,
+  "manualFee": 43850,
+  "manualMinutes": 30,
+  "freeRow": 6,
+  "freeTreatmentCells": "all empty",
+  "chartFormat": "inlineStr, source leading zeros preserved",
+  "variableValuesVerified": true,
+  "actualExcelOrGoogleSheetsUI": false
+}

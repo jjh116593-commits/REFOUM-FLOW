@@ -1,0 +1,14 @@
+{
+  "count": 7,
+  "checks": [
+    "alarm action buttons retain >=12px visible gap and touch-sized height",
+    "CSV file picker parses patient, chart and appointment columns into a preview",
+    "preview-approved reservation becomes a shared appointment and today waiting record, not performed care",
+    "one-step appointment to bed preserves identity and does not start any therapy",
+    "real OOXML XLSX file import with an extra title row and selectable header row",
+    "sheet with no date explicitly requires fallback date selection and confirmation",
+    "390px mobile page avoids horizontal overflow, imports remain accessible"
+  ],
+  "jsErrors": [],
+  "method": "Chromium set_content + explicit fake storage/API"
+}

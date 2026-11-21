@@ -1,0 +1,29 @@
+{
+  "passed": 20,
+  "checks": [
+    "actual sandboxed self-contained training renders 8 beds without API/storage fixtures or network requests",
+    "opaque sandbox denies access to parent document, origin localStorage and cookie",
+    "guide uses real patient selection and bed assignment; adds only training heat5seconds and lasercheck",
+    "actual 5second timer and laser slash complete separately, explicit alarm ACK required",
+    "Free, discharge confirmation, cleaning and journal inspection complete all9 education steps",
+    "education reset erases temporary records only; refresh-safe seed and guide reset",
+    "guide countdown does not rebuild same step or steal focused button",
+    "390px sandbox and training controls fit without page horizontal overflow",
+    "full training workflow sends zero network requests and never opens an OS push subscription",
+    "statistics modal reads aggregate source without changing clinical JSON/revision",
+    "day filter and empty data show real zero counts, no fabricated waitsample",
+    "month selection handles leapday range",
+    "oversize statistics date range is refused",
+    "statistics UI separates general93850 from Free70000 using clinical source",
+    "statistics TSV is aggregates only and contains no patientname/chart",
+    "statistics produces real 5sheetXLSX download from application exporter",
+    "mobile statistics preserves filterform/buttons with internal tablescroll",
+    "owner update panel shows unfinished/peer checks and explicit backupagreement",
+    "read-only banner and owner verifiedresume shown after maintenance prepare",
+    "UI refuses clinical mutation during maintenance instead of optimism"
+  ],
+  "errors": [],
+  "trainingNetwork": [],
+  "training": "real sandbox app with no storage or API fixture",
+  "production": "explicit test storage/API fixture"
+}

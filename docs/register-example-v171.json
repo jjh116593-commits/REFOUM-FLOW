@@ -1,0 +1,161 @@
+[
+  {
+    "name": "가상하나",
+    "note": "도수치료 O · 체외충격파치료 O · 다음 방문 시 부위 재확인",
+    "details": [
+      {
+        "category": "입실 메모",
+        "label": "입실 메모",
+        "value": "입실 메모: 이전 방문의 주의사항을 자세히 확인했습니다.",
+        "visitId": "adb2d449-f0fb-47ba-8e12-1fcddc486a51"
+      },
+      {
+        "category": "일지 메모",
+        "label": "직접 작성한 일지 메모",
+        "value": "다음 방문 시 부위 재확인",
+        "visitId": "adb2d449-f0fb-47ba-8e12-1fcddc486a51"
+      },
+      {
+        "category": "치료 메모",
+        "label": "표층열치료",
+        "value": "입실 메모: 이전 방문의 주의사항을 자세히 확인했습니다.",
+        "visitId": "adb2d449-f0fb-47ba-8e12-1fcddc486a51"
+      },
+      {
+        "category": "치료 메모",
+        "label": "재활저출력레이저",
+        "value": "입실 메모: 이전 방문의 주의사항을 자세히 확인했습니다.",
+        "visitId": "adb2d449-f0fb-47ba-8e12-1fcddc486a51"
+      },
+      {
+        "category": "치료 메모",
+        "label": "심층열치료",
+        "value": "입실 메모: 이전 방문의 주의사항을 자세히 확인했습니다.",
+        "visitId": "adb2d449-f0fb-47ba-8e12-1fcddc486a51"
+      },
+      {
+        "category": "치료 메모",
+        "label": "이온도입치료",
+        "value": "입실 메모: 이전 방문의 주의사항을 자세히 확인했습니다.",
+        "visitId": "adb2d449-f0fb-47ba-8e12-1fcddc486a51"
+      },
+      {
+        "category": "치료 메모",
+        "label": "도수치료",
+        "value": "입실 메모: 이전 방문의 주의사항을 자세히 확인했습니다.",
+        "visitId": "adb2d449-f0fb-47ba-8e12-1fcddc486a51"
+      },
+      {
+        "category": "비용·타수·시간",
+        "label": "도수치료",
+        "value": "43,850원 · 30분 고정",
+        "visitId": "adb2d449-f0fb-47ba-8e12-1fcddc486a51"
+      },
+      {
+        "category": "치료 메모",
+        "label": "체외충격파치료",
+        "value": "입실 메모: 이전 방문의 주의사항을 자세히 확인했습니다.",
+        "visitId": "adb2d449-f0fb-47ba-8e12-1fcddc486a51"
+      },
+      {
+        "category": "비용·타수·시간",
+        "label": "체외충격파치료",
+        "value": "50,000원 · 1,500타",
+        "visitId": "adb2d449-f0fb-47ba-8e12-1fcddc486a51"
+      }
+    ]
+  },
+  {
+    "name": "가상둘",
+    "note": "Free",
+    "details": [
+      {
+        "category": "Free 변경",
+        "label": "2026-10-10 15:55:32",
+        "value": "Free 설정: 가상 시험: 원장님 처방 확인",
+        "visitId": "6475b704-09dd-4281-bb42-4812866f7436"
+      }
+    ]
+  },
+  {
+    "name": "가상셋",
+    "note": "일정에 따라 조기 퇴실",
+    "details": [
+      {
+        "category": "입실 메모",
+        "label": "입실 메모",
+        "value": "일정에 따라 조기 퇴실",
+        "visitId": "9eedea35-ac5a-4649-abdf-a3e9a1945d3c"
+      },
+      {
+        "category": "치료 메모",
+        "label": "표층열치료",
+        "value": "일정에 따라 조기 퇴실",
+        "visitId": "9eedea35-ac5a-4649-abdf-a3e9a1945d3c"
+      },
+      {
+        "category": "치료 메모",
+        "label": "재활저출력레이저",
+        "value": "일정에 따라 조기 퇴실",
+        "visitId": "9eedea35-ac5a-4649-abdf-a3e9a1945d3c"
+      },
+      {
+        "category": "치료 메모",
+        "label": "심층열치료",
+        "value": "일정에 따라 조기 퇴실",
+        "visitId": "9eedea35-ac5a-4649-abdf-a3e9a1945d3c"
+      },
+      {
+        "category": "치료 메모",
+        "label": "이온도입치료",
+        "value": "일정에 따라 조기 퇴실",
+        "visitId": "9eedea35-ac5a-4649-abdf-a3e9a1945d3c"
+      },
+      {
+        "category": "미시행 사유",
+        "label": "이온도입치료",
+        "value": "가상 미시행 사유: 환자 일정",
+        "visitId": "9eedea35-ac5a-4649-abdf-a3e9a1945d3c"
+      }
+    ]
+  },
+  {
+    "name": "가상넷",
+    "note": "신장분사치료 O",
+    "details": [
+      {
+        "category": "비용·타수·시간",
+        "label": "신장분사치료",
+        "value": "20,000원 · 3분",
+        "visitId": "f8a75f7d-4854-4eba-9f74-98465f5ada8d"
+      }
+    ]
+  },
+  {
+    "name": "가상다섯",
+    "note": "",
+    "details": []
+  },
+  {
+    "name": "가상여섯",
+    "note": "도수치료 진행",
+    "details": [
+      {
+        "category": "비용·타수·시간",
+        "label": "도수치료",
+        "value": "43,850원 · 30분 고정",
+        "visitId": "48fb67a5-c04d-461d-800c-3b32233c59c1"
+      }
+    ]
+  },
+  {
+    "name": "가상일곱",
+    "note": "",
+    "details": []
+  },
+  {
+    "name": "가상여덟",
+    "note": "",
+    "details": []
+  }
+]

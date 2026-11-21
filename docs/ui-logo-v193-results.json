@@ -1,0 +1,17 @@
+{
+  "passed": 10,
+  "checks": [
+    "default 4-column layout shows the official recolorable logo and geometric title",
+    "selecting a site color preset automatically recolors the exact REFOUM vector",
+    "color picker automatically switches logo to custom mode",
+    "strong heading style changes visual typography without touching the records",
+    "official original SVG colors remain available unchanged",
+    "original mode switches to the white SVG on a dark theme",
+    "saved dark theme remains visible with adaptive logo and Korean headline",
+    "cancel restores saved branding and does not persist preview",
+    "custom hospital profile remains unchanged by device-local branding",
+    "390px phone has no horizontal overflow and keeps branded logo/title visible"
+  ],
+  "jsErrors": [],
+  "environment": "Chromium DOM via set_content with explicit fake storage/API; not hospital browser persistence"
+}

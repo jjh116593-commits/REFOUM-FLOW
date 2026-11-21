@@ -1,0 +1,9 @@
+{
+  "scope": "Actual Node scripts under Linux PTY, not Windows/macOS UI",
+  "passed": 3,
+  "checks": [
+    "setup wizard selects existing data directory and explicit backup location without copying or resetting records",
+    "account management CLI rotates administrator password and existing vault still unlocks",
+    "portable recovery CLI requires explicit confirmation and verifies encrypted files in a new folder"
+  ]
+}

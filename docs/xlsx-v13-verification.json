@@ -1,0 +1,19 @@
+{
+  "source": "Browser-generated XLSX; artifact_tool imported and rendered",
+  "sheets": [
+    "일일 물리치료 기록",
+    "치료별 상세",
+    "양식 안내"
+  ],
+  "main_columns": 12,
+  "patient_rows": 5,
+  "chart_C4": "000123",
+  "merges": [
+    "A1:L2",
+    "A4:A7"
+  ],
+  "no_formula_errors": true,
+  "note": "Synthetic data only. No real Excel or Google Sheets application used.",
+  "row5_height": "40",
+  "render_note": "Preview renderer displays numeric-looking text without leading zeroes; values and OOXML preserve 000123."
+}

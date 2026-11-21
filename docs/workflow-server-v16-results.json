@@ -1,0 +1,5 @@
+{
+  "assertionGroups": 11,
+  "server": "actual Node HTTP server, two owner sessions and staff, encrypted disk and restart",
+  "physicalLAN": false
+}

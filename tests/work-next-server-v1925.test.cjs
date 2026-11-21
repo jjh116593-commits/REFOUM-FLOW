@@ -1,0 +1,20 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),{spawn}=require('node:child_process'),A=require('../server/local-auth.cjs'),N=require('../src/work-next.js');
+const ROOT=path.resolve(__dirname,'..');
+test('real encrypted server: owner setting, staff tags/undo, read-only denial, request replay and restart persistence',async()=>{
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'refoum1925-')),pass='Synthetic-1925-Password!',base='http://127.0.0.1:18895',cookies={};let proc;
+ const vault=await A.createVault(dir,'admin',pass);
+ async function req(route,body,user='admin'){const r=await fetch(base+route,{method:body===undefined?'GET':'POST',headers:{Origin:base,'X-Care-Version':require('../package.json').version,'Content-Type':'application/json',...(cookies[user]?{Cookie:cookies[user]}:{})},body:body===undefined?undefined:JSON.stringify(body)});return {status:r.status,data:await r.json(),headers:r.headers};}
+ async function login(user){const r=await req('/api/auth/login',{email:user,password:pass},'anon');assert.equal(r.status,200);cookies[user]=r.headers.getSetCookie().map(s=>s.split(';')[0]).join('; ');}
+ async function start(){proc=spawn(process.execPath,['server/server.cjs'],{cwd:ROOT,env:{...process.env,APP_MODE:'local-secure',DATA_DIR:dir,LOCAL_AUTH_FILE:path.join(dir,'accounts.json'),PT_DATA_KEY:vault.key.toString('base64'),HOST:'127.0.0.1',PORT:'18895',PUBLIC_ORIGIN:base},stdio:'ignore'});for(let i=0;i<100;i++){try{await req('/api/config');return;}catch{await new Promise(r=>setTimeout(r,30));}}throw Error('server timeout');}
+ async function stop(){if(proc&&proc.exitCode===null)await new Promise(r=>{proc.once('exit',r);proc.kill();});}
+ async function cmd(s,command,user='admin',requestId=crypto.randomUUID()){return req('/api/command',{revision:s.revision,command:{expectedRevision:s.revision,...command},requestId},user);}
+ try{await start();await login('admin');for(const [username,role] of [['staff','staff'],['reader','viewer']]){assert.equal((await req('/api/accounts',{action:'create',username,password:pass,role})).status,200);await login('admin');}await login('staff');await login('reader');const uid=(await req('/api/me',undefined,'staff')).data.id;
+ let s=(await req('/api/state')).data.state;assert.equal((await cmd(s,{type:'SET_CLINIC',name:'물리치료실',nearEndMinutes:3},'staff')).status,403);s=(await cmd(s,{type:'SET_CLINIC',name:'물리치료실',nearEndMinutes:3})).data.state;assert.equal(s.settings.nearEndMinutes,3);
+ s=(await cmd(s,{type:'ADMIT',bedId:'bed-1',chart:'SYN25',name:'가상환자25',therapies:[{therapyId:'heat'}]},'staff')).data.state;const p=s.patients[0];assert.equal((await cmd(s,{type:'SET_PATIENT_TAGS',patientId:p.id,tags:['주의']},'reader')).status,403);
+ s=(await cmd(s,{type:'SET_PATIENT_TAGS',patientId:p.id,tags:['가상 피부 확인']},'staff')).data.state;assert(N.undoStatus(s,uid,Date.now()).ok);const u=N.undoStatus(s,uid,Date.now()).record;assert.equal((await cmd(s,{type:'UNDO_LAST',undoId:u.id},'admin')).status,400);
+ const requestId=crypto.randomUUID(),body={revision:s.revision,requestId,command:{type:'UNDO_LAST',undoId:u.id,expectedRevision:s.revision}};const reverted=await req('/api/command',body,'staff');assert.equal(reverted.status,200);s=reverted.data.state;assert.equal(N.activeTags(s.patients[0]).length,0);assert.equal((await req('/api/command',body,'staff')).data.replayed,true);
+ s=(await cmd(s,{type:'SET_PATIENT_TAGS',patientId:p.id,tags:['고정 주의']},'staff')).data.state;const saved=A.unseal(JSON.parse(await fs.readFile(path.join(dir,'board.enc'),'utf8')),vault.key);assert.equal(saved.settings.nearEndMinutes,3);assert.equal(N.activeTags(saved.patients[0])[0].label,'고정 주의');assert(!(await fs.readFile(path.join(dir,'board.enc'),'utf8')).includes('고정 주의'));
+ await stop();await start();await login('admin');s=(await req('/api/state')).data.state;assert.equal(N.activeTags(s.patients[0])[0].label,'고정 주의');assert.equal(s.settings.nearEndMinutes,3);
+ }finally{await stop();await fs.rm(dir,{recursive:true,force:true});}
+});

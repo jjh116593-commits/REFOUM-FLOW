@@ -1,0 +1,12 @@
+
+html body #workNavSurface .brand { box-sizing:border-box; width:62px; height:62px; padding:10px; margin:3px auto 14px; }
+html body #workNavSurface .brand.has-clinic-logo { width:100%; height:auto; min-height:68px; padding:10px 12px; gap:8px; }
+#workNavSurface .brand img.collab-clinic { box-sizing:border-box; padding:7px; }
+#workNavSurface .work-submenu > summary { display:flex; align-items:center; justify-content:space-between; gap:8px; list-style:none; }
+#workNavSurface .work-submenu > summary::-webkit-details-marker { display:none; }
+#workNavSurface .work-submenu > summary::after { content:"›"; flex:none; font-size:17px; line-height:1; }
+#workNavSurface .work-submenu[open] > summary::after { transform:rotate(90deg); }
+.fix12-settings-tabs { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 12px; }
+#workExternalSide a,#workExternalSide button { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+.fix12-hub-section { margin:12px 0; padding:8px 12px; border:1px solid var(--line); border-radius:10px; }
+.fix12-hub-section > summary { padding:5px 0; cursor:pointer; font-weight:700; }

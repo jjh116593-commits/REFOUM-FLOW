@@ -1,0 +1,13 @@
+{
+  "scope": "Chromium DOM with explicit storage/API fixtures; not actual persistent storage or push delivery",
+  "passed": 6,
+  "checks": [
+    "unconfigured external backup is not presented as completed",
+    "administrator can request external backup; success status is refreshed",
+    "lost response is retried once with identical durable request ID and payload",
+    "authorization errors are not retried as if they were transport failures",
+    "late diagnostics do not reopen a sensitive modal after logout",
+    "final dashboard fits a 390px viewport"
+  ],
+  "jsErrors": []
+}

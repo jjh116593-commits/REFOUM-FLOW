@@ -1,0 +1,26 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),fixture=require('./workspace-fixture.cjs');
+test('in-place mode switch keeps audio, session, draft and calls; preserves receiver and restores each scroll position',async()=>{
+ const {box:b,calls,saved,classes,focus}=fixture(),user=b.currentUser;vm.runInContext("const frontdeskPending=new Set(['call1']),frontdeskCooldowns=new Map([['name:테스트',9000]]);let frontdeskResult={text:'전송 완료'};",b);b.input={value:'입력 중 이름'};
+ await b.switchWorkMode('frontdesk');assert.equal(b.frontdeskMode,true);assert(classes.has('frontdesk-mode'));assert.equal(b.nav,'?view=frontdesk');assert.equal(b.window.scrollY,0);assert(!calls.some(x=>x.startsWith('connect:')));assert.equal(saved.get('home'),'frontdesk');
+ b.window.scrollY=310;await b.switchWorkMode('board');assert.equal(b.frontdeskMode,false);assert(!classes.has('frontdesk-mode'));assert.equal(b.window.scrollY,120);assert(!calls.some(x=>x.startsWith('connect:')));assert.equal(saved.get('station'),undefined);assert.equal(b.currentUser,user);assert.equal(b.queueCallVoiceEnabled,true);assert.equal(b.callVolume,83);assert.equal(b.input.value,'입력 중 이름');assert(vm.runInContext("frontdeskPending.has('call1')",b));assert.equal(vm.runInContext("frontdeskCooldowns.get('name:테스트')",b),9000);assert.equal(vm.runInContext('frontdeskResult.text',b),'전송 완료');assert.equal(focus.at(-1),'#workTherapyMode');
+ await b.switchWorkMode('frontdesk');assert.equal(b.window.scrollY,310);
+});
+test('unsaved work, active mutation and missing login block switching before any UI or preference changes',async()=>{
+ for(const setup of [b=>b.clientDirty=true,b=>b.busy=true,b=>b.drag={},b=>b.currentUser=null]){const {box:b,calls,saved}=fixture();setup(b);await assert.rejects(b.switchWorkMode('frontdesk'));assert.equal(b.frontdeskMode,false);assert.equal(saved.size,0);assert.equal(calls.length,0);}
+});
+test('same-mode click is a no-op, training switches locally and readonly reception can return to therapy',async()=>{
+ const {box:b,calls,saved}=fixture();await b.switchWorkMode('board');assert.equal(calls.length,0);
+ b.IS_TRAINING=true;await b.switchWorkMode('frontdesk');assert.equal(saved.size,0);assert(!calls.some(x=>x==='url'||x.startsWith('connect:')));assert.equal(b.queueCallStation,'therapy');
+ b.nextReceptionMode=true;await b.switchWorkMode('board');assert.equal(b.nextReceptionMode,false);
+});
+test('failed URL update leaves view and stored preferences unchanged',async()=>{const {box:b,saved}=fixture();b.history.replaceState=()=>{throw Error('blocked');};await assert.rejects(b.switchWorkMode('frontdesk'),/blocked/);assert.equal(b.frontdeskMode,false);assert.equal(saved.size,0);});
+test('bed overview shows treatment ETA without names or clinical details; stale view is explicit',()=>{const C=require('../src/core.js'),FLOW=require('../src/flow-v1933.js'),at=1000000;let state=C.reduce(C.createState(at),{type:'ADMIT',bedId:'bed-1',chart:'private',name:'비공개환자',note:'비공개메모',therapies:[{therapyId:'heat',seconds:300}]},at);state=C.reduce(state,{type:'START',sessionId:state.sessions[0].id},at);const text=fs.readFileSync(path.join(__dirname,'../src/frontdesk-ui.js'),'utf8'),eta=fs.readFileSync(path.join(__dirname,'../src/workflow-fix19.js'),'utf8'),b={esc:s=>String(s).replaceAll('<','&lt;'),now:()=>at,state,FLOW,authenticatedMode:()=>false,fix34Simple:()=>true};vm.createContext(b);vm.runInContext(eta.slice(eta.indexOf('function work19Eta('),eta.indexOf('function work19PaintEta(')),b);vm.runInContext(text.slice(text.indexOf('function frontdeskBedHTML'),text.indexOf('function mountFrontdesk')),b);const bed={id:'bed-1',label:'<베드>',occupied:true,uncertain:true,name:'비공개환자',memo:'비공개메모'};let html=b.frontdeskBedHTML(bed,true);assert(html.includes('&lt;베드>'));assert(html.includes('약 5분 남음'));assert(html.includes('일시정지'));assert(!html.includes('비공개'));const stale=b.frontdeskBedHTML(bed,false);assert(stale.includes('동기화 확인 필요'));assert(!stale.includes('약 5분'));assert(!stale.includes('data-work19-eta'));assert(b.frontdeskBedHTML({label:'1',occupied:false,readiness:'ready'},true).includes('사용 가능'));assert(b.frontdeskBedHTML({...bed,pending:true},true).includes('종료 확인 중'));});
+test('both frontdesk visibility rules retain sidebar; hidden workspace and reduced motion styles are bundled',()=>{
+ const root=path.join(__dirname,'..'),css=['frontdesk.css','work-nav.css'].map(f=>fs.readFileSync(path.join(root,'src',f),'utf8')).join('\n');
+ for(const match of css.matchAll(/body\.frontdesk-mode>[^\{]+/g))assert(match[0].includes(':not(.sidebar)'));
+ assert(css.includes('body:not(.frontdesk-mode) #frontdeskSurface'));assert(css.includes('prefers-reduced-motion:reduce'));assert(css.includes('min-height:142px'));
+ const html=fs.readFileSync(path.join(root,'public/index.html'),'utf8');assert(html.includes('const workModeScroll='));assert(html.includes('fd-bed-detail'));assert(!html.includes('location.assign(frontdeskUrl'));
+});
+
+test('mode click keeps separately chosen receiver',async()=>{const {box:b,calls}=fixture();b.queueCallStation='frontdesk';await b.switchWorkMode('board');assert.equal(b.frontdeskMode,false);assert.equal(b.queueCallStation,'frontdesk');assert(!calls.some(x=>x.startsWith('connect:')));});

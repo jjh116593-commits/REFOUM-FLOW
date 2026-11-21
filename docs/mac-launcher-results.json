@@ -1,0 +1,13 @@
+{
+  "scope": "Linux Bash + PTY + real Node HTTP server/filesystem. No actual macOS Finder/Terminal/audio test.",
+  "passed": 7,
+  "checks": [
+    "First-run cancellation leaves config and patient directory absent",
+    "Single Mac command: first-run consent, automatic preflight, vault creation, real server start from Korean/spaced path",
+    "Real login/HTTP admission persists an encrypted leading-zero chart record; no plaintext password",
+    "Second launcher refuses to start while first server is live and does not kill it",
+    "Control+C performs graceful server save, shutdown snapshot and lock release",
+    "Second run skips setup, unlocks original vault, and restores exact persisted record",
+    "Newly extracted program folder reuses stable Application Support data after explicit confirmation"
+  ]
+}

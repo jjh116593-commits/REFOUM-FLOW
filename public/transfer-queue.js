@@ -1,0 +1,4 @@
+(function(root){'use strict';const valid=r=>r&&typeof r.visitId==='string'&&/^[a-f0-9]{64}$/.test(r.fingerprint||'')&&Array.isArray(r.sourceIds)&&r.sourceIds.every(id=>typeof id==='string'&&id.length<=100);
+function status(g,receipt){if(!receipt)return g.withdrawn?'hidden':'pending';if(g.withdrawn||receipt.fingerprint!==g.fingerprint)return 'review';return g.cards.every(c=>receipt.sourceIds.includes(c.sourceId))?'sent':'pending';}
+function merge(old,receipt){if(!valid(receipt))throw Error('전송 확인 형식 오류');return {...receipt,sourceIds:[...new Set([...(old?.fingerprint===receipt.fingerprint?old.sourceIds:[]),...receipt.sourceIds])]};}
+const api={valid,status,merge};if(typeof module==='object'&&module.exports)module.exports=api;else root.RefoumTransferQueue=api;})(typeof window==='undefined'?globalThis:window);

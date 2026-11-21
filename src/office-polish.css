@@ -1,0 +1,50 @@
+
+#workMiniMenu .mini-service {
+  background: #214d76 !important;
+  color: #fff !important;
+  border: 1px solid #163653 !important;
+  border-radius: 12px;
+  font-weight: 800;
+  box-shadow: inset 0 1px #ffffff40, 0 3px 7px #142c5733;
+}
+#workMiniMenu .mini-service:hover { background: #163d63 !important; }
+.office-service-chooser {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 16px 60px #101b383b;
+  padding: 18px;
+  width: min(460px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+}
+.office-service-chooser[data-layout=sidebar] {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  min-height: 100dvh;
+  border-radius: 18px 0 0 18px;
+}
+.office-service-chooser::backdrop { background: #14253844; }
+.office-service-chooser header, .office-service-list article {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.office-service-chooser h2 { margin: 0; font-size: 20px; }
+.office-service-layout { display: grid; gap: 4px; margin: 14px 0; }
+.office-service-list { display: grid; gap: 8px; }
+.office-service-list article { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--surface-raised); }
+.office-service-list small { display: block; color: var(--muted); margin-top: 4px; }
+.office-service-list a { flex-shrink: 0; }
+.fd-desk-look { display: inline-flex; gap: 8px; align-items: center; margin: 3px 0; font-size: 13px; }
+#frontdeskSurface[data-desk-look=radiology] { background: var(--bg); color: var(--text); }
+#frontdeskSurface[data-desk-look=radiology] :is(.fd-header,.fd-quick-form,.fd-box,.fd-stats,.fd-bed) {
+  color: var(--text) !important;
+  background: var(--surface-raised) !important;
+  border-color: var(--line) !important;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow), inset 0 1px 0 color-mix(in srgb,var(--text) 8%,transparent);
+}
+#frontdeskSurface[data-desk-look=radiology] :is(.fd-general-call,.fd-name-send,.fd-register-primary) {
+  background: var(--blue) !important; color: #fff !important; border-color: var(--blue-dark) !important;
+}
+#frontdeskSurface[data-desk-look=radiology] :is(.fd-eyebrow,.fd-box-title span,.fd-footer) { color: var(--muted); }

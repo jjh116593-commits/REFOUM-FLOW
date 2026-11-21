@@ -1,0 +1,136 @@
+{
+  "passed": 28,
+  "checks": [
+    "desktop defaults remain four columns; mobile-only navigation is hidden",
+    "six presets and card style/radius have a staged live preview with a visible save action",
+    "Escape cancels a preview and restores the persisted appearance",
+    "explicit save commits only appearance preferences to the device-local key",
+    "color/style edits do not mutate a patient, timer deadline, manual check, record or revision",
+    "leaving preview for another settings dialog cancels unapplied colors",
+    "system appearance responds to OS media preference changes without reloading clinical data",
+    "theme export contains whitelisted appearance fields only",
+    "a patient-backup-shaped file is rejected as a theme",
+    "valid theme import is previewed, then saved only with explicit confirmation",
+    "reset is also a preview and cancel does not erase the previously saved theme",
+    "phone 1-column, tablet <=2-column, and PC 4-column adaptation preserves the original PC preference",
+    "phone uses a concise connection indicator, bed jump, status summary and fixed bottom navigation",
+    "phone timer, slash-check, mode switch, discharge and bottom-nav hit areas are at least 44 x 44 CSS pixels",
+    "bed jump scrolls to the chosen card without starting, stopping or selecting a different patient",
+    "mobile slash-check uses the same auditable command and survives a full rerender",
+    "mobile bedside discharge still blocks running therapy for the correct bed",
+    "mobile detail drawer moves focus inside and traps Tab rather than allowing background editing",
+    "short keyboard-like viewport keeps the drawer scrollable and preserves unsubmitted text",
+    "mobile daily records default to readable patient cards without deleting the original table",
+    "mobile records can switch back to the exact hospital table with horizontal scroll confined to the table",
+    "mobile settings sheet exposes 18 functions including the patient directory without exposing admin-only writes",
+    "phone theme editor keeps save reachable and applies dark mode across board and navigation",
+    "dark-mode alarm chooser retains readable light labels on themed dark surfaces",
+    "mobile privacy shortcut immediately refreshes its label without changing patient data",
+    "200% text at 320px remains within page width; vertical scrolling is intentionally allowed",
+    "mobile patient cards honor privacy masking and do not introduce plaintext chart/name copies",
+    "session expiry cancels theme preview and clears mobile patient cards/drawer/form content"
+  ],
+  "jsErrors": [],
+  "viewportChecks": [
+    {
+      "width": 1440,
+      "pageWidth": 1440,
+      "boardWidth": 1336,
+      "boardClient": 1336,
+      "columns": 4
+    },
+    {
+      "width": 1366,
+      "pageWidth": 1366,
+      "boardWidth": 1262,
+      "boardClient": 1262,
+      "columns": 4
+    },
+    {
+      "width": 390,
+      "pageWidth": 390,
+      "boardWidth": 364,
+      "boardClient": 364,
+      "columns": 1
+    },
+    {
+      "width": 320,
+      "pageWidth": 320,
+      "boardWidth": 294,
+      "boardClient": 294,
+      "columns": 1
+    },
+    {
+      "width": 430,
+      "pageWidth": 430,
+      "boardWidth": 404,
+      "boardClient": 404,
+      "columns": 1
+    },
+    {
+      "width": 760,
+      "pageWidth": 760,
+      "boardWidth": 734,
+      "boardClient": 734,
+      "columns": 1
+    },
+    {
+      "width": 768,
+      "pageWidth": 768,
+      "boardWidth": 676,
+      "boardClient": 676,
+      "columns": 2
+    },
+    {
+      "width": 1024,
+      "pageWidth": 1024,
+      "boardWidth": 932,
+      "boardClient": 932,
+      "columns": 4
+    },
+    {
+      "width": 1440,
+      "pageWidth": 1440,
+      "boardWidth": 1336,
+      "boardClient": 1336,
+      "columns": 4
+    },
+    {
+      "width": 390,
+      "pageWidth": 390,
+      "boardWidth": 364,
+      "boardClient": 364,
+      "columns": 1
+    },
+    {
+      "width": 390,
+      "pageWidth": 390,
+      "boardWidth": 364,
+      "boardClient": 364,
+      "columns": 1
+    },
+    {
+      "width": 390,
+      "pageWidth": 390,
+      "boardWidth": 364,
+      "boardClient": 364,
+      "columns": 1
+    },
+    {
+      "width": 320,
+      "pageWidth": 320,
+      "boardWidth": 294,
+      "boardClient": 294,
+      "columns": 1
+    },
+    {
+      "width": 390,
+      "pageWidth": 390,
+      "boardWidth": 364,
+      "boardClient": 364,
+      "columns": 1
+    }
+  ],
+  "storage": "explicit substitutes; not native persistence",
+  "actualMobileDevice": false
+}

@@ -1,0 +1,9 @@
+const C=require('../src/core.js'),fs=require('node:fs'),n=Date.parse('2026-10-10T01:00:00Z');
+function fixture(){let s=C.createState(n),at=n;const run=c=>s=C.reduce(s,c,at,'test');
+ run({type:'ADMIT',bedId:'bed-1',chart:'0001',name:'가상동명',therapies:[{therapyId:'heat',seconds:5},{therapyId:'laser'},{therapyId:'manual',trackingMode:'check'},{therapyId:'shockwave',serviceDetails:{feeWon:50000,shots:1000}},{therapyId:'ion'},{therapyId:'deep'}]});
+ const v=s.visits[0];for(const t of [...s.sessions]){if(t.therapyId==='heat')run({type:'START',sessionId:t.id});else if(['laser','manual','shockwave'].includes(t.therapyId))run({type:'MARK_PERFORMED',visitId:v.id,sessionId:t.id});else if(t.therapyId==='deep')run({type:'REMOVE_SESSION',sessionId:t.id,visitId:v.id,reason:'가상 오입력'});}
+ at+=6000;run({type:'TICK'});run({type:'ACK',alertId:s.alerts[0].id});run({type:'DISCHARGE',bedId:'bed-1',visitId:v.id,reason:'가상 미시행'});run({type:'SET_BED_READY',bedId:'bed-1',readiness:'ready'});
+ run({type:'ADMIT',bedId:'bed-2',chart:'0002',name:'가상동명',therapies:[{therapyId:'shockwave',serviceDetails:{feeWon:70000,shots:1500}}]});let f=s.visits.at(-1);run({type:'MARK_PERFORMED',sessionId:s.sessions.at(-1).id,visitId:f.id});run({type:'SET_VISIT_FREE',visitId:f.id,patientId:f.patientId,isFree:true,reason:'가상 확인'});
+ run({type:'ADMIT',bedId:'bed-1',chart:'0001',name:'가상동명',therapies:[{therapyId:'spray',serviceDetails:{feeWon:0,durationMinutes:1}}]});run({type:'MARK_PERFORMED',sessionId:s.sessions.at(-1).id,visitId:s.visits.at(-1).id});return s;}
+
+const state=fixture();C.validate(state);fs.writeFileSync('/mnt/data/care-v18-work/stats-fixture.json',JSON.stringify(state));

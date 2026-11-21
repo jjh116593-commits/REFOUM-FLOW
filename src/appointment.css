@@ -1,0 +1,98 @@
+/* CARE BOARD v1.9.4 — reusable spacing corrections and appointment importer.
+   Explicit vertical rhythm prevents adjacent primary actions touching. */
+#modal[data-kind="alarm-settings"] .backup-grid{gap:14px;margin:18px 0 16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#modal[data-kind="alarm-settings"] .backup-grid .btn{min-width:0;min-height:48px;padding:12px 14px;white-space:normal;line-height:1.45;overflow-wrap:anywhere}
+#modal[data-kind="alarm-settings"] [data-action="desktop-settings"]{display:flex;min-height:46px;margin:14px 0 16px;line-height:1.5;padding:12px 15px;white-space:normal;text-align:center;overflow-wrap:anywhere}
+#modal[data-kind="alarm-settings"] .volume-box{margin:16px 0 18px}
+#modal[data-kind="alarm-settings"] .repeat-card{margin:16px 0}
+#modal[data-kind="alarm-settings"] .sound-options{margin-bottom:16px;row-gap:10px}
+#modal[data-kind="alarm-settings"] .modal-footer{margin-top:20px;padding-top:6px}
+#modal .modal-body > .backup-grid + .btn.full{margin-top:14px}
+#modal .modal-body > .btn.full + p.small{margin-top:14px;line-height:1.75}
+#modal :where(.field,.form-two,.notice,.modal-footer) + .btn.full{margin-top:12px}
+#modal .form-two{row-gap:12px}
+.appointment-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:19px}
+.appointment-header h3{font-size:calc(20px * var(--font-scale,1));margin:4px 0 5px;color:var(--text)}
+.appointment-header p{margin:3px 0;line-height:1.65;color:var(--muted)}
+.appointment-toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:14px 0 18px}
+.appointment-toolbar label{min-width:155px;font-size:calc(12px * var(--font-scale,1));color:var(--muted)}
+.appointment-toolbar input{display:block;margin-top:5px;height:42px}
+.appointment-toolbar .btn{min-height:42px;padding:10px 14px;white-space:normal}
+.appointment-list{display:grid;gap:11px;margin:18px 0}
+.appointment-card{display:flex;align-items:center;gap:15px;padding:16px;border:1px solid var(--line);border-radius:var(--control-radius);background:var(--surface);min-width:0}
+.appointment-card .grow{min-width:0}
+.appointment-card strong{font-size:calc(15px * var(--font-scale,1));font-weight:800;margin-right:7px}
+.appointment-card .appointment-chart{font-variant-numeric:tabular-nums;color:var(--muted);font-size:calc(12px * var(--font-scale,1));font-weight:650}
+.appointment-card p{margin:4px 0 3px;font-size:calc(12px * var(--font-scale,1));line-height:1.55;overflow-wrap:anywhere}
+.appointment-card small{color:var(--muted);font-size:calc(11px * var(--font-scale,1));line-height:1.4}
+.appointment-time{min-width:61px;padding:10px 7px;font-size:calc(15px * var(--font-scale,1));font-weight:850;text-align:center;border-radius:9px;color:var(--accent-text);background:var(--surface-soft);font-variant-numeric:tabular-nums}
+.appointment-row-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:260px}
+.appointment-row-actions button{min-height:38px;padding:8px 11px}
+.appointment-dropzone{border:2px dashed var(--accent-border);border-radius:12px;background:var(--surface-raised);margin:18px 0;padding:8px 14px}
+.appointment-dropzone label{display:flex;align-items:center;gap:15px;cursor:pointer;padding:10px 2px}
+.appointment-dropzone strong{display:block;color:var(--text);font-size:calc(13px * var(--font-scale,1));overflow-wrap:anywhere}
+.appointment-dropzone small{display:block;color:var(--muted);font-size:calc(11px * var(--font-scale,1));margin-top:5px}
+.appointment-dropzone .appointment-file-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;color:var(--accent-text);background:var(--surface-soft)}
+.appointment-file-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.appointment-map-header{display:flex;gap:12px;justify-content:space-between;align-items:end;flex-wrap:wrap;margin-top:19px}
+.appointment-map-header>label{min-width:190px;font-size:calc(11px * var(--font-scale,1));font-weight:750}
+.appointment-map-header select{margin-top:5px}
+.appointment-map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 20px}
+.appointment-map-grid label{font-size:calc(12px * var(--font-scale,1));color:var(--muted);font-weight:650;min-width:0}
+.appointment-map-grid select{display:block;margin-top:5px;height:42px;padding:8px 9px;max-width:100%;font-size:calc(12px * var(--font-scale,1))}
+.appointment-preview-head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 4px 11px;border-top:1px solid var(--line)}
+.appointment-preview-head strong{font-size:calc(14px * var(--font-scale,1));color:var(--text)}
+.appointment-preview-head span{font-size:calc(11px * var(--font-scale,1));color:var(--muted)}
+.appointment-preview-scroll{width:100%;max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+.appointment-preview-table{width:100%;border-collapse:collapse;font-size:calc(12px * var(--font-scale,1));min-width:710px}
+.appointment-preview-table th{position:sticky;top:0;background:var(--surface-raised);z-index:2;white-space:nowrap;text-align:left;padding:10px 8px;color:var(--text)}
+.appointment-preview-table td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:middle;color:var(--text);min-width:0}
+.appointment-preview-table td small{display:block;margin-top:4px;color:var(--muted);font-size:calc(10px * var(--font-scale,1));max-width:165px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.appointment-preview-table td input[type=checkbox]{min-width:19px;min-height:19px;accent-color:var(--blue)}
+.appointment-preview-table tr.appointment-bad{background:var(--warning-bg)}
+.appointment-import-actions{display:flex;align-items:center;justify-content:flex-end;gap:13px;flex-wrap:wrap;margin:21px 0 15px}
+.appointment-import-actions .btn{min-height:46px;padding:11px 15px;white-space:normal;line-height:1.4;text-align:center}
+#modal[data-kind="appointment-import"] .checkbox-line{margin:17px 0}
+#modal[data-kind="appointment-import"] .modal-body>p.small{margin:14px 0 6px;line-height:1.7}
+@media(max-width:720px){
+ #modal[data-kind="alarm-settings"] .backup-grid{grid-template-columns:1fr;gap:13px;margin:17px 0}
+ #modal[data-kind="alarm-settings"] [data-action="desktop-settings"]{margin:14px 0}
+ .appointment-header{align-items:flex-start}.appointment-toolbar>*{flex:1 1 100%}
+ .appointment-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:12px}
+ .appointment-row-actions{grid-column:1/-1;max-width:none;justify-content:stretch}
+ .appointment-row-actions .btn{flex:1;min-height:44px}
+ .appointment-time{font-size:15px}
+ .appointment-map-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .appointment-import-actions{display:grid;grid-template-columns:1fr;gap:11px}
+ .appointment-dropzone{padding:7px}.appointment-dropzone label{gap:9px;flex-wrap:wrap}
+}
+
+.appointment-date-fallback{display:flex;flex-direction:column;gap:8px;margin:4px 0 16px}
+.appointment-date-fallback label:not(.checkbox-line){display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--text)}
+.appointment-date-fallback input[type=date]{max-width:230px}
+.appointment-date-fallback .checkbox-line{margin:4px 0!important}
+.appointment-map-header>label{flex:0 1 185px}
+@media(max-width:720px){.appointment-map-header>label{flex:1 1 150px}}
+/* v1.9.118 — compact spreadsheet calendar */
+.calendar-toolbar,.calendar-navigation{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.calendar-toolbar{justify-content:space-between;margin-bottom:10px}.calendar-toolbar input[type=date]{width:150px;min-height:34px;font:inherit}.calendar-scroll{overflow:auto;max-height:65vh;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.calendar-table{border-collapse:separate;border-spacing:0;width:100%;min-width:980px;table-layout:fixed;font-size:12px}.calendar-table th,.calendar-table td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:top;padding:5px}.calendar-table th:first-child{width:65px;position:sticky;left:0;z-index:2;background:var(--surface-raised);font-weight:500;font-variant-numeric:tabular-nums}.calendar-table thead th{position:sticky;top:0;z-index:3;background:var(--surface-raised);padding:11px 5px;font-weight:600}.calendar-table thead th:first-child{z-index:4}.calendar-table .is-today{box-shadow:inset 0 -3px var(--accent-border);color:var(--accent-text)}.calendar-table td{height:42px;background:var(--surface);outline-offset:-2px}.calendar-table td:focus{outline:2px solid var(--accent-border)}.calendar-table .calendar-hour>th,.calendar-table .calendar-hour>td{border-top:1px solid var(--muted)}.calendar-card{border:1px solid var(--line);border-inline-start:3px solid var(--accent-border);border-radius:8px;padding:6px;background:var(--surface-soft);margin-bottom:4px;overflow:hidden}.calendar-card[draggable=true]{cursor:grab}.calendar-card[data-status=admitted]{border-inline-start-color:var(--muted);background:var(--surface)}.calendar-pick{display:flex!important;align-items:center;gap:5px!important;margin:0!important;font-size:11px!important;color:var(--muted)}.calendar-pick input{width:14px!important;min-height:14px!important}.calendar-card-open{display:grid;width:100%;text-align:left;background:transparent;border:0;color:var(--text);padding:4px 0;gap:2px;box-shadow:none!important;font:inherit;cursor:pointer}.calendar-card-open strong{font-size:13px;font-weight:600}.calendar-card small{display:block;font-size:11px;overflow-wrap:anywhere;color:var(--muted)}.calendar-add{width:100%;min-height:25px;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;box-shadow:none!important}.calendar-add:hover{background:var(--surface-soft);color:var(--accent-text)}.calendar-outside{margin-top:12px}.calendar-outside .calendar-card{display:inline-block;min-width:150px;margin:6px}.calendar-paste-row{display:flex!important;gap:10px!important;padding:10px;border-bottom:1px solid var(--line);align-items:flex-start}.calendar-paste-row input{width:16px!important;min-height:16px!important}.calendar-paste-row span{font-size:13px;font-weight:400}#calendarPasteText{width:100%;font-size:13px;line-height:1.6}.congestion-section{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.congestion-bars>div{display:grid;grid-template-columns:36px minmax(60px,1fr) 45px 190px;gap:10px;align-items:center;margin:8px 0;font-size:12px}.congestion-track{height:9px;border-radius:8px;background:var(--surface-soft);overflow:hidden}.congestion-track i{display:block;height:100%;background:var(--accent-border);border-radius:inherit}.congestion-bars small{color:var(--muted);font-size:11px}.congestion-bars strong{font-weight:550}html[data-card-style=soft] .calendar-card{box-shadow:var(--relief-raised)}@media(max-width:620px){.calendar-table{min-width:900px}.calendar-scroll{max-height:60dvh}.calendar-toolbar{align-items:stretch}.congestion-bars>div{grid-template-columns:32px 1fr 40px}.congestion-bars small{grid-column:2/4}.calendar-navigation .btn{min-height:38px}}@media(pointer:coarse){.calendar-card-open,.calendar-add{min-height:44px}.calendar-table th:first-child{width:65px}}html[data-contrast=high] .calendar-card{box-shadow:none;border-color:var(--text)}
+
+/* Reservation review uses the same surfaces, controls and colors as the admission dialog. */
+.sheet-work,.sheet-tools,.sheet-summary{min-width:0}
+.sheet-tools,.sheet-summary{display:flex;flex-wrap:wrap;align-items:end;gap:.55rem;margin-block:.5rem}
+.sheet-tools label,.sheet-work label{min-width:0}
+.sheet-tools label{display:grid;gap:.2rem}
+.sheet-tools input:not([type=checkbox]),.sheet-tools select{max-width:100%}
+.sheet-summary{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.55rem .7rem;font-weight:650}
+.sheet-work form#sheetAnalyze{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:.5rem}
+.sheet-work textarea{width:100%;min-height:4rem;resize:vertical}
+.sheet-work .appointment-preview-table input:not([type=checkbox]){padding:.3rem .4rem;min-width:5.5rem;width:100%}
+.sheet-work .appointment-preview-table td:nth-child(2) input{min-width:7rem}
+.sheet-work .appointment-preview-table td:nth-child(6) input{min-width:11rem}
+.sheet-work .appointment-preview-scroll{max-height:min(47vh,430px)}
+.appointment-list{min-width:0}
+.appointment-card .appointment-row-actions{flex-wrap:wrap}
+@media(max-width:480px){
+ .sheet-tools label{max-width:100%}
+ .sheet-work form#sheetAnalyze{grid-template-columns:minmax(0,1fr)}
+ .sheet-work #sheetAnalyze button{justify-self:end}
+}

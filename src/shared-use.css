@@ -1,0 +1,29 @@
+
+/* Keep controls inside their own card, even when available board width changes. */
+html[data-theme] body #board > .bed-card { min-inline-size:0; max-inline-size:100%; container-type:inline-size; }
+html[data-theme] body #board .bed-card :is(.btn,.text-btn,.round-btn,.reference-chip,.flow-task-tag,.bed-inline-memo) {
+  box-sizing:border-box; min-inline-size:0; max-inline-size:100%;
+  white-space:normal; overflow-wrap:anywhere;
+}
+html[data-theme] body #board .bed-card :is(.reference-bed-head,.reference-bed-bottom,.bed-footer,.reference-chips,.flow-bed-tools) {
+  min-inline-size:0; max-inline-size:100%; box-sizing:border-box;
+}
+html[data-theme] body #board .bed-card :is(.reference-bed-head,.reference-bed-bottom,.bed-footer,.flow-bed-tools) svg {
+  flex:0 0 auto; max-width:1.2em; max-height:1.2em;
+}
+html[data-theme] body #board .bed-card select {
+  box-sizing:border-box; min-inline-size:0; max-inline-size:100%;
+  text-overflow:ellipsis; padding-inline-end:1.6em;
+}
+@container (max-width: 295px) {
+  html[data-theme] body #board .bed-card .reference-bed-head { flex-wrap:wrap; gap:5px!important; }
+  html[data-theme] body #board .reference-patient-row { grid-template-columns:minmax(0,1fr)!important; }
+  html[data-theme] body #board .reference-patient-row > :is(.reference-patient,.reference-patient-meta,.reference-body,.bed-inline-memo,.flow-memo-tags) {
+    grid-column:1!important; grid-row:auto!important; text-align:start!important; justify-content:flex-start!important;
+  }
+  html[data-theme] body #board .bed-card .reference-chips { grid-template-columns:minmax(0,1fr)!important; }
+  html[data-theme] body #board .bed-card .bed-footer :is(.btn,.temp-away-badge) { flex:1 1 38%!important; }
+}
+@media(pointer:coarse) {
+  html[data-theme] body #board .bed-card :is(.btn,.text-btn) { min-block-size:44px; }
+}

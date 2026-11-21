@@ -1,0 +1,17 @@
+{
+  "type": "CARE_BOARD_APPEARANCE",
+  "version": 1,
+  "settings": {
+    "preset": "violet",
+    "accent": "#7653ba",
+    "tint": "#a295c7",
+    "mode": "system",
+    "cardStyle": "soft",
+    "radius": 12,
+    "density": "compact",
+    "contrast": "normal",
+    "logoColorMode": "theme",
+    "logoColor": "#234d42",
+    "headingStyle": "brand"
+  }
+}

@@ -1,0 +1,31 @@
+# 비밀정보 및 설정
+.env
+.env.*
+!.env.example
+!.env.cloud.example
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json
+*secret*.json
+
+# 환자 데이터 및 운영 DB
+data-secure/
+db/
+*.db
+*.sqlite
+*.sqlite3
+
+# 백업 및 설치 파일
+*_BACKUP/
+*backup*/
+REFOUM_RECORD_CHECKPOINTS/
+node_modules/
+*.zip
+*.exe
+*.msi
+
+# 임시 파일
+.DS_Store
+*.log

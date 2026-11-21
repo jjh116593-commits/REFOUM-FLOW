@@ -1,0 +1,38 @@
+#r9QuickLayout{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;min-width:0;position:relative;background:var(--paper,#edf3f5)}#r9QuickLayout>[hidden]{display:none!important}#r9QuickLayout .quick-green{min-width:0}#r9QuickLayout .r9-chat-pane{height:var(--r9-chat-height,440px);min-height:300px;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr);border:1px solid var(--line);border-radius:9px;background:var(--surface);overflow:clip}.r9-chat-content{min-width:0;min-height:0;overflow:hidden}.r9-chat-content>.chat{height:100%;min-height:0;grid-template-rows:minmax(0,1fr)}.r9-chat-content>.chat>.titlebar{display:none}.r9-chat-content .chat-inner{min-height:0;height:100%;box-sizing:border-box}.r9-dock-head{display:flex;align-items:center;gap:5px;padding:7px;font-size:12px;min-width:0}.r9-dock-head select{width:auto;min-width:0;margin-left:auto;max-width:120px;font-size:12px}.r9-dock-head button{padding:4px 7px;flex:none;font-size:12px}.r9-dock-grip{cursor:grab}.r9-dock-divider{width:8px;min-height:100%;background:#d7e6e1;cursor:col-resize;touch-action:none}.r9-narrow-tabs{display:none}.r9-chat-zones{position:absolute;inset:40px 10px 10px;z-index:15;display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#edf3f5aa}.r9-chat-zones>span{display:grid;place-items:center;border:2px dashed #21796a;background:#e1f1ec}.r9-chat-zones>span:last-child{grid-column:1/-1}.r9-popup-body{margin:0;background:var(--paper,#edf3f5)}.r9-popup-body>.r9-chat-pane{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}.r9-dock-status{grid-column:1/-1;font-size:12px;padding:6px;margin:0;color:#9a3b33}
+@media(min-width:660px){#r9QuickLayout[data-dock=right]{grid-template-columns:minmax(300px,1fr) 8px minmax(280px,var(--r9-chat-width,340px))}#r9QuickLayout[data-dock=left]{grid-template-columns:minmax(280px,var(--r9-chat-width,340px)) 8px minmax(300px,1fr)}#r9QuickLayout[data-dock=left]>.quick-green{grid-column:3;grid-row:1}#r9QuickLayout[data-dock=left]>.r9-chat-pane{grid-column:1;grid-row:1}#r9QuickLayout[data-dock=left]>.r9-dock-divider{grid-column:2;grid-row:1}}
+#r9QuickLayout[data-dock=bottom]>.r9-dock-divider{height:8px;width:100%;min-height:0;cursor:row-resize}#r9QuickLayout[data-dock=bottom]>.r9-chat-pane{height:var(--r9-chat-height,440px)}
+@media(max-width:659px){#r9QuickLayout[data-dock=right]>.r9-narrow-tabs,#r9QuickLayout[data-dock=left]>.r9-narrow-tabs{display:flex;gap:6px;padding:6px}#r9QuickLayout[data-dock=right]>.r9-dock-divider,#r9QuickLayout[data-dock=left]>.r9-dock-divider{display:none}#r9QuickLayout:is([data-dock=right],[data-dock=left])[data-tab=chat]>.quick-green{display:none}#r9QuickLayout:is([data-dock=right],[data-dock=left])[data-tab=work]>.r9-chat-pane{display:none}#r9QuickLayout>.r9-chat-pane{max-width:100%}}
+
+#r9QuickLayout[data-dock=popup]>.r9-chat-pane{display:none}
+@media(max-width:659px){#r9QuickLayout:is([data-dock=right],[data-dock=left])>.r9-chat-pane{height:min(var(--r9-chat-height,440px),calc(100dvh - 86px));min-height:250px}}
+@media(max-height:480px){#r9QuickLayout[data-dock=bottom]>.r9-narrow-tabs{display:flex;gap:6px;padding:6px}#r9QuickLayout[data-dock=bottom]>.r9-dock-divider{display:none}#r9QuickLayout[data-dock=bottom][data-tab=chat]>.quick-green{display:none}#r9QuickLayout[data-dock=bottom][data-tab=work]>.r9-chat-pane{display:none}#r9QuickLayout[data-dock=bottom]>.r9-chat-pane{height:min(var(--r9-chat-height,440px),calc(100dvh - 86px));min-height:250px}}
+
+/* R10: a shared outer shell, with no doubled frame between work and chat. */
+#r9QuickLayout{grid-template-areas:"header" "tabs" "work";align-items:stretch;border:1px solid var(--line,#ccdde1);border-radius:12px;background:var(--paper,#edf3f5)}
+#r9QuickLayout>.r10-shared-header{grid-area:header;min-width:0;border-radius:11px 11px 0 0;background:var(--surface,#fafcfc)}
+#r9QuickLayout>.r9-narrow-tabs{grid-area:tabs}
+#r9QuickLayout>.quick-green{grid-area:work;border:0;border-radius:0;box-shadow:none;background:transparent}
+#r9QuickLayout>.r9-chat-pane{grid-area:chat;border:0;border-radius:0;box-shadow:none;background:transparent}
+#r9QuickLayout>.r9-dock-divider{grid-area:divider;width:6px;background:var(--line,#ccdde1)}
+#r9QuickLayout>.r9-dock-status{grid-area:status}
+#r9QuickLayout .r9-dock-head{flex-wrap:wrap;background:transparent;border-bottom:1px solid var(--line,#ccdde1)}
+@media(min-width:660px){
+ #r9QuickLayout[data-dock=right]{grid-template-columns:minmax(300px,1fr) 6px minmax(280px,var(--r9-chat-width));grid-template-areas:"header header header" "work divider chat" "status status status"}
+ #r9QuickLayout[data-dock=left]{grid-template-columns:minmax(280px,var(--r9-chat-width)) 6px minmax(300px,1fr);grid-template-areas:"header header header" "chat divider work" "status status status"}
+ #r9QuickLayout[data-dock=left]>.quick-green{grid-area:work}#r9QuickLayout[data-dock=left]>.r9-chat-pane{grid-area:chat}#r9QuickLayout[data-dock=left]>.r9-dock-divider{grid-area:divider}
+}
+#r9QuickLayout[data-dock=bottom]{grid-template-columns:minmax(0,1fr);grid-template-areas:"header" "tabs" "work" "divider" "chat" "status"}
+#r9QuickLayout[data-dock=bottom]>.r9-dock-divider{height:6px;width:100%}
+@media(max-width:659px){#r9QuickLayout:is([data-dock=left],[data-dock=right]){grid-template-columns:minmax(0,1fr);grid-template-areas:"header" "tabs" "work" "chat" "status"}}
+.r9-popup-body>.r9-chat-pane{border:0;border-radius:0;background:var(--paper,#edf3f5)}
+
+#r9QuickLayout>.r10-shared-header{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:40px;padding:6px 8px 6px 11px;border-bottom:1px solid var(--line);box-sizing:border-box}
+.r10-shared-header .identity { display: flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 12px; font-weight: 740; }
+.r10-shared-header .title-tools { display: flex; gap: 4px; }
+.r10-shared-header .icon-btn { height: 26px; min-width: 27px; padding: 0 5px; display: grid; place-items: center; background: transparent; border: 1px solid transparent; border-radius: 5px; line-height: 1; font-size: 15px; color: var(--subtle); }
+.r10-shared-header .icon-btn:hover { border-color: var(--line); background: #fff; }
+.r10-shared-header .chat-icon { display: block; width: 12px; height: 9px; border: 1.5px solid currentColor; border-radius: 3px; position: relative; }
+.r10-shared-header .chat-icon::after { content: ""; position: absolute; left: 1px; bottom: -3px; width: 5px; height: 4px; border-left: 1.5px solid currentColor; transform: skewY(-30deg); }
+.r10-shared-header .brand-mark { width:19px;height:19px;object-fit:contain; }
+.r10-shared-header .icon-btn { flex:none;min-height:26px; }
+.r10-shared-header .icon-btn svg { width:15px;height:15px; }

@@ -1,0 +1,15 @@
+#board [data-bed-status]{cursor:pointer;white-space:nowrap}
+#board [data-bed-status]:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+#board [data-bed-status][data-readiness=maintenance],#bedStatusStrip [data-readiness=maintenance]{color:var(--red);background:var(--bad-bg,#fff1f3);border:1px solid var(--red)}
+#board [data-bed-status][data-readiness=cleaning],#bedStatusStrip [data-readiness=cleaning]{color:var(--orange);background:var(--warning-bg);border:1px solid var(--warning-line)}
+.bed-quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.bed-quick-grid .btn{white-space:normal;min-height:40px;justify-content:flex-start;gap:8px}
+:is(.clinic-register tr,.side-journal-row)[data-journal-row]{cursor:pointer}
+.fix13-picker .therapy-choice{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 9px}
+.fix13-picker .therapy-choice[hidden]{display:none!important}
+.fix13-picker .therapy-choice>span:last-child{overflow-wrap:anywhere}
+.fix13-picker .therapy-choice .therapy-choice-icon{display:grid;place-items:center;width:25px;height:25px;flex:none;border-radius:7px;color:var(--text);background:color-mix(in srgb,var(--therapy-choice-color,var(--blue)) 17%,var(--surface))}
+.fix13-picker .therapy-choice .icon{width:17px;height:17px}
+.fix13-picker .therapy-choice:has(input:checked){border-color:var(--blue);background:var(--soft)}
+.fix13-picker .therapy-choice-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.fix13-picker .therapy-search-row{flex-wrap:wrap}

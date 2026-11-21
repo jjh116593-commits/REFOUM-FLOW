@@ -1,0 +1,25 @@
+{
+  "product": "RE:FOUM 물리치료실 업무 현황판",
+  "version": "1.9.1",
+  "source": "CARE BOARD v1.9",
+  "changes": [
+    "header wordmark and sidebar logo",
+    "board title & document title",
+    "PWA/icon assets",
+    "legacy default title presentation mapping",
+    "hospital custom logos preserved"
+  ],
+  "clinicalStateSchema": 4,
+  "storageMigration": false,
+  "verification": {
+    "nodeFullSuitePass": 428,
+    "brandingNodeTests": 6,
+    "browserUiChecks": 6,
+    "environment": "Linux Node.js and Chromium page.set_content fixture",
+    "notVerified": [
+      "actual hospital Mac/Windows deployment",
+      "OS notification/sound",
+      "physical second PC networking"
+    ]
+  }
+}

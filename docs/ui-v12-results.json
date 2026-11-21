@@ -1,0 +1,28 @@
+{
+  "scope": "Chromium DOM with explicit storage and Notification fixtures; no native OS delivery, speaker or persistent storage verified",
+  "passed": 21,
+  "checks": [
+    "2-column arrangement gives 2 beds per row and preserves all eight beds",
+    "4-column arrangement fits independent card contents without overlap",
+    "patient name, chart and therapy start at larger 22/16/16px",
+    "150% scales patient, chart, therapy and toolbar text consistently",
+    "200% fixed-column mode scrolls only within board, not entire page; no overlap",
+    "390px viewport at 200% remains single-column with no page horizontal overflow",
+    "dragging reorders adjacent slots without changing timer deadlines or patient assignment",
+    "dropping outside board cancels rather than storing arbitrary coordinates",
+    "keyboard Home moves to first slot and keeps canonical non-overlapping layout",
+    "display preferences are written per-device independently from shared bed order",
+    "eight patterns and volume slider persist new alarm selection and gain",
+    "daily board summarizes four treatments on one patient row without merging identical names",
+    "summary is default and five preserved detailed treatment records remain selectable",
+    "one-line clipboard fallback honors masking and omits sensitive memo",
+    "original workbook has summary plus unmodified 24-column detail with leading zeros and notes",
+    "desktop opt-in requests permission explicitly and updates device status using notification fixture",
+    "new completion invokes private system-banner payload once despite repeated state refreshes",
+    "clicking system banner reopens proper bed and alarm but does not acknowledge treatment",
+    "explicit acknowledgement persists and clears banner lifecycle",
+    "five-second desktop test issues a clearly labeled test notification without creating treatments",
+    "desktop notification off is a saved device preference independent of acknowledgement"
+  ],
+  "jsErrors": []
+}

@@ -1,0 +1,68 @@
+/* Last in bundle: viewport sizing wins over all three optional card designs. */
+.free-mini{display:inline-flex!important;align-items:center;justify-content:center;gap:3px;flex:0 0 auto;min-width:38px!important;width:38px;height:26px;min-height:26px;padding:2px!important;border:1px solid var(--legacy-line-a4b5c8,#a4b5c8);border-radius:5px;background:var(--surface,#fff);color:var(--text,#203f61);font:700 12px/1 sans-serif;cursor:pointer}
+.free-mini b{font-size:10px;opacity:.75}.free-mini span{display:inline-block;width:12px;min-height:12px}.free-mini.active{border-color:var(--legacy-line-178566,#178566);background:var(--legacy-bg-e3f7ef,#e3f7ef);color:var(--legacy-fg-126648,#126648)}.free-mini:focus-visible{outline:3px solid #2e7dcc;outline-offset:2px}.therapy-title>.free-mini{margin-left:auto}
+html.fit-eight .shell{padding-top:10px!important}
+html.fit-eight .topbar{margin-bottom:6px!important;min-height:0!important}
+html.fit-eight .topbar h1{font-size:20px!important;margin:0!important}
+html.fit-eight .topbar .subtitle{display:none}
+html.fit-eight .display-toolbar{margin-bottom:6px!important;padding-top:6px!important;padding-bottom:6px!important;gap:5px!important}
+html.fit-eight #kpis{display:none!important}
+html.fit-eight .status-banner{padding:5px 8px!important;margin-bottom:4px!important}
+html.fit-eight .display-toolbar>.btn,html.fit-eight .display-toolbar .segmented button{font-size:11px!important;padding:5px 7px!important;min-height:29px!important}
+html.fit-eight .display-toolbar>select{font-size:11px!important;padding:5px!important}
+html.fit-eight .topbar .refoum-tagline{display:none}
+html.fit-eight .top-actions .btn{min-height:30px!important;padding:5px 7px!important;font-size:11px!important}
+html.fit-eight .save-strip{margin-bottom:4px!important;padding:3px 8px!important}
+html.fit-eight #boardArea{display:block!important;min-width:0}
+html.fit-eight #splitResizeHandle{display:none!important}
+html.fit-eight .board-heading{padding:4px 8px!important;margin-bottom:4px!important;gap:8px;flex-wrap:wrap}
+html.fit-eight .board-heading h2{font-size:13px!important}
+html.fit-eight #boardWidthHint{font-size:11px!important;color:var(--text,#35516f)}
+html.fit-eight .layout-note{display:none!important}
+html.fit-eight .layout-announcement:empty{display:none}
+html.fit-eight .room-scroll{max-height:none!important;overflow:visible!important;min-height:0!important;padding:0!important;border:0!important;background:transparent!important}
+html.fit-eight body #board{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(var(--eight-rows,4),minmax(0,1fr))!important;gap:6px!important;height:var(--eight-height,600px)!important;min-height:0!important;min-width:0!important;width:100%!important;align-content:var(--hy-board-align,stretch)!important;overflow:visible!important}
+html.fit-eight body #board>.bed-card{box-sizing:border-box!important;position:relative!important;inset:auto!important;width:auto!important;display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important;padding:5px 7px!important;gap:2px!important;border-radius:9px!important}
+html.fit-eight #board .bed-top{flex:none;display:flex!important;flex-wrap:nowrap!important;min-height:24px!important;max-height:24px!important;height:24px;margin:0!important;gap:4px!important}
+html.fit-eight #board .bed-top>.flex{min-width:0;gap:3px;flex:1}
+html.fit-eight #board .bed-number{font-size:13px!important;min-height:22px!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.fit-eight #board .bed-top .pill{font-size:10px!important;padding:3px 4px!important;white-space:nowrap}
+html.fit-eight #board .bed-assignee{font-size:10px!important;max-width:60px;min-width:0;padding:2px!important;gap:2px!important;overflow:hidden}
+html.fit-eight #board .rename-bed-btn,html.fit-eight #board .grip{width:20px!important;min-width:20px!important;height:22px!important;min-height:22px!important;padding:2px!important}
+html.fit-eight #board .patient-line{flex:none;min-height:25px!important;height:25px!important;max-height:25px!important;margin:0!important;padding:0!important;gap:4px!important;overflow-x:auto;overflow-y:hidden}
+html.fit-eight #board .mini-bed{display:none!important}
+html.fit-eight #board .patient-line>.grow{display:flex!important;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+html.fit-eight #board .patient-name{flex-shrink:0;margin:0!important}
+html.fit-eight #board .patient-name-text{font-size:15px!important;line-height:1.2!important;white-space:nowrap!important}
+html.fit-eight #board .patient-meta{display:flex!important;align-items:center;gap:4px!important;margin:0!important;flex-wrap:nowrap!important;flex-shrink:0}
+html.fit-eight #board .patient-chart{font-size:10px!important;white-space:nowrap!important;margin:0!important}
+html.fit-eight #board .body-tag{font-size:10px!important;padding:2px 4px!important}
+html.fit-eight #board .patient-line .btn,html.fit-eight #board .patient-line .pill{font-size:10px!important;padding:3px!important;min-height:20px!important;flex-shrink:0}
+html.fit-eight #board .therapy-stack{display:flex!important;flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow:auto!important;overscroll-behavior:contain;scrollbar-gutter:stable;gap:3px!important;margin:0!important;border-top:1px solid var(--line,#dde5ef);border-bottom:1px solid var(--line,#dde5ef);padding:2px 0!important}
+html.fit-eight #board .therapy-stack:focus-visible{outline:2px solid #2875bb;outline-offset:-2px}
+html.fit-eight #board .fit-therapy{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto 24px 38px;gap:5px;align-items:center;min-height:34px;padding:3px 4px;border-left:3px solid var(--therapy);border-radius:4px;background:var(--surface,#f2f6fb);color:var(--text,#253e5b)}
+html.fit-eight #board .fit-therapy-copy{min-width:0}
+html.fit-eight #board .fit-therapy-name{display:flex;align-items:center;gap:5px;max-width:100%;padding:0;background:transparent;color:inherit;font-size:13px;font-weight:750;text-align:left}
+html.fit-eight #board .fit-therapy-name>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.fit-eight #board .fit-therapy-name .therapy-letter,html.fit-eight #board .fit-therapy-name .therapy-icon{width:22px!important;height:22px!important;min-width:22px!important;font-size:11px!important}
+html.fit-eight #board .fit-service{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:transparent;color:inherit;font-size:10px;line-height:1.3;padding:1px 0;text-align:left}
+html.fit-eight #board .fit-therapy-state{display:flex;align-items:center;gap:4px;white-space:nowrap}
+html.fit-eight #board .fit-therapy-state small{font-size:10px;color:inherit}
+html.fit-eight #board .timer{font-size:15px!important;letter-spacing:0!important;line-height:1.2!important}
+html.fit-eight #board .timer.completed,html.fit-eight #board .timer.stopped{font-size:11px!important}
+html.fit-eight #board .fit-check{font-size:12px;font-weight:700;padding:4px;border:1px solid var(--legacy-line-a8bbce,#a8bbce);background:var(--legacy-bg-ffffff,#fff);color:var(--legacy-fg-2c4a68,#2c4a68);border-radius:4px}
+html.fit-eight #board .fit-check.done{background:var(--legacy-bg-e4f6ed,#e4f6ed);color:var(--legacy-fg-126648,#126648)}
+html.fit-eight #board .fit-play{display:flex;align-items:center;justify-content:center;width:24px;height:26px;padding:2px;background:var(--legacy-bg-e4edff,#e4edff);color:var(--legacy-fg-2657a9,#2657a9);border-radius:4px}
+html.fit-eight #board .fit-play .icon{width:14px;height:14px}
+html.fit-eight #board .bed-footer{display:flex!important;flex:none;flex-wrap:nowrap!important;min-height:22px!important;height:22px!important;gap:4px!important;margin:0!important;overflow-x:auto}
+html.fit-eight #board .bed-footer .btn{font-size:10px!important;line-height:1.2!important;min-height:21px!important;height:21px!important;padding:3px 5px!important;white-space:nowrap}
+html.fit-eight #board .bed-footer .icon{width:11px;height:11px}
+html.fit-eight #board .empty-bed{display:flex!important;flex:1;min-height:0!important;overflow:auto;gap:4px!important;padding:3px!important}
+html.fit-eight #board .empty-bed>.icon,html.fit-eight #board .split-empty-hint{display:none!important}
+html.fit-eight #board .empty-bed p{font-size:11px!important;margin:0!important}
+html.fit-eight #board .empty-bed .btn{font-size:11px!important;padding:4px 8px!important;min-height:24px!important}
+html.fit-eight #detailPanel{max-height:calc(100dvh - 24px);overflow-y:auto}
+html.fit-eight #sidePanelList{margin-top:14px!important}
+html.fit-eight-small #boardWidthHint{color:var(--legacy-fg-9a321c,#9a321c);font-weight:700}
+@media(min-width:900px) and (max-width:1179px){html.fit-eight .workspace{display:block!important}}
+@media(prefers-reduced-motion:reduce){html.fit-eight .bed-card{transition:none}}

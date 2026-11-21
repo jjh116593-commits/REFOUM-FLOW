@@ -1,0 +1,219 @@
+#bedBoardControls,.rb-board {
+ --rb-back:#eaf0f7;--rb-paper:#f5f8fc;--rb-white:#fafcff;--rb-ink:#173342;
+ --rb-muted:#526c80;--rb-line:#dce6ef;--rb-teal:#087e80;--rb-note:#fff4d6;--rb-note-ink:#514329;
+ --rb-depth:-3px -3px 9px #fffc,4px 5px 12px rgb(100 125 155 / 16%);
+}
+html[data-theme=dark] :is(.rb-board,#bedBoardControls){
+ --rb-back:#162b38;--rb-paper:#203746;--rb-white:#284354;--rb-ink:#ecf6ff;--rb-muted:#b4c9d8;
+ --rb-line:#456175;--rb-teal:#087e80;--rb-depth:0 3px 8px #0004;
+}
+#bedBoardControls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-block:8px 12px}
+.rb-segment{display:inline-flex;max-width:100%;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--rb-line);border-radius:12px;background:var(--rb-back)}
+.rb-control,.rb-board .free-mini{
+ display:inline-flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--rb-line);
+ color:var(--rb-ink);background:var(--rb-white);border-radius:9px;padding:4px 8px;min-height:29px;
+ font:inherit;font-size:.86rem;font-weight:650;white-space:nowrap;cursor:pointer;
+}
+.rb-control:focus-visible,.rb-status:focus-visible,.rb-note:focus-visible{outline:2px solid var(--rb-teal);outline-offset:2px}
+.rb-control[aria-pressed=true]{color:white;background:var(--rb-teal);border-color:var(--rb-teal)}
+.rb-control:hover:not([aria-pressed=true]){border-color:var(--rb-muted)}
+#board.rb-board {
+ display:grid;grid-template-columns:repeat(var(--rb-columns,2),minmax(0,1fr));gap:10px;
+ align-items:start;min-width:0;height:auto;min-height:0;padding:8px;background:var(--rb-back);border-radius:16px;
+}
+.rb-board>.care-area-heading{grid-column:1/-1;min-width:0;flex-wrap:wrap}
+.rb-card{
+ container:rb-bed / inline-size;display:grid;gap:8px;align-content:start;min-width:0;
+ padding:var(--rb-space,12px);background:linear-gradient(155deg,var(--rb-white),var(--rb-paper));
+ border:1px solid var(--rb-line);border-radius:16px;box-shadow:var(--rb-depth);color:var(--rb-ink);
+}
+.rb-card.selected,.rb-card.queue-drop-target{outline:2px solid var(--rb-teal);outline-offset:-2px}
+.rb-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;min-width:0}
+.rb-bed-name,.rb-patient{padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.rb-bed-name{font-size:1.35rem;font-weight:850}
+.rb-patient{font-size:1rem;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rb-identity{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px;min-width:0}
+.rb-patient{flex:0 1 auto;min-width:0;max-width:100%}
+.rb-body{margin-inline-start:auto;max-width:100%;flex:0 1 auto}
+.rb-body span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb-chart{max-width:45%;flex:none;color:var(--rb-muted);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rb-body,.rb-empty{display:flex;align-items:center;gap:6px;min-width:0;color:var(--rb-muted);font:inherit;font-size:.84rem}
+.rb-body{text-align:right;border:0;background:transparent;padding:2px 0;overflow:hidden;white-space:nowrap}
+button.rb-body{cursor:pointer}
+button.rb-body:hover{text-decoration:underline}
+.rb-body svg{width:16px;height:16px;flex:none}
+.rb-empty{justify-content:center;padding:6px 0}
+.rb-empty-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:11px;background:var(--rb-back);color:var(--rb-teal)}
+.rb-empty-icon svg{width:32px;height:32px}
+.rb-status{
+ grid-column:3;justify-self:end;display:grid;place-items:center;width:28px;height:28px;padding:0;
+ border:0;background:transparent;border-radius:100%;cursor:pointer;color:var(--rb-status);
+}
+.rb-status span{display:block;width:10px;height:10px;background:currentColor;border-radius:100%;box-shadow:0 0 0 2px var(--rb-white)}
+.rb-note{
+ display:flex;align-items:center;gap:6px;min-width:0;text-align:left;background:var(--rb-note);color:var(--rb-note-ink);
+ border:0;border-radius:10px;padding:5px 8px;font:inherit;font-size:.84rem;font-weight:650;
+}
+.rb-note>span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb-card[data-rb-view=standard] .rb-note>span:first-child{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.rb-note svg,.rb-control svg{width:16px;height:16px;flex:none}
+.rb-treatments,.rb-card-tools{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;min-width:0}
+.rb-card-tools{justify-content:center;align-items:center;width:100%;margin-inline:auto}
+.rb-card[data-rb-view=standard] .rb-treatments{
+ --rb-min-treatment:124px;
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(var(--rb-min-treatment),calc((100% - (var(--rb-treatment-columns,2) - 1) * 6px) / var(--rb-treatment-columns,2)))),1fr));
+}
+.rb-treatment-chip,.rb-treatment-row{
+ display:flex;align-items:center;gap:5px;min-width:0;
+ background:var(--rb-white);border:1px solid var(--rb-line);border-radius:10px;padding:3px 5px;list-style:none
+}
+.rb-treatment-row{flex-wrap:wrap}
+.rb-treatment-identity{display:flex;align-items:center;gap:5px;min-width:32px;flex:1}
+.rb-treatment-identity strong{font-size:.83rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rb-glyph{
+ display:inline-grid;place-items:center;width:26px;height:25px;flex:none;border-radius:8px;
+ color:color-mix(in srgb,var(--rb-therapy) 66%,#172d39);background:color-mix(in srgb,var(--rb-therapy) 17%,#fff);
+ border:1px solid color-mix(in srgb,var(--rb-therapy) 56%,#fff);font-size:.9rem;font-weight:800;
+}
+.rb-treatment-status{font-size:.82rem;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;padding-inline:2px;}
+.rb-treatment-status[data-remain]{min-width:4ch}
+.rb-treatment-status[data-rb-treatment-status=running]{color:#bd341a}
+.rb-treatment-status[data-rb-treatment-status=done]{color:#087343}
+.rb-treatment-status[data-rb-treatment-status=ended]{color:#a44708}
+html[data-theme=dark] .rb-treatment-status[data-rb-treatment-status]{color:var(--rb-ink)}
+.rb-treatment-tools{display:flex;gap:4px;align-items:center;margin-inline-start:auto}
+.rb-treatment-tools :is(.rb-control,.free-mini){min-width:28px;min-height:28px;padding:4px}
+.rb-treatment-tools .free-mini.active{background:#b9f0dd;color:#0c5447}
+.rb-menu,.rb-settings-grid{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rb-settings-grid label{display:grid;flex:1 1 140px;gap:4px}
+@container rb-bed (width < 590px){
+ .rb-treatment-tools:not(.rb65-tools) :is(.rb-control-site,.rb-control-record){display:none}
+}
+@container rb-bed (width < 460px){
+ .rb-treatment-tools .free-mini{display:none}
+}
+@container rb-bed (width < 368px){
+ .rb-treatment-tools:not(.rb65-tools) .rb-control-primary{display:none}
+}
+@container rb-bed (width < 230px){
+ .rb-head{grid-template-columns:minmax(0,1fr) auto}
+ .rb-status{grid-column:2;grid-row:1}
+ .rb-identity{grid-column:1/-1;grid-row:2}
+}
+@media(pointer:coarse){
+ .rb-status,.rb-control,.rb-treatment-tools .rb-control{min-height:36px}
+ .rb-status{min-width:36px}
+}
+@media(forced-colors:active){
+ .rb-status span{forced-color-adjust:none;color:var(--rb-status)}
+ .rb-card,.rb-control,.rb-note{border:1px solid ButtonText;box-shadow:none}
+}
+#rbSettingsPreview{margin-top:12px;padding:8px;border-radius:12px}
+.rb-card.drop-target,.rb-card.bed-jump-highlight{outline:2px dashed var(--rb-teal);outline-offset:-2px}
+@container rb-bed (width < 230px){
+ .rb-bed-name{font-size:1.15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
+/* The same queue cards take the available width when moved into the work panel. */
+html body #sidePanelList>#waitingDock .waiting-ticket{flex-wrap:wrap}
+html body #sidePanelList>#waitingDock .waiting-ticket-copy{flex:1 1 calc(100% - 25px)}
+html body #sidePanelList>#waitingDock .waiting-ticket-actions{flex:1 1 auto;flex-wrap:wrap;min-width:0}
+
+/* Explicit per-form geometry: wide = inline header and flowing chips; square = centered two-column tiles; tall = vertical stack. */
+.rb-card[data-rb-form=wide]{min-height:0;grid-template-rows:none;align-content:start}
+.rb-card[data-rb-form=wide]>.rb-head{grid-template-columns:auto minmax(0,1fr) auto}
+.rb-card[data-rb-form=square]>.rb-head,.rb-card[data-rb-form=tall]>.rb-head{grid-template-columns:minmax(0,1fr) auto;row-gap:5px}
+.rb-card:is([data-rb-form=square],[data-rb-form=tall]) .rb-status{grid-column:2;grid-row:1}
+.rb-card:is([data-rb-form=square],[data-rb-form=tall]) .rb-identity{grid-column:1/-1;grid-row:2}
+.rb-card[data-rb-form=square] .rb-treatments:has(.rb-treatment-chip){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start}
+.rb-card[data-rb-form=square] .rb-treatment-chip,.rb-card[data-rb-form=tall] .rb-treatment-chip{min-width:0;width:100%}
+.rb-card[data-rb-form=square] .rb-chip-info,.rb-card[data-rb-form=tall] .rb-chip-info{width:100%;justify-content:space-between}
+.rb-card[data-rb-form=tall] .rb-treatments:has(.rb-treatment-chip){display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-content:start}
+.rb-card[data-rb-form=tall] .rb-identity{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px}
+.rb-card[data-rb-form=tall] .rb-body{grid-column:1/-1;justify-self:end}
+.rb-card[data-rb-form=tall][data-rb-view=standard] .rb-treatments{grid-template-columns:1fr}
+.rb-card[data-rb-form=square][data-rb-view=standard] .rb-treatment-row:not(.rb65-row){display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start}.rb-card[data-rb-form=square][data-rb-view=standard] .rb-treatment-tools:not(.rb65-tools){grid-column:1/-1;justify-content:end;flex-wrap:wrap;margin:0}
+.rb-card:is([data-rb-form=square],[data-rb-form=tall]) .rb-empty{flex-direction:column;min-height:0;gap:6px}
+.rb-card:is([data-rb-form=square],[data-rb-form=tall]) .rb-empty-icon{width:clamp(52px,20cqw,78px);height:clamp(52px,20cqw,78px)}
+.rb-card[data-rb-form=tall] .rb-empty-icon{width:clamp(60px,23cqw,90px);height:clamp(60px,23cqw,90px)}
+.rb-card:is([data-rb-form=square],[data-rb-form=tall]) .rb-empty-icon svg{width:70%;height:70%}
+@container rb-bed (width < 230px){.rb-card[data-rb-form=wide]>.rb-head{grid-template-columns:minmax(0,1fr) auto}}
+@container rb-bed (width < 175px){.rb-card[data-rb-form=square] .rb-treatments:has(.rb-treatment-chip){grid-template-columns:1fr}}
+.rb-card-tools>.rb-control{max-width:100%;flex:0 0 auto;margin-inline:0}
+.rb-clean-icon{border:1px solid #e4bf73;background:#fff2d5;color:#89601e;cursor:pointer;padding:0}
+.rb-clean-icon:hover,.rb-clean-icon:focus-visible{outline:2px solid #ce983d;outline-offset:2px}
+.rb-legacy-empty-icon{display:inline-grid;place-items:center;border-radius:12px}
+.rb-legacy-empty-icon svg{width:64px;height:64px}
+.rb-treatment-chip{flex:0 0 auto;padding:0;border:0;background:transparent}
+.rb-chip-info{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--rb-line);background:var(--rb-white);color:var(--rb-ink);border-radius:8px;padding:2px 4px;font:inherit;cursor:pointer;white-space:nowrap}
+.rb-chip-info .rb-glyph{width:23px;height:23px}
+.rb-chip-info .rb-treatment-status{padding-inline:0}
+.rb-chip-info:focus-visible{outline:2px solid var(--rb-teal);outline-offset:2px}
+
+.rb-card-tools>.btn{margin:0;max-width:100%;min-width:0;white-space:nowrap}
+.rb-card>.eff-bed-tools:empty,.rb-card>.eff-bed-tools:not(:has(form)){display:none}
+.rb-card[data-rb-view=summary] .rb-treatment-chip{padding:0;background:transparent;border:0}
+@container rb-bed (width < 190px){.rb-card-tools>.rb-control{white-space:normal;word-break:keep-all}.rb-card-tools>.btn{white-space:normal;word-break:keep-all}}
+
+
+.rb-warning{display:inline-grid;place-items:center;flex:0 0 auto;padding:0 2px;border:0;background:transparent;color:#a3650e;font-size:1rem;line-height:1;cursor:pointer}.rb-warning span{color:#b77914}.rb-note{width:100%;cursor:pointer;min-height:0;justify-content:start}.rb-note>span:first-child{min-width:0;max-width:100%;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.rb-card[data-rb-view=standard] .rb-note>span:first-child{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}.rb-field-full{white-space:pre-wrap;overflow-wrap:anywhere}.rb-menu-command{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;max-width:100%}.rb-menu-command svg{width:15px;height:15px;flex:none}.rb-menu-command span{white-space:normal;word-break:keep-all}.rb-menu-emphasis{background:var(--hy-primary,#24665e);color:var(--hy-primary-text,#fff)}.rb-menu-divider{width:100%;border:0;border-top:1px solid var(--rb-line,#dce6ef);margin:3px 0}.rb-menu-edit-row{display:grid;grid-template-columns:minmax(125px,1.25fr) minmax(104px,1fr) minmax(80px,.8fr) auto auto;align-items:center;gap:8px;padding:8px;border:1px solid var(--rb-line,#dce6ef);border-radius:8px;margin:6px 0}.rb-menu-edit-row>select{min-width:0;width:100%}.rb-menu-name{word-break:keep-all;overflow-wrap:normal}.rb-menu-name [draggable]{cursor:grab}.rb-menu-flags,.rb-menu-order{display:flex;align-items:center;gap:5px;white-space:nowrap}.rb-menu-flags label{display:flex;align-items:center;font-size:12px}.rb-menu-flags input{width:auto}.rb-menu-settings{container-type:inline-size}.rb-menu-settings>label{display:block;margin-bottom:8px}@container (width < 620px){.rb-menu-edit-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rb-menu-name{grid-column:1/-1}.rb-menu-flags{flex-wrap:wrap}.rb-menu-order{justify-self:end}}.rb-legacy-menu{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}.rb-legacy-memory .rb-note{background:#fff4d6;color:#514329}.rb-card[data-rb-form=square] .rb-card-tools{gap:5px}.rb-card[data-rb-form=tall] .rb-card-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.rb-card[data-rb-form=tall] .rb-card-tools>button{white-space:normal;word-break:keep-all}
+/* F is a single square toggle; inherited/individual command and audit rules stay unchanged. */
+html body button.free-mini,html:not(.fit-eight) body #board button.free-mini{--rb-free-size:clamp(28px,var(--hy-height,30px),36px);box-sizing:border-box!important;inline-size:var(--rb-free-size)!important;block-size:var(--rb-free-size)!important;min-inline-size:var(--rb-free-size)!important;min-block-size:var(--rb-free-size)!important;max-inline-size:var(--rb-free-size)!important;padding:0!important;gap:0!important;justify-content:center!important;align-items:center!important;flex:none!important;display:inline-grid!important;place-items:center!important;line-height:1!important;font-size:13px!important;border:1px solid #9eb3be!important;background:#eef3f6!important;color:#344e59!important}html body button.free-mini b{font-size:inherit;opacity:1}html body button.free-mini:is(.active,[aria-pressed=true]),html:not(.fit-eight) body #board button.free-mini:is(.active,[aria-pressed=true]){background:#24665e!important;color:#fff!important;border-color:#195148!important}html[data-theme=dark] body button.free-mini:not(.active){background:#294653!important;color:#f0f7fa!important;border-color:#6b8794!important}@container rb-bed (width < 280px){.rb-treatment-tools button.free-mini{display:none!important}.rb-treatment-tools{max-width:100%;flex-wrap:wrap}}@media(pointer:coarse){html body button.free-mini,html:not(.fit-eight) body #board button.free-mini{--rb-free-size:36px}}
+
+#rbMenuRows{max-height:42vh;overflow:auto;min-width:0} #rbMenuPreview{max-height:190px;overflow:auto;min-width:0} .rb-menu-command.danger{color:var(--danger,#a82828)}
+
+/* Fix64: compact, common collapsed strip and measured footer. Legacy screen is retained. */
+.rb-treatment-name{font:inherit;font-size:.83rem;font-weight:700;max-width:100%;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:inline-block;background:transparent;color:inherit;border:1px solid transparent;border-radius:999px;padding:1px 4px;cursor:pointer;box-shadow:none}
+.rb-treatment-name.rb-free-applied,.rb-chip-info.rb-free-applied .rb-glyph{outline:1.5px solid #287c65;outline-offset:1px;border-radius:999px}
+.rb-card[data-rb-collapsed=true] .rb-treatments:has(.rb-treatment-chip){display:grid;grid-template-columns:repeat(var(--rb-collapsed-columns,4),max-content);justify-content:center;justify-items:center;gap:5px 8px;max-width:100%;align-content:start}
+.rb-card[data-rb-collapsed=true] .rb-treatment-chip{width:auto;min-width:0;padding:0;background:transparent;border:0}
+.rb-card[data-rb-collapsed=true] .rb-chip-info{display:inline-grid;place-items:center;position:relative;padding:3px;border:0;background:transparent;min-width:0;min-height:0;width:auto;box-shadow:none}
+.rb-card[data-rb-collapsed=true] .rb-chip-info .rb-glyph{width:30px;height:30px;min-width:30px}
+.rb-card[data-rb-collapsed=true] .rb-chip-info:after{content:'';position:absolute;right:1px;bottom:1px;width:7px;height:7px;border-radius:50%;background:#9aa9ad;border:1px solid white}
+.rb-card[data-rb-collapsed=true] .rb-chip-info[data-rb-treatment-status=running]:after{background:#3188da}.rb-card[data-rb-collapsed=true] .rb-chip-info[data-rb-treatment-status=done]:after{background:#23894e}.rb-card[data-rb-collapsed=true] .rb-chip-info[data-rb-treatment-status=ended]:after{background:#e6a13b}
+@container rb-bed (width < 176px){.rb-card[data-rb-collapsed=true] .rb-treatments:has(.rb-treatment-chip){grid-template-columns:repeat(min(var(--rb-collapsed-columns,4),3),max-content)}}
+@container rb-bed (width < 128px){.rb-card[data-rb-collapsed=true] .rb-treatments:has(.rb-treatment-chip){grid-template-columns:repeat(min(var(--rb-collapsed-columns,4),2),max-content)}}
+.rb-card[data-rb-view] .rb-card-tools{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;width:100%;min-width:0;overflow:visible}
+.rb-card[data-rb-view=summary] .rb-card-tools{flex-wrap:nowrap;gap:4px}
+.rb-card[data-rb-view] .rb-card-tools>button{flex:0 0 auto;width:max-content;max-width:none;min-width:0;white-space:nowrap;word-break:keep-all;margin:0;padding-inline:6px}
+.rb-card[data-rb-view] .rb-card-tools>button[hidden]{display:none!important}
+.rb-card[data-rb-view] .rb-card-tools>button span{white-space:nowrap;word-break:keep-all}
+.rb-card[data-rb-view] .rb-card-tools.rb-footer-tight{gap:3px}.rb-card[data-rb-view] .rb-card-tools.rb-footer-tight>button{padding-inline:4px;font-size:.74rem}
+.rb-card[data-rb-view=summary] .rb-card-tools.rb-footer-tight>button[data-command] svg{display:none}
+
+.rb-card[data-rb-view] .rb-card-tools button[data-action=board-reorder]{padding-inline:5px}.rb-card[data-rb-view] .rb-card-tools button[data-action=board-reorder] svg{width:15px;height:15px;flex:none}.rb-treatment-name:focus-visible{outline:2px solid #2378bd;outline-offset:2px}.rb-card[data-rb-collapsed=true] .rb-chip-info .rb-glyph{max-width:30px}.rb-card[data-rb-collapsed=true]{min-height:0;aspect-ratio:auto}.rb-preview-overflow{white-space:normal;overflow-wrap:anywhere}
+
+/* On the narrow two-column standard layout, avoid truncating the treatment name just to keep all controls beside it. */
+@container rb-bed (width < 370px){.rb-card[data-rb-view=standard] .rb-treatment-row:not(.rb65-row){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px}.rb-card[data-rb-view=standard] .rb-treatment-row:not(.rb65-row) .rb-treatment-identity{grid-column:1/-1}.rb-card[data-rb-view=standard] .rb-treatment-row:not(.rb65-row) .rb-treatment-tools{grid-column:2;grid-row:2;margin:0;justify-content:end}.rb-card[data-rb-view=standard] .rb-treatment-row:not(.rb65-row)>.rb-treatment-status{grid-column:1;grid-row:2;min-width:0;justify-self:start}.rb-card[data-rb-view=standard] .rb-treatment-name{font-size:.83rem;white-space:nowrap;text-overflow:ellipsis;max-width:calc(100% - 31px)}}
+/* Fix65: intrinsic timer, text-sized Free border, measured treatment actions. */
+.rb-card[data-rb-view=standard] .rb-treatments:has(.rb65-row){--rb-min-treatment:clamp(132px,10em,220px)}
+.rb-board .rb65-row,.rb-card[data-rb-form=square][data-rb-view=standard] .rb65-row,.rb-card[data-rb-view=standard] .rb65-row{display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;grid-template-areas:"identity time tools";align-items:center;align-content:center;gap:5px;min-width:0;padding:5px 6px;box-sizing:border-box}
+.rb-board .rb65-row .rb-treatment-identity,.rb-card[data-rb-view=standard] .rb65-row .rb-treatment-identity{grid-area:identity;min-width:0;display:flex;gap:5px;align-items:center}
+.rb-board .rb65-name-stack{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;flex:1;overflow:visible}
+.rb-board .rb65-row .rb-treatment-name,.rb-card[data-rb-view=standard] .rb65-row .rb-treatment-name{display:inline-flex!important;align-self:flex-start;flex:0 1 auto;inline-size:fit-content!important;width:fit-content!important;max-width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;box-sizing:border-box;padding:2px 6px!important;border:1px solid transparent!important;border-radius:999px!important;outline:none;box-shadow:none!important;background:transparent!important;text-align:left;line-height:1.22;white-space:nowrap;overflow:hidden;cursor:pointer}
+.rb65-row .rb-treatment-name>span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:inherit}
+.rb-board .rb65-row .rb-treatment-name.rb-free-applied{border-color:#287c65!important;background:color-mix(in srgb,#287c65 9%,transparent)!important;outline:1px solid transparent;outline-offset:0}
+.rb-board .rb65-row .rb-treatment-name:focus-visible{outline:2px solid #2378bd;outline-offset:1px}
+.rb-board .rb65-body{padding:0 0 0 7px!important;min-width:0!important;min-height:0!important;max-width:100%;display:block;width:fit-content!important;border:0!important;background:transparent!important;box-shadow:none!important;line-height:1.25;font-size:.73rem;color:var(--rb-muted);text-align:left;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;cursor:pointer}
+.rb-board .rb65-time{grid-area:time;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;inline-size:max-content;min-inline-size:max-content;flex-shrink:0;white-space:nowrap;justify-self:center}
+.rb-board .rb65-time>.rb-treatment-status{display:block;max-width:none!important;inline-size:max-content;min-inline-size:calc(var(--rb65-time-chars,5)*1ch + 4px);max-inline-size:none;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;word-break:normal!important;overflow-wrap:normal!important;font-variant-numeric:tabular-nums;flex-shrink:0;text-align:center;line-height:1.15}
+.rb65-progress{height:4px;border-radius:9px;background:color-mix(in srgb,var(--rb-muted) 18%,transparent);overflow:hidden;min-width:0;width:100%}.rb65-progress[hidden]{display:none!important}.rb65-progress>span{height:100%;display:block;background:#398e80;border-radius:inherit}.rb65-progress[data-phase=paused]>span{background:#7b8795}.rb65-progress:is([data-phase=ended],[data-phase=completed])>span{background:#c88d39}
+.rb-board .rb65-row .rb65-tools,.rb-card[data-rb-form=square][data-rb-view=standard] .rb65-row .rb65-tools,.rb-card[data-rb-view=standard] .rb65-row .rb65-tools{grid-area:tools;display:flex;flex:none;align-items:center;justify-content:flex-end;justify-self:end;gap:3px;margin:0;flex-wrap:nowrap;min-width:max-content;max-width:none}
+.rb-board .rb65-tools>button,.rb-board .rb65-tools>.rb65-primary{min-width:24px;min-height:26px;white-space:nowrap;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:3px 5px;margin:0;line-height:1.1;font-size:.76rem;box-sizing:border-box}
+.rb-board .rb65-tools>button[hidden]{display:none!important}.rb65-tools svg{width:14px;height:14px;flex:none}.rb65-primary{border-radius:8px}.rb-board .rb65-primary.rb65-waiting{color:#285d91;background:#e1eefb}.rb-board .rb65-primary.rb65-running{color:#246c60;background:#e2f1eb}.rb-board .rb65-primary.rb65-ended{color:#8c570a;background:#fff0d5}.rb-board .rb65-primary:is(.rb65-done,.rb65-confirmed){color:#267349;background:#e0efe6}
+.rb65-row.rb65-compact .rb65-tools>.rb65-quick>span,.rb65-row.rb65-icon-primary .rb65-primary>span{display:none}.rb65-row.rb65-compact .rb65-tools{gap:2px}.rb65-row.rb65-compact .rb65-tools>button{padding-inline:4px}
+.rb-board .rb65-row.rb65-stacked,.rb-card[data-rb-view=standard] .rb65-row.rb65-stacked{grid-template-columns:minmax(0,1fr) max-content;grid-template-areas:"identity identity" "time tools";row-gap:5px}.rb65-row.rb65-stacked .rb65-time{justify-self:start}.rb65-row.rb65-stacked .rb65-progress{display:none}
+.rb-board .rb65-row.rb65-micro,.rb-card[data-rb-view=standard] .rb65-row.rb65-micro{grid-template-columns:minmax(0,1fr);grid-template-areas:"identity" "time" "tools"}.rb65-row.rb65-micro .rb65-tools{justify-self:start}
+.rb65-setting-row{display:grid;grid-template-columns:minmax(70px,1fr) minmax(85px,1fr) auto auto;align-items:center;gap:8px;margin:7px 0;padding:8px;border:1px solid var(--rb-line,#dce6ef);border-radius:9px}.rb65-setting-row select{width:100%;min-width:0}.rb65-setting-row label{white-space:nowrap}.rb65-setting-row>div{display:flex;gap:3px}.rb65-preview-list{padding:8px;margin:0;min-width:0}.rb65-preview-list>li{list-style:none}
+@media(max-width:520px){.rb65-setting-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rb65-setting-row strong{grid-column:1/-1}}
+@media(pointer:coarse){.rb-board .rb65-tools>button{min-height:36px;min-width:32px}}
+
+/* R9.2: one layout policy for the actual treatment cell, including check therapies. */
+.rb-board .rb65-row.r9-check-row,.rb-card[data-rb-view=standard] .rb65-row.r9-check-row{grid-template-columns:minmax(0,1fr) max-content;grid-template-areas:"identity tools"}
+.rb-board .rb65-row .rb65-tools,.rb-card[data-rb-form=square][data-rb-view=standard] .rb65-row .rb65-tools,.rb-card[data-rb-view=standard] .rb65-row .rb65-tools{min-width:0;max-width:100%;flex-wrap:wrap}
+.rb-board .rb65-row.rb65-micro,.rb-card[data-rb-view=standard] .rb65-row.rb65-micro{grid-template-columns:minmax(0,1fr);grid-template-areas:"identity" "time" "tools"}
+.rb-board .rb65-row.r9-check-row.rb65-micro,.rb-card[data-rb-view=standard] .rb65-row.r9-check-row.rb65-micro{grid-template-columns:minmax(0,1fr);grid-template-areas:"identity" "tools"}
+.rb-board .rb65-row.rb65-micro .rb65-tools{justify-self:start;justify-content:flex-start;width:100%}
+.rb-board .rb65-row .rb-treatment-name,.rb-card[data-rb-view=standard] .rb65-row .rb-treatment-name{white-space:normal}
+.rb65-row .rb-treatment-name>span{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.rb-board .rb65-row .rb65-body{white-space:normal;overflow:visible;overflow-wrap:anywhere}

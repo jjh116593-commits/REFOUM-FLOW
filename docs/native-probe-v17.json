@@ -1,0 +1,5 @@
+{
+  "success": false,
+  "error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///mnt/data/care-v18-work/WINDOWS/CARE-BOARD-WINDOWS-1.8/public/index.html\nCall log:\n  - navigating to \"file:///mnt/data/care-v18-work/WINDOWS/CARE-BOARD-WINDOWS-1.8/public/index.html\", waiting until \"load\"\n",
+  "scope": "No browser policy bypass. Fixture test follows."
+}

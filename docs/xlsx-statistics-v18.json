@@ -1,0 +1,13 @@
+{
+  "sheets": [
+    "통계 요약",
+    "치료별 통계",
+    "일별 통계",
+    "시간대별 입실",
+    "집계 기준"
+  ],
+  "noPatientIdentifiers": true,
+  "errorCells": 0,
+  "formulaCells": 0,
+  "artifactToolRead": true
+}

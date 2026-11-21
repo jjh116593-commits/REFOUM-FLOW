@@ -1,0 +1,27 @@
+{
+  "passed": 20,
+  "checks": [
+    "boot loads real generated HTML with fixture-only storage, existing eight-bed view preserved",
+    "logo preview and cancel do not mutate saved clinic data",
+    "PNG uploaded, re-encoded and persisted with hospital name; board header uses saved logo",
+    "logo deletion is staged until explicit save",
+    "full patient list paginates and partial name preserves separate same-name patients",
+    "selected patient is assigned to chosen available bed without duplicate patient record",
+    "already admitted patient links to current bed instead of allowing duplicate assignment",
+    "delete cancel keeps the same patient treatment",
+    "deleted manual treatment hides from bed and keeps inspectable removal history without recursive detail routing",
+    "running treatment has no input-delete button",
+    "journal edit is draft until save and cancellation keeps original clinical and output values",
+    "output correction persists with reason and actor; original patients and clinical records stay unchanged",
+    "clipboard table uses reviewed values rather than the old source",
+    "app generates actual XLSX with reviewed register and original/audit sheets",
+    "source record changes mark reviewed rows stale and block clipboard export until reconfirmed",
+    "reset requires explicit save and appends history while exposing latest original output",
+    "removed or non-performed treatments are not silently copied into a new visit",
+    "mobile patient list and pager fit 390px without page-wide overflow",
+    "mobile hospital-name/logo form retains accessible inputs and scrolling",
+    "mobile daily record cards expose the same corrected-output editor"
+  ],
+  "errors": [],
+  "boundary": "set_content + explicit IndexedDB/localStorage/clipboard fixtures, not native OS or LAN"
+}

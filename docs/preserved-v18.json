@@ -1,0 +1,9 @@
+{
+  "src/core.js": true,
+  "src/services-v17.js": true,
+  "src/alarm.js": true,
+  "src/presentation.js": true,
+  "src/workflow-v16.js": true,
+  "server/store.cjs": true,
+  "server/local-auth.cjs": true
+}

@@ -1,0 +1,104 @@
+/* R6 bed action visibility: no nested action-strip scroll or timer/progress overlap. */
+html.fit-eight[data-theme] body #board{height:auto!important;min-height:var(--hy-board-min, var(--eight-height,600px))!important;grid-template-rows:var(--hy-board-rows, var(--area-fit-rows,none))!important;align-items:var(--hy-board-align,stretch)!important}
+html.fit-eight[data-theme] body #board>.bed-card.reference-card{height:auto!important;min-height:var(--hy-reference-min,240px)!important;max-height:none!important;align-self:var(--hy-board-align,stretch)!important}
+html[data-theme] body #board .bed-card .bed-footer{display:flex!important;flex:0 0 auto!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;align-content:start!important;height:auto!important;min-height:36px!important;max-height:none!important;overflow:visible!important;gap:6px!important;padding:6px 9px!important;scrollbar-gutter:auto!important}
+html[data-theme] body #board .bed-card .bed-footer :is(.btn,.temp-away-badge){flex:0 0 auto!important;width:auto!important;height:auto!important;min-height:30px!important;max-height:none!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.3!important;padding:5px 8px!important;font-size:calc(12px * var(--font-scale,1))!important}
+html[data-theme] body #board .bed-card .bed-footer .discharge-bed{margin-left:0!important}
+/* Only the expandable therapy list may scroll, never its sibling action strip. */
+html.fit-eight[data-theme] body #board .reference-bed-bottom:not(.bed-summary-collapsed){flex:1 1 auto!important;min-height:60px!important;max-height:190px!important}
+html.fit-eight[data-theme] body #board .reference-chips{max-height:180px;overscroll-behavior:contain}
+html[data-theme] body #board .reference-empty{flex-wrap:wrap!important;align-content:center;gap:10px!important;overflow:visible!important}
+html[data-theme] body #board .reference-empty :is(.btn,.reference-patient-list){min-height:34px!important;max-width:100%;white-space:normal}
+/* Header timer has a separate four-pixel track below its digits. */
+html.fit-eight[data-theme] body #board .reference-bed-head{height:auto!important;min-height:42px!important;max-height:none!important;align-items:center!important;padding-top:5px!important;padding-bottom:5px!important}
+html.fit-eight[data-theme] body #board .reference-bed-head .reference-time.timer{display:grid!important;grid-template-rows:auto 4px!important;row-gap:3px!important;align-items:center!important;justify-items:stretch!important;font-size:calc(12px * var(--font-scale,1))!important;line-height:1.2!important;letter-spacing:0!important;font-weight:600!important;min-height:31px!important;height:auto!important;max-height:none!important;min-width:54px!important;padding:4px 6px!important;overflow:visible!important}
+html.fit-eight[data-theme] body #board .reference-bed-head .reference-time.timer [data-remain]{font-size:inherit!important;line-height:1.2!important;text-align:center}
+html.fit-eight[data-theme] body #board .reference-bed-head .reference-time.timer .flow-timer-progress{position:static!important;display:block!important;grid-row:2;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;height:4px!important;min-height:4px!important;margin:0!important;opacity:1!important;z-index:auto!important;background:var(--line);box-shadow:none!important;border-radius:3px!important}
+html.fit-eight[data-theme] body #board .reference-bed-head .reference-time.timer .flow-timer-progress::before{height:100%;background:var(--accent-border)}
+html.fit-eight[data-theme] body #board .reference-bed-head .reference-time.timer.flow-near .flow-timer-progress::before{background:var(--red)}
+@media(pointer:coarse){html[data-theme] body #board .bed-card .bed-footer :is(.btn,.temp-away-badge),html[data-theme] body #board .reference-empty .btn{min-height:44px!important}}
+html.fit-eight[data-theme] body #board .reference-bed-head{gap:4px!important;padding-left:8px!important;padding-right:8px!important}
+html.fit-eight[data-theme] body #board .reference-bed-head .reference-number{min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:calc(13px * var(--font-scale,1))!important;line-height:1.2!important}
+
+/* R7 bed information alignment: identity left, visit details right. */
+html[data-theme] body #board .reference-patient-row{display:grid!important;grid-template-columns:minmax(0,0.95fr) minmax(0,1.05fr)!important;grid-template-rows:auto auto auto!important;align-items:start!important;gap:6px 10px!important;padding:8px 12px 10px!important;min-height:0!important;overflow:visible!important}
+html[data-theme] body #board .reference-patient-row>.reference-patient{grid-column:1!important;grid-row:1/4!important;align-self:start!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;text-align:left!important}
+html[data-theme] body #board .reference-patient-copy{min-width:0!important;max-width:100%!important}
+html[data-theme] body #board .reference-patient-meta{grid-column:2!important;grid-row:1!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;flex-wrap:wrap!important;width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;overflow:visible!important;gap:5px!important}
+html[data-theme] body #board .reference-patient-row>.reference-body{grid-column:2!important;grid-row:2!important;justify-self:stretch!important;min-width:0!important;width:100%!important;max-width:100%!important;margin:0!important;padding:2px 0!important;text-align:right!important;white-space:normal!important;overflow-wrap:anywhere!important}
+html[data-theme] body #board .reference-patient-row>.bed-inline-memo{grid-column:2!important;grid-row:3!important;align-self:start!important;width:100%!important;max-width:100%!important;margin:0!important;min-height:29px!important;padding:5px 7px!important;text-align:left!important}
+html[data-theme] body #board .reference-patient-row>.flow-memo-tags{grid-column:2!important;grid-row:4!important;justify-content:flex-end!important;margin:0!important;width:100%!important;min-width:0!important;flex-wrap:wrap!important}
+/* The queue shortcut is a centered, inset action rather than edge text. */
+html[data-theme] body #board .bed-card .flow-bed-tools:has([data-action="flow-next-patient"]){display:flex!important;justify-content:center!important;align-items:center!important;min-height:44px!important;margin:8px 12px 12px!important;padding:4px 8px!important;border:0!important;flex:0 0 auto!important}
+html[data-theme] body #board .flow-bed-tools [data-action="flow-next-patient"]{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:32px!important;max-width:100%!important;margin:0!important;padding:6px 14px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--surface)!important;color:var(--accent-text)!important;box-shadow:var(--rf-button)!important;font-size:12px!important;font-weight:600!important;line-height:1.4!important;white-space:normal!important}
+/* Center controls vertically within the area strip, preserving horizontal order. */
+html[data-theme] body #board .care-area-heading{display:flex!important;align-items:center!important;align-content:center!important;min-height:44px!important;height:auto!important;padding:7px 12px!important;box-sizing:border-box!important}
+html[data-theme] body #board .care-area-heading>div{align-self:center!important;display:flex!important;align-items:center!important;margin-block:0!important}
+html[data-theme] body #board .care-area-heading>:is(button,.btn){align-self:center!important;margin-top:0!important;margin-bottom:0!important;position:static!important;transform:none!important}
+html[data-theme] body #board .care-area-heading :is(strong,span){margin-block:0!important;line-height:1.4!important}
+@media(pointer:coarse){html[data-theme] body #board .flow-bed-tools [data-action="flow-next-patient"]{min-height:44px!important}}
+
+/* REFOUM_WORKCENTER_FLOW_V1 · clearer room, bed and action hierarchy. */
+html[data-theme] body #board > .care-area-heading {
+  background: color-mix(in srgb,var(--accent-border) 8%,var(--surface-soft)) !important;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--accent-border) !important;
+  min-height: 46px !important;
+}
+html[data-theme] body #board > .care-area-heading[data-area=manual] {
+  background: var(--good-bg,var(--surface-soft)) !important;
+  border-inline-start-color: var(--good-line,var(--accent-border)) !important;
+}
+html[data-theme] body #board .care-area-heading strong {font-size: 14px;font-weight: 700;}
+html[data-theme] body #board .care-area-heading > div > span {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme] body #board > .reference-card {
+  --bed-heading-edge: var(--line);
+}
+html[data-theme] body #board > .reference-card:has(.reference-status.green) {--bed-heading-edge: var(--good-line,var(--accent-border));}
+html[data-theme] body #board > .reference-card:has(.reference-status.red) {--bed-heading-edge: var(--red);}
+html[data-theme] body #board > .reference-card:has(.reference-status.amber) {--bed-heading-edge: var(--warn-line,var(--accent-border));}
+html[data-theme] body #board .reference-card > .reference-bed-head {
+  position: relative;
+  background: color-mix(in srgb,var(--bed-heading-edge) 13%,var(--surface)) !important;
+  border-block-end: 1px solid var(--line);
+}
+html[data-theme] body #board .reference-card > .reference-bed-head::before {
+  content: "";
+  position: absolute;
+  inset: 8px auto 8px 0;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--bed-heading-edge);
+  pointer-events: none;
+}
+html[data-theme] body #board .reference-patient-row > .reference-patient {
+  align-self: start;
+  border-radius: 10px;
+}
+html[data-theme] body #board .reference-patient-copy > strong {font-weight: 720;}
+html[data-theme] body #board .reference-patient-copy > .reference-chart {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme] body #board .bed-treatment-overview {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 7px;
+}
+html[data-theme] body #board .reference-card .bed-footer {
+  background: color-mix(in srgb,var(--line) 18%,transparent);
+  border-block-start: 1px solid var(--line);
+}
+html[data-theme] body #board .flow-bed-tools [data-action="flow-next-patient"] {
+  background: var(--surface-soft) !important;
+  border-color: var(--accent-border) !important;
+}
+html[data-theme] body #board .reference-card :is(button,[role=button]):focus-visible {
+  outline: 2px solid var(--accent-border);
+  outline-offset: 1px;
+}

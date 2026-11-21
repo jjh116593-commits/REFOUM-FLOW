@@ -1,0 +1,42 @@
+[
+  {
+    "script": "ui_v13_core",
+    "exit": 0,
+    "seconds": 9.0
+  },
+  {
+    "script": "ui_manual_check",
+    "exit": 0,
+    "seconds": 10.6
+  },
+  {
+    "script": "ui_operations",
+    "exit": 0,
+    "seconds": 4.4
+  },
+  {
+    "script": "ui_final",
+    "exit": 0,
+    "seconds": 2.6
+  },
+  {
+    "script": "ui_journal",
+    "exit": 0,
+    "seconds": 6.7
+  },
+  {
+    "script": "ui_appearance",
+    "exit": 0,
+    "seconds": 10.0
+  },
+  {
+    "script": "ui_workflow_v16",
+    "exit": 0,
+    "seconds": 9.1
+  },
+  {
+    "script": "ui_services_v17",
+    "exit": 0,
+    "seconds": 5.2
+  }
+]

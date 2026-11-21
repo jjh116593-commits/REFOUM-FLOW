@@ -1,0 +1,17 @@
+{
+  "checks": [
+    {
+      "width": 1360,
+      "chapters": 35,
+      "internalLinks": 35,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 390,
+      "chapters": 35,
+      "internalLinks": 35,
+      "noHorizontalOverflow": true
+    }
+  ],
+  "scope": "static full HTML via set_content, no server navigation"
+}

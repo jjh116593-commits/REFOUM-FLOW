@@ -1,0 +1,43 @@
+{
+  "passed": 19,
+  "checks": [
+    "new patients default to heat timer plus separate manual checks, no copied completion",
+    "manual rows have a single treatment-name check target instead of timer controls",
+    "one click switches only this patient; second click switches back and keeps configured duration",
+    "one click records slash/actor/time without fake duration or alarms; manual row position stays fixed",
+    "clicking an already checked treatment shows records and does not silently undo it",
+    "explicit correction requires reason and preserves prior actor and confirmation event",
+    "keyboard Enter performs one check and recheck is an additional auditable event",
+    "active timers and completed manual checks cannot silently switch modes",
+    "paused timers also retain timing history and cannot be hidden as manual checks",
+    "bulk start explicitly starts timers only and never marks manual modalities performed",
+    "default O/X clinic register and copied table accept a manual confirmation as O",
+    "patient summary uses 시행 / and detail view distinguishes manual completion without false zero-minute treatment",
+    "browser exports real 3-sheet XLSX containing manual/timer records",
+    "catalog default-mode setting changes future additions but does not rewrite current patient checks",
+    "manual record menu retains a separate non-performed reason flow",
+    "all manual modalities confirmed allow discharge without timer ACK; original checks persist",
+    "mixed manual/timer 8-bed dashboard retains four columns and single-line treatment names at 1440 and 1366",
+    "200 percent font setting does not overflow the viewport horizontally",
+    "390px mobile layout retains operable manual check buttons without page-wide overflow"
+  ],
+  "errors": [],
+  "geometry": [
+    {
+      "width": 1440,
+      "height": 900,
+      "bottom": 886.78125
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "bottom": 765.203125
+    }
+  ],
+  "storage": "explicit IndexedDB/localStorage fixture",
+  "nativeNavigation": {
+    "succeeded": false,
+    "error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///mnt/data/care-v18-work/WINDOWS/CARE-BOARD-WINDOWS-1.8/public/index.html\nCall log:\n  - navigating to \"file:///mnt/data/care-v18-work/WINDOWS/CARE-BOARD-WINDOWS-1.8/public/index.html\", waiting until \"load\"\n",
+    "note": "No policy bypass; UI below uses explicit storage/clipboard substitution."
+  }
+}

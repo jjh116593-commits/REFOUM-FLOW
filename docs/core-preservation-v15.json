@@ -1,0 +1,34 @@
+{
+  "src/core.js": {
+    "identical": true,
+    "identical_except_release_label": true
+  },
+  "src/alarm.js": {
+    "identical": true,
+    "identical_except_release_label": true
+  },
+  "src/desktop.js": {
+    "identical": true,
+    "identical_except_release_label": true
+  },
+  "src/export.js": {
+    "identical": false,
+    "identical_except_release_label": true
+  },
+  "src/summary.js": {
+    "identical": false,
+    "identical_except_release_label": true
+  },
+  "src/journal.js": {
+    "identical": false,
+    "identical_except_release_label": true
+  },
+  "server/store.cjs": {
+    "identical": true,
+    "identical_except_release_label": true
+  },
+  "server/local-auth.cjs": {
+    "identical": true,
+    "identical_except_release_label": true
+  }
+}

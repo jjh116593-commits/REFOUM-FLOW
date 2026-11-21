@@ -1,0 +1,5 @@
+{
+  "navigation": "blocked_or_failed",
+  "error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://localhost:45991/\nCall log:\n  - navigating to \"http://localhost:45991/\", waiting until \"domcontentloaded\"\n",
+  "policyBypassed": false
+}

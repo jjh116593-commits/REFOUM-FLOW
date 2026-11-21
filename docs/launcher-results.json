@@ -1,0 +1,10 @@
+{
+  "scope": "Linux PTY with actual Node process; not Windows/macOS desktop execution",
+  "passed": 4,
+  "checks": [
+    "First-run PTY setup creates vault and starts authenticated server",
+    "Launcher uses encrypted on-disk state and stores no plaintext login password",
+    "Owner can add a separate staff login through the launcher",
+    "Subsequent launch unlocks existing encrypted data without first-run reset"
+  ]
+}

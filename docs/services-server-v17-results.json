@@ -1,0 +1,17 @@
+{
+  "checks": [
+    "anonymous rejected",
+    "staff cannot change clinic defaults",
+    "defaults shared to second session",
+    "new service list and fixed manual separate fields from real API",
+    "patient fee and shots shared",
+    "Free preserves running deadline, completed slash and blank report; replay idempotent",
+    "stale concurrent edit rejected",
+    "server prevents bypassing fixed30 via generic timer API",
+    "disk is encrypted, no plaintext identity or fees",
+    "restart preserves Free, fee history, slash and exact running deadline"
+  ],
+  "actualHTTP": true,
+  "actualEncryptedDisk": true,
+  "actualPhysicalLAN": false
+}

@@ -1,0 +1,55 @@
+{
+  "app": "PT-CARE-BOARD-PREFLIGHT",
+  "version": "1.3.0",
+  "checkedAt": "2026-10-10T00:37:44.675Z",
+  "passed": 5,
+  "failed": 0,
+  "warnings": 4,
+  "checks": [
+    {
+      "id": "runtime",
+      "status": "pass",
+      "message": "Node.js 22.16.0 (22.16 이상 필요)"
+    },
+    {
+      "id": "package-integrity",
+      "status": "pass",
+      "message": "64개 파일 비교 · 누락/변경 0개. 해시는 전자서명이나 보안 인증이 아닙니다."
+    },
+    {
+      "id": "mode",
+      "status": "pass",
+      "message": "로그인·암호화 로컬 서버"
+    },
+    {
+      "id": "port",
+      "status": "pass",
+      "message": "서버 포트 설정: 8787"
+    },
+    {
+      "id": "origin",
+      "status": "pass",
+      "message": "이 PC에서만 접속하는 기본 주소"
+    },
+    {
+      "id": "data-directory",
+      "status": "warn",
+      "message": "새 자료 폴더 예정: /mnt/data/care-release/CARE-BOARD-WINDOWS-1.3/data-secure · 이전 기록이 있다면 DATA_DIR을 확인하세요."
+    },
+    {
+      "id": "vault",
+      "status": "warn",
+      "message": "첫 실행에서 관리자 계정을 생성해야 합니다. 기본 계정은 없습니다."
+    },
+    {
+      "id": "external-backup",
+      "status": "warn",
+      "message": "외부 자동 백업이 미설정입니다. SETUP에서 지정하거나 수동 백업하세요."
+    },
+    {
+      "id": "onsite",
+      "status": "warn",
+      "message": "스피커·절전·방화벽·다른 PC·휴대폰 수신·기관 승인 여부는 이 도구로 확인할 수 없습니다."
+    }
+  ]
+}

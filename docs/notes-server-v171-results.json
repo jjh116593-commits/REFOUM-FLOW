@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "admin shared notes preference, staff denied template writes, source records unchanged",
+    "stale concurrent configuration rejected",
+    "real public PDF and full HTML guide paths with correct MIME types",
+    "guide allow-list does not expose source, account or patient files",
+    "encrypted disk and restart preserve preference, original notes and exact therapy session"
+  ],
+  "actualHTTP": true,
+  "actualEncryptedDisk": true,
+  "physicalDevices": false
+}

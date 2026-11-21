@@ -1,0 +1,81 @@
+/* New workspace components. Original board/card and export styles remain intact. */
+#sidePanelList .side-panel-toolbar #sidePanelView{width:auto;min-width:115px;max-width:100%;margin-left:auto;font-size:13px;padding:6px 10px;min-height:32px}
+#sidePanelList .daily-journal-box>.box-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#sidePanelList .daily-journal-box>.box-head h2{flex:0 1 auto;white-space:nowrap}
+#sidePanelList .daily-journal-box>.box-head .report-controls{display:flex;align-items:center;flex:0 0 auto;margin-left:auto;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+#sidePanelList .daily-journal-box>.box-head .report-controls input{width:126px;min-width:0;font-size:12px}
+#sidePanelList .daily-journal-box>.box-head .report-controls .btn{min-height:32px;padding:5px 7px;font-size:12px;white-space:nowrap}
+#sidePanelList .daily-journal-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 12px}
+#sidePanelList .daily-journal-tools>.btn{min-height:34px;white-space:nowrap;display:inline-flex;align-items:center;padding:6px 9px}
+#sidePanelList .daily-patient-counts{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:0}
+#sidePanelList .daily-patient-counts .daily-arrival-total{min-height:34px;font-size:14px;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;box-sizing:border-box;border-radius:10px;border:1px solid var(--line);background:var(--surface-soft)}
+#sidePanelList .daily-patient-counts .daily-arrival-total strong{font-size:16px}
+#modal[data-kind=work19-compare]{width:min(1600px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px)}
+#modal[data-kind=work19-compare] #modalBody{min-width:0;overflow:auto}
+.r8-compare-controls{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:10px;margin-bottom:12px}
+.r8-compare-controls>label{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;font-size:12px}
+.r8-compare-controls input{width:145px;text-align:center}
+.r8-compare-controls select{width:auto;max-width:150px}
+.r8-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;container-type:inline-size}
+.r8-compare-grid.r8-compare-stacked{grid-template-columns:minmax(0,1fr)}
+.r8-compare-grid>section{min-width:0}
+.r8-compare-date{text-align:center;margin:14px 0 5px;font-size:17px}
+.r8-journal-title{text-align:center;font-size:13px;margin:5px 0;color:var(--muted)}
+.r8-table-host{min-width:0;overflow:auto}
+.r8-compare-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;background:var(--surface);font-size:12px}
+.r8-compare-table :is(th,td){font-size:12px;line-height:1.4;padding:6px 3px;text-align:center;border:1px solid var(--line);white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
+.r8-compare-table th{background:var(--surface-soft);position:sticky;top:0;z-index:1;word-break:keep-all}
+.r8-compare-table .journal-note{min-width:0;max-width:none;text-align:left}
+.r8-compare-table .journal-note-text{display:block;white-space:pre-wrap}
+.r8-compare-table .patient-report-name{font-size:inherit;white-space:normal}
+#work19Compare[data-fit=yes] .r8-table-host>.r8-compare-table col{min-width:0}
+#work19Compare[data-fit=yes] .legacy-journal{overflow:auto}
+#r8PanelTop{min-width:0;order:-10}
+#r8PanelTop:empty{display:none}
+#r8PanelTop .date-clock{margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.beds-region>.date-clock{display:flex;justify-content:space-between;margin-bottom:8px}
+.r8-menu-wrap{display:contents}
+.r8-handles{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;flex-shrink:0}
+.r8-handles[hidden]{display:none}
+.r8-handles button{font:inherit;font-size:13px;line-height:1;min-width:26px;min-height:26px;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text)}
+.r8-grip{cursor:grab;touch-action:none}
+.workspace8-editing .r8-menu-wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px;align-items:center}
+.workspace8-editing .work-menu-group>summary{flex-wrap:wrap}
+.workspace8-editing #sidePanelList>.box>.r8-handles{margin:6px 10px}
+.workspace8-editing [data-r8-module]{outline:1px dashed var(--accent,#217b6f);outline-offset:-2px}
+.workspace8-editing .r8-drop-target{outline:3px solid var(--accent,#217b6f);outline-offset:-3px;background:var(--surface-soft)}
+#workspace8Editor{position:fixed;z-index:140;bottom:12px;right:12px;width:min(560px,calc(100vw - 24px));max-height:60vh;overflow:auto;padding:12px;background:var(--surface,#edf2f6);color:var(--text,#183b49);border:2px solid var(--accent,#237c70);border-radius:14px;box-shadow:0 8px 28px #183b4930}
+#workspace8Editor .r8-edit-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#workspace8Editor .r8-edit-title span{font-size:12px}
+#workspace8Editor .r8-edit-title button{margin-left:auto}
+#workspace8Editor .r8-settings{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+#workspace8Editor .r8-settings label{font-size:12px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#workspace8Editor input[type=checkbox]{width:auto}
+#workspace8Editor select{font-size:12px;max-width:100%;min-width:0}
+#workspace8Editor .r8-editor-actions{display:flex;justify-content:flex-end;gap:8px}
+#r8DropZones{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;font-size:12px}
+#r8DropZones [data-r8-zone]{padding:8px;border:1px dashed var(--accent,#237c70);background:var(--surface);color:var(--text);border-radius:8px}
+.r8-module-handles{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.r8-module-handles>label{display:flex;align-items:center;gap:4px;font-size:12px}
+@media(min-width:900px){
+ #boardArea.r8-swapped.split-workspace>.beds-region{grid-column:3;grid-row:1}
+ #boardArea.r8-swapped.split-workspace>#sidePanelList{grid-column:1;grid-row:1}
+ #boardArea.r8-swapped.split-workspace>#splitResizeHandle{grid-column:2;grid-row:1}
+}
+#boardArea.r8-board-above{display:grid}
+#boardArea.r8-board-above.split-workspace>.beds-region{grid-column:1/-1;grid-row:1}
+#boardArea.r8-board-above.split-workspace>#sidePanelList{grid-column:1/-1;grid-row:2}
+html.fit-eight #boardArea.r8-board-above #splitResizeHandle{display:none!important}
+@media(max-width:700px){.r8-compare-controls{grid-template-columns:1fr 1fr}.r8-compare-controls>button{grid-column:1/-1}.r8-compare-grid{grid-template-columns:1fr}#workspace8Editor .r8-settings{grid-template-columns:1fr}}
+
+.r8-compare-tools{grid-column:1/-1;display:flex;align-items:end;justify-content:flex-end;gap:8px;flex-wrap:wrap}.r8-compare-tools label{font-size:12px;display:flex;align-items:center;gap:6px}
+
+/* Comparison-only responsive summary and calendar groups. */
+.r8-compare-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+.r8-compare-controls>label{max-width:100%;justify-content:center;text-align:center}
+.r8-compare-controls .flow-date-control{max-width:100%;display:flex;justify-content:center;align-items:center;flex-wrap:wrap}
+#work19Compare>.data-table{width:100%;min-width:0;table-layout:fixed}
+#work19Compare>.data-table :is(th,td){white-space:normal;overflow-wrap:anywhere;word-break:keep-all;padding:7px 5px}
+.workspace8-editing .r8-menu-wrap>.work-menu-link{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5;word-break:keep-all}
+/* Keep the record-card handles accessible while the editor is open. */
+@media(min-width:1100px){#workspace8Editor{left:250px;right:auto;width:min(480px,calc(50vw - 145px))}}

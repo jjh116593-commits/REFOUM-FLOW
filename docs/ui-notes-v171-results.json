@@ -1,0 +1,22 @@
+{
+  "checks": [
+    "concise notes / Free-only / real empty note / merged date visible",
+    "detail opens all original memo and service values without enlarging first sheet",
+    "memo-only setting is actually saved and changes the generated register",
+    "editing journal memo replaces displayed admission text while source remains",
+    "copied TSV matches cleaned note and keeps tabs/rows",
+    "real generated XLSX downloadable",
+    "optional detailed style retains previous visibility without deleting notes",
+    "privacy also protects detail dialog",
+    "390px mobile notes and details reachable without horizontal page overflow",
+    "full guide links reachable on mobile and via main action"
+  ],
+  "count": 10,
+  "jsErrors": [],
+  "nativeProbe": {
+    "success": false,
+    "error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///mnt/data/care-v18-work/WINDOWS/CARE-BOARD-WINDOWS-1.8/public/index.html\nCall log:\n  - navigating to \"file:///mnt/data/care-v18-work/WINDOWS/CARE-BOARD-WINDOWS-1.8/public/index.html\", waiting until \"load\"\n",
+    "scope": "no policy bypass, explicit fixtures used below"
+  },
+  "scope": "Chromium DOM + explicit test storage, clipboard and API, not physical devices"
+}

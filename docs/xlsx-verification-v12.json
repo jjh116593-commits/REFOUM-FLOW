@@ -1,0 +1,23 @@
+{
+  "method": "artifact_tool XLSX import, range inspection and render",
+  "sheets": [
+    "환자별 일일 요약",
+    "치료별 상세 기록",
+    "읽어주세요"
+  ],
+  "summaryRows": 2,
+  "detailRows": 5,
+  "summaryColumns": 8,
+  "detailColumns": 24,
+  "checks": [
+    "leading-zero chart text 000123",
+    "four therapies grouped in one row",
+    "identical names different chart numbers kept separate",
+    "note retained in original",
+    "masked chart and note blank",
+    "all three sheets parse"
+  ],
+  "scope": "generated files only; actual Excel/Google Sheets UI not tested",
+  "chartCellType": "inlineStr; numFmtId 49",
+  "renderCaveat": "artifact_tool image rendering omitted leading zeros; worksheet values and original XML preserve 000123. Real Excel/Sheets display not tested."
+}

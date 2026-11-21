@@ -1,0 +1,13 @@
+{
+  "passed": 6,
+  "checks": [
+    "manual treatment on bed shows a conspicuous prerequisite-not-met badge",
+    "policy center shows prerequisite and per-body shockwave counters",
+    "auto-insurance flag saves through shared state and remains separate from the daily journal",
+    "14 days + four unique prior PT dates become eligible only after explicit no-improvement confirmation",
+    "new diagnosis episode resets only prerequisite calculation",
+    "new diagnosis does not erase actual historical shockwave counter"
+  ],
+  "errors": [],
+  "boundary": "set_content + explicit browser storage/API fixture, not native LAN/OS"
+}

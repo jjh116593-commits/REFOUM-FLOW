@@ -1,0 +1,6 @@
+{
+  "navigation": "file",
+  "succeeded": false,
+  "error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///mnt/data/REFOUM_V194_WORK/REFOUM-CARE-BOARD-WINDOWS-1.9.4/public/index.html\nCall log:\n  - navigating to \"file:///mnt/data/REFOUM_V194_WORK/REFOUM-CARE-BOARD-WINDOWS-1.9.4/public/index.html\", waiting until \"load\"\n",
+  "note": "No policy bypass. Following UI checks use explicit storage/clipboard fixtures."
+}

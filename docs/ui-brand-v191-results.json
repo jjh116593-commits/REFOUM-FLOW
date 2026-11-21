@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "RE:FOUM vector logo and brand icon both visible with new board title",
+    "legacy saved default title is remapped without resetting hospital name",
+    "hospital-admin custom board title remains honored",
+    "custom hospital logo and RE:FOUM brand appear together",
+    "four-column layout remains intact at 1366 CSS pixels without horizontal scrolling",
+    "mobile logo and dashboard remain visible with no horizontal overflow at 390px"
+  ],
+  "passed": 6,
+  "errors": [],
+  "boundary": "Chromium page.set_content with isolated browser storage fixture; not a live Mac/Windows clinical system"
+}
