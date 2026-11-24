@@ -134,6 +134,23 @@
         "build-assets/80f912cb88a4a81f/009.b64",
         "build-assets/80f912cb88a4a81f/010.b64"
       ]
+    },
+    {
+      "path": "updates/v1.9.134/manifest.json",
+      "sha256": "e7ebca8da332c8bf8cdd9d41b4150380f192b646fe24573ce83892ba9c186241",
+      "parts": [
+        "build-assets/e7ebca8da332c8bf/000.b64",
+        "build-assets/e7ebca8da332c8bf/001.b64",
+        "build-assets/e7ebca8da332c8bf/002.b64",
+        "build-assets/e7ebca8da332c8bf/003.b64",
+        "build-assets/e7ebca8da332c8bf/004.b64",
+        "build-assets/e7ebca8da332c8bf/005.b64",
+        "build-assets/e7ebca8da332c8bf/006.b64",
+        "build-assets/e7ebca8da332c8bf/007.b64",
+        "build-assets/e7ebca8da332c8bf/008.b64",
+        "build-assets/e7ebca8da332c8bf/009.b64",
+        "build-assets/e7ebca8da332c8bf/010.b64"
+      ]
     }
   ]
 }
