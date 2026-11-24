@@ -348,7 +348,7 @@ try{
 }catch{
  $problem=$_.Exception.Message
  Write-Host $problem -ForegroundColor Red
- [Windows.Forms.MessageBox]::Show($problem,'REFOUM SIGNAL v1.9.133 직원용','OK','Warning') | Out-Null
+ if($Mode -notin @('VerifyBuild','BuildIntegrated')){[Windows.Forms.MessageBox]::Show($problem,'REFOUM SIGNAL v1.9.133 직원용','OK','Warning') | Out-Null}
  exit 1
 }finally{
  if($stage -and (Test-Path -LiteralPath $stage)){Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue}
