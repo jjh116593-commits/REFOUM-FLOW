@@ -2,7 +2,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),{webcrypto}=require('node:crypto');
 const C=require('../src/core.js');
 function harness(){let output;const state=C.createState();state.settings.clinicName='암호화 백업 시험';
-const ctx=vm.createContext({sessionEpoch:0,crypto:webcrypto,Uint8Array,TextEncoder,TextDecoder,Blob,JSON,Date,C,state,btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary'),download:(blob,name)=>{output={blob,name};},closeModal:()=>{},toast:()=>{}});
+const ctx=vm.createContext({sessionEpoch:0,crypto:webcrypto,Uint8Array,TextEncoder,TextDecoder,Blob,JSON,Date,C,state,btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary'),download:(blob,name)=>{output={blob,name};},closeModal:()=>{},toast:()=>{},document:{addEventListener:()=>{}}});
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/features.js'),'utf8')+';globalThis.testAPI={encryptedBackup,backupKey};',ctx);
 return {ctx,state,async make(p='Synthetic-Backup-Password2026!'){await ctx.testAPI.encryptedBackup(p);return JSON.parse(await output.blob.text());}};
 }
