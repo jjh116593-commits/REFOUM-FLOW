@@ -85,16 +85,16 @@ function rb65TextWidth(el){
  return context.measureText(text).width+Math.max(0,[...text].length-1)*spacing;
 }
 function rb65Fit(row){
- const tools=row.querySelector('.rb65-tools'),identity=row.querySelector('.rb-treatment-identity'),timer=row.querySelector('.rb65-time'),name=row.querySelector('.rb-treatment-name'),glyph=row.querySelector('.rb-glyph');
- if(!tools||!identity||!name||row.clientWidth===0)return;
- const rc=getComputedStyle(row),avail=row.clientWidth-(parseFloat(rc.paddingLeft)||0)-(parseFloat(rc.paddingRight)||0),gap=parseFloat(rc.columnGap)||5;
- const nc=getComputedStyle(name),labelWidth=rb65TextWidth(name.querySelector('span')||name)+(parseFloat(nc.paddingLeft)||0)+(parseFloat(nc.paddingRight)||0)+2;
- const body=row.querySelector('.rb65-body'),identityWidth=(glyph?.getBoundingClientRect().width||26)+5+Math.max(labelWidth,body?rb65TextWidth(body)+7:0);
- const buttons=[...tools.children].filter(x=>!x.hidden),tc=getComputedStyle(tools),toolGap=parseFloat(tc.columnGap)||3;
- const toolWidth=buttons.reduce((n,x)=>n+x.getBoundingClientRect().width,0)+Math.max(0,buttons.length-1)*toolGap;
- const timerWidth=timer?Math.max(timer.scrollWidth,timer.getBoundingClientRect().width):0;
- const stacked=identityWidth+toolWidth+timerWidth+gap*(timer?2:1)>avail-4;
- row.classList.toggle('rb65-micro',stacked);row.dataset.rbLayout=stacked?'stacked':'inline';
+ const tools=row.querySelector('.rb65-tools'),name=row.querySelector('.rb-treatment-name'),glyph=row.querySelector('.rb-glyph'),timer=row.querySelector('.rb65-time');
+ if(!tools||!name||row.clientWidth===0)return;
+ row.classList.remove('rb65-micro','rb65-stacked','rb65-compact','rb65-icon-primary');
+ const rc=getComputedStyle(row),nc=getComputedStyle(name),tc=getComputedStyle(tools),gap=parseFloat(rc.columnGap)||5;
+ const label=rb65TextWidth(name.querySelector('span')||name)+(parseFloat(nc.paddingLeft)||0)+(parseFloat(nc.paddingRight)||0)+2;
+ const buttons=[...tools.children].filter(x=>!x.hidden),toolWidth=buttons.reduce((n,x)=>n+x.getBoundingClientRect().width,0)+Math.max(0,buttons.length-1)*(parseFloat(tc.columnGap)||3);
+ const required=(glyph?.getBoundingClientRect().width||26)+label+toolWidth+(timer?Math.max(timer.scrollWidth,timer.getBoundingClientRect().width):0)+gap*(timer?3:2)+(parseFloat(rc.paddingLeft)||0)+(parseFloat(rc.paddingRight)||0)+6;
+ row.dataset.rbInlineNeed=String(Math.ceil(required));row.dataset.rbLayout='inline';
+ const list=row.closest('.rb-treatments,.rb65-preview-list');
+ if(list){const need=Math.max(...[...list.querySelectorAll('.rb65-row')].map(r=>Number(r.dataset.rbInlineNeed)||0));const value=Math.ceil(need)+'px';if(list.style.getPropertyValue('--rb-single-row-min')!==value)list.style.setProperty('--rb-single-row-min',value);}
 }
 
 let rb65Observer=null,rb65Frame=0;

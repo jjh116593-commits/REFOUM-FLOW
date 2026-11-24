@@ -187,9 +187,9 @@ html body button.free-mini,html:not(.fit-eight) body #board button.free-mini{--r
 @container rb-bed (width < 370px){.rb-card[data-rb-view=standard] .rb-treatment-row:not(.rb65-row){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px}.rb-card[data-rb-view=standard] .rb-treatment-row:not(.rb65-row) .rb-treatment-identity{grid-column:1/-1}.rb-card[data-rb-view=standard] .rb-treatment-row:not(.rb65-row) .rb-treatment-tools{grid-column:2;grid-row:2;margin:0;justify-content:end}.rb-card[data-rb-view=standard] .rb-treatment-row:not(.rb65-row)>.rb-treatment-status{grid-column:1;grid-row:2;min-width:0;justify-self:start}.rb-card[data-rb-view=standard] .rb-treatment-name{font-size:.83rem;white-space:nowrap;text-overflow:ellipsis;max-width:calc(100% - 31px)}}
 /* Fix65: intrinsic timer, text-sized Free border, measured treatment actions. */
 .rb-card[data-rb-view=standard] .rb-treatments:has(.rb65-row){--rb-min-treatment:clamp(180px,14em,260px)}
-.rb-board .rb65-row,.rb-card[data-rb-form=square][data-rb-view=standard] .rb65-row,.rb-card[data-rb-view=standard] .rb65-row{display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;grid-template-areas:"identity time tools";align-items:center;align-content:center;gap:5px;min-width:0;padding:5px 6px;box-sizing:border-box}
-.rb-board .rb65-row .rb-treatment-identity,.rb-card[data-rb-view=standard] .rb65-row .rb-treatment-identity{grid-area:identity;min-width:0;display:flex;gap:5px;align-items:center}
-.rb-board .rb65-name-stack{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;flex:1;overflow:visible}
+.rb-board .rb65-row,.rb-card[data-rb-form=square][data-rb-view=standard] .rb65-row,.rb-card[data-rb-view=standard] .rb65-row{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content max-content;grid-template-areas:"glyph identity time tools";align-items:center;align-content:center;gap:5px;min-width:0;padding:5px 6px;box-sizing:border-box}
+.rb-board .rb65-row .rb-treatment-identity,.rb-card[data-rb-view=standard] .rb65-row .rb-treatment-identity{display:contents}
+.rb-board .rb65-name-stack{display:contents}.rb65-row>.rb-treatment-identity .rb-glyph{grid-area:glyph;align-self:center}.rb65-row .rb-treatment-name{grid-area:identity;align-self:center!important}.rb65-row .rb65-body{grid-column:1/-1;grid-row:2}
 .rb-board .rb65-row .rb-treatment-name,.rb-card[data-rb-view=standard] .rb65-row .rb-treatment-name{display:inline-flex!important;align-self:flex-start;flex:0 1 auto;inline-size:fit-content!important;width:fit-content!important;max-width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;box-sizing:border-box;padding:2px 6px!important;border:1px solid transparent!important;border-radius:999px!important;outline:none;box-shadow:none!important;background:transparent!important;text-align:left;line-height:1.22;white-space:nowrap;overflow:hidden;cursor:pointer}
 .rb65-row .rb-treatment-name>span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:inherit}
 .rb-board .rb65-row .rb-treatment-name.rb-free-applied{border-color:#287c65!important;background:color-mix(in srgb,#287c65 9%,transparent)!important;outline:1px solid transparent;outline-offset:0}
@@ -201,28 +201,16 @@ html body button.free-mini,html:not(.fit-eight) body #board button.free-mini{--r
 .rb-board .rb65-row .rb65-tools,.rb-card[data-rb-form=square][data-rb-view=standard] .rb65-row .rb65-tools,.rb-card[data-rb-view=standard] .rb65-row .rb65-tools{grid-area:tools;display:flex;flex:none;align-items:center;justify-content:flex-end;justify-self:end;gap:3px;margin:0;flex-wrap:nowrap;min-width:max-content;max-width:none}
 .rb-board .rb65-tools>button,.rb-board .rb65-tools>.rb65-primary{min-width:24px;min-height:26px;white-space:nowrap;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:3px 5px;margin:0;line-height:1.1;font-size:.76rem;box-sizing:border-box}
 .rb-board .rb65-tools>button[hidden]{display:none!important}.rb65-tools svg{width:14px;height:14px;flex:none}.rb65-primary{border-radius:8px}.rb-board .rb65-primary.rb65-waiting{color:#285d91;background:#e1eefb}.rb-board .rb65-primary.rb65-running{color:#246c60;background:#e2f1eb}.rb-board .rb65-primary.rb65-ended{color:#8c570a;background:#fff0d5}.rb-board .rb65-primary:is(.rb65-done,.rb65-confirmed){color:#267349;background:#e0efe6}
-.rb65-row.rb65-compact .rb65-tools>.rb65-quick>span,.rb65-row.rb65-icon-primary .rb65-primary>span{display:none}.rb65-row.rb65-compact .rb65-tools{gap:2px}.rb65-row.rb65-compact .rb65-tools>button{padding-inline:4px}
-.rb-board .rb65-row.rb65-stacked,.rb-card[data-rb-view=standard] .rb65-row.rb65-stacked{grid-template-columns:minmax(0,1fr) max-content;grid-template-areas:"identity identity" "time tools";row-gap:5px}.rb65-row.rb65-stacked .rb65-time{justify-self:start}.rb65-row.rb65-stacked .rb65-progress{display:none}
-.rb-board .rb65-row.rb65-micro,.rb-card[data-rb-view=standard] .rb65-row.rb65-micro{grid-template-columns:minmax(0,1fr);grid-template-areas:"identity" "time" "tools"}.rb65-row.rb65-micro .rb65-tools{justify-self:start}
 .rb65-setting-row{display:grid;grid-template-columns:minmax(70px,1fr) minmax(85px,1fr) auto auto;align-items:center;gap:8px;margin:7px 0;padding:8px;border:1px solid var(--rb-line,#dce6ef);border-radius:9px}.rb65-setting-row select{width:100%;min-width:0}.rb65-setting-row label{white-space:nowrap}.rb65-setting-row>div{display:flex;gap:3px}.rb65-preview-list{padding:8px;margin:0;min-width:0}.rb65-preview-list>li{list-style:none}
 @media(max-width:520px){.rb65-setting-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rb65-setting-row strong{grid-column:1/-1}}
 @media(pointer:coarse){.rb-board .rb65-tools>button{min-height:36px;min-width:32px}}
 
-/* R9.2: one layout policy for the actual treatment cell, including check therapies. */
-.rb-board .rb65-row.r9-check-row,.rb-card[data-rb-view=standard] .rb65-row.r9-check-row{grid-template-columns:minmax(0,1fr) max-content;grid-template-areas:"identity tools"}
-.rb-board .rb65-row .rb65-tools,.rb-card[data-rb-form=square][data-rb-view=standard] .rb65-row .rb65-tools,.rb-card[data-rb-view=standard] .rb65-row .rb65-tools{min-width:0;max-width:100%;flex-wrap:wrap}
-.rb-board .rb65-row.rb65-micro,.rb-card[data-rb-view=standard] .rb65-row.rb65-micro{grid-template-columns:minmax(0,1fr);grid-template-areas:"identity" "time" "tools"}
-.rb-board .rb65-row.r9-check-row.rb65-micro,.rb-card[data-rb-view=standard] .rb65-row.r9-check-row.rb65-micro{grid-template-columns:minmax(0,1fr);grid-template-areas:"identity" "tools"}
-.rb-board .rb65-row.rb65-micro .rb65-tools{justify-self:start;justify-content:flex-start;width:100%}
-.rb-board .rb65-row .rb-treatment-name,.rb-card[data-rb-view=standard] .rb65-row .rb-treatment-name{white-space:normal}
-.rb65-row .rb-treatment-name>span{white-space:normal;overflow:visible;overflow-wrap:anywhere}
-.rb-board .rb65-row .rb65-body{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+/* Single-row treatment contract: reduce the displayed list column count, never stack controls. */
+.rb-card[data-rb-view=standard] .rb-treatments:has(.rb65-row){--rb-min-treatment:var(--rb-single-row-min,340px)}
+.rb-board .rb65-row.r9-check-row,.rb-card[data-rb-view=standard] .rb65-row.r9-check-row{grid-template-columns:max-content minmax(0,1fr) max-content;grid-template-areas:"glyph identity tools"}
+.rb-board .rb65-row .rb65-tools,.rb-card[data-rb-form=square][data-rb-view=standard] .rb65-row .rb65-tools,.rb-card[data-rb-view=standard] .rb65-row .rb65-tools{flex-wrap:nowrap;min-width:max-content;max-width:none}
+.rb65-row .rb-treatment-name,.rb65-row .rb-treatment-name>span{writing-mode:horizontal-tb;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;text-overflow:ellipsis}
+.rb65-row .rb65-body{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* Shared intrinsic-width responsive treatment layout. */
-.rb-board .rb65-row .rb-treatment-identity{align-items:flex-start}
-.rb-board .rb65-row .rb-treatment-name,.rb-board .rb65-row .rb-treatment-name span,.rb-board .rb65-row .rb65-body{writing-mode:horizontal-tb;word-break:keep-all;overflow-wrap:anywhere;text-overflow:clip}
-.rb-board .rb65-micro .rb-treatment-identity{width:100%}
-.rb-board .rb65-micro .rb65-name-stack{flex:1;min-width:0}
-.rb-board .rb65-micro{align-content:start;row-gap:6px}
-.rb-board .rb65-micro .rb65-time{justify-self:start}
-.rb-board .rb65-tools{align-items:center;row-gap:5px}
+/* Below the usable card minimum, the existing room scroller retains access. */
+.rb-card[data-rb-view=standard]:has(.rb65-row){min-inline-size:220px}
