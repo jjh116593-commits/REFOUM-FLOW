@@ -1,0 +1,36 @@
+name: Windows 빌드 검사
+on:
+  push:
+    branches: ['update/v1.9.133']
+    paths: ['windows/**', 'build-assets/**', 'scripts/materialize-build-assets.py', '.github/workflows/windows-validation.yml']
+  workflow_dispatch:
+env:
+  PYTHONUTF8: '1'
+permissions:
+  contents: read
+jobs:
+  windows-build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 고정 빌드 자산 복원
+        shell: powershell
+        run: python scripts/materialize-build-assets.py
+      - name: 일반용·안내데스크용 빌드 검사
+        shell: powershell
+        run: |
+          & windows/signal/STAFF_FIX67_QUICK_WORK.ps1 -Mode VerifyBuild
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: 격리된 통합앱 빌드 산출물 생성
+        shell: powershell
+        run: |
+          $stage=Join-Path $env:RUNNER_TEMP 'refoum-1.9.133'
+          & windows/signal/STAFF_FIX67_QUICK_WORK.ps1 -Mode BuildIntegrated -BuildOutput $stage
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          (Get-Item (Join-Path $stage 'REFOUM-Flow-Unified.exe')).VersionInfo | Format-List | Out-File (Join-Path $stage 'build-version.txt')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-build-v1.9.133
+          path: ${{ runner.temp }}/refoum-1.9.133
+          if-no-files-found: error
