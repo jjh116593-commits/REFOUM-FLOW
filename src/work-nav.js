@@ -377,10 +377,10 @@ function mountWorkStatus(){let el=$('#workStatusSurface');if(el)return el;el=doc
  placeWorkStatusMessages();if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>queueFitEightSizing()).observe(el);return el;
 }
 function workReleaseLabel(serverPatch,mode){
- const client='Fix67-R7';
+ const client='1.9.134';
  if(IS_TRAINING||mode==='training')return '화면 '+client+' · 교육 화면 · 운영 서버 미연결';
  if(mode==='local')return '화면 '+client+' · 로컬 데모';
- const safe=/^Fix[0-9]{1,4}(?:-R[0-9]{1,2})?$/.test(serverPatch||'')?serverPatch:'확인 불가';
+ const safe=/^(?:[0-9]+\.[0-9]+\.[0-9]+|Fix[0-9]{1,4}(?:-R[0-9]{1,2})?)$/.test(serverPatch||'')?serverPatch:'확인 불가';
  return '화면 '+client+' · 서버 '+safe+(safe===client?' · 버전 일치':' · 업데이트 적용 상태를 확인하세요');
 }
 function updateWorkStatus(){if(!$('#workStatusSurface'))return;placeWorkStatusMessages();const release=$('#workReleaseStatus');if(release){release.textContent=workReleaseLabel(config.patch,config.mode);release.title=location.origin;}const server=config.mode!=='local'&&!IS_TRAINING,stale=server&&(!online||!lastSync||Date.now()-lastSync>15000),login=authenticatedMode()&&!currentUser;

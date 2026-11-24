@@ -1,6 +1,6 @@
 {
   "app": "CARE-BOARD",
-  "version": "1.9.132",
+  "version": "1.9.134",
   "maxSchema": 4,
   "minSchema": 1,
   "features": [
@@ -181,10 +181,13 @@
     "grouped-work-navigation-v132",
     "ios-neumorphic-navigation-v132",
     "radiology-work-mode",
-    "radiology-readonly-cloud-view"
+    "radiology-readonly-cloud-view",
+    "treatment-record-more-only",
+    "intrinsic-treatment-layout",
+    "connected-native-web-workspace"
   ],
-  "hotfix": "Verified radiology mode, preserved menus and call response recovery",
+  "hotfix": "치료 기록 더보기 통합·메모/주의 간소화·누적 UI 개선",
   "productName": "리포움 플로우",
   "productNameEn": "RE:FOUM FLOW",
-  "build": "radiology-recheck2"
+  "build": "1.9.134"
 }

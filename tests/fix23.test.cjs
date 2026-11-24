@@ -1,0 +1,35 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),C=require('../src/core.js');
+test('old journal keeps source cells, deduplicates and creates no clinical events',()=>{
+ const now=Date.parse('2026-11-10T02:00:00Z'),initial=C.createState(now);
+ const row={date:'2024-01-02',cells:['0012','가상환자','O']};
+ const cmd={type:'IMPORT_LEGACY_JOURNAL',source:'가상.xlsx · 1월',headers:['차트번호','이름','표층열'],rows:[row,row]};
+ const next=C.reduce(initial,cmd,now,'owner');
+ assert.deepEqual(next.legacyJournal[0].rows,[row]);
+ for(const k of ['patients','beds','visits','sessions','queue','alerts'])assert.deepEqual(next[k],initial[k]);
+ const retry=C.reduce(next,cmd,now+1,'owner');
+ assert.equal(retry.legacyJournal.length,1);
+ assert.equal(retry.revision,next.revision);
+ assert.throws(()=>C.reduce(next,{...cmd,rows:[{...row,date:'2026-11-10'}]},now,'owner'),/과거 일지/);
+ assert.throws(()=>C.reduce(next,{...cmd,rows:[{...row,cells:['0012',null,'O']}]},now,'owner'),/셀 값/);
+});
+test('one batch acknowledges matching current calls and keeps other responses intact',()=>{
+ const now=Date.parse('2026-11-10T02:00:00Z');
+ let s=C.createState(now);
+ const step=(cmd,t=now)=>s=C.reduce(s,cmd,t,'staff');
+ step({type:'QUEUE_ADD',chart:'TEST23',name:'가상환자'});
+ const queueId=s.queue[0].id;
+ step({type:'QUEUE_CALLED',queueId,targetStation:'therapy'},now+1);
+ step({type:'DESK_CALL_RECORD',callId:'a',targetStation:'therapy'},now+2);
+ step({type:'DESK_CALL_RECORD',callId:'b',targetStation:'manual'},now+3);
+ step({type:'DESK_CALL_RECORD',callId:'c',targetStation:'therapy'},now+4);
+ step({type:'DESK_CALL_RESPOND',callId:'c',status:'ready'},now+5);
+ const calls=[{queueId,calledAt:now+1},{callId:'a'},{callId:'b'},{callId:'c'}];
+ const revision=s.revision;
+ step({type:'ACK_VISIBLE_CALLS',station:'therapy',calls},now+6);
+ assert.equal(s.revision,revision+1);
+ assert.equal(s.queue[0].callResponse.status,'acknowledged');
+ assert.deepEqual(s.deskCallStatuses.map(x=>x.status),['acknowledged','pending','ready']);
+ assert.equal(s.sessions.length,0);
+ step({type:'ACK_VISIBLE_CALLS',station:'therapy',calls},now+7);
+ assert.equal(s.revision,revision+1);
+});
