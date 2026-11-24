@@ -186,7 +186,7 @@ html body button.free-mini,html:not(.fit-eight) body #board button.free-mini{--r
 /* On the narrow two-column standard layout, avoid truncating the treatment name just to keep all controls beside it. */
 @container rb-bed (width < 370px){.rb-card[data-rb-view=standard] .rb-treatment-row:not(.rb65-row){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px}.rb-card[data-rb-view=standard] .rb-treatment-row:not(.rb65-row) .rb-treatment-identity{grid-column:1/-1}.rb-card[data-rb-view=standard] .rb-treatment-row:not(.rb65-row) .rb-treatment-tools{grid-column:2;grid-row:2;margin:0;justify-content:end}.rb-card[data-rb-view=standard] .rb-treatment-row:not(.rb65-row)>.rb-treatment-status{grid-column:1;grid-row:2;min-width:0;justify-self:start}.rb-card[data-rb-view=standard] .rb-treatment-name{font-size:.83rem;white-space:nowrap;text-overflow:ellipsis;max-width:calc(100% - 31px)}}
 /* Fix65: intrinsic timer, text-sized Free border, measured treatment actions. */
-.rb-card[data-rb-view=standard] .rb-treatments:has(.rb65-row){--rb-min-treatment:clamp(132px,10em,220px)}
+.rb-card[data-rb-view=standard] .rb-treatments:has(.rb65-row){--rb-min-treatment:clamp(180px,14em,260px)}
 .rb-board .rb65-row,.rb-card[data-rb-form=square][data-rb-view=standard] .rb65-row,.rb-card[data-rb-view=standard] .rb65-row{display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;grid-template-areas:"identity time tools";align-items:center;align-content:center;gap:5px;min-width:0;padding:5px 6px;box-sizing:border-box}
 .rb-board .rb65-row .rb-treatment-identity,.rb-card[data-rb-view=standard] .rb65-row .rb-treatment-identity{grid-area:identity;min-width:0;display:flex;gap:5px;align-items:center}
 .rb-board .rb65-name-stack{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;flex:1;overflow:visible}
@@ -217,3 +217,12 @@ html body button.free-mini,html:not(.fit-eight) body #board button.free-mini{--r
 .rb-board .rb65-row .rb-treatment-name,.rb-card[data-rb-view=standard] .rb65-row .rb-treatment-name{white-space:normal}
 .rb65-row .rb-treatment-name>span{white-space:normal;overflow:visible;overflow-wrap:anywhere}
 .rb-board .rb65-row .rb65-body{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+
+/* Shared intrinsic-width responsive treatment layout. */
+.rb-board .rb65-row .rb-treatment-identity{align-items:flex-start}
+.rb-board .rb65-row .rb-treatment-name,.rb-board .rb65-row .rb-treatment-name span,.rb-board .rb65-row .rb65-body{writing-mode:horizontal-tb;word-break:keep-all;overflow-wrap:anywhere;text-overflow:clip}
+.rb-board .rb65-micro .rb-treatment-identity{width:100%}
+.rb-board .rb65-micro .rb65-name-stack{flex:1;min-width:0}
+.rb-board .rb65-micro{align-content:start;row-gap:6px}
+.rb-board .rb65-micro .rb65-time{justify-self:start}
+.rb-board .rb65-tools{align-items:center;row-gap:5px}
