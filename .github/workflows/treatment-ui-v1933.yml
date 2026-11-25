@@ -1,0 +1,19 @@
+name: Treatment UI focused checks
+on:
+  push:
+    branches: ['update/v1.9.133','update/v1.9.134','update/v1.9.135']
+  pull_request:
+    branches: ['main']
+permissions:
+  contents: read
+jobs:
+  focused-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run focused treatment UI regression tests
+        run: node --test tests/ui-v1933.test.cjs tests/package-v1933.test.cjs tests/treatment-single-row.test.cjs

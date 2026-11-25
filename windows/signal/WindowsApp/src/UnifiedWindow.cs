@@ -1,0 +1,83 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Net;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using System.Web.Script.Serialization;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+namespace RefoumReceiver {
+ public sealed partial class UnifiedWindow : BrandWindow {
+  readonly Panel content=new Panel();readonly Label connectionLabel=new Label();readonly FlowLayoutPanel commands=new FlowLayoutPanel();WebView2 web;Uri origin;string identity="";bool shutdown,initializing;int epoch;CoreWebView2Environment environment;string bridgeScript;readonly List<Form> auxiliary=new List<Form>();
+  public event Action<string> Command;public event Action<int> AuthenticationRequired;
+  public bool IsRadiology {get{return web!=null&&web.Source!=null&&web.Source.AbsolutePath.StartsWith("/radiology",StringComparison.Ordinal);}}
+  public UnifiedWindow(){WorkspaceFrame=true;Padding=new Padding(5);Text="RE:FOUM FLOW · 통합 업무 · v1.9.135";Size=new Size(1420,940);MinimumSize=new Size(980,640);StartPosition=FormStartPosition.CenterScreen;BackColor=Theme.Background;Font=new Font("Malgun Gothic",9);var layout=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3};layout.RowStyles.Add(new RowStyle(SizeType.Absolute,58));layout.RowStyles.Add(new RowStyle(SizeType.Absolute,26));layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));Controls.Add(layout);commands.Dock=DockStyle.Fill;commands.Padding=new Padding(10,3,4,2);commands.WrapContents=false;layout.Controls.Add(commands);
+   foreach(string key in new[]{"flow","mini","chat","settings","logout"}){string action=key;var b=new SoftButton{Text=key=="flow"?"전체 현황":key=="mini"?"간편 업무":key=="radiology"?"방사선실":key=="chat"?"업무 채팅":key=="settings"?"통합 설정":"로그아웃",Width=key=="settings"?150:110,Height=42};Theme.Button(b,key=="flow");b.Accent=key=="flow"?Theme.Blue:key=="mini"?Theme.Teal:key=="settings"?Theme.Slate:Color.Empty;commands.Controls.Add(b);b.Click+=(s,e)=>{if(Command!=null)Command(action);};}
+   var modeChoice=new SoftButton{Text="업무 모드 ▾",Width=138,AccessibleName="업무 모드"};Theme.Button(modeChoice);commands.Controls.Add(modeChoice);
+   modeChoice.Click+=(s,e)=>{var menu=new ContextMenuStrip();string[] labels={"물리치료실","안내데스크","방사선실"},modes={"board","frontdesk","radiology"};for(int i=0;i<labels.Length;i++){string mode=modes[i];menu.Items.Add(labels[i],null,async(sender,args)=>{try{await NavigateTarget(new Dictionary<string,object>{{"mode",mode}});}catch(Exception ex){MessageBox.Show(this,ex.Message,"모드 전환 확인");}});}menu.Closed+=(sender,args)=>menu.Dispose();menu.Show(modeChoice,new Point(0,modeChoice.Height));};
+   connectionLabel.Dock=DockStyle.Fill;connectionLabel.Padding=new Padding(18,3,10,0);connectionLabel.ForeColor=Theme.Green;connectionLabel.Text="연결 확인 중 · 창을 닫아도 트레이에서 호출을 받습니다.";layout.Controls.Add(connectionLabel);content.Dock=DockStyle.Fill;layout.Controls.Add(content);
+   Activated+=(s,e)=>RestoreFlowSettings();
+   FormClosing+=(s,e)=>{if(!shutdown&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();}};
+  }
+  public void UpdateConnection(string text){if(!IsDisposed)connectionLabel.Text=text+" · 수신은 통합 앱에서 처리 · X는 트레이로 이동";}
+  void SafeCommand(string action){if(UnifiedCore.AllowedMessage(action)&&Command!=null)Command(action);}
+  public async Task OpenWorkspace(ReceiverApi api,string user,string device,string route,bool privacy){
+   if(initializing)return;if(api==null||String.IsNullOrEmpty(user))throw new InvalidOperationException("직원 계정으로 먼저 로그인하세요.");
+   if(web!=null&&web.CoreWebView2!=null&&identity==user&&UnifiedCore.SameOrigin(api.Server,origin.AbsoluteUri)){UpdatePrivacy(privacy);Show();WindowState=FormWindowState.Normal;Activate();return;}
+   initializing=true;int current=++epoch;origin=api.Server;identity=user;
+   try{
+    if(web!=null){ClearR10Workspace();web.Dispose();web=null;content.Controls.Clear();}
+    web=new WebView2{Dock=DockStyle.Fill};content.Controls.Add(web);
+    string profile=Path.Combine(Storage.Dir,"WebProfiles",UnifiedCore.ProfileKey(origin,user));var env=await CoreWebView2Environment.CreateAsync(null,profile);environment=env;bridgeScript=UnifiedCore.InitialScript(device,route,privacy);
+    if(current!=epoch)return;await web.EnsureCoreWebView2Async(env);if(current!=epoch)return;
+    var core=web.CoreWebView2;core.Settings.AreDevToolsEnabled=false;core.Settings.IsStatusBarEnabled=false;core.Settings.IsPasswordAutosaveEnabled=false;core.Settings.IsGeneralAutofillEnabled=false;
+    PrepareR10Workspace();
+    core.NavigationStarting+=(s,e)=>{if(e.Uri=="about:blank")return;if(!UnifiedCore.SameOrigin(origin,e.Uri)){e.Cancel=true;OpenR10Link(e.Uri);}};
+    core.NewWindowRequested+=async(s,e)=>{e.Handled=true;if(UnifiedCore.SameOrigin(origin,e.Uri)){var deferral=e.GetDeferral();try{var child=new Form{Text="RE:FOUM FLOW · 추가 업무",Size=new Size(1180,820),StartPosition=FormStartPosition.CenterParent};var browser=new WebView2{Dock=DockStyle.Fill};child.Controls.Add(browser);auxiliary.Add(child);child.FormClosed+=(sender,args)=>{auxiliary.Remove(child);browser.Dispose();};await browser.EnsureCoreWebView2Async(environment);if(current!=epoch){child.Dispose();return;}await browser.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(bridgeScript);browser.CoreWebView2.NavigationStarting+=(sender,args)=>{if(!UnifiedCore.SameOrigin(origin,args.Uri)&&args.Uri!="about:blank")args.Cancel=true;};browser.CoreWebView2.PermissionRequested+=(sender,args)=>{if(args.PermissionKind==CoreWebView2PermissionKind.Notifications)args.State=CoreWebView2PermissionState.Deny;};browser.CoreWebView2.WebMessageReceived+=(sender,args)=>{if(UnifiedCore.SameOrigin(origin,args.Source))try{SafeCommand(args.TryGetWebMessageAsString());}catch(ArgumentException){}};e.NewWindow=browser.CoreWebView2;child.Show(this);}catch(Exception ex){MessageBox.Show(this,"추가 업무 화면을 열지 못했습니다. "+ex.Message);}finally{deferral.Complete();}}else{Uri link;if(e.IsUserInitiated&&Uri.TryCreate(e.Uri,UriKind.Absolute,out link)&&String.IsNullOrEmpty(link.UserInfo)&&(link.Scheme=="https"||link.Scheme=="http"))OpenR10Link(link.AbsoluteUri);}};
+    core.PermissionRequested+=(s,e)=>{if(e.PermissionKind==CoreWebView2PermissionKind.Notifications)e.State=CoreWebView2PermissionState.Deny;};
+    core.WebMessageReceived+=(s,e)=>{if(!UnifiedCore.SameOrigin(origin,e.Source))return;try{SafeCommand(e.TryGetWebMessageAsString());}catch(ArgumentException){}};
+    core.WebResourceResponseReceived+=(s,e)=>{if(current!=epoch||!UnifiedCore.SameOrigin(origin,e.Request.Uri))return;Uri u;if(!Uri.TryCreate(e.Request.Uri,UriKind.Absolute,out u))return;int status=e.Response.StatusCode;if((u.AbsolutePath=="/api/state"||u.AbsolutePath=="/api/me")&&(status==401||status==403)&&AuthenticationRequired!=null)AuthenticationRequired(status);};
+    await core.AddScriptToExecuteOnDocumentCreatedAsync(bridgeScript);if(current!=epoch)return;
+    core.CookieManager.DeleteAllCookies();int count=0;foreach(Cookie cookie in api.Cookies.GetCookies(origin)){if(cookie.Name!="pt_access"||cookie.Expired)continue;var shared=core.CookieManager.CreateCookie(cookie.Name,cookie.Value,origin.Host,"/");shared.IsHttpOnly=true;shared.IsSecure=origin.Scheme=="https";shared.SameSite=CoreWebView2CookieSameSiteKind.Strict;if(cookie.Expires!=DateTime.MinValue)shared.Expires=cookie.Expires.ToUniversalTime();core.CookieManager.AddOrUpdateCookie(shared);count++;}
+    if(count==0)throw new InvalidOperationException("유효한 직원 로그인 세션이 없습니다. 연결 설정에서 다시 로그인하세요.");
+    web.Source=new Uri(origin,UnifiedCore.EntryPath(route));Show();WindowState=FormWindowState.Normal;Activate();
+   }catch{SuspendSession();throw;}finally{initializing=false;}
+  }
+  public async Task<bool> OpenStaffChatPanel(){
+   if(!Visible||web==null||web.CoreWebView2==null)return false;
+   try{return await web.CoreWebView2.ExecuteScriptAsync("typeof staffChatAllowed==='function'&&staffChatAllowed()&&(openStaffChat(),true)")=="true";}
+   catch(InvalidOperationException){return false;}
+  }
+  public async Task<bool> NavigateTarget(Dictionary<string,object> target){
+   if(web==null||web.CoreWebView2==null)return false;
+   Dictionary<string,object> d=null;for(int attempt=0;attempt<16;attempt++){
+    object requested;string mode=target.TryGetValue("mode",out requested)?Convert.ToString(requested):"";
+    bool radio=web.Source!=null&&web.Source.AbsolutePath.StartsWith("/radiology",StringComparison.Ordinal);
+    if(mode=="radiology"||(radio||web.Source.AbsolutePath.StartsWith("/reception",StringComparison.Ordinal))&&mode.Length>0){string ready=await web.CoreWebView2.ExecuteScriptAsync("typeof window.refoumUnifiedCanNavigate==='function'&&window.refoumUnifiedCanNavigate()");if(ready!="true"){MessageBox.Show(this,"작성 중인 내용을 저장하거나 닫은 뒤 이동하세요.");return false;}web.Source=new Uri(origin,UnifiedCore.EntryPath(mode=="radiology"?"radiology":mode=="board"?"therapy":mode));return true;}
+    string result=await web.CoreWebView2.ExecuteScriptAsync("typeof window.refoumUnifiedNavigate==='function'?window.refoumUnifiedNavigate("+new JavaScriptSerializer().Serialize(target)+"):{ok:false,reason:'loading'}");
+    d=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(result);if(d!=null&&d.ContainsKey("ok")&&Convert.ToBoolean(d["ok"])){Show();WindowState=FormWindowState.Normal;Activate();return true;}if(d!=null&&Protocol.Str(d,"reason")=="dirty")break;await Task.Delay(250);if(web==null||web.CoreWebView2==null)return false;
+   }
+   MessageBox.Show(this,d!=null&&Protocol.Str(d,"reason")=="dirty"?"전체 화면에 작성 중인 내용이 있습니다. 저장하거나 닫은 뒤 다시 이동하세요.":"대상 화면을 아직 열 수 없습니다. 전체 화면의 연결과 환자 상태를 확인하세요.","업무 화면 이동");return false;
+  }
+  public async void UpdatePrivacy(bool value){if(web==null||web.CoreWebView2==null)return;try{await web.CoreWebView2.ExecuteScriptAsync("window.refoumUnifiedPrivacy&&window.refoumUnifiedPrivacy("+(value?"true":"false")+")");}catch{}}
+  public void HideSensitive(){Hide();foreach(var child in auxiliary)child.Hide();}
+  public void SuspendSession(){RestoreFlowSettings();epoch++;foreach(var child in auxiliary.ToArray())child.Close();auxiliary.Clear();identity="";Hide();ClearR10Workspace();if(web==null)return;var old=web;web=null;content.Controls.Clear();try{if(old.CoreWebView2!=null){old.CoreWebView2.Stop();old.CoreWebView2.CookieManager.DeleteAllCookies();var cleanup=old.CoreWebView2.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.DiskCache|CoreWebView2BrowsingDataKinds.CacheStorage|CoreWebView2BrowsingDataKinds.IndexedDb|CoreWebView2BrowsingDataKinds.FileSystems|CoreWebView2BrowsingDataKinds.ServiceWorkers);cleanup.ContinueWith(t=>{var ignored=t.Exception;},TaskContinuationOptions.OnlyOnFaulted);}}catch{}try{old.Dispose();}catch(Exception ex){Program.Record("UNIFIED_DISPOSE",ex);}}
+  public void Shutdown(){shutdown=true;SuspendSession();Close();Dispose();}
+ }
+ public sealed partial class MainWindow {
+  UnifiedWindow unified;bool unifiedAuthenticationBusy,preserveUnifiedWorkspace;
+  public async void ActivateUnified(){
+   if(locked)return;
+   if(api==null||String.IsNullOrEmpty(myId)){openWorkspaceOnLogin=true;OpenSettings();return;}
+   OpenFix67Quick();
+   await ShowUnifiedFlow();
+  }
+  async Task ShowUnifiedFlow(bool radiology=false){if(locked)return;if(api==null||String.IsNullOrEmpty(myId)){OpenSettings();return;}try{if(unified==null||unified.IsDisposed){unified=new UnifiedWindow();unified.Command+=async action=>{try{if(action.StartsWith("privacy-",StringComparison.Ordinal)){privacy.Checked=action=="privacy-toggle"?!privacy.Checked:action=="privacy-on";SaveOptions();}else if(action=="settings")OpenSettings();else if(action=="sound-settings")OpenSoundSettings();else if(action=="mini")OpenFix67Quick();else if(action=="logout")await Logout();else if(action=="chat")OpenLiveChat();else if(action=="radiology")await ShowUnifiedFlow(true);else if(action=="flow"){await unified.NavigateTarget(new Dictionary<string,object>{{"mode",options.Station=="frontdesk"?"frontdesk":options.Station=="manual"?"manual":"board"}});}}catch(Exception ex){Problem(ex);}};unified.AuthenticationRequired+=async status=>{if(unifiedAuthenticationBusy||api==null)return;unifiedAuthenticationBusy=true;AuthenticationLost(generation,status);await Task.Delay(1500);unifiedAuthenticationBusy=false;};}
+    await unified.OpenWorkspace(api,myId,options.Device,radiology?"radiology":StationPackage.Reception?(options.Station=="radiology"?"radiology":"reception"):options.Station,options.Privacy);unified.UpdateConnection(connectionText);if(radiology&&unified.Visible&&!unified.IsRadiology)await unified.NavigateTarget(new Dictionary<string,object>{{"mode","radiology"}});
+   }catch(Exception ex){Program.Record("UNIFIED_VIEW",ex);Problem(new Exception("전체 화면을 열지 못했습니다. WebView2 Runtime 설치와 병원 서버 연결을 확인하세요.\n"+ex.Message));}}
+  void SuspendUnified(){if(unified!=null&&!unified.IsDisposed)unified.SuspendSession();}
+  async Task OpenUnifiedTarget(Notice notice){if(api==null||notice==null)return;await ShowUnifiedFlow();if(unified==null||unified.IsDisposed)return;await unified.NavigateTarget(new Dictionary<string,object>{{"bedId",notice.BedId??""},{"queueId",notice.QueueId??""}});}
+ }
+}

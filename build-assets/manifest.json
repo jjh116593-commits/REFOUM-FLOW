@@ -1,0 +1,174 @@
+{
+  "files": [
+    {
+      "path": "windows/signal/WindowsApp/REFOUM-RuntimeCheck.exe",
+      "sha256": "c1d103ac2065922865ac4a1be64e61773e99f93847a7caa40fcdffbd654fc47b",
+      "parts": [
+        "build-assets/c1d103ac20659228/000.b64"
+      ]
+    },
+    {
+      "path": "windows/signal/WindowsApp/StaffRuntime/Microsoft.Web.WebView2.Core.dll",
+      "sha256": "e6c517412c245c0f0d65fc494d4f7bf883eba3cfd7023c3f66cc1fe774ec0a22",
+      "parts": [
+        "build-assets/e6c517412c245c0f/000.b64",
+        "build-assets/e6c517412c245c0f/001.b64",
+        "build-assets/e6c517412c245c0f/002.b64",
+        "build-assets/e6c517412c245c0f/003.b64",
+        "build-assets/e6c517412c245c0f/004.b64",
+        "build-assets/e6c517412c245c0f/005.b64",
+        "build-assets/e6c517412c245c0f/006.b64",
+        "build-assets/e6c517412c245c0f/007.b64",
+        "build-assets/e6c517412c245c0f/008.b64",
+        "build-assets/e6c517412c245c0f/009.b64",
+        "build-assets/e6c517412c245c0f/010.b64",
+        "build-assets/e6c517412c245c0f/011.b64",
+        "build-assets/e6c517412c245c0f/012.b64",
+        "build-assets/e6c517412c245c0f/013.b64",
+        "build-assets/e6c517412c245c0f/014.b64",
+        "build-assets/e6c517412c245c0f/015.b64"
+      ]
+    },
+    {
+      "path": "windows/signal/WindowsApp/StaffRuntime/Microsoft.Web.WebView2.WinForms.dll",
+      "sha256": "362ede7adc427ff631cd313418d6d331c01eb1f7874a5ca54911130739792145",
+      "parts": [
+        "build-assets/362ede7adc427ff6/000.b64"
+      ]
+    },
+    {
+      "path": "windows/signal/WindowsApp/StaffRuntime/WebView2Loader.dll",
+      "sha256": "2f965e10aed3b356a408978a0e6d74eb86e3e722dd008fa9ad39f68884479e85",
+      "parts": [
+        "build-assets/2f965e10aed3b356/000.b64",
+        "build-assets/2f965e10aed3b356/001.b64",
+        "build-assets/2f965e10aed3b356/002.b64",
+        "build-assets/2f965e10aed3b356/003.b64"
+      ]
+    },
+    {
+      "path": "windows/signal/WindowsApp/brand-icon.png",
+      "sha256": "b068610eb329890855fa9af753fc9cd17124dafeceef7fc512912e8cc9c3b375",
+      "parts": [
+        "build-assets/b068610eb3298908/000.b64"
+      ]
+    },
+    {
+      "path": "windows/signal/WindowsApp/brand-wordmark.png",
+      "sha256": "485b0cffbd6a6f2d54f56f2aead39a8e70e3e01dabdc13d8766598e13ad02b34",
+      "parts": [
+        "build-assets/485b0cffbd6a6f2d/000.b64",
+        "build-assets/485b0cffbd6a6f2d/001.b64",
+        "build-assets/485b0cffbd6a6f2d/002.b64",
+        "build-assets/485b0cffbd6a6f2d/003.b64",
+        "build-assets/485b0cffbd6a6f2d/004.b64",
+        "build-assets/485b0cffbd6a6f2d/005.b64",
+        "build-assets/485b0cffbd6a6f2d/006.b64",
+        "build-assets/485b0cffbd6a6f2d/007.b64",
+        "build-assets/485b0cffbd6a6f2d/008.b64",
+        "build-assets/485b0cffbd6a6f2d/009.b64"
+      ]
+    },
+    {
+      "path": "windows/signal/WindowsApp/receiver.ico",
+      "sha256": "33c3415ffc22764c6eccf1bfb8c5ed6ba41b1695f1db58d316d66fcc15ef392b",
+      "parts": [
+        "build-assets/33c3415ffc22764c/000.b64"
+      ]
+    },
+    {
+      "path": "windows/signal/WindowsApp/sounds/call-ding.wav",
+      "sha256": "88859f08c7f26fb51f2f2407637a7b8ef20e1c01ada5a2a767731dc3fee5a8b0",
+      "parts": [
+        "build-assets/88859f08c7f26fb5/000.b64",
+        "build-assets/88859f08c7f26fb5/001.b64"
+      ]
+    },
+    {
+      "path": "windows/signal/WindowsApp/sounds/call-soft.wav",
+      "sha256": "810289c9bbcf82b63e68ab811b8b6f2a80a54396a7b2ba45d94895368cc7fdac",
+      "parts": [
+        "build-assets/810289c9bbcf82b6/000.b64",
+        "build-assets/810289c9bbcf82b6/001.b64"
+      ]
+    },
+    {
+      "path": "windows/signal/WindowsApp/sounds/call.wav",
+      "sha256": "ae59956b6d0c8f597462e58dd9a0d9fc7330d8d24a46172db792601870f2273e",
+      "parts": [
+        "build-assets/ae59956b6d0c8f59/000.b64",
+        "build-assets/ae59956b6d0c8f59/001.b64",
+        "build-assets/ae59956b6d0c8f59/002.b64"
+      ]
+    },
+    {
+      "path": "windows/signal/WindowsApp/sounds/general.wav",
+      "sha256": "c7c9e976dd8e95144c56faadca548870af55140f97e1d4351abf4074c0bfd415",
+      "parts": [
+        "build-assets/c7c9e976dd8e9514/000.b64",
+        "build-assets/c7c9e976dd8e9514/001.b64"
+      ]
+    },
+    {
+      "path": "windows/signal/WindowsApp/sounds/manual.wav",
+      "sha256": "37d1fd58853da1071de3a13e4c6df707b503341913b2b4b94efed6bd35e7d9b8",
+      "parts": [
+        "build-assets/37d1fd58853da107/000.b64",
+        "build-assets/37d1fd58853da107/001.b64",
+        "build-assets/37d1fd58853da107/002.b64"
+      ]
+    },
+    {
+      "path": "updates/v1.9.133/manifest.json",
+      "sha256": "80f912cb88a4a81ffe232eff79bce5f61c8c8f1267da7bf1858c591b6d8ee555",
+      "parts": [
+        "build-assets/80f912cb88a4a81f/000.b64",
+        "build-assets/80f912cb88a4a81f/001.b64",
+        "build-assets/80f912cb88a4a81f/002.b64",
+        "build-assets/80f912cb88a4a81f/003.b64",
+        "build-assets/80f912cb88a4a81f/004.b64",
+        "build-assets/80f912cb88a4a81f/005.b64",
+        "build-assets/80f912cb88a4a81f/006.b64",
+        "build-assets/80f912cb88a4a81f/007.b64",
+        "build-assets/80f912cb88a4a81f/008.b64",
+        "build-assets/80f912cb88a4a81f/009.b64",
+        "build-assets/80f912cb88a4a81f/010.b64"
+      ]
+    },
+    {
+      "path": "updates/v1.9.134/manifest.json",
+      "sha256": "e7ebca8da332c8bf8cdd9d41b4150380f192b646fe24573ce83892ba9c186241",
+      "parts": [
+        "build-assets/e7ebca8da332c8bf/000.b64",
+        "build-assets/e7ebca8da332c8bf/001.b64",
+        "build-assets/e7ebca8da332c8bf/002.b64",
+        "build-assets/e7ebca8da332c8bf/003.b64",
+        "build-assets/e7ebca8da332c8bf/004.b64",
+        "build-assets/e7ebca8da332c8bf/005.b64",
+        "build-assets/e7ebca8da332c8bf/006.b64",
+        "build-assets/e7ebca8da332c8bf/007.b64",
+        "build-assets/e7ebca8da332c8bf/008.b64",
+        "build-assets/e7ebca8da332c8bf/009.b64",
+        "build-assets/e7ebca8da332c8bf/010.b64"
+      ]
+    },
+    {
+      "path": "updates/v1.9.135/manifest.json",
+      "sha256": "6cf2175a396111f9da2ec7c0c3b52a5f0faacf84e63b0b3e05c556cf7eeef75a",
+      "parts": [
+        "build-assets/6cf2175a396111f9/000.b64",
+        "build-assets/6cf2175a396111f9/001.b64",
+        "build-assets/6cf2175a396111f9/002.b64",
+        "build-assets/6cf2175a396111f9/003.b64",
+        "build-assets/6cf2175a396111f9/004.b64",
+        "build-assets/6cf2175a396111f9/005.b64",
+        "build-assets/6cf2175a396111f9/006.b64",
+        "build-assets/6cf2175a396111f9/007.b64",
+        "build-assets/6cf2175a396111f9/008.b64",
+        "build-assets/6cf2175a396111f9/009.b64",
+        "build-assets/6cf2175a396111f9/010.b64",
+        "build-assets/6cf2175a396111f9/011.b64"
+      ]
+    }
+  ]
+}
