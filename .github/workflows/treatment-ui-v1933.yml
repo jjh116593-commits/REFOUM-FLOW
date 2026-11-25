@@ -21,7 +21,7 @@ jobs:
         run: node --test tests/ui-v1933.test.cjs tests/package-v1933.test.cjs tests/treatment-single-row.test.cjs tests/quick-work-version-v1936.test.cjs tests/fix67-ui-source.test.cjs
 
   quick-work-browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4

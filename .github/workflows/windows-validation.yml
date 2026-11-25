@@ -2,7 +2,7 @@ name: Windows 빌드 검사
 on:
   push:
     branches: ['update/v1.9.133','update/v1.9.134','update/v1.9.135','update/v1.9.136']
-    paths: ['windows/**', 'build-assets/**', 'scripts/materialize-build-assets.py', 'tests/windows-installer-output-v1936.ps1', 'updates/v1.9.136/**', '.github/workflows/windows-validation.yml']
+    paths: ['windows/**', 'build-assets/**', 'scripts/materialize-build-assets.py', 'tests/windows-installer-output-v1936.ps1', 'updates/v1.9.136/**', '.github/workflows/treatment-ui-v1933.yml', '.github/workflows/windows-validation.yml']
   workflow_dispatch:
 env:
   PYTHONUTF8: '1'
