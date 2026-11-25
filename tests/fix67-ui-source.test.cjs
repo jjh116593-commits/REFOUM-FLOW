@@ -50,6 +50,7 @@ test('real encrypted localhost server serves only allowlisted assets and accepts
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'refoum-fix67-test-'));
  const port=await reservePort(), base='http://127.0.0.1:'+port, pass='Synthetic-Fix67-Password!';
  let proc,cookie='';
+ const saved={fetch:globalThis.fetch,window:Object.getOwnPropertyDescriptor(globalThis,'window'),localStorage:Object.getOwnPropertyDescriptor(globalThis,'localStorage')};
  const req=(url, body, method=body===undefined?'GET':'POST')=>fetch(base+url,{method,
   headers:{Origin:base, Cookie:cookie,'X-Care-Version':require('../package.json').version,'Content-Type':'application/json'},
   body:body===undefined?undefined:JSON.stringify(body), signal:AbortSignal.timeout(4000)});
@@ -75,7 +76,13 @@ test('real encrypted localhost server serves only allowlisted assets and accepts
   const login=await req('/api/auth/login',{email:'admin',password:pass});
   assert.equal(login.status,200);
   cookie=login.headers.getSetCookie().map(x=>x.split(';')[0]).join('; ');
-  const {nonce,exactMatches,callBody}=await client();
+  // Exercise the real connect().init() path, not only static assets or API helpers.
+  globalThis.window={dispatchEvent:()=>{}};globalThis.localStorage={getItem:()=>null};
+  globalThis.fetch=(url,options={})=>saved.fetch(new URL(url,base),{...options,headers:{Origin:base,Cookie:cookie,...options.headers}});
+  const {connect,nonce,exactMatches,callBody}=await client();const api=connect();
+  const identity=await api.init();assert(identity.id);
+  const config=await (await req('/api/config')).json();assert.equal(config.fix67QuickProtocol,1);
+  assert((await api.quickRoutes()).sources.includes('therapy'));assert(Array.isArray((await api.quickBoard()).beds));
   const {state}=await (await req('/api/state')).json();
   const result=await req('/api/command',{revision:state.revision,command:{type:'ADMIT',bedId:state.beds[0].id,chart:'77067',name:'가상 환자'}});
   assert.equal(result.status,200);
@@ -96,6 +103,7 @@ test('real encrypted localhost server serves only allowlisted assets and accepts
   const notes=await (await req('/api/staff/messages')).json();
   assert.equal(notes.unread,0);
  }finally{
+  globalThis.fetch=saved.fetch;for(const key of ['window','localStorage'])if(saved[key])Object.defineProperty(globalThis,key,saved[key]);else delete globalThis[key];
   if(proc?.exitCode===null&&proc.signalCode===null)await new Promise(resolve=>{proc.once('exit',resolve);proc.kill();});
   await fs.rm(dir,{recursive:true,force:true});
  }
