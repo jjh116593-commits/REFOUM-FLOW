@@ -1,0 +1,15 @@
+site/public/fix67/dock.css
+site/public/fix67/dock.js
+site/public/index.html
+site/public/training-board.html
+site/public/training.html
+site/server/server.cjs
+site/src/app.js
+site/src/bed-board-ui.js
+site/src/bed-board.css
+site/src/interaction-r9.css
+site/src/template.html
+site/tests/popup-r7.test.cjs
+staff/WindowsApp/src/ReceiverApp.cs
+staff/WindowsApp/src/UnifiedWindow.cs
+staff/WindowsApp/src/WorkspaceWeb.cs
