@@ -1,7 +1,7 @@
 name: Treatment UI focused checks
 on:
   push:
-    branches: ['update/v1.9.133','update/v1.9.134']
+    branches: ['update/v1.9.133','update/v1.9.134','update/v1.9.135']
   pull_request:
     branches: ['main']
 permissions:
