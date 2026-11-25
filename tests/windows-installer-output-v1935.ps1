@@ -32,3 +32,6 @@ else process.stdout.write(JSON.stringify({ok:true,text:'한글 성공 · 가상 
  if(Test-Path -LiteralPath $root){Remove-Item -LiteralPath $root -Recurse -Force}
 }
 Write-Host 'PASS: Node-Run Unicode stdout/stderr and exit failure across CP437, CP949, UTF-8; no operating app changed.'
+
+# The nonzero child exit is an asserted failure fixture, not this test's result.
+exit 0
