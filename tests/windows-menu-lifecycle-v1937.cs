@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Reflection;
 using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
@@ -76,6 +77,11 @@ class MenuLifecycleRegression {
   }
  }
  [STAThread]static int Main(string[] args){
+  // The existing installer compiles a .new.exe then atomically renames it.
+  // Resolve the embedded assembly name to that verified staged executable.
+  var appFile=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"REFOUM-Flow-Unified.exe");
+  var appName=AssemblyName.GetAssemblyName(appFile).Name;
+  AppDomain.CurrentDomain.AssemblyResolve+=(sender,e)=>new AssemblyName(e.Name).Name==appName?Assembly.LoadFrom(appFile):null;
   legacy=Array.IndexOf(args,"--legacy")>=0;output=args[0];Directory.CreateDirectory(output);
   Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
   Application.ThreadException+=(s,e)=>errors.Add(e.Exception.GetType().Name+": "+e.Exception.StackTrace);
