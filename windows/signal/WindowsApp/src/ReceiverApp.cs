@@ -17,9 +17,9 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("REFOUM FLOW Unified")]
-[assembly: AssemblyInformationalVersion("1.9.136")]
+[assembly: AssemblyInformationalVersion("1.9.137")]
 [assembly: AssemblyVersion("0.1.2.0")]
-[assembly: AssemblyFileVersion("1.9.136.0")]
+[assembly: AssemblyFileVersion("1.9.137.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8",FrameworkDisplayName=".NET Framework 4.8")]
 namespace RefoumReceiver {
  public sealed class Options {
@@ -523,7 +523,7 @@ namespace RefoumReceiver {
   static void Failure(Exception error){Record("ERROR",error);MessageBox.Show("프로그램 실행 중 오류가 발생했습니다.\n오류 종류: "+error.GetType().Name+"\n진단 파일: "+Path.Combine(Storage.Dir,"startup.log")+"\n이 화면 또는 진단 파일을 보내 주세요.","RE:FOUM 실행 오류",MessageBoxButtons.OK,MessageBoxIcon.Error);}
   [STAThread]public static void Main(string[] args){
    try{
-    Record("START Flow Unified v0.1.2");
+    Record("START Flow Unified FileVersion="+System.Diagnostics.FileVersionInfo.GetVersionInfo(Application.ExecutablePath).FileVersion+" PID="+System.Diagnostics.Process.GetCurrentProcess().Id);
     Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
     Application.ThreadException+=(s,e)=>{Failure(e.Exception);Application.Exit();};
     AppDomain.CurrentDomain.UnhandledException+=(s,e)=>{var ex=e.ExceptionObject as Exception;Record("UNHANDLED",ex);};

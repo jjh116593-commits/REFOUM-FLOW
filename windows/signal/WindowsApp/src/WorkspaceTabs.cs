@@ -25,7 +25,7 @@ namespace RefoumReceiver {
     if(page!=pages[0]){var close=Button("×",24,()=>{var action=captured.Tag as Action;if(action!=null)action();});close.AccessibleName=page.Text+" 탭 닫기";close.Location=new Point(x+tabWidth-24,6);header.Controls.Add(close);}x+=tabWidth+4;
    }
    var add=Button("＋",32,()=>{if(NewRequested!=null)NewRequested();});add.Location=new Point(Math.Max(0,header.ClientSize.Width-72),6);add.AccessibleName="새 웹 탭";header.Controls.Add(add);
-   var list=Button("⋯",32,()=>{var menu=new ContextMenuStrip();foreach(var page in pages){var item=page;menu.Items.Add(page.Text,null,(s,e)=>SelectedTab=item);}menu.Closed+=(s,e)=>menu.Dispose();menu.Show(header,new Point(Math.Max(0,header.Width-180),header.Height));});list.Location=new Point(Math.Max(0,header.ClientSize.Width-36),6);list.AccessibleName="전체 탭 목록";header.Controls.Add(list);header.ResumeLayout();
+   var list=Button("⋯",32,()=>{var menu=new DeferredContextMenu();foreach(var page in pages){var item=page;menu.Items.Add(page.Text,null,(s,e)=>SelectedTab=item);}menu.Show(header,new Point(Math.Max(0,header.Width-180),header.Height));});list.Location=new Point(Math.Max(0,header.ClientSize.Width-36),6);list.AccessibleName="전체 탭 목록";header.Controls.Add(list);header.ResumeLayout();
   }
   protected override void Dispose(bool disposing){if(disposing)hints.Dispose();base.Dispose(disposing);}
  }

@@ -108,7 +108,7 @@ namespace RefoumReceiver {
   void ShowQuickMenu(string kind,string id,string visit,Point location){
    if(quickMenu!=null)quickMenu.Close();
    var row=QuickCurrent(kind,id,visit);if(row==null)return;
-   var menu=new ContextMenuStrip{ShowImageMargin=false,Padding=new Padding(4),Font=Font};
+   var menu=new DeferredContextMenu{ShowImageMargin=false,Padding=new Padding(4),Font=Font};
    CompactTheme.Menu(menu);quickMenu=menu;
    var labels=new Dictionary<string,string>{{"pin","베드 타이머 고정"},{"detail","환자·베드 상세"},{"treatment","치료 현황"},{"memo","업무 메모"},{"messages","관련 메시지"},{"bed-move","베드 이동…"},{"time","치료시간 조정…"},{"prescription","치료 추가 · 수정 · 삭제…"},{"bed-admit","대기 환자 배정…"},{"cancel","대기 취소…"},{"queue-assign","베드 배정…"}};
    foreach(var pair in patientWorkLabels)labels[pair.Key]=pair.Value;
@@ -116,7 +116,7 @@ namespace RefoumReceiver {
     string action=value;var item=menu.Items.Add(labels[action],null,(s,e)=>{menu.Close();RunQuick(kind,id,visit,action);});
     item.Padding=new Padding(6,4,6,4);
    }
-   menu.Closed+=(s,e)=>{if(quickMenu==menu)quickMenu=null;if(IsHandleCreated&&!IsDisposed)BeginInvoke((Action)menu.Dispose);else menu.Dispose();};
+   menu.Closed+=(s,e)=>{if(quickMenu==menu)quickMenu=null;};
    var size=menu.GetPreferredSize(Size.Empty);var area=Screen.FromPoint(location).WorkingArea;
    menu.Show(CompactTheme.Fit(new Rectangle(location,size),area).Location);
   }

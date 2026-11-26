@@ -1,7 +1,7 @@
 name: Treatment UI focused checks
 on:
   push:
-    branches: ['update/v1.9.133','update/v1.9.134','update/v1.9.135','update/v1.9.136']
+    branches: ['update/v1.9.133','update/v1.9.134','update/v1.9.135','update/v1.9.136','update/v1.9.137']
   pull_request:
     branches: ['main']
 permissions:
@@ -18,7 +18,7 @@ jobs:
       - name: Install pinned server dependencies
         run: npm ci --ignore-scripts
       - name: Run focused treatment UI regression tests
-        run: node --test tests/ui-v1933.test.cjs tests/package-v1933.test.cjs tests/treatment-single-row.test.cjs tests/quick-work-version-v1936.test.cjs tests/fix67-ui-source.test.cjs
+        run: node --test tests/ui-v1933.test.cjs tests/package-v1933.test.cjs tests/treatment-single-row.test.cjs tests/quick-work-version-v1936.test.cjs tests/menu-lifecycle-v1937.test.cjs tests/fix67-ui-source.test.cjs
 
   quick-work-browser:
     runs-on: ubuntu-24.04

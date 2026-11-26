@@ -26,14 +26,14 @@ namespace RefoumReceiver {
    Add(left,"→","앞으로",()=>{if(browser.CoreWebView2!=null&&browser.CoreWebView2.CanGoForward)browser.CoreWebView2.GoForward();});
    Add(left,"↻","새로고침",()=>{if(browser.CoreWebView2!=null)browser.CoreWebView2.Reload();});
    Add(right,"이동","주소로 이동",()=>Navigate(address.Text));
-   Add(right,"⋯","웹 보기 메뉴",()=>{var menu=new ContextMenuStrip();
+   Add(right,"⋯","웹 보기 메뉴",()=>{var menu=new DeferredContextMenu();
     menu.Items.Add("뒤로",null,(s,e)=>{if(browser.CoreWebView2!=null&&browser.CoreWebView2.CanGoBack)browser.CoreWebView2.GoBack();});menu.Items.Add("앞으로",null,(s,e)=>{if(browser.CoreWebView2!=null&&browser.CoreWebView2.CanGoForward)browser.CoreWebView2.GoForward();});
     menu.Items.Add("기본 브라우저로 열기",null,(s,e)=>OpenExternal(currentUrl));
     menu.Items.Add("탭으로 이동",null,(s,e)=>{if(MoveToTab!=null)MoveToTab();});
     menu.Items.Add("접고 업무로 돌아가기",null,(s,e)=>{if(CollapseRequested!=null)CollapseRequested();});
     menu.Items.Add(new ToolStripSeparator());
     string[] modes={"기본 열기: 새 내부 탭","기본 열기: 웹 사이드바","기본 열기: 기본 브라우저"};for(int i=0;i<modes.Length;i++){int mode=i;menu.Items.Add(modes[i],null,(s,e)=>{if(OpenModeChanged!=null)OpenModeChanged(mode);});}
-    menu.Closed+=(s,e)=>menu.Dispose();menu.Show(right,new Point(0,right.Height));});
+    menu.Show(right,new Point(0,right.Height));});
    Add(right,"×","웹 보기 닫기",()=>{if(CloseRequested!=null)CloseRequested();});
    bar.Resize+=(s,e)=>{bool compact=bar.ClientSize.Width<480;left.Width=compact?34:100;left.Controls[0].Visible=!compact;left.Controls[1].Visible=!compact;};
    address.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;Navigate(address.Text);}};

@@ -1,6 +1,6 @@
 {
   "app": "CARE-BOARD",
-  "version": "1.9.136",
+  "version": "1.9.137",
   "maxSchema": 4,
   "minSchema": 1,
   "features": [
@@ -189,5 +189,5 @@
   "hotfix": "치료 기록 더보기 통합·메모/주의 간소화·누적 UI 개선",
   "productName": "리포움 플로우",
   "productNameEn": "RE:FOUM FLOW",
-  "build": "1.9.136"
+  "build": "1.9.137"
 }
