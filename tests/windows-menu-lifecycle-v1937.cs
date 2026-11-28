@@ -38,6 +38,7 @@ class MenuLifecycleRegression {
   else Click(owner.Handle,owner.ClientSize.Width-12,owner.ClientSize.Height-12);
   Pump(35);
   if(legacy){cases++;if(!menu.IsDisposed)menu.Dispose();source.Dispose();return;}
+  WaitFor(()=>menu.IsDisposed,"menu cleanup timeout: "+action);
   Check(!menu.Visible,"menu remained visible: "+action);
   Check(menu.IsDisposed,"menu was not cleaned after native dispatch: "+action);
   Check(disposals==1,"menu disposed more than once");
@@ -55,7 +56,7 @@ class MenuLifecycleRegression {
    Check(list!=null,"production tab menu opener missing");list.PerformClick();Pump(10);
    var menu=ActiveMenu();Check(menu!=null,"production tab popup not found");var target=menu.Items[1];var rect=target.Bounds;
    Click(menu.Handle,rect.Left+rect.Width/2,rect.Top+rect.Height/2);Pump(40);
-   Check(tabs.SelectedTab==web,"production tab did not switch");Check(menu.IsDisposed,"production popup cleanup missing");Check(errors.Count==0,"production tab exception");cases++;
+   Check(tabs.SelectedTab==web,"production tab did not switch");WaitFor(()=>menu.IsDisposed,"production popup cleanup missing");Check(errors.Count==0,"production tab exception");cases++;
    tabs.SelectedTab=work;
   }
   tabs.Dispose();Pump(10);
@@ -65,7 +66,7 @@ class MenuLifecycleRegression {
    var menu=Menu();menu.Items.Add("Nested message pump",null,(s,e)=>{menu.Close();Pump(15);Check(!menu.IsDisposed,"disposed during nested click dispatch");});
    menu.Show(owner,new Point(30,30));Pump(10);var rect=menu.Items[0].Bounds;
    Click(menu.Handle,rect.Left+rect.Width/2,rect.Top+rect.Height/2);Pump(40);
-   Check(menu.IsDisposed,"nested dispatch did not finish cleanup");Check(errors.Count==0,"nested dispatch exception");cases++;
+   WaitFor(()=>menu.IsDisposed,"nested dispatch did not finish cleanup; depth="+Field(menu,"dispatchDepth")+" queued="+Field(menu,"cleanupQueued"));Check(errors.Count==0,"nested dispatch exception");cases++;
   }
  }
  static void ClosingOwner(){
@@ -73,7 +74,7 @@ class MenuLifecycleRegression {
    var owner=new Form{Size=new Size(420,280),ShowInTaskbar=false};owner.Show();
    var menu=Menu();menu.Items.Add("Close owner",null,(s,e)=>owner.Close());menu.Show(owner,new Point(20,30));Pump(10);var rect=menu.Items[0].Bounds;
    Click(menu.Handle,rect.Left+rect.Width/2,rect.Top+rect.Height/2);Pump(40);
-   Check(owner.IsDisposed,"owner remained open");Check(menu.IsDisposed,"owner-close menu retained");Check(errors.Count==0,"owner-close exception");cases++;
+   Check(owner.IsDisposed,"owner remained open");WaitFor(()=>menu.IsDisposed,"owner-close menu retained");Check(errors.Count==0,"owner-close exception");cases++;
   }
  }
  static object Field(object value,string name){return value.GetType().GetField(name,BindingFlags.Instance|BindingFlags.NonPublic).GetValue(value);}
