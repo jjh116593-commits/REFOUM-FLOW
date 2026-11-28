@@ -19,11 +19,11 @@ test('online account creation persists hashed secrets, custom scope, disables se
   await a.manageAccount({action:'create',username:'frontdesk1',password:'reFOUM_TEST_ONLY_2',role:'caller',permissions:['view','call']});
   assert.equal(a.get(session),null);
   const user=a.listAccounts().find(x=>x.username==='frontdesk1');assert.ok(user);assert.equal(user.role,'caller');assert.deepEqual(user.permissions,['view','call']);
-  const raw=await fs.readFile(path.join(folder,'accounts.json'),'utf8');assert.ok(!raw.includes('staff_custom_secret_2026'));assert.ok(!raw.includes(password));
-  const newer=new A.LocalAuth(path.join(folder,'accounts.json'));await newer.init();const tok=(await newer.loginAsync('frontdesk1','staff_custom_secret_2026')).access_token;
+  const raw=await fs.readFile(path.join(folder,'accounts.json'),'utf8');assert.ok(!raw.includes('reFOUM_TEST_ONLY_2'));assert.ok(!raw.includes(password));
+  const newer=new A.LocalAuth(path.join(folder,'accounts.json'));await newer.init();const tok=(await newer.loginAsync('frontdesk1','reFOUM_TEST_ONLY_2')).access_token;
   assert.ok(newer.get(tok));await newer.manageAccount({action:'update',id:user.id,role:'viewer',permissions:['view'],active:false});
-  assert.equal(newer.get(tok),null);assert.equal(await newer.loginAsync('frontdesk1','staff_custom_secret_2026'),null);
-  assert.rejects(newer.manageAccount({action:'create',username:'admin',password:'reFOUM_TEST_ONLY_3',role:'staff'}));
-  assert.rejects(newer.manageAccount({action:'create',username:'bad-name',password:'reFOUM_TEST_ONLY_4',role:'owner'}));
+  assert.equal(newer.get(tok),null);assert.equal(await newer.loginAsync('frontdesk1','reFOUM_TEST_ONLY_2'),null);
+  await assert.rejects(newer.manageAccount({action:'create',username:'admin',password:'reFOUM_TEST_ONLY_3',role:'staff'}));
+  await assert.rejects(newer.manageAccount({action:'create',username:'bad-name',password:'reFOUM_TEST_ONLY_4',role:'owner'}));
  }finally{await fs.rm(folder,{recursive:true,force:true});}
 });

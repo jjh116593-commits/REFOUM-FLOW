@@ -31,7 +31,7 @@ namespace RefoumReceiver {
  }
  public sealed class WorkspaceAddress : Panel {
   public readonly TextBox Input=new TextBox{BorderStyle=BorderStyle.None,Dock=DockStyle.Fill};
-  public WorkspaceAddress(){DoubleBuffered=true;Padding=new Padding(10,7,10,6);BackColor=Theme.Background;Height=32;Input.Font=new Font("Malgun Gothic",9);Input.BackColor=Theme.Background;Input.ForeColor=Theme.Ink;Controls.Add(Input);Input.Enter+=(s,e)=>BeginInvoke((Action)(()=>{if(!Input.IsDisposed)Input.SelectAll();}));}
+  public WorkspaceAddress(){DoubleBuffered=true;Padding=new Padding(10,7,10,6);BackColor=Theme.Background;Height=32;Input.Font=new Font("Malgun Gothic",9);Input.BackColor=Theme.Background;Input.ForeColor=Theme.Ink;Controls.Add(Input);Input.Enter+=(s,e)=>{if(IsDisposed||Disposing||!IsHandleCreated)return;try{BeginInvoke((Action)(()=>{if(!IsDisposed&&!Disposing&&!Input.IsDisposed)Input.SelectAll();}));}catch(InvalidOperationException){if(!IsDisposed&&!Disposing)throw;}};}
   protected override void OnPaint(PaintEventArgs e){base.OnPaint(e);e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;using(var shape=Theme.Round(new RectangleF(0,0,Width-1,Height-1),9))using(var pen=new Pen(Theme.Border))e.Graphics.DrawPath(pen,shape);}
  }
 }

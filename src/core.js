@@ -946,7 +946,13 @@ function validateLegacyJournalBatch(b){
  assert(Array.isArray(b.rows)&&b.rows.length>0&&b.rows.length<=500&&JSON.stringify(b.rows).length<=40000,'한 번에 최대 500행 또는 40,000자까지 가져올 수 있습니다.');
  assert(b.rows.every(r=>r&&validDate(r.date)&&Array.isArray(r.cells)&&r.cells.length===b.headers.length&&r.cells.every(x=>validText(x,500))&&r.cells.some(x=>x.trim())),'과거 일지의 날짜 또는 셀 값을 확인하세요.');
 }
+function normalizeState(input){
+ const s=copy(input);validate(s);if(s.queue===undefined)s.queue=[];if(s.templates===undefined)s.templates=[];return s;
+}
 function validate(s){
+ assert(s&&typeof s==='object'&&!Array.isArray(s),'백업 형식 오류');
+ for(const key of ['queue','templates'])assert(s[key]===undefined||Array.isArray(s[key]),'추가 기능 백업 형식 오류: '+key);
+ s={...s,queue:s.queue===undefined?[]:s.queue,templates:s.templates===undefined?[]:s.templates};
  if(s.legacyJournal!==undefined){
   assert(Array.isArray(s.legacyJournal),'과거 일지 저장 형식 오류');
   let count=0;
@@ -1043,6 +1049,6 @@ function recentTreatment(s,chart,name){
  const seen=new Set(),items=s.sessions.filter(t=>t.visitId===v.id&&!['removed','cancelled'].includes(t.status)&&(t.startedAt!=null||checked(t))&&!t.parentId&&s.therapies.some(th=>th.id===t.therapyId&&th.active)).filter(t=>{if(seen.has(t.therapyId))return false;seen.add(t.therapyId);return true;}).map(t=>({therapyId:t.therapyId,seconds:t.plannedSec,trackingMode:trackingMode(t),label:t.label}));
  return {visitId:v.id,at:v.admittedAt,body:v.body||'',items};
 }
-const api={appointmentOverlap,canRemoveTreatment,recentTreatment,CARE_AREAS,bedArea,areaName,alertBed,alertBedLabel,nearEnd:NEXT.near,services:SV,workflow:W,policy:POL,TRACKING_MODES,trackingMode,catalogMode,checked,sessionDay,RECORD_KINDS,JOURNAL_ABBREVIATIONS,defaultRecordTemplate,validateRecordTemplate,VERSION,DEFAULT_THERAPIES,ICONS,bedLabel,therapyInitial,copy,uuid,day,createState,reduce,remaining,elapsed,validate,staffName,maskName,maskChart,alertStaffId,normalizeRoute,shouldNotify,validDate,closingReview};
+const api={normalizeState,appointmentOverlap,canRemoveTreatment,recentTreatment,CARE_AREAS,bedArea,areaName,alertBed,alertBedLabel,nearEnd:NEXT.near,services:SV,workflow:W,policy:POL,TRACKING_MODES,trackingMode,catalogMode,checked,sessionDay,RECORD_KINDS,JOURNAL_ABBREVIATIONS,defaultRecordTemplate,validateRecordTemplate,VERSION,DEFAULT_THERAPIES,ICONS,bedLabel,therapyInitial,copy,uuid,day,createState,reduce,remaining,elapsed,validate,staffName,maskName,maskChart,alertStaffId,normalizeRoute,shouldNotify,validDate,closingReview};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PTCore=api;
 })(typeof window!=='undefined'?window:globalThis);

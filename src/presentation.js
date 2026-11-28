@@ -13,7 +13,7 @@ function normalize(p={}){
  const scale=Number(p?.fontScale);
  return {dailyPatientCounts:dailyPatientCounts(p?.dailyPatientCounts),dailyPatientBasis:p?.dailyPatientBasis==='performed'?'performed':'registered',bedStripSort:['running','bed','occupied'].includes(p?.bedStripSort)?p.bedStripSort:'running',bedStripRows:Number(p?.bedStripRows)===2?2:1,bedSummary:['current','remaining','both','off'].includes(p?.bedSummary)?p.bedSummary:'both',bedSummaryCollapse:p?.bedSummaryCollapse!==false,panelSizes:panelSizes(p?.panelSizes),textSizes:textSizes(p?.textSizes),layout:p?.layout==='room'?'room':'grid',columns:['auto','1','2','3','4','5','6'].includes(String(p?.columns))?String(p.columns):'2',fontScale:SCALES.includes(scale)?scale:1,therapyView:p?.therapyView==='compact'?'compact':'full',treatmentLayout:p?.treatmentLayout==='responsive'?'responsive':'two',displayVersion:3};
 }
-function migrate(p={}){const next=normalize(p);if(p?.displayVersion!==3){next.columns='2';next.layout='grid';next.therapyView='full';};return next;}
+function migrate(p={}){return normalize(p);}
 function orderBeds(beds){return [...beds].sort((a,b)=>(a.y||0)-(b.y||0)||(a.x||0)-(b.x||0)||a.number-b.number);}
 function swap(order,id,index){const ids=[...order];const old=ids.indexOf(id);if(old<0||!Number.isInteger(index)||index<0||index>=ids.length)return ids;[ids[old],ids[index]]=[ids[index],ids[old]];return ids;}
 function move(order,id,index){const ids=[...order];const old=ids.indexOf(id);if(old<0||!Number.isInteger(index)||index<0||index>=ids.length)return ids;ids.splice(old,1);ids.splice(index,0,id);return ids;}

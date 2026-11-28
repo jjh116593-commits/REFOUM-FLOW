@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -13,7 +13,7 @@ namespace RefoumReceiver {
   readonly Panel content=new Panel();readonly Label connectionLabel=new Label();readonly FlowLayoutPanel commands=new FlowLayoutPanel();WebView2 web;Uri origin;string identity="";bool shutdown,initializing;int epoch;CoreWebView2Environment environment;string bridgeScript;readonly List<Form> auxiliary=new List<Form>();
   public event Action<string> Command;public event Action<int> AuthenticationRequired;
   public bool IsRadiology {get{return web!=null&&web.Source!=null&&web.Source.AbsolutePath.StartsWith("/radiology",StringComparison.Ordinal);}}
-  public UnifiedWindow(){WorkspaceFrame=true;Padding=new Padding(5);Text="RE:FOUM FLOW · 통합 업무 · v1.9.137";Size=new Size(1420,940);MinimumSize=new Size(980,640);StartPosition=FormStartPosition.CenterScreen;BackColor=Theme.Background;Font=new Font("Malgun Gothic",9);var layout=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3};layout.RowStyles.Add(new RowStyle(SizeType.Absolute,58));layout.RowStyles.Add(new RowStyle(SizeType.Absolute,26));layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));Controls.Add(layout);commands.Dock=DockStyle.Fill;commands.Padding=new Padding(10,3,4,2);commands.WrapContents=false;layout.Controls.Add(commands);
+  public UnifiedWindow(){WorkspaceFrame=true;Padding=new Padding(5);Text="RE:FOUM FLOW · 통합 업무 · v1.9.138";Size=new Size(1420,940);MinimumSize=new Size(980,640);StartPosition=FormStartPosition.CenterScreen;BackColor=Theme.Background;Font=new Font("Malgun Gothic",9);var layout=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3};layout.RowStyles.Add(new RowStyle(SizeType.Absolute,58));layout.RowStyles.Add(new RowStyle(SizeType.Absolute,26));layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));Controls.Add(layout);commands.Dock=DockStyle.Fill;commands.Padding=new Padding(10,3,4,2);commands.WrapContents=false;layout.Controls.Add(commands);
    foreach(string key in new[]{"flow","mini","chat","settings","logout"}){string action=key;var b=new SoftButton{Text=key=="flow"?"전체 현황":key=="mini"?"간편 업무":key=="radiology"?"방사선실":key=="chat"?"업무 채팅":key=="settings"?"통합 설정":"로그아웃",Width=key=="settings"?150:110,Height=42};Theme.Button(b,key=="flow");b.Accent=key=="flow"?Theme.Blue:key=="mini"?Theme.Teal:key=="settings"?Theme.Slate:Color.Empty;commands.Controls.Add(b);b.Click+=(s,e)=>{if(Command!=null)Command(action);};}
    var modeChoice=new SoftButton{Text="업무 모드 ▾",Width=138,AccessibleName="업무 모드"};Theme.Button(modeChoice);commands.Controls.Add(modeChoice);
    modeChoice.Click+=(s,e)=>{var menu=new DeferredContextMenu();string[] labels={"물리치료실","안내데스크","방사선실"},modes={"board","frontdesk","radiology"};for(int i=0;i<labels.Length;i++){string mode=modes[i];menu.Items.Add(labels[i],null,async(sender,args)=>{try{await NavigateTarget(new Dictionary<string,object>{{"mode",mode}});}catch(Exception ex){MessageBox.Show(this,ex.Message,"모드 전환 확인");}});}menu.Show(modeChoice,new Point(0,modeChoice.Height));};
@@ -50,15 +50,27 @@ namespace RefoumReceiver {
    try{return await web.CoreWebView2.ExecuteScriptAsync("typeof staffChatAllowed==='function'&&staffChatAllowed()&&(openStaffChat(),true)")=="true";}
    catch(InvalidOperationException){return false;}
   }
+  bool WorkspaceAlive(WebView2 active,int generation){return !shutdown&&!IsDisposed&&!Disposing&&generation==epoch&&active!=null&&active==web&&!active.IsDisposed&&active.CoreWebView2!=null;}
   public async Task<bool> NavigateTarget(Dictionary<string,object> target){
-   if(web==null||web.CoreWebView2==null)return false;
-   Dictionary<string,object> d=null;for(int attempt=0;attempt<16;attempt++){
+   var active=web;int generation=epoch;if(!WorkspaceAlive(active,generation))return false;
+   Dictionary<string,object> d=null;
+   for(int attempt=0;attempt<16;attempt++){
+    if(!WorkspaceAlive(active,generation))return false;
     object requested;string mode=target.TryGetValue("mode",out requested)?Convert.ToString(requested):"";
-    bool radio=web.Source!=null&&web.Source.AbsolutePath.StartsWith("/radiology",StringComparison.Ordinal);
-    if(mode=="radiology"||(radio||web.Source.AbsolutePath.StartsWith("/reception",StringComparison.Ordinal))&&mode.Length>0){string ready=await web.CoreWebView2.ExecuteScriptAsync("typeof window.refoumUnifiedCanNavigate==='function'&&window.refoumUnifiedCanNavigate()");if(ready!="true"){MessageBox.Show(this,"작성 중인 내용을 저장하거나 닫은 뒤 이동하세요.");return false;}web.Source=new Uri(origin,UnifiedCore.EntryPath(mode=="radiology"?"radiology":mode=="board"?"therapy":mode));return true;}
-    string result=await web.CoreWebView2.ExecuteScriptAsync("typeof window.refoumUnifiedNavigate==='function'?window.refoumUnifiedNavigate("+new JavaScriptSerializer().Serialize(target)+"):{ok:false,reason:'loading'}");
-    d=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(result);if(d!=null&&d.ContainsKey("ok")&&Convert.ToBoolean(d["ok"])){Show();WindowState=FormWindowState.Normal;Activate();return true;}if(d!=null&&Protocol.Str(d,"reason")=="dirty")break;await Task.Delay(250);if(web==null||web.CoreWebView2==null)return false;
+    var source=active.Source;bool radio=source!=null&&source.AbsolutePath.StartsWith("/radiology",StringComparison.Ordinal);
+    if(mode=="radiology"||(radio||source!=null&&source.AbsolutePath.StartsWith("/reception",StringComparison.Ordinal))&&mode.Length>0){
+     string ready=await active.CoreWebView2.ExecuteScriptAsync("typeof window.refoumUnifiedCanNavigate==='function'&&window.refoumUnifiedCanNavigate()");
+     if(!WorkspaceAlive(active,generation))return false;
+     if(ready!="true"){MessageBox.Show(this,"작성 중인 내용을 저장하거나 닫은 뒤 이동하세요.");return false;}
+     active.Source=new Uri(origin,UnifiedCore.EntryPath(mode=="radiology"?"radiology":mode=="board"?"therapy":mode));return true;
+    }
+    string result=await active.CoreWebView2.ExecuteScriptAsync("typeof window.refoumUnifiedNavigate==='function'?window.refoumUnifiedNavigate("+new JavaScriptSerializer().Serialize(target)+"):{ok:false,reason:'loading'}");
+    if(!WorkspaceAlive(active,generation))return false;
+    d=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(result);
+    if(d!=null&&d.ContainsKey("ok")&&Convert.ToBoolean(d["ok"])){Show();WindowState=FormWindowState.Normal;Activate();return true;}
+    if(d!=null&&Protocol.Str(d,"reason")=="dirty")break;await Task.Delay(250);
    }
+   if(!WorkspaceAlive(active,generation))return false;
    MessageBox.Show(this,d!=null&&Protocol.Str(d,"reason")=="dirty"?"전체 화면에 작성 중인 내용이 있습니다. 저장하거나 닫은 뒤 다시 이동하세요.":"대상 화면을 아직 열 수 없습니다. 전체 화면의 연결과 환자 상태를 확인하세요.","업무 화면 이동");return false;
   }
   public async void UpdatePrivacy(bool value){if(web==null||web.CoreWebView2==null)return;try{await web.CoreWebView2.ExecuteScriptAsync("window.refoumUnifiedPrivacy&&window.refoumUnifiedPrivacy("+(value?"true":"false")+")");}catch{}}

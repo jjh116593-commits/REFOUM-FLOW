@@ -22,7 +22,7 @@ test('known installed 132-135 servers initialize without the obsolete 132-only r
  });
 });
 test('protocol 1 decouples the product release from quick-work compatibility and preserves actual request version',async()=>{
- for(const version of ['1.9.136','1.9.137','2.0.0'])for(const mode of ['local-secure','cloud'])await harness({version,mode,fix67QuickProtocol:1},async(api,requests)=>{
+ for(const version of ['1.9.136','1.9.137','1.9.138','2.0.0'])for(const mode of ['local-secure','cloud'])await harness({version,mode,fix67QuickProtocol:1},async(api,requests)=>{
   assert.equal((await api.init()).id,'synthetic-staff');await api.match('SYNTHETIC');
   assert.equal(requests.at(-1).options.headers['X-Care-Version'],version);
   assert.equal(requests.at(-1).options.credentials,'same-origin');

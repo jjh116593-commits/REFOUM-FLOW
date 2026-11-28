@@ -1,7 +1,7 @@
 name: Treatment UI focused checks
 on:
   push:
-    branches: ['update/v1.9.133','update/v1.9.134','update/v1.9.135','update/v1.9.136','update/v1.9.137']
+    branches: ['update/**','fix/**']
   pull_request:
     branches: ['main']
 permissions:
@@ -19,6 +19,19 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Run focused treatment UI regression tests
         run: node --test tests/ui-v1933.test.cjs tests/package-v1933.test.cjs tests/treatment-single-row.test.cjs tests/quick-work-version-v1936.test.cjs tests/menu-lifecycle-v1937.test.cjs tests/fix67-ui-source.test.cjs
+
+  full-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: python scripts/materialize-build-assets.py
+      - run: node scripts/build.cjs
+      - run: node --test --test-concurrency=1 tests/*.test.cjs
 
   quick-work-browser:
     runs-on: ubuntu-24.04

@@ -1,8 +1,8 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os'),vm=require('node:vm'),{spawn}=require('node:child_process');
 const ROOT=path.resolve(__dirname,'..'),A=require('../server/local-auth.cjs'),P=require('../src/presentation.js');
-test('new and pre-1914 displays migrate once to detailed two-column grid; later custom choices persist',()=>{
- assert.equal(P.normalize({}).columns,'2');assert.deepEqual({...P.migrate({columns:'4',layout:'room',therapyView:'compact',displayVersion:2})},{...P.normalize(),layout:'grid',columns:'2',fontScale:1,therapyView:'full',treatmentLayout:'two',displayVersion:3});
+test('default displays stay two columns and explicit custom choices survive schema upgrades',()=>{
+ assert.equal(P.normalize({}).columns,'2');assert.deepEqual({...P.migrate({columns:'4',layout:'room',therapyView:'compact',displayVersion:2})},{...P.normalize(),layout:'room',columns:'4',fontScale:1,therapyView:'compact',treatmentLayout:'two',displayVersion:3});
  assert.equal(P.migrate({columns:'4',displayVersion:3}).columns,'4');
 });
 test('preset click fills fee/shots/minutes only; does not save or modify locked time',async()=>{

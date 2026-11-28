@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -90,7 +90,7 @@ namespace RefoumReceiver {
    finishWindow=null;finishFilter=null;finishRows=null;pinnedVisit=null;
   }
   void CopySupportInfo(){
-   string info="RE:FOUM FLOW v1.9.137"+Environment.NewLine+
+   string info="RE:FOUM FLOW v1.9.138"+Environment.NewLine+
     "UTC "+(work19ProblemAt??DateTime.UtcNow).ToString("o")+Environment.NewLine+work19ProblemCode+Environment.NewLine+
     "연결 "+(connected?"연결":"미연결")+" · "+(LiveFresh?"최신":"갱신 지연")+Environment.NewLine+
     "설치 "+(StationPackage.Reception?"직원용":"통합 앱")+" · "+options.Station;

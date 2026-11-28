@@ -76,6 +76,24 @@ class MenuLifecycleRegression {
    Check(owner.IsDisposed,"owner remained open");Check(menu.IsDisposed,"owner-close menu retained");Check(errors.Count==0,"owner-close exception");cases++;
   }
  }
+ static object Field(object value,string name){return value.GetType().GetField(name,BindingFlags.Instance|BindingFlags.NonPublic).GetValue(value);}
+ static void WaitFor(Func<bool> ready,string label){var watch=Stopwatch.StartNew();while(!ready()&&watch.ElapsedMilliseconds<10000)Pump(15);Check(ready(),label);}
+ static void ExternalWebFailure(){
+  string folder=Path.Combine(Path.GetTempPath(),"refoum-web-synthetic-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(folder);string blocked=Path.Combine(folder,"profile-is-file");File.WriteAllText(blocked,"synthetic only");
+  try{
+   for(int n=0;n<3;n++){
+    var owner=new Form{Text="Synthetic external web failure",Size=new Size(740,440)};var pane=new WorkspaceWebPane("https://example.invalid/",blocked);owner.Controls.Add(pane);owner.Show();
+    WaitFor(()=>Convert.ToBoolean(Field(pane,"browserFailed")),"failed environment initialization was not reported");
+    Check(!Convert.ToBoolean(Field(pane,"initialized")),"failed initialization blocks retry");cases++;
+    int generation=(int)Field(pane,"loadGeneration");Button button=null;foreach(Control bar in pane.Controls)foreach(Control row in bar.Controls)foreach(Control item in row.Controls)if(item is Button&&item.AccessibleName=="웹 보기 메뉴")button=(Button)item;
+    Check(button!=null,"external web menu missing");button.PerformClick();Pump(15);var menu=ActiveMenu();Check(menu!=null,"external web menu did not open");var rect=menu.Items[0].Bounds;Click(menu.Handle,rect.Left+rect.Width/2,rect.Top+rect.Height/2);
+    WaitFor(()=>((int)Field(pane,"loadGeneration"))>generation&&Convert.ToBoolean(Field(pane,"browserFailed")),"native retry did not reinitialize the failed view");Check(!Convert.ToBoolean(Field(pane,"initialized")),"retry failed to return to recoverable state");Check(errors.Count==0,"external failure escalated to native exception");cases++;
+    owner.Close();pane.Navigate("https://example.invalid/");Pump(25);Check(pane.IsDisposed,"closed external view remained live");cases++;
+    var pendingOwner=new Form{Size=new Size(740,440)};var pending=new WorkspaceWebPane("https://example.invalid/",blocked);pendingOwner.Controls.Add(pending);pendingOwner.Show();pendingOwner.Close();Pump(100);Check(pending.IsDisposed,"pending view was not disposed");Check(errors.Count==0,"late initialization accessed disposed UI");cases++;
+   }
+  }finally{Directory.Delete(folder,true);}
+ }
+ static void QueuedAddressFocus(Form owner){for(int n=0;n<10;n++){var address=new WorkspaceAddress();owner.Controls.Add(address);address.Input.Focus();address.Dispose();Pump(10);Check(errors.Count==0,"queued address focus accessed disposed control");cases++;}}
  [STAThread]static int Main(string[] args){
   // The existing installer compiles a .new.exe then atomically renames it.
   // Resolve the embedded assembly name to that verified staged executable.
@@ -93,7 +111,7 @@ class MenuLifecycleRegression {
     if(legacy)RunCase(main,0,"mouse");
     else{
      for(int kind=0;kind<3;kind++)foreach(string action in new[]{"mouse","enter","escape","outside"})for(int n=0;n<10;n++)RunCase(main,kind,action);
-     ActualTabList(main);ReentrantClose(main);ClosingOwner();
+     ActualTabList(main);ReentrantClose(main);ClosingOwner();ExternalWebFailure();QueuedAddressFocus(main);
      Check(disposedInsideClosed==0,"synchronous disposal detected");
     }
    }catch(Exception ex){failure=ex.ToString();}finally{main.Close();}

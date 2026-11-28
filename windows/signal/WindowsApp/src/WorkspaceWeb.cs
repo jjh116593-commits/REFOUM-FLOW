@@ -7,15 +7,15 @@ using Microsoft.Web.WebView2.WinForms;
 namespace RefoumReceiver {
  // External pages have no business bridge, host objects or hospital cookies.
  public sealed class WorkspaceWebPane : UserControl {
-  readonly WebView2 browser=new WebView2{Dock=DockStyle.Fill};
+  WebView2 browser=new WebView2{Dock=DockStyle.Fill};
   readonly WorkspaceAddress addressFrame=new WorkspaceAddress();
   TextBox address {get{return addressFrame.Input;}}
   readonly Label status=new Label{Dock=DockStyle.Bottom,Height=24,AutoEllipsis=true};
   public event Action<int> OpenModeChanged;public event Action CollapseRequested;public event Action MoveToTab;public event Action CloseRequested;public event Action<string> TitleChanged;
-  string currentUrl;bool disposed,initialized;
+  string currentUrl,profileDirectory;bool disposed,initialized,browserFailed;int loadGeneration;
   public static bool SafeUrl(string value,out Uri uri){return Uri.TryCreate(value,UriKind.Absolute,out uri)&&(uri.Scheme=="https"||uri.Scheme=="http")&&String.IsNullOrEmpty(uri.UserInfo);}
   public WorkspaceWebPane(string url,string profile){
-   Dock=DockStyle.Fill;BackColor=Theme.Background;
+   profileDirectory=profile;Dock=DockStyle.Fill;BackColor=Theme.Background;
    var bar=new Panel{Dock=DockStyle.Top,Height=44,Padding=new Padding(6),BackColor=Theme.Background};
    var left=new FlowLayoutPanel{Dock=DockStyle.Left,Width=100,WrapContents=false,Margin=new Padding(0)};
    var right=new FlowLayoutPanel{Dock=DockStyle.Right,Width=112,WrapContents=false,Margin=new Padding(0)};
@@ -28,6 +28,7 @@ namespace RefoumReceiver {
    Add(right,"이동","주소로 이동",()=>Navigate(address.Text));
    Add(right,"⋯","웹 보기 메뉴",()=>{var menu=new DeferredContextMenu();
     menu.Items.Add("뒤로",null,(s,e)=>{if(browser.CoreWebView2!=null&&browser.CoreWebView2.CanGoBack)browser.CoreWebView2.GoBack();});menu.Items.Add("앞으로",null,(s,e)=>{if(browser.CoreWebView2!=null&&browser.CoreWebView2.CanGoForward)browser.CoreWebView2.GoForward();});
+    menu.Items.Add("웹 보기 다시 연결",null,(s,e)=>RetryInitialize());
     menu.Items.Add("기본 브라우저로 열기",null,(s,e)=>OpenExternal(currentUrl));
     menu.Items.Add("탭으로 이동",null,(s,e)=>{if(MoveToTab!=null)MoveToTab();});
     menu.Items.Add("접고 업무로 돌아가기",null,(s,e)=>{if(CollapseRequested!=null)CollapseRequested();});
@@ -41,23 +42,39 @@ namespace RefoumReceiver {
   }
   static void Add(FlowLayoutPanel bar,string label,string hint,Action action){var b=new SoftButton{Text=label,Width=label=="이동"?42:30,Height=30,Margin=new Padding(1),AccessibleName=hint};Theme.Button(b);b.Height=30;b.Margin=new Padding(1);bar.Controls.Add(b);var tip=new ToolTip();tip.SetToolTip(b,hint);b.Disposed+=(s,e)=>tip.Dispose();b.Click+=(s,e)=>action();}
   public static void OpenExternal(string url){Uri uri;if(!SafeUrl(url,out uri))return;try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri.AbsoluteUri){UseShellExecute=true});}catch(Exception ex){MessageBox.Show("기본 브라우저를 열지 못했습니다. "+ex.Message);}}
-  async void Initialize(string profile){
-   if(initialized)return;initialized=true;
-   try{var env=await CoreWebView2Environment.CreateAsync(null,profile);if(disposed)return;await browser.EnsureCoreWebView2Async(env);if(disposed)return;
-    var c=browser.CoreWebView2;c.Settings.AreHostObjectsAllowed=false;c.Settings.IsWebMessageEnabled=false;c.Settings.IsPasswordAutosaveEnabled=false;c.Settings.IsGeneralAutofillEnabled=false;
-    c.NavigationStarting+=(s,e)=>{Uri u;if(!SafeUrl(e.Uri,out u)){e.Cancel=true;status.Text="지원하지 않는 주소 형식입니다.";}};
-    c.FrameNavigationStarting+=(s,e)=>{Uri u;if(e.Uri!="about:blank"&&!SafeUrl(e.Uri,out u))e.Cancel=true;};
-    c.PermissionRequested+=(s,e)=>{e.State=CoreWebView2PermissionState.Deny;};
-    c.DownloadStarting+=(s,e)=>{e.Cancel=true;status.Text="다운로드는 기본 브라우저에서 진행하세요.";};
-    c.NewWindowRequested+=(s,e)=>{e.Handled=true;status.Text="새 창 요청: 브라우저 버튼으로 계속할 수 있습니다.";Uri u;if(e.IsUserInitiated&&SafeUrl(e.Uri,out u))Navigate(u.AbsoluteUri);};
-    c.SourceChanged+=(s,e)=>{currentUrl=c.Source;address.Text=currentUrl;};
-    c.DocumentTitleChanged+=(s,e)=>{if(TitleChanged!=null)TitleChanged(c.DocumentTitle);};
-    c.NavigationCompleted+=(s,e)=>{status.Text=e.IsSuccess?"외부 웹 보기 · 업무 화면과 분리됨":"내부에서 열지 못했습니다. 기본 브라우저로 열 수 있습니다. ("+e.WebErrorStatus+")";};
-    if(!String.IsNullOrEmpty(currentUrl))Navigate(currentUrl);else{status.Text="인터넷 주소를 입력하세요.";address.Focus();}
-   }catch(Exception ex){status.Text="웹 보기를 준비하지 못했습니다. "+ex.Message;}
+  bool IsLive(int generation,WebView2 active){return !disposed&&!IsDisposed&&!Disposing&&generation==loadGeneration&&active==browser&&!active.IsDisposed;}
+  void RetryInitialize(){
+   if(disposed||IsDisposed||Disposing)return;
+   loadGeneration++;initialized=false;browserFailed=false;
+   var old=browser;int index=Controls.GetChildIndex(old);Controls.Remove(old);
+   browser=new WebView2{Dock=DockStyle.Fill};Controls.Add(browser);Controls.SetChildIndex(browser,index);old.Dispose();Initialize(profileDirectory);
   }
-  public void Navigate(string url){Uri uri;if(!SafeUrl(url,out uri)){status.Text="http 또는 https 주소를 입력하세요.";return;}currentUrl=uri.AbsoluteUri;address.Text=currentUrl;if(browser.CoreWebView2!=null)browser.CoreWebView2.Navigate(currentUrl);}
-  protected override void Dispose(bool disposing){disposed=true;if(disposing)browser.Dispose();base.Dispose(disposing);}
+  async void Initialize(string profile){
+   if(initialized||disposed||IsDisposed||Disposing)return;initialized=true;
+   var active=browser;int generation=++loadGeneration;
+   try{
+    var env=await CoreWebView2Environment.CreateAsync(null,profile);if(!IsLive(generation,active))return;
+    await active.EnsureCoreWebView2Async(env);if(!IsLive(generation,active))return;
+    var c=active.CoreWebView2;c.Settings.AreHostObjectsAllowed=false;c.Settings.IsWebMessageEnabled=false;c.Settings.IsPasswordAutosaveEnabled=false;c.Settings.IsGeneralAutofillEnabled=false;
+    c.NavigationStarting+=(s,e)=>{if(!IsLive(generation,active))return;Uri u;if(!SafeUrl(e.Uri,out u)){e.Cancel=true;status.Text="지원하지 않는 주소 형식입니다.";}};
+    c.FrameNavigationStarting+=(s,e)=>{if(!IsLive(generation,active))return;Uri u;if(e.Uri!="about:blank"&&!SafeUrl(e.Uri,out u))e.Cancel=true;};
+    c.PermissionRequested+=(s,e)=>{e.State=CoreWebView2PermissionState.Deny;};
+    c.DownloadStarting+=(s,e)=>{e.Cancel=true;if(IsLive(generation,active))status.Text="다운로드는 기본 브라우저에서 진행하세요.";};
+    c.NewWindowRequested+=(s,e)=>{e.Handled=true;if(!IsLive(generation,active))return;status.Text="새 창 요청: 브라우저 버튼으로 계속할 수 있습니다.";Uri u;if(e.IsUserInitiated&&SafeUrl(e.Uri,out u))Navigate(u.AbsoluteUri);};
+    c.SourceChanged+=(s,e)=>{if(!IsLive(generation,active))return;currentUrl=c.Source;address.Text=currentUrl;};
+    c.DocumentTitleChanged+=(s,e)=>{if(IsLive(generation,active)&&TitleChanged!=null)TitleChanged(c.DocumentTitle);};
+    c.NavigationCompleted+=(s,e)=>{if(IsLive(generation,active))status.Text=e.IsSuccess?"외부 웹 보기 · 업무 화면과 분리됨":"내부에서 열지 못했습니다. 기본 브라우저로 열 수 있습니다. ("+e.WebErrorStatus+")";};
+    c.ProcessFailed+=(s,e)=>{if(!IsLive(generation,active))return;browserFailed=true;initialized=false;status.Text="웹 보기 연결이 종료됐습니다. ⋯에서 다시 연결하거나 기본 브라우저로 여세요.";Program.Record("EXTERNAL_WEB_PROCESS_FAILED");};
+    browserFailed=false;if(!String.IsNullOrEmpty(currentUrl))Navigate(currentUrl);else{status.Text="인터넷 주소를 입력하세요.";address.Focus();}
+   }catch(Exception ex){if(!IsLive(generation,active))return;initialized=false;browserFailed=true;status.Text="웹 보기를 준비하지 못했습니다. ⋯에서 다시 연결할 수 있습니다.";Program.Record("EXTERNAL_WEB_INIT",ex);}
+  }
+  public void Navigate(string url){
+   if(disposed||IsDisposed||Disposing)return;Uri uri;if(!SafeUrl(url,out uri)){status.Text="http 또는 https 주소를 입력하세요.";return;}
+   currentUrl=uri.AbsoluteUri;address.Text=currentUrl;
+   if(browserFailed){RetryInitialize();return;}if(browser.CoreWebView2!=null)browser.CoreWebView2.Navigate(currentUrl);
+  }
+  protected override void Dispose(bool disposing){disposed=true;loadGeneration++;if(disposing)browser.Dispose();base.Dispose(disposing);}
+
  }
  public sealed partial class UnifiedWindow {
   WorkspaceTabs r10Tabs;SplitContainer r10Split;Panel r10Side;int r10OpenMode;SoftButton r10OpenButton;string r10Profile;Action r10RetainSidebar;

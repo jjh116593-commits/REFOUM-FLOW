@@ -1,7 +1,7 @@
 ﻿$ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot -Parent
 $tokens=$null;$errors=$null
-$ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'updates/v1.9.137/INTEGRATED_R10.ps1'),[ref]$tokens,[ref]$errors)
+$ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'updates/v1.9.138/INTEGRATED_R10.ps1'),[ref]$tokens,[ref]$errors)
 if($errors.Count){throw 'Installer PowerShell parse error'}
 $fn=$ast.FindAll({param($n)$n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Node-Run'},$true)|Select-Object -First 1
 if(!$fn){throw 'Missing Node-Run function'}

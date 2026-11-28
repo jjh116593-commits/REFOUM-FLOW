@@ -41,7 +41,7 @@ function tokens(input,systemDark=false){const p=normalize(input),dark=p.mode==='
  const menuText=contrastColor(text,menuBg),menuBorder=contrastColor(muted,menuBg,3);
  return {dark,vars:{
  '--menu-bg':menuBg,'--menu-text':menuText,'--menu-border':menuBorder,
- '--bg':bg,'--surface':surface,'--surface-raised':raised,'--surface-soft':soft,'--text':text,'--muted':muted,
+ '--bg':bg,'--surface':surface,'--surface-raised':raised,'--surface-soft':soft,'--text':text,'--muted':contrastColor(muted,surface,high?7:4.5),
  '--rf-accent':accentText,'--blue':primary,'--blue-dark':mix(primary,'#000000',.15),'--accent-text':accentText,'--accent-border':contrastColor(p.accent,surface,3),
  '--navy':dark?'#091321':mix('#142a43',p.accent,.12),'--nav-active':mix('#142a43',p.accent,.38),'--nav-text':'#c7d8ed',
  '--line':high?(dark?'#a0b1c9':'#687e98'):radio?(dark?'#3c4754':'#d9e1e9'):(dark?'#40526b':mix('#c6d1df',p.tint,.07)),
