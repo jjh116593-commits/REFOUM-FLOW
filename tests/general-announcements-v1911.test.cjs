@@ -53,7 +53,7 @@ test('journal IFC is default unmapped, with no hardcoded deep column',()=>{
 });
 test('release preserves prior 1.9.8/1.9.9/1.9.10 bed, queue, split-panel and template behaviors',()=>{
  const release=JSON.parse(read('release.json')),pkg=JSON.parse(read('package.json'));
- assert.equal(pkg.version,'1.9.12');assert.equal(release.version,'1.9.12');assert.equal(release.maxSchema,4);
+ assert.equal(pkg.version,release.version);assert.match(pkg.version,/^1\.9\.\d+$/);assert.equal(release.maxSchema,4);
  for(const key of ['waiting-patient-dock','two-column-eight-bed-overview','responsive-daily-journal','popup-patient-registration','draggable-workspace-panels','frontdesk-targeted-voice-popup-announcement','quick-name-admission-announcement','journal-timer-start-mark-o','editable-journal-abbreviations','ifc-unmapped-journal-note-default','department-announcement-presets'])assert.ok(release.features.includes(key),key);
  assert.ok(!release.features.includes('ifc-deep-column-print'));
 });

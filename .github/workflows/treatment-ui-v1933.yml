@@ -1,0 +1,56 @@
+name: Treatment UI focused checks
+on:
+  push:
+    branches: ['update/**','fix/**']
+  pull_request:
+    branches: ['main']
+permissions:
+  contents: read
+jobs:
+  focused-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned server dependencies
+        run: npm ci --ignore-scripts
+      - name: Run focused treatment UI regression tests
+        run: node --test tests/ui-v1933.test.cjs tests/package-v1933.test.cjs tests/treatment-single-row.test.cjs tests/quick-work-version-v1936.test.cjs tests/menu-lifecycle-v1937.test.cjs tests/fix67-ui-source.test.cjs
+
+  full-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: python scripts/materialize-build-assets.py
+      - run: node scripts/build.cjs
+      - run: node --test --test-concurrency=1 tests/*.test.cjs
+
+  quick-work-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install browser test dependencies
+        run: |
+          npm ci --ignore-scripts
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Launch real authenticated quick-work and chat views
+        run: node tests/quick-work-browser-v1936.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quick-work-browser-v1.9.136
+          path: reports/quick-work
+          if-no-files-found: warn

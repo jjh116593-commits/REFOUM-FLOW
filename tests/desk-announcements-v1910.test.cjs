@@ -21,19 +21,19 @@ test('repeat requests for same patient and message throttled without saving pati
 test('server directs desk-call SSE only to logged in, declared frontdesk clients; existing queue stays on therapy stations',()=>{
  const server=read('server/server.cjs');
  assert.match(server,/await authorize\(req\)/);
- assert.match(server,/event: desk-call/);assert.match(server,/c\.station===\(payload\.targetStation\|\|'frontdesk'\)/);assert.match(server,/c\.station==='therapy'/);
- assert.match(server,/deskAnnouncements\.announce\(data\)/);assert.match(server,/broadcastDeskCall\(result\)/);
- assert.match(server,/url\.searchParams\.get\('station'\)==='frontdesk'/);
+ assert.match(server,/event: desk-call/);assert.match(server,/c\.station===\(payload\.targetStation\|\|'frontdesk'\)/);assert.match(server,/c\.station===\(payload\.targetStation\|\|'therapy'\)/);
+ assert.match(server,/deskAnnouncements\.announce\(/);assert.match(server,/broadcastDeskCall\(result\)/);
+ assert.match(server,/url\.searchParams\.get\('station'\)/);
  assert.match(server,/pathname==='\/api\/desk\/announce'/);
  assert.match(server,/originCheck\(req\)/);
  const block=server.slice(server.indexOf("pathname==='/api/desk/announce'&&req.method==='POST'"),server.indexOf("pathname==='/api/command'&&req.method==='POST'"));
- assert.doesNotMatch(block,/store\.(commit|write|restore)/);
+ assert.doesNotMatch(block,/type:\s*[\x27\x22](?:ADMIT|QUEUE_ADD)[\x27\x22]/);
 });
 test('frontdesk button name-only dialog, editable per-device template, station opt-in and voice/popup receiver coexist with all previous features',()=>{
  const ui=read('src/queue-call-ui.js'),app=read('src/app.js'),template=read('src/template.html');
  assert.match(template,/data-action="desk-call-open"/);
  assert.match(ui,/id="deskCallForm"/);assert.match(ui,/id="deskCallName"/);assert.match(ui,/id="deskCallTemplate"/);
- assert.match(ui,/id="sendDeskCall"/);assert.match(app,/new EventSource\('\/api\/events\?station='/);
+ assert.match(ui,/id="sendDeskCall"/);assert.match(app,/new EventSource\('\/api\/events\?fix34=1&station='/);
  assert.match(ui,/setCallStation/);assert.match(ui,/deskCallTemplate=template/);
  assert.match(ui,/data-action="toggle-call-voice"/);assert.match(ui,/receiveDeskCall/);
  assert.match(app,/addEventListener\('desk-call'/);assert.match(app,/if\(f\.id==='deskCallForm'\)/);

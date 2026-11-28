@@ -4,19 +4,19 @@ const A=require('../src/appearance.js');
 const root=path.resolve(__dirname,'..');
 test('the official REFOUM vector paths are embedded unchanged in the theme recoloring glyphs',()=>{
  const html=fs.readFileSync(path.join(root,'src/template.html'),'utf8');
- const official=fs.readFileSync(path.join(root,'assets/REFOUM/REFOUM_black.svg'),'utf8');
- const paths=[...official.matchAll(/<path d="([^"]+)"\/>/g)].map(m=>m[1]);
- assert.equal(paths.length,7);
+ const official=fs.readFileSync(path.join(root,'public/icon.svg'),'utf8');
+ const paths=[...official.matchAll(/<path[^>]*d="([^"]+)"/g)].map(m=>m[1]);
+ assert.equal(paths.length,3);
  for(const d of paths)assert.ok(html.includes(`d="${d}"`),'Original vector segment missing');
- assert.match(html,/class="refoum-wordmark-recolor"/);
- assert.match(html,/class="refoum-icon-recolor"/);
+ assert.match(html,/class="[^"]*rf-approved/);
+ assert.match(html,/class="rf-static-vector"/);
  assert.match(fs.readFileSync(path.join(root,'src/appearance-ui.js'),'utf8'),/Browser-tab icon follows the same accessible palette/);
  assert.match(html,/id="headerLogoImage" alt="병원 로고"/);
 });
 test('default logo is linked to UI accent and user can choose fixed original or custom colors',()=>{
  assert.equal(A.normalize().logoColorMode,'theme');
  for(const p of A.PRESETS){const v=A.preset(p.id);const t=A.tokens(v).vars;assert.equal(t['--brand-logo-color'],A.contrastColor(v.accent,t['--surface']));}
- const custom=A.normalize({logoColorMode:'custom',logoColor:'#fa35bd'});assert.equal(A.tokens(custom).vars['--brand-logo-color'],A.contrastColor('#fa35bd','#ffffff'));
+ const custom=A.normalize({logoColorMode:'custom',logoColor:'#fa35bd'});assert.equal(A.tokens(custom).vars['--brand-logo-color'],A.contrastColor('#fa35bd',A.tokens(custom).vars['--surface']));
  const original=A.tokens({logoColorMode:'original',mode:'dark'}).vars;
  assert.equal(original['--brand-logo-color'],'#ffffff');
 });
