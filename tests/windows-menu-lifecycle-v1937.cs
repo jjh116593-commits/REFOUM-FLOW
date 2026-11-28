@@ -83,7 +83,8 @@ class MenuLifecycleRegression {
   try{
    for(int n=0;n<3;n++){
     var owner=new Form{Text="Synthetic external web failure",Size=new Size(740,440)};var pane=new WorkspaceWebPane("https://example.invalid/",blocked);owner.Controls.Add(pane);owner.Show();
-    WaitFor(()=>Convert.ToBoolean(Field(pane,"browserFailed")),"failed environment initialization was not reported");
+    pane.GetType().GetMethod("Initialize",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(pane,new object[]{blocked});
+    var initWatch=Stopwatch.StartNew();while(!Convert.ToBoolean(Field(pane,"browserFailed"))&&initWatch.ElapsedMilliseconds<10000)Pump(15);Check(Convert.ToBoolean(Field(pane,"browserFailed")),"failed environment initialization was not reported; initialized="+Field(pane,"initialized")+"; generation="+Field(pane,"loadGeneration")+"; disposed="+pane.IsDisposed+"; native="+String.Join(" | ",errors));
     Check(!Convert.ToBoolean(Field(pane,"initialized")),"failed initialization blocks retry");cases++;
     int generation=(int)Field(pane,"loadGeneration");Button button=null;foreach(Control bar in pane.Controls)foreach(Control row in bar.Controls)foreach(Control item in row.Controls)if(item is Button&&item.AccessibleName=="웹 보기 메뉴")button=(Button)item;
     Check(button!=null,"external web menu missing");button.PerformClick();Pump(15);var menu=ActiveMenu();Check(menu!=null,"external web menu did not open");var rect=menu.Items[0].Bounds;Click(menu.Handle,rect.Left+rect.Width/2,rect.Top+rect.Height/2);

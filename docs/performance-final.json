@@ -3,7 +3,7 @@
   "patients": 3000,
   "treatments": 9000,
   "jsonBytes": 6318806,
-  "validateMs": 26.806206000000003,
-  "idle100Ms": 8.801027000000005,
+  "validateMs": 24.486897,
+  "idle100Ms": 8.737875000000003,
   "notice": "단일 Linux 실행의 측정값입니다. 병원 PC 성능·동시사용·장기 부하 보증이 아닙니다."
 }

@@ -104,7 +104,7 @@ test('Fix41: uncertain transport or process restart never retries; test click de
 });
 
 test('Fix41: real Web Push HTTPS encryption, provider acknowledgement, worker notification and logo paths',async t=>{
- const ece=require('../server/push-vendor/node_modules/http_ece'),vendor=require('../server/push-vendor/node_modules/web-push');
+ const ece=require(require('node:fs').existsSync(require('node:path').resolve(__dirname,'../server/push-vendor/node_modules/http_ece/package.json'))?'../server/push-vendor/node_modules/http_ece':'http_ece'),vendor=require('../server/push-vendor/node_modules/web-push');
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'re-provider41-'));
  t.after(()=>fs.rm(dir,{recursive:true,force:true}));
  const keyPath=path.join(dir,'key.pem'),certPath=path.join(dir,'cert.pem');
