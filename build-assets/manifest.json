@@ -208,21 +208,21 @@
     },
     {
       "path": "updates/v1.9.138/manifest.json",
-      "sha256": "7587225981ded750774dd92a32e410cadc4d2d75182d6e836ee32a62367fb09c",
+      "sha256": "a0a10c15739b962277b092ef1ec38c928f1cc4d7a81e7695cf52dafc04731b24",
       "parts": [
-        "build-assets/7587225981ded750/000.b64",
-        "build-assets/7587225981ded750/001.b64",
-        "build-assets/7587225981ded750/002.b64",
-        "build-assets/7587225981ded750/003.b64",
-        "build-assets/7587225981ded750/004.b64",
-        "build-assets/7587225981ded750/005.b64",
-        "build-assets/7587225981ded750/006.b64",
-        "build-assets/7587225981ded750/007.b64",
-        "build-assets/7587225981ded750/008.b64",
-        "build-assets/7587225981ded750/009.b64",
-        "build-assets/7587225981ded750/010.b64",
-        "build-assets/7587225981ded750/011.b64",
-        "build-assets/7587225981ded750/012.b64"
+        "build-assets/a0a10c15739b9622/000.b64",
+        "build-assets/a0a10c15739b9622/001.b64",
+        "build-assets/a0a10c15739b9622/002.b64",
+        "build-assets/a0a10c15739b9622/003.b64",
+        "build-assets/a0a10c15739b9622/004.b64",
+        "build-assets/a0a10c15739b9622/005.b64",
+        "build-assets/a0a10c15739b9622/006.b64",
+        "build-assets/a0a10c15739b9622/007.b64",
+        "build-assets/a0a10c15739b9622/008.b64",
+        "build-assets/a0a10c15739b9622/009.b64",
+        "build-assets/a0a10c15739b9622/010.b64",
+        "build-assets/a0a10c15739b9622/011.b64",
+        "build-assets/a0a10c15739b9622/012.b64"
       ]
     }
   ]

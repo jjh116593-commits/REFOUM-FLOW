@@ -53,6 +53,7 @@ namespace RefoumReceiver {
    if(initialized||disposed||IsDisposed||Disposing)return;initialized=true;
    var active=browser;int generation=++loadGeneration;
    try{
+    if(File.Exists(profile))throw new IOException("웹 보기 프로필 경로가 파일입니다. 기존 파일을 보존하고 프로필 위치를 확인하세요.");
     var env=await CoreWebView2Environment.CreateAsync(null,profile);if(!IsLive(generation,active))return;
     await active.EnsureCoreWebView2Async(env);if(!IsLive(generation,active))return;
     var c=active.CoreWebView2;c.Settings.AreHostObjectsAllowed=false;c.Settings.IsWebMessageEnabled=false;c.Settings.IsPasswordAutosaveEnabled=false;c.Settings.IsGeneralAutofillEnabled=false;

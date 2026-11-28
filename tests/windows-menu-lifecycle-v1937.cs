@@ -90,7 +90,7 @@ class MenuLifecycleRegression {
     Check(button!=null,"external web menu missing");button.PerformClick();Pump(15);var menu=ActiveMenu();Check(menu!=null,"external web menu did not open");var rect=menu.Items[0].Bounds;Click(menu.Handle,rect.Left+rect.Width/2,rect.Top+rect.Height/2);
     WaitFor(()=>((int)Field(pane,"loadGeneration"))>generation&&Convert.ToBoolean(Field(pane,"browserFailed")),"native retry did not reinitialize the failed view");Check(!Convert.ToBoolean(Field(pane,"initialized")),"retry failed to return to recoverable state");Check(errors.Count==0,"external failure escalated to native exception");cases++;
     owner.Close();pane.Navigate("https://example.invalid/");Pump(25);Check(pane.IsDisposed,"closed external view remained live");cases++;
-    var pendingOwner=new Form{Size=new Size(740,440)};var pending=new WorkspaceWebPane("https://example.invalid/",blocked);pendingOwner.Controls.Add(pending);pendingOwner.Show();pendingOwner.Close();Pump(100);Check(pending.IsDisposed,"pending view was not disposed");Check(errors.Count==0,"late initialization accessed disposed UI");cases++;
+    var pendingOwner=new Form{Size=new Size(740,440)};var pending=new WorkspaceWebPane("https://example.invalid/",Path.Combine(folder,"pending-"+n));pendingOwner.Controls.Add(pending);pendingOwner.Show();pendingOwner.Close();Pump(100);Check(pending.IsDisposed,"pending view was not disposed");Check(errors.Count==0,"late initialization accessed disposed UI");cases++;
    }
   }finally{Directory.Delete(folder,true);}
  }
