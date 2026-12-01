@@ -12,12 +12,12 @@ class Ui140 {
  static int Run(string[] args){output=args[0];before=args.Length>1&&args[1]=="before";Directory.CreateDirectory(output);Environment.SetEnvironmentVariable("LOCALAPPDATA",Path.Combine(output,"isolated-local-appdata"));Application.EnableVisualStyles();Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);Application.ThreadException+=(s,e)=>errors.Add(e.Exception.ToString());
   string failure=null;bool passed=false;var results=new List<object>();
   try{foreach(int width in new[]{1280,1440,1920,680}){
-   var window=new UnifiedWindow();try{window.ClientSize=new Size(width,720);Set(window,"origin",new Uri("http://127.0.0.1:9/"));Set(window,"identity","SYNTHETIC-UI140");Set(window,"web",new WebView2{Dock=DockStyle.Fill});Call(window,"PrepareR10Workspace");window.Show();Pump(100);Call(window,"OpenR10Link","",true);Pump(400);
+   var window=new UnifiedWindow();try{window.ClientSize=new Size(width,720);Set(window,"origin",new Uri("http://127.0.0.1:9/"));Set(window,"identity","SYNTHETIC-UI140");Set(window,"web",new WebView2{Dock=DockStyle.Fill});Call(window,"PrepareR10Workspace");window.Show();Pump(100);window.ClientSize=new Size(width,720);Pump(100);Call(window,"OpenR10Link","",true);Pump(400);
     var tabs=(WorkspaceTabs)Field(window,"r10Tabs");var pane=All(window).OfType<WorkspaceWebPane>().First();var address=All(pane).OfType<TextBox>().First();address.Text="https://example.com/reference?source=synthetic&long=preserved-complete-address";
     var controls=All(window).OfType<SoftButton>().Where(b=>b.Visible).ToArray();foreach(var b in controls){Check(!String.IsNullOrEmpty(b.AccessibleName)||!String.IsNullOrEmpty(b.Text),"missing accessible name");Check(b.Height>=30,"short control: "+b.Text);Check(b.Bounds.Right<=b.Parent.ClientSize.Width+2,"overflow: "+b.Text);}
     Check(address.Width>120,"address field too narrow");Check(tabs.SelectedIndex>0,"external tab not selected");
     using(var bitmap=new Bitmap(window.Width,window.Height)){window.DrawToBitmap(bitmap,new Rectangle(0,0,bitmap.Width,bitmap.Height));bitmap.Save(Path.Combine(output,(before?"before":"after")+"-"+width+".png"));}
-    results.Add(new{width,deviceDpi=window.DeviceDpi,buttonCount=controls.Length,addressWidth=address.Width,source="actual Windows Forms controls; synthetic blank web content"});
+    results.Add(new{requestedWidth=width,actualClientWidth=window.ClientSize.Width,deviceDpi=window.DeviceDpi,buttonCount=controls.Length,addressWidth=address.Width,source="actual Windows Forms controls; synthetic blank web content"});
     tabs.SelectedIndex=0;Pump(30);Check(tabs.SelectedIndex==0,"business tab missing");
    }finally{window.Shutdown();window.Dispose();Pump(80);}
   }Check(errors.Count==0,"native UI exceptions");passed=true;}catch(Exception ex){failure=ex.ToString();}

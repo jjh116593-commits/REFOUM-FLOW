@@ -150,7 +150,7 @@
         "bc847deec6fd0c16a759451c0840633b7eeecf7f8c747efdac325281d7dc3501",
         "f6d620adc62c7ca03fe95f3780078d5817bce75e3bcd9733fc3b8d3a11a2385a"
       ],
-      "after": "e4567dcde24a61ab47e8f50ddf08aa70da2499383e8b9be44cc457c387864d28"
+      "after": "5b7b945530c9c21403c0082e97831911209e392ddd235fa96cf88d00d15c24b3"
     },
     {
       "path": "public/training-board.html",
@@ -172,7 +172,7 @@
         "b467cfab49d1435f419c93cfbeb92fc62a19f0bad01f1317c7f1f158d6567967",
         "9a61e260a468c70b7ee3da10c39b898d71066627a262d102e5b91d76b56c99ff"
       ],
-      "after": "53a9dccd342dab0dbd9da30f6f588a5df85757244f5476f50f0fc640ae17da66"
+      "after": "668119f491be7dac7ec5dede01231c6d18e71ea573f88f44d4f492d9d261ce49"
     },
     {
       "path": "public/training.html",
@@ -194,7 +194,7 @@
         "8290340acf77c123d67efe6e86274a99021afc6c40dd78e15fd24e04879d304d",
         "a30157f5b7196e576ada5c94f916599b3b5a4b661e72192a9ac4d7a888f65aa4"
       ],
-      "after": "65a67e36cfffd0d8d515a45b2073e132794d6c037c1cd23f02a2e339e3dd3d01"
+      "after": "ff004ee391efe630adc098878798f66147c2905fec3aaa437681c0b3bf5c10a1"
     },
     {
       "path": "public/workflow-appearance.js",
@@ -476,7 +476,7 @@
         "c0d1d9a8c287161d0137bfa80d0dcb35c325182f19f2d22f9f61144c849c9924",
         "f2675383eb9ee8e759d54d5bd99b31e6b01b9b843be5d23c36d2830249165fec"
       ],
-      "after": "6f01a0b4d31fa1d8c24757df55273633b9b5988e7186fd043caf3d69b538809b"
+      "after": "a453ac469c18069e0e1d979b1336227344fab2d6d37931d14b37a751e6765c7b"
     },
     {
       "path": "src/fit-eight-ui.js",
@@ -858,7 +858,14 @@
         "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
         "8d9dab6b69d180a6142d57a615058b82bce395034a9641e7d108576a5c3bf8fc"
       ],
-      "after": "c2b662daa3a23dc0377697f46eb81c6d9f97a839ad4f21132ca556ff566260d9"
+      "after": "c253f23db6660d9652c38b3d26cfbd32dec14a249798c4ad3bcc073e731f9b70"
+    },
+    {
+      "path": "src/workspace-theme.css",
+      "before": [
+        "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
+      ],
+      "after": "6320a3f13e69fa622ee8dbe4013e9bba740cd3c2e7c1ae9caf3b4107d43fece9"
     }
   ],
   "baselines": [
@@ -949,7 +956,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -1039,7 +1047,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -1129,7 +1138,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -1219,7 +1229,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -1309,7 +1320,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -1399,7 +1411,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -1489,7 +1502,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -1579,7 +1593,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -1669,7 +1684,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -1759,7 +1775,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -1849,7 +1866,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -1939,7 +1957,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -2029,7 +2048,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -2119,7 +2139,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -2209,7 +2230,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -2299,7 +2321,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -2389,7 +2412,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -2479,7 +2503,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -2569,7 +2594,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -2659,7 +2685,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -2749,7 +2776,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -2839,7 +2867,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -2929,7 +2958,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -3019,7 +3049,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -3109,7 +3140,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -3199,7 +3231,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -3289,7 +3322,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -3379,7 +3413,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -3469,7 +3504,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -3559,7 +3595,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -3649,7 +3686,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -3739,7 +3777,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -3829,7 +3868,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -3919,7 +3959,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -4009,7 +4050,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -4099,7 +4141,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -4189,7 +4232,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -4279,7 +4323,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -4369,7 +4414,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -4459,7 +4505,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -4549,7 +4596,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -4639,7 +4687,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -4729,7 +4778,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -4819,7 +4869,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -4909,7 +4960,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -4999,7 +5051,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -5089,7 +5142,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -5179,7 +5233,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -5269,7 +5324,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -5359,7 +5415,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -5449,7 +5506,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -5539,7 +5597,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -5629,7 +5688,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -5719,7 +5779,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -5809,7 +5870,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -5899,7 +5961,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -5989,7 +6052,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -6079,7 +6143,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -6169,7 +6234,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -6259,7 +6325,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -6349,7 +6416,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -6439,7 +6507,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -6529,7 +6598,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -6619,7 +6689,8 @@
         "src/frontdesk-ui.js": "e7abd4fb9046433e6c11be7aa18dcc0e5db9fea8674afed2bb9307478381fe06",
         "src/shortcuts-ui.js": "81bbb09a26a16273c94cc7becdeb3cb03cb6afd1ef68f169a89b39d6901b04aa",
         "src/training-shell.html": "b31582bc922d9cc540d5c459c87b35c2ce7809e6217937bb0306dd039e7393fd",
-        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304"
+        "src/workspace-fix14.css": "5838d2220c195fef71f6ac6e92180c075bcc691a9f6b08867ec1780dac600304",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -6709,7 +6780,8 @@
         "src/frontdesk-ui.js": "172825f51aa39922bd1438f492ad90403dd542a54d3994b4e4a639209a9127d1",
         "src/shortcuts-ui.js": "60b7fef22b341b2eca2b7533b45417cb38384a51abb2bcb13cfa332d9f71e806",
         "src/training-shell.html": "e2eab62b8c9afe11c23e661836975a565b5349e4e1442df4bb6fd302dd2dc9c0",
-        "src/workspace-fix14.css": "8d9dab6b69d180a6142d57a615058b82bce395034a9641e7d108576a5c3bf8fc"
+        "src/workspace-fix14.css": "8d9dab6b69d180a6142d57a615058b82bce395034a9641e7d108576a5c3bf8fc",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     },
     {
@@ -6799,165 +6871,166 @@
         "src/frontdesk-ui.js": "172825f51aa39922bd1438f492ad90403dd542a54d3994b4e4a639209a9127d1",
         "src/shortcuts-ui.js": "60b7fef22b341b2eca2b7533b45417cb38384a51abb2bcb13cfa332d9f71e806",
         "src/training-shell.html": "e2eab62b8c9afe11c23e661836975a565b5349e4e1442df4bb6fd302dd2dc9c0",
-        "src/workspace-fix14.css": "8d9dab6b69d180a6142d57a615058b82bce395034a9641e7d108576a5c3bf8fc"
+        "src/workspace-fix14.css": "8d9dab6b69d180a6142d57a615058b82bce395034a9641e7d108576a5c3bf8fc",
+        "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9"
       }
     }
   ],
   "controllers": {
     "d18b2425eb263a901dbaadf0377d0f8a2cc8a6127056a9806f6ee782ec564d4d": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "85b461b582179f0d2e7b11b4f9d1e8d899313af6319c9e8f3325f0b1532405b6": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "b8ee0eeaba1e204899137029ddfb5719ff38d84415f764f324c32e9e5d807fda": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "e696626780b19293e29e092489691eca2a5a2db3312b86460fd9a30038a9e5d4": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "073af81cb9e26319c948a51dd4521089f75e9b39ed921cd42d617b793d184436": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "6a763bc908b686125257821c91a39dc10d1a9cede31155cbc762bd531d400d20": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "acd52362f8c40bbcf62bb9e47e02155441b6688fbb3729245bd2acc3ebe867cf": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "5a21b05388c3ba16643848bd2d5214245b0695966459c80781f0c73e1967e483": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "22f362b107e1e8f5fa9db01d8f5b047870424a9ae97ccc5bb60d9dd4c5d0f947": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "26b992dced8a2420e0ec84c8ab75b086da89e79e4b42af7d5fad2d57d126a8a4": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "97724a338a0b07982f79cac19d64eb258295954b6b591c66a275c7b939547565": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "592da107d94488f81dac7216833758f002e9031b511467e531069c070c573c21": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "29aabecec5fbf748adece1fc6132ad2ba04297160996c974680e87c58483ab52": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "96414861148eced0536402f20fb227e54cf03e84c5df8b095c316766cd1362f7": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "f567db3cd0cd947e6bc587e3647c50dcf506ef41cb9735cd0f7d834d0ef00e5d": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "719b31fe71c9426b9d25ccf52ba7287f08f42f8d5501bc2dbe2a27d55718a42b": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "f7557c8c4b57075d0ae9573b17bd34304dfb960d85179fdccfe4dbda5e0aca56": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "2137de7a177be64ba11614c384ecfa6c88adcc2da44c95d444be233a75badb62": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "834edc13b0e71dbf8ce7aeae98be69d955bc1b96f0ee6ff3617be2362e52df05": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "5653342991f193e4ab8a203da6f87067226df4b153f4eecee459c79c78c6aec1": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "48e858fdd4b266a740fff41ab1caf3540f54a43451694d4aba559dfc4bcb35ee": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "af1da86f5df240d33df89d7727baa7021377b36b609b35f4e48b2728e8c084a3": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "b9a0d8ff195b5977643aa97496f20db305303f7e6efde3c18fdebc1f996b88e3": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "968178a28165e4e64830e7445351153221a3b855f1c4d555b4d508a2158a2514": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow"
     },
     "35d795e0120575a03e1fed6d3eb07ea23834e418e0744564df924cd4d4c0fcba": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "fix67-staff-r10.json",
       "release": "1.9.139",
       "afterRelease": "1.9.140"
     },
     "d099d2e6060c4d704d7771992e35b9196cd9e20b04be4dc65e948ead657874ba": {
       "file": "controllers/current.cjs",
-      "after": "fb0d6bb0f4c1751f071ba50ab97397d45ff9b2a5ad8db4359b76781e8518ad76",
+      "after": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "receipt": "fix67-staff-r10.json",
       "release": "1.9.139",
       "afterRelease": "1.9.140"
@@ -7032,7 +7105,6 @@
     "src/work-next.js": "fe031b835e3f9b9cd5f5790677500181f9b1d7a364085aa9341e33792035213e",
     "src/workhub-ui-v1941.js": "68aca3a9fbdb4ff592460923c1b3c4392ab469c7791da9cf83a3c1a014a7aeb2",
     "src/workhub-v1941.js": "b2a5a278c6487a584cbb18c4162e9562221d12437768e016a2f325a31b49c1f5",
-    "src/workspace-theme.css": "32d4c7d5f78f34a9489d2c15382c5cc198b0b4665e9e836b93523d4edb55dde9",
     "tests/call-delivery-v1961.test.cjs": "88b5fc69dc3952f5516d295540714eadeb082833f0e41798ada9f5793d7420c5",
     "tests/call-popup-v1924.test.cjs": "7e822b001dd84bdc6826bc65f6e678fb33509d7b24b959a0fd296ae7be59fb2e",
     "tests/call-response-v1958.test.cjs": "5f0e4d8daeb6059ee47ce4ba6151b7fbbe0679398b5f7c2ecb8e9c433293c4ea",

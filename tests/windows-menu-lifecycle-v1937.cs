@@ -93,7 +93,7 @@ class MenuLifecycleRegression {
     owner.Close();pane.Navigate("https://example.invalid/");Pump(25);Check(pane.IsDisposed,"closed external view remained live");cases++;
     var pendingOwner=new Form{Size=new Size(740,440)};var pending=new WorkspaceWebPane("https://example.invalid/",Path.Combine(folder,"pending-"+n));pendingOwner.Controls.Add(pending);pendingOwner.Show();pendingOwner.Close();Pump(100);Check(pending.IsDisposed,"pending view was not disposed");Check(errors.Count==0,"late initialization accessed disposed UI");cases++;
    }
-  }finally{Directory.Delete(folder,true);}
+  }finally{for(int cleanup=0;;cleanup++){try{Directory.Delete(folder,true);break;}catch(IOException){if(cleanup>=100)throw;Pump(50);}catch(UnauthorizedAccessException){if(cleanup>=100)throw;Pump(50);}}}
  }
  static void QueuedAddressFocus(Form owner){for(int n=0;n<10;n++){var address=new WorkspaceAddress();owner.Controls.Add(address);address.Input.Focus();address.Dispose();Pump(10);Check(errors.Count==0,"queued address focus accessed disposed control");cases++;}}
  [STAThread]static int Main(string[] args){
