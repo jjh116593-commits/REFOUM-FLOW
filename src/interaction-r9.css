@@ -28,7 +28,7 @@ html[data-theme] body #board>.care-area-heading{margin-block-end:max(0px,calc(12
 @media(max-width:760px){html[data-theme] body #board>.care-area-heading{margin-block-end:max(0px,calc(8px - var(--r91-board-row-gap,0px)))!important}}
 @media(pointer:coarse){html body #r9Access{--r91-height:52px;--r91-button:44px;padding-block:3px}html body #r9Access .r91-item{min-width:44px}html body #r9Access .r91-more-list .r91-item{min-height:44px!important}}
 
-/* v1.9.139: compact navigation controls and an unambiguous practice entry. */
+/* v1.9.140: compact navigation controls and an unambiguous practice entry. */
 :root{--flow-nav-width:max(278px,calc(254px * var(--font-scale,1)))}
 #workNavSurface{--work-personal-min-width:248px}
 #workNavSurface .work-personal-tools{min-width:var(--work-personal-min-width)}

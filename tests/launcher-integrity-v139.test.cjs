@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),net=require('node:net');
-const root=path.resolve(__dirname,'..'),delivery=path.join(root,'updates/launch-repair-v139'),repair=require('../updates/launch-repair-v139/repair.cjs');
+const repo=path.resolve(__dirname,'..'),root=require('./helpers/release139.cjs').materialize(repo),delivery=path.join(repo,'updates/launch-repair-v139'),repair=require('../updates/launch-repair-v139/repair.cjs');
 const manifest=require('../updates/launch-repair-v139/repair-manifest.json'),files=require('../updates/v1.9.139/manifest.json').files;
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 function fixture(t,variant=manifest.controllers[0]){

@@ -404,3 +404,22 @@ html body #staffChatWindow[data-host=window]:not([hidden]){
 #staffChatWindow [data-chat-form=chat] button[type=submit]{max-width:60px;min-width:44px}
 #staffChatWindow textarea[name=message]{max-height:120px;overflow-y:auto}
 #staffChatWindow [data-chat-jump]{align-self:center;margin:2px}
+
+/* v1.9.140: content-sized bed dialogs; never alter bed/treatment layout. */
+#modal[data-kind="rb-bed-menu"]{width:min(740px,calc(100vw - 28px));min-height:0;height:auto}
+#modal[data-kind="rb-bed-menu"] .modal-body{padding:16px 20px}
+#modal[data-kind="rb-bed-menu"] .rb-menu{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;min-height:0}
+#modal[data-kind="rb-bed-menu"] .rb-menu>.btn{flex:0 0 auto;min-height:36px;margin:0;padding:8px 12px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#modal[data-kind="transfer"]{width:min(520px,calc(100vw - 28px));min-height:0;height:auto}
+#modal[data-kind="transfer"] .modal-body{padding:16px 20px}
+#transferForm{display:grid;gap:12px}
+#transferForm h3{font-size:calc(16px * var(--font-scale,1));margin:0}
+#transferForm .field,#transferForm .notice,#transferForm .modal-footer{margin:0}
+#transferForm .notice{padding:9px 11px;line-height:1.5}
+#transferTarget{width:100%;min-height:40px;padding:8px 34px 8px 12px;font-size:calc(16px * var(--font-scale,1));font-weight:650;color:var(--ink,#223d46);background-color:var(--surface,#f5f8fa);border:1px solid var(--line,#b8cbd1);border-radius:10px}
+#transferTarget:focus-visible{outline:2px solid #28796f;outline-offset:2px}
+#transferForm .modal-footer{display:flex;justify-content:flex-end;gap:8px}
+#transferForm .modal-footer .btn{flex:0 0 auto;width:auto;min-height:36px;padding:7px 14px;font-size:calc(13px * var(--font-scale,1))}
+#transferForm details summary{cursor:pointer;font-size:calc(13px * var(--font-scale,1));font-weight:650;padding:4px 0}
+#transferForm details .notice{margin-top:6px}
+@media(max-width:560px){#modal[data-kind="rb-bed-menu"] .rb-menu>.btn{flex:1 1 130px}#modal[data-kind="transfer"] .modal-body{padding:14px}}

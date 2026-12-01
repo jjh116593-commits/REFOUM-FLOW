@@ -15,10 +15,10 @@ namespace RefoumReceiver {
   string currentUrl,profileDirectory;bool disposed,initialized,browserFailed;int loadGeneration;
   public static bool SafeUrl(string value,out Uri uri){return Uri.TryCreate(value,UriKind.Absolute,out uri)&&(uri.Scheme=="https"||uri.Scheme=="http")&&String.IsNullOrEmpty(uri.UserInfo);}
   public WorkspaceWebPane(string url,string profile){
-   profileDirectory=profile;Dock=DockStyle.Fill;BackColor=Theme.Background;
-   var bar=new Panel{Dock=DockStyle.Top,Height=44,Padding=new Padding(6),BackColor=Theme.Background};
-   var left=new FlowLayoutPanel{Dock=DockStyle.Left,Width=100,WrapContents=false,Margin=new Padding(0)};
-   var right=new FlowLayoutPanel{Dock=DockStyle.Right,Width=112,WrapContents=false,Margin=new Padding(0)};
+   AutoScaleDimensions=new SizeF(96F,96F);AutoScaleMode=AutoScaleMode.Dpi;profileDirectory=profile;Dock=DockStyle.Fill;BackColor=Theme.Background;
+   var bar=new Panel{Dock=DockStyle.Top,Height=48,Padding=new Padding(6),BackColor=Theme.Background};
+   var left=new FlowLayoutPanel{Dock=DockStyle.Left,Width=120,WrapContents=false,Margin=new Padding(0)};
+   var right=new FlowLayoutPanel{Dock=DockStyle.Right,Width=136,WrapContents=false,Margin=new Padding(0)};
    addressFrame.Dock=DockStyle.Fill;address.AccessibleName="인터넷 주소";
    bar.Controls.Add(addressFrame);bar.Controls.Add(right);bar.Controls.Add(left);
    Controls.Add(browser);Controls.Add(status);Controls.Add(bar);
@@ -36,11 +36,11 @@ namespace RefoumReceiver {
     string[] modes={"기본 열기: 새 내부 탭","기본 열기: 웹 사이드바","기본 열기: 기본 브라우저"};for(int i=0;i<modes.Length;i++){int mode=i;menu.Items.Add(modes[i],null,(s,e)=>{if(OpenModeChanged!=null)OpenModeChanged(mode);});}
     menu.Show(right,new Point(0,right.Height));});
    Add(right,"×","웹 보기 닫기",()=>{if(CloseRequested!=null)CloseRequested();});
-   bar.Resize+=(s,e)=>{bool compact=bar.ClientSize.Width<480;left.Width=compact?34:100;left.Controls[0].Visible=!compact;left.Controls[1].Visible=!compact;};
+   bar.Resize+=(s,e)=>{bool compact=bar.ClientSize.Width<480;float d=bar.DeviceDpi/96f;left.Width=(int)((compact?40:120)*d);right.Width=(int)(136*d);left.Controls[0].Visible=!compact;left.Controls[1].Visible=!compact;};
    address.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;Navigate(address.Text);}};
    currentUrl=url;address.Text=url;Load+=(s,e)=>Initialize(profile);
   }
-  static void Add(FlowLayoutPanel bar,string label,string hint,Action action){var b=new SoftButton{Text=label,Width=label=="이동"?42:30,Height=30,Margin=new Padding(1),AccessibleName=hint};Theme.Button(b);b.Height=30;b.Margin=new Padding(1);bar.Controls.Add(b);var tip=new ToolTip();tip.SetToolTip(b,hint);b.Disposed+=(s,e)=>tip.Dispose();b.Click+=(s,e)=>{if(bar.IsDisposed||b.IsDisposed)return;try{action();}catch(Exception ex){Program.Record("EXTERNAL_WEB_ACTION",ex);}};}
+  static void Add(FlowLayoutPanel bar,string label,string hint,Action action){var b=WorkspaceChrome.Button(label,label=="이동"?48:36,hint,()=>{if(bar.IsDisposed)return;try{action();}catch(Exception ex){Program.Record("EXTERNAL_WEB_ACTION",ex);}});bar.Controls.Add(b);}
   public static bool ExternalUrlAllowed(string url){Uri uri;if(!SafeUrl(url,out uri))return false;foreach(string pair in uri.Query.TrimStart('?').Split('&')){string key=Uri.UnescapeDataString(pair.Split('=')[0]);if(System.Text.RegularExpressions.Regex.IsMatch(key,"^(pt_access|access_token|auth_token|password|patient_id|patientId|chart|chartNumber)$",System.Text.RegularExpressions.RegexOptions.IgnoreCase))return false;}return true;}
   public static void OpenExternal(string url){Uri uri;if(!SafeUrl(url,out uri))return;if(!ExternalUrlAllowed(url)){MessageBox.Show("인증·환자정보가 포함된 주소는 외부로 전달할 수 없습니다. 민감한 값이 없는 사이트 주소를 사용하세요.");return;}try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri.AbsoluteUri){UseShellExecute=true});}catch(Exception ex){Program.Record("EXTERNAL_BROWSER_OPEN",ex);MessageBox.Show("기본 브라우저를 열지 못했습니다. Windows 기본 앱 설정을 확인하세요.");}}
   void BrowserAction(string action){
@@ -95,7 +95,7 @@ namespace RefoumReceiver {
    r10Side=new Panel{Dock=DockStyle.Fill};r10Split=new SplitContainer{Dock=DockStyle.Fill,FixedPanel=FixedPanel.Panel2,Panel2Collapsed=true};r10Split.Panel1.Controls.Add(r10Tabs);r10Split.Panel2.Controls.Add(r10Side);content.Controls.Add(r10Split);
    r10Tabs.NewRequested+=()=>OpenR10Link("",true);
    r10OpenMode=0;try{int n;if(File.Exists(R10Settings)&&Int32.TryParse(File.ReadAllText(R10Settings),out n)&&n>=0&&n<3)r10OpenMode=n;}catch{}
-   if(r10OpenButton==null){r10OpenButton=new SoftButton{Text="웹 보기",Width=96,Height=40};Theme.Button(r10OpenButton);commands.Controls.Add(r10OpenButton);r10OpenButton.Click+=(s,e)=>OpenR10Link("",true);}
+   if(r10OpenButton==null){r10OpenButton=new SoftButton{Text="웹 보기",Width=86,Height=36};Theme.Button(r10OpenButton);r10OpenButton.CompactChrome=true;r10OpenButton.Height=36;r10OpenButton.Margin=new Padding(3);r10OpenButton.AccessibleName="새 웹 보기 열기";commands.Controls.Add(r10OpenButton);r10OpenButton.Click+=(s,e)=>OpenR10Link("",true);}
   }
   void SetR10OpenMode(int mode){if(mode<0||mode>2)return;try{File.WriteAllText(R10Settings,mode.ToString());r10OpenMode=mode;}catch{connectionLabel.Text="링크 열기 설정을 저장하지 못했습니다.";}}
 

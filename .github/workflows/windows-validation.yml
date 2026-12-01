@@ -33,7 +33,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node scripts/build.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node --test tests/launcher-integrity-v139.test.cjs
+          node --test tests/launcher-integrity-v139.test.cjs tests/release-v140.test.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: 통합 설치기 UTF-8 출력 회귀검사
         shell: powershell
@@ -46,23 +46,47 @@ jobs:
       - name: 격리된 통합앱 빌드 산출물 생성
         shell: powershell
         run: |
-          $stage=Join-Path $env:RUNNER_TEMP 'refoum-1.9.139'
+          $stage=Join-Path $env:RUNNER_TEMP 'refoum-1.9.140'
           & windows/signal/STAFF_FIX67_QUICK_WORK.ps1 -Mode BuildIntegrated -BuildOutput $stage
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           (Get-Item (Join-Path $stage 'REFOUM-Flow-Unified.exe')).VersionInfo | Format-List | Out-File (Join-Path $stage 'build-version.txt')
+      - name: Build v139 reference and capture matching before screens
+        shell: powershell
+        run: |
+          $prior=Join-Path $env:RUNNER_TEMP 'refoum-139-source'
+          $stage=Join-Path $env:RUNNER_TEMP 'refoum-139-before'
+          git fetch --no-tags --depth=1 origin 966e1be685d16149aeebbd61673e1f6d315f4dbf
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git worktree add --detach $prior 966e1be685d16149aeebbd61673e1f6d315f4dbf
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location $prior
+          try {
+            python scripts/materialize-build-assets.py
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & windows/signal/STAFF_FIX67_QUICK_WORK.ps1 -Mode BuildIntegrated -BuildOutput $stage
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+          & tests/windows-ui-v1940.ps1 -Stage $stage -Before
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $stage 'ui-regression') -Destination (Join-Path $env:RUNNER_TEMP 'refoum-1.9.140/before-ui') -Recurse
+      - name: Capture and check actual Windows top bar
+        shell: powershell
+        run: |
+          & tests/windows-ui-v1940.ps1 -Stage (Join-Path $env:RUNNER_TEMP 'refoum-1.9.140')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Native Windows menu click-close lifecycle regression
         shell: powershell
         run: |
-          & tests/windows-menu-lifecycle-v1937.ps1 -Stage (Join-Path $env:RUNNER_TEMP 'refoum-1.9.139')
+          & tests/windows-menu-lifecycle-v1937.ps1 -Stage (Join-Path $env:RUNNER_TEMP 'refoum-1.9.140')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Native WebView navigation popup and process crash regression
         shell: powershell
         run: |
-          & tests/windows-web-v1939.ps1 -Stage (Join-Path $env:RUNNER_TEMP 'refoum-1.9.139')
+          & tests/windows-web-v1939.ps1 -Stage (Join-Path $env:RUNNER_TEMP 'refoum-1.9.140')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Windows-build-v1.9.139
-          path: ${{ runner.temp }}/refoum-1.9.139
+          name: Windows-build-v1.9.140
+          path: ${{ runner.temp }}/refoum-1.9.140
           if-no-files-found: error

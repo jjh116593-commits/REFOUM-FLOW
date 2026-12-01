@@ -19,12 +19,12 @@ const features=[
  ['직원 채팅·쪽지·놀이','src/staff-tools.js',['staffChat']],
  ['Fix30 파트별 호출·호출 숨기기','src/queue-call-ui.js',['function callWorkplace','function callVisibilitySettings']],
  ['환자·부위 검색','src/admission-search.js',['updateAdmissionSearch']],
- ['서버 패치 식별·직원 공통 화면 제공','server/server.cjs',["patch:'1.9.139'","'/room-workspace.js':'room-workspace.js'"]]
+ ['서버 패치 식별·직원 공통 화면 제공','server/server.cjs',["patch:'1.9.140'","'/room-workspace.js':'room-workspace.js'"]]
 ];
 function assertSources(root){for(const [label,file,tokens] of features){const value=fs.readFileSync(path.join(root,file),'utf8');for(const token of tokens)if(!value.includes(token))throw Error('누적 기능 검사 실패: '+label+' / '+file+' / '+token);}return features.length;}
 function assertBuilt(html){
  if(/\/\*__[A-Z_]+__\*\//.test(html))throw Error('빌드에 삽입되지 않은 기능이 있습니다.');
- const required=['name="refoum-release" content="1.9.139"','id="dailyPatientCounts"','function dailyJournalPatientCounts','function work19Compare','function work19PaintShortcuts','data-action="work19-recent"','data-action="work19-draft-open"','id="dailyStaffGuide"','function callVisibilitySettings','function openMobilePush','function mobileTypeControls','function loadMobileHistory','function showMobileQuickReply','function quickWorkTarget'];
+ const required=['name="refoum-release" content="1.9.140"','id="dailyPatientCounts"','function dailyJournalPatientCounts','function work19Compare','function work19PaintShortcuts','data-action="work19-recent"','data-action="work19-draft-open"','id="dailyStaffGuide"','function callVisibilitySettings','function openMobilePush','function mobileTypeControls','function loadMobileHistory','function showMobileQuickReply','function quickWorkTarget'];
  for(const token of required)if(!html.includes(token))throw Error('배포 화면 기능 누락: '+token);
  for(const [,source] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(source);
  return true;

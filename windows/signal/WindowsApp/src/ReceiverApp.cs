@@ -17,9 +17,9 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("REFOUM FLOW Unified")]
-[assembly: AssemblyInformationalVersion("1.9.139")]
+[assembly: AssemblyInformationalVersion("1.9.140")]
 [assembly: AssemblyVersion("0.1.2.0")]
-[assembly: AssemblyFileVersion("1.9.139.0")]
+[assembly: AssemblyFileVersion("1.9.140.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8",FrameworkDisplayName=".NET Framework 4.8")]
 namespace RefoumReceiver {
  public sealed class Options {
@@ -61,6 +61,7 @@ namespace RefoumReceiver {
   public static void Startup(bool enabled){using(var key=Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run")){if(enabled){string folder=Path.GetDirectoryName(Application.ExecutablePath),script=Path.Combine(folder,"START_ALL.ps1"),role=Path.Combine(folder,"role.txt");bool serverRole=File.Exists(role)&&File.ReadAllText(role).Trim()=="server"&&File.Exists(Path.Combine(Directory.GetParent(Storage.Dir).FullName,"OneClick","server-profile.json"));string command=serverRole&&File.Exists(script)?"\""+Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),@"WindowsPowerShell\v1.0\powershell.exe")+"\" -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File \""+script+"\" -Tray":"\""+Application.ExecutablePath+"\" --tray";key.SetValue("REFOUMReceiver",command);}else key.DeleteValue("REFOUMReceiver",false);}}
  }
  public sealed class SoftButton : Button {
+  public bool CompactChrome;public string ChromeGlyph="";
   public string IconKey="";public bool ShowIconAndText,IconAboveText;public int BadgeCount=-1;
   bool pressed,hover;public bool Primary;
   public Color Accent { get; set; }
@@ -78,7 +79,7 @@ namespace RefoumReceiver {
   protected override void OnEnabledChanged(EventArgs e){pressed=false;Invalidate();base.OnEnabledChanged(e);}
   protected override void OnPaint(PaintEventArgs e){
    var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;g.Clear(Parent==null?Theme.Background:Parent.BackColor);
-   float d=g.DpiX/96f;var r=new RectangleF(5*d,5*d,Math.Max(1,Width-11*d),Math.Max(1,Height-11*d));
+   float d=g.DpiX/96f;float inset=CompactChrome?2:5;var r=new RectangleF(inset*d,inset*d,Math.Max(1,Width-(inset*2+1)*d),Math.Max(1,Height-(inset*2+1)*d));
    bool active=pressed&&Enabled;
    bool colored=Enabled&&!SystemInformation.HighContrast&&!Accent.IsEmpty;
    Color fill=colored?Accent:Enabled&&Primary?Theme.Green:Theme.Background;
@@ -95,8 +96,10 @@ namespace RefoumReceiver {
     else if(active)fill=ControlPaint.Dark(colored?Accent:Theme.Green,0.08f);
     CompactTheme.Surface(g,r,fill,active?CompactTheme.SelectionEdge:CustomEdge.IsEmpty?CompactTheme.Edge:CustomEdge,10,!active&&Enabled);
    }else Theme.Surface(g,r,fill,active,d);
-   var bounds=Rectangle.Round(r);bounds.Inflate(-(int)(6*d),0);if(active)bounds.Offset(1,1);
-   if(!String.IsNullOrEmpty(IconKey)&&!ShowIconAndText)CallIcons.Draw(g,bounds,IconKey,textColor);
+   if(CompactChrome&&!SystemInformation.HighContrast){using(var edge=Theme.Round(r,10*d))using(var pen=new Pen(Primary?Color.FromArgb(110,158,149):Theme.Border,d))g.DrawPath(pen,edge);}
+   var bounds=Rectangle.Round(r);bounds.Inflate(-(int)((CompactChrome?4:6)*d),0);if(active)bounds.Offset(1,1);
+   if(CompactChrome&&!String.IsNullOrEmpty(ChromeGlyph))WorkspaceChrome.DrawGlyph(g,bounds,ChromeGlyph,textColor);
+   else if(!String.IsNullOrEmpty(IconKey)&&!ShowIconAndText)CallIcons.Draw(g,bounds,IconKey,textColor);
    else {
     if(ShowIconAndText&&IconAboveText&&!String.IsNullOrEmpty(IconKey)&&bounds.Height>=22*d){int ih=Math.Max(9,(int)(bounds.Height*.50f));CallIcons.Draw(g,new Rectangle(bounds.X,bounds.Y,bounds.Width,ih),IconKey,textColor);bounds.Y+=ih;bounds.Height=Math.Max(1,bounds.Height-ih);}
     else if(ShowIconAndText&&!String.IsNullOrEmpty(IconKey)){int iconWidth=Math.Min(bounds.Width/3,(int)(22*d));CallIcons.Draw(g,new Rectangle(bounds.X,bounds.Y,iconWidth,bounds.Height),IconKey,textColor);bounds.X+=iconWidth;bounds.Width=Math.Max(1,bounds.Width-iconWidth);}
