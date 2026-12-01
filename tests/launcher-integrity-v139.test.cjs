@@ -15,6 +15,20 @@ function fixture(t,variant=manifest.controllers[0]){
  fs.writeFileSync(path.join(server,'.env'),'SYNTHETIC ENV SENTINEL');fs.mkdirSync(path.join(server,'data-secure'));fs.writeFileSync(path.join(server,'data-secure/board.enc'),'SYNTHETIC ENCRYPTED SENTINEL');
  return {dir,server,app,variant};
 }
+test('Windows PowerShell delivery checks, apply, verify and rollback preserve the installed pair',{skip:process.platform!=='win32'},t=>{
+ const f=fixture(t),local=path.join(f.dir,'LocalAppData'),base=path.join(local,'REFOUM-Flow-Integrated'),app=path.join(base,'App'),stage=path.join(f.dir,'Repair');
+ fs.mkdirSync(base,{recursive:true});fs.cpSync(f.app,app,{recursive:true});fs.mkdirSync(path.join(base,'OneClick'));
+ fs.writeFileSync(path.join(base,'OneClick/server-profile.json'),JSON.stringify({folder:f.server}));fs.writeFileSync(path.join(base,'node-runtime.txt'),process.execPath);
+ fs.cpSync(delivery,stage,{recursive:true});const sums=[];
+ function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(e.name!=='SHA256SUMS.txt')sums.push(sha(fs.readFileSync(p))+'  '+path.relative(stage,p).replaceAll('\\','/'));}}
+ walk(stage);fs.writeFileSync(path.join(stage,'SHA256SUMS.txt'),sums.sort().join('\n')+'\n');
+ const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>k.toUpperCase()!=='LOCALAPPDATA'));env.LOCALAPPDATA=local;
+ for(const mode of ['check','apply','verify','apply','rollback']){
+  const result=require('node:child_process').spawnSync('powershell.exe',['-NoProfile','-STA','-ExecutionPolicy','Bypass','-File',path.join(stage,'REPAIR.ps1'),'-Mode',mode,'-ServerFolder',f.server],{env,encoding:'utf8',timeout:30000});
+  assert.equal(result.status,0,mode+': '+result.stdout+' '+result.stderr);
+ }
+ assert.deepEqual(fs.readFileSync(path.join(app,'server-start.cjs')),fs.readFileSync(path.join(f.app,'server-start.cjs')));
+});
 test('shipped v139 launcher reproduces the reported package-lock error',t=>{const f=fixture(t);assert.throws(()=>require(path.join(f.app,'server-start.cjs')).assertQuickWork(f.server),/source integrity mismatch: package-lock.json/);});
 for(const variant of manifest.controllers){
  test(variant.payload+': repair, verify, reapply, protected bytes and rollback',t=>{
