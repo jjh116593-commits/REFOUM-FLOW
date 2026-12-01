@@ -59,7 +59,7 @@ try{
   foreach($entry in $journal.files){if((Hash (Join-Path $app $entry.name)) -ne $entry.after){throw ('현재 앱 파일이 v1.9.140 적용본과 다릅니다: '+$entry.name)}}
   Restore-Native $journal
   Node-Run 'rollback' | ConvertTo-Json -Depth 4 | Write-Host
-  $journal.complete=$false;$journal.rolledBack=$true;$journal|ConvertTo-Json -Depth 5|Set-Content -LiteralPath (Join-Path $backup 'journal.json') -Encoding UTF8
+  $journal.complete=$false;$journal|Add-Member -NotePropertyName rolledBack -NotePropertyValue $true -Force;$journal|ConvertTo-Json -Depth 5|Set-Content -LiteralPath (Join-Path $backup 'journal.json') -Encoding UTF8
   Write-Host '서버와 네이티브 앱을 직전 상태로 복원했습니다. 데이터는 되돌리지 않았습니다.'
   exit 0
  }
@@ -88,7 +88,7 @@ try{
  New-Item -ItemType Directory -Path (Join-Path $backup 'files') -Force|Out-Null
  $names=@($exe,'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll');$files=@()
  foreach($name in $names){$from=Join-Path $app $name;$exists=Test-Path -LiteralPath $from -PathType Leaf;if($exists){Copy-Item -LiteralPath $from -Destination (Join-Path $backup ('files\'+$name))};$files+=@{name=$name;existed=$exists;before=$(if($exists){Hash $from}else{$null});after=(Hash (Join-Path $stage $name))}}
- $journal=@{complete=$false;receipt=$receipt;files=$files;newExe=(Hash (Join-Path $stage $exe));server=$ServerFolder}
+ $journal=@{complete=$false;rolledBack=$false;receipt=$receipt;files=$files;newExe=(Hash (Join-Path $stage $exe));server=$ServerFolder}
  $journal|ConvertTo-Json -Depth 5|Set-Content -LiteralPath (Join-Path $backup 'journal.json') -Encoding UTF8
  Node-Run 'apply'|ConvertTo-Json -Depth 4|Write-Host;$applied=$true
  Copy-Item -LiteralPath (Join-Path $app $receipt) -Destination (Join-Path $backup 'receipt.after-server.json')
