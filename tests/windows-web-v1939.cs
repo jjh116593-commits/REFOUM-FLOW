@@ -9,12 +9,18 @@ using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using System.Web.Script.Serialization;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using RefoumReceiver;
 class WebRegression139 {
+ [DllImport("user32.dll")]static extern bool EnumChildWindows(IntPtr parent,FindWindow callback,IntPtr value);
+ [DllImport("user32.dll")]static extern int GetClassName(IntPtr handle,StringBuilder name,int size);
+ [DllImport("user32.dll")]static extern bool PostMessage(IntPtr handle,int message,IntPtr wparam,IntPtr lparam);
+ delegate bool FindWindow(IntPtr handle,IntPtr value);
+ static void NativeWebClick(WebView2 view){IntPtr target=IntPtr.Zero;EnumChildWindows(view.Handle,(h,v)=>{var name=new StringBuilder(256);GetClassName(h,name,256);if(name.ToString().Contains("RenderWidgetHost"))target=h;return true;},IntPtr.Zero);if(target==IntPtr.Zero)throw new Exception("native web render widget not found");var point=(IntPtr)((45<<16)|70);PostMessage(target,0x200,IntPtr.Zero,point);PostMessage(target,0x201,(IntPtr)1,point);PostMessage(target,0x202,IntPtr.Zero,point);}
  static List<string> errors=new List<string>();static int cases;static string output;
  static void Check(bool value,string label){if(!value)throw new Exception(label);cases++;}
  static void Pump(){Application.DoEvents();Thread.Sleep(10);}
@@ -39,12 +45,12 @@ class WebRegression139 {
    Until(()=>Convert.ToBoolean(Field(pane,"browserFailed"))||((WebView2)Field(pane,"browser")).CoreWebView2!=null,"WebView initialization timeout");
    Check(!Convert.ToBoolean(Field(pane,"browserFailed")),"WebView2 environment initialization failed");var browser=(WebView2)Field(pane,"browser");var core=browser.CoreWebView2;Until(()=>core.Source==url&&core.DocumentTitle=="Synthetic external page","first URL did not load");
    Check(!core.Settings.AreHostObjectsAllowed&&!core.Settings.IsWebMessageEnabled,"external bridge isolation");
-   string opened=null;pane.NewWindowRequested+=link=>opened=link;TaskDone(core.CallDevToolsProtocolMethodAsync("Input.dispatchMouseEvent","{\"type\":\"mousePressed\",\"x\":70,\"y\":45,\"button\":\"left\",\"clickCount\":1}"));TaskDone(core.CallDevToolsProtocolMethodAsync("Input.dispatchMouseEvent","{\"type\":\"mouseReleased\",\"x\":70,\"y\":45,\"button\":\"left\",\"clickCount\":1}"));Until(()=>opened!=null,"user popup did not reach host policy");Check(opened.EndsWith("/second"),"popup destination");Check(core.Source==url,"popup replaced original page");
+   string opened=null;pane.NewWindowRequested+=link=>opened=link;core.NewWindowRequested+=(sender,e)=>Console.WriteLine("POPUP_PROBE user="+e.IsUserInitiated+" handled="+e.Handled);TaskDone(core.CallDevToolsProtocolMethodAsync("Input.dispatchMouseEvent","{\"type\":\"mousePressed\",\"x\":70,\"y\":45,\"button\":\"left\",\"clickCount\":1}"));TaskDone(core.CallDevToolsProtocolMethodAsync("Input.dispatchMouseEvent","{\"type\":\"mouseReleased\",\"x\":70,\"y\":45,\"button\":\"left\",\"clickCount\":1}"));var inputWait=Stopwatch.StartNew();while(opened==null&&inputWait.ElapsedMilliseconds<500)Pump();if(opened==null)NativeWebClick(browser);Until(()=>opened!=null,"user popup did not reach host policy");Check(opened.EndsWith("/second"),"popup destination");Check(core.Source==url,"popup replaced original page");
    pane.Navigate("http://127.0.0.1:"+port+"/second");Until(()=>core.Source.EndsWith("/second"),"second navigation timeout");Call(pane,"BrowserAction","back");Until(()=>core.Source==url,"back navigation timeout");Check(core.Source==url,"back works");Call(pane,"BrowserAction","forward");Until(()=>core.Source.EndsWith("/second"),"forward timeout");Check(core.Source.EndsWith("/second"),"forward works");Call(pane,"BrowserAction","reload");Check(!pane.IsDisposed,"reload retains pane");
    int oldPid=(int)core.BrowserProcessId;Process.GetProcessById(oldPid).Kill();Until(()=>Convert.ToBoolean(Field(pane,"browserFailed")),"ProcessFailed was not surfaced");Check(!owner.IsDisposed&&!pane.IsDisposed,"browser crash killed business owner");
    Call(pane,"RetryInitialize");Until(()=>((WebView2)Field(pane,"browser")).CoreWebView2!=null&&!Convert.ToBoolean(Field(pane,"browserFailed")),"retry after process crash failed");var recovered=((WebView2)Field(pane,"browser")).CoreWebView2;Until(()=>recovered.Source.EndsWith("/second"),"retry lost current URL");Check(recovered.Source.EndsWith("/second"),"retry URL retained");
    owner.Close();pane.Navigate(url);Check(pane.IsDisposed,"closed pane retained");Check(errors.Count==0,"unhandled native errors");passed=true;
   }catch(Exception ex){failure=ex.ToString();}finally{if(owner!=null&&!owner.IsDisposed)owner.Close();if(listener!=null)listener.Stop();}
-  var result=new{passed,cases,failure,nativeErrors=errors,windowsDpiVerified=false,input="synthetic loopback HTTP, WebView2 DevTools pointer dispatch, actual browser process kill; not manual physical input"};string json=new JavaScriptSerializer().Serialize(result);File.WriteAllText(Path.Combine(output,"web-result.json"),json);Console.WriteLine(json);return passed?0:1;
+  var result=new{passed,cases,failure,nativeErrors=errors,windowsDpiVerified=false,input="synthetic loopback HTTP, WebView2 DevTools pointer dispatch, posted Win32 render-widget pointer messages, actual browser process kill; not manual physical input"};string json=new JavaScriptSerializer().Serialize(result);File.WriteAllText(Path.Combine(output,"web-result.json"),json);Console.WriteLine(json);return passed?0:1;
  }
 }
