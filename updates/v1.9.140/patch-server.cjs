@@ -93,7 +93,8 @@ function plan(root) {
 }
 
 function samePath(a, b) {
-  return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b;
+  const left=fs.realpathSync.native(a),right=fs.realpathSync.native(b);
+  return process.platform === 'win32' ? left.toLowerCase() === right.toLowerCase() : left === right;
 }
 
 function checkOneClick(root, base) {

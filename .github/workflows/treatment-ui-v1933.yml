@@ -52,6 +52,7 @@ jobs:
           node scripts/build.cjs
           node tests/quick-work-browser-v1936.cjs
           node tests/browser-v1939.cjs
+          node tests/browser-v1940.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
