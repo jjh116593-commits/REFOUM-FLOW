@@ -1,6 +1,6 @@
 {
   "name": "physio-board",
-  "version": "1.9.138",
+  "version": "1.9.139",
   "private": true,
   "description": "리포움 플로우 · RE:FOUM FLOW · 물리치료실 운영 관리",
   "engines": {

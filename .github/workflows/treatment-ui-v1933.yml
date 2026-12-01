@@ -47,10 +47,12 @@ jobs:
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1
           npx playwright install --with-deps chromium
       - name: Launch real authenticated quick-work and chat views
-        run: node tests/quick-work-browser-v1936.cjs
+        run: |
+          node tests/quick-work-browser-v1936.cjs
+          node tests/browser-v1939.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: quick-work-browser-v1.9.136
-          path: reports/quick-work
+          path: reports
           if-no-files-found: warn

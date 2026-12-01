@@ -31,18 +31,23 @@ jobs:
       - name: 격리된 통합앱 빌드 산출물 생성
         shell: powershell
         run: |
-          $stage=Join-Path $env:RUNNER_TEMP 'refoum-1.9.138'
+          $stage=Join-Path $env:RUNNER_TEMP 'refoum-1.9.139'
           & windows/signal/STAFF_FIX67_QUICK_WORK.ps1 -Mode BuildIntegrated -BuildOutput $stage
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           (Get-Item (Join-Path $stage 'REFOUM-Flow-Unified.exe')).VersionInfo | Format-List | Out-File (Join-Path $stage 'build-version.txt')
       - name: Native Windows menu click-close lifecycle regression
         shell: powershell
         run: |
-          & tests/windows-menu-lifecycle-v1937.ps1 -Stage (Join-Path $env:RUNNER_TEMP 'refoum-1.9.138')
+          & tests/windows-menu-lifecycle-v1937.ps1 -Stage (Join-Path $env:RUNNER_TEMP 'refoum-1.9.139')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Native WebView navigation popup and process crash regression
+        shell: powershell
+        run: |
+          & tests/windows-web-v1939.ps1 -Stage (Join-Path $env:RUNNER_TEMP 'refoum-1.9.139')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Windows-build-v1.9.138
-          path: ${{ runner.temp }}/refoum-1.9.138
+          name: Windows-build-v1.9.139
+          path: ${{ runner.temp }}/refoum-1.9.139
           if-no-files-found: error

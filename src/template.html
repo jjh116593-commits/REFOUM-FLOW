@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta name="refoum-release" content="1.9.138">
-<meta name="refoum-ui-revision" content="v1.9.138">
+<meta name="refoum-release" content="1.9.139">
+<meta name="refoum-ui-revision" content="v1.9.139">
 <meta name="pt-server-mode" content="standalone">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#152e50"><meta name="description" content="리포움 플로우 — 베드별 독립 타이머와 일일 치료 기록">
@@ -21,7 +21,7 @@
  <header class="topbar">
   <div class="clinic-heading"><div id="headerLogo" class="clinic-header-logo" hidden><img id="headerLogoImage" alt="병원 로고"></div><div class="clinic-heading-text"><div class="eyebrow refoum-brandline"><span class="refoum-lockup flow-lockup rf-approved" role="img" aria-label="RE:FOUM FLOW"><svg xmlns="http://www.w3.org/2000/svg" class="rf-static-vector" viewBox="0 0 860 600" aria-hidden="true"><g fill="currentColor"><path d="M4 0H392L470 98V236L386 326H334L550 600H382L150 328H135V600H0V208Q0 204 4 204H320C376 204 376 121 320 121H4Q0 121 0 117V4Q0 0 4 0Z"/><path d="M446 0H856Q860 0 860 4V117Q860 121 856 121H510V93Z"/><path d="M514 204H856Q860 204 860 208V326H640V596Q640 600 636 600H594L510 488V208Q510 204 514 204Z"/></g></svg><span class="rf-approved-name" aria-hidden="true">RE:FOUM FLOW</span></span><span class="refoum-tagline">RE:FOUM FLOW / 물리치료실 운영 관리</span></div><h1 id="boardTitle">리포움 플로우</h1><p class="subtitle"><span id="clinicName">물리치료실</span> · 업무는 흐르게, 치료에 집중하게</p></div></div>
   <div class="kpis" id="kpis" aria-label="치료실 요약"></div>
-  <div class="top-actions"><button id="largeViewExit" class="btn soft" data-action="large-view">큰 화면 종료</button>
+  <div class="top-actions"><button id="practiceEntry" type="button" class="btn practice-entry" data-action="training" aria-label="격리된 연습모드 열기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 3h6M10 3v7L4 20h16l-6-10V3M8 15h8"/></svg> 연습모드</button><button id="largeViewExit" class="btn soft" data-action="large-view">큰 화면 종료</button>
    <div class="date-clock"><div class="date" id="currentDate"></div><div class="time mono" id="currentTime"></div></div>
    <button class="btn soft desk-call-header" data-action="desk-call-open" type="button" title="이름 입력 후 안내데스크 또는 물리치료실에 맞춤 음성·팝업 전달"><span data-icon="volume"></span>맞춤 음성 안내</button>
    <button class="btn icon-only" id="soundButton" data-action="sound" aria-label="알람 소리 켜기" title="알람 소리 켜기"><span data-icon="mute"></span><span class="label">소리 켜기</span></button>
@@ -69,7 +69,7 @@
    </div>
   </main>
  </div>
- <footer class="app-footer"><span><span data-icon="shield"></span>RE:FOUM · 리포움 플로우 · v1.9.138 · 메뉴 · 채팅 배치 · 완료 UI · 예약표 가져오기 · 보험·횟수 관리 · 현장 검증 필요 · 실제 환자정보 입력 전 보안 검토 필요</span><span>타이머는 치료 장비를 제어하지 않습니다. 장비의 종료 여부를 직접 확인하세요.</span></footer>
+ <footer class="app-footer"><span><span data-icon="shield"></span>RE:FOUM · 리포움 플로우 · v1.9.139 · 메뉴 · 채팅 배치 · 완료 UI · 예약표 가져오기 · 보험·횟수 관리 · 현장 검증 필요 · 실제 환자정보 입력 전 보안 검토 필요</span><span>타이머는 치료 장비를 제어하지 않습니다. 장비의 종료 여부를 직접 확인하세요.</span></footer>
 </div>
 <nav class="mobile-nav" id="mobileNav" aria-label="모바일 주 메뉴">
  <button data-action="mobile-home" aria-current="page"><span data-icon="grid"></span><span>현황</span></button>
