@@ -23,8 +23,13 @@ class WebRegression139 {
  static void Call(object o,string n,params object[] args){o.GetType().GetMethod(n,BindingFlags.NonPublic|BindingFlags.Instance).Invoke(o,args);}
  static void TaskDone(Task task){Until(()=>task.IsCompleted,"script timeout");task.GetAwaiter().GetResult();}
  [STAThread]static int Main(string[] args){
-  output=args[0];Directory.CreateDirectory(output);string profile=Path.Combine(Path.GetTempPath(),"refoum-web139-"+Guid.NewGuid().ToString("N"));TcpListener listener=null;Form owner=null;bool passed=false;string failure=null;
   var appFile=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"REFOUM-Flow-Unified.exe");var appName=AssemblyName.GetAssemblyName(appFile).Name;AppDomain.CurrentDomain.AssemblyResolve+=(s,e)=>new AssemblyName(e.Name).Name==appName?Assembly.LoadFrom(appFile):null;
+  return Run(args);
+ }
+ [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+ static int Run(string[] args){
+  output=args[0];Directory.CreateDirectory(output);string profile=Path.Combine(Path.GetTempPath(),"refoum-web139-"+Guid.NewGuid().ToString("N"));TcpListener listener=null;Form owner=null;bool passed=false;string failure=null;
+
   Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);Application.ThreadException+=(s,e)=>errors.Add(e.Exception.ToString());Application.EnableVisualStyles();
   try{
    Uri uri;Check(!WorkspaceWebPane.SafeUrl("javascript:alert(1)",out uri),"javascript scheme");Check(!WorkspaceWebPane.SafeUrl("file:///C:/test",out uri),"file scheme");Check(!WorkspaceWebPane.SafeUrl("https://a:b@example.com",out uri),"userinfo");Check(WorkspaceWebPane.SafeUrl("http://127.0.0.1/",out uri),"approved LAN URL");Check(!WorkspaceWebPane.ExternalUrlAllowed("https://example.com/?patient_id=synthetic"),"external patient field");Check(!WorkspaceWebPane.ExternalUrlAllowed("https://example.com/?access_token=synthetic"),"external token");Check(WorkspaceWebPane.ExternalUrlAllowed("https://example.com/?q=reference"),"external reference");
