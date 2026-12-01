@@ -1,4 +1,4 @@
-﻿﻿$ErrorActionPreference='Stop'
+﻿$ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot -Parent
 $tokens=$null;$errors=$null
 $ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'updates/v1.9.139/INTEGRATED_R10.ps1'),[ref]$tokens,[ref]$errors)
