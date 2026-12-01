@@ -147,7 +147,7 @@
         "c9daefe88b711acf39ec6c30cbb20ebf1601014f5c5b7ddbbd071110cee4017f",
         "bc847deec6fd0c16a759451c0840633b7eeecf7f8c747efdac325281d7dc3501"
       ],
-      "after": "5eef62904558f4f01f09e50de1bcf2f600a35ca31a3f073ecb9475c8b67b1c12"
+      "after": "f6d620adc62c7ca03fe95f3780078d5817bce75e3bcd9733fc3b8d3a11a2385a"
     },
     {
       "path": "public/training-board.html",
@@ -168,7 +168,7 @@
         "1e0ff9287ab236cba2a7c029cf7896b420518acef4dfdaf3a5531ad924de9619",
         "b467cfab49d1435f419c93cfbeb92fc62a19f0bad01f1317c7f1f158d6567967"
       ],
-      "after": "c778e2f80e3f618815eb034ddd417b354930054d5a45c3051123042ae387e7a2"
+      "after": "9a61e260a468c70b7ee3da10c39b898d71066627a262d102e5b91d76b56c99ff"
     },
     {
       "path": "public/training.html",
@@ -189,7 +189,7 @@
         "3b6569e28eb251aa03462c6be6ebb9896ea4f4df807936be6af1f9532af1a2d9",
         "8290340acf77c123d67efe6e86274a99021afc6c40dd78e15fd24e04879d304d"
       ],
-      "after": "7d1eb9e4594163365ec715336f58d111ca3510661f6a8bdeef54f93a3711b6aa"
+      "after": "a30157f5b7196e576ada5c94f916599b3b5a4b661e72192a9ac4d7a888f65aa4"
     },
     {
       "path": "public/workflow-appearance.js",
@@ -509,7 +509,7 @@
         "1e5794b450ae7e9deee7252458e2c0cff08b8a2623fc854f4b79827dc9168850",
         "c20c33e1308afdf49f62db57bec914f80835ce9600f6ed1b443e32855a66b696"
       ],
-      "after": "314ad0d7f349d97a014ab313aee66e42caa25c7709855731daf950c899be0e9f"
+      "after": "22a527a72fe76363ef85ccf011bf93283d10dddac1f271cbfcb9416e69eb6aa9"
     },
     {
       "path": "src/interaction-r9.js",
@@ -619,7 +619,7 @@
         "54eac34202a257b05b287678270457c242f48df5c35a62263cb3d975862d6105",
         "7e99880386abb39318b5a3d18f8e031614bf78ad82534281cf1b505ea8eac6e0"
       ],
-      "after": "d09fa8f69e756072630a4155c90b3c959550297262d20c7277ad34899206df46"
+      "after": "dc04265c25189f859b120aa646d201db2699893caafa1b8cae72c7d62dd2bb47"
     },
     {
       "path": "src/ux-v12.js",
@@ -6622,9 +6622,9 @@
         "public/fix67/transport.js": "36dbe8ab056e5fff87add37829f5741a31d2b2aa0911357fa85a655493c61850",
         "public/fix67/ui.css": "5e65ded35b106502854ddeb2427a1965e363145566f48276ad413cae0c46694d",
         "public/fix67/ui.js": "cd2d55635fe2eb56756ba4b6c0c8fd680feb9619cda12db19f7464601a1dcd1c",
-        "public/index.html": "5eef62904558f4f01f09e50de1bcf2f600a35ca31a3f073ecb9475c8b67b1c12",
-        "public/training-board.html": "c778e2f80e3f618815eb034ddd417b354930054d5a45c3051123042ae387e7a2",
-        "public/training.html": "7d1eb9e4594163365ec715336f58d111ca3510661f6a8bdeef54f93a3711b6aa",
+        "public/index.html": "f6d620adc62c7ca03fe95f3780078d5817bce75e3bcd9733fc3b8d3a11a2385a",
+        "public/training-board.html": "9a61e260a468c70b7ee3da10c39b898d71066627a262d102e5b91d76b56c99ff",
+        "public/training.html": "a30157f5b7196e576ada5c94f916599b3b5a4b661e72192a9ac4d7a888f65aa4",
         "public/workflow-appearance.js": "04897dd2f20b70417955b8b4ac1c589f8ef1f5352f3fa20555bbb6807fa0b991",
         "release.json": "faaf9d053b5451ec4b11875acace72244790e81e03ea2f4d43bf3088b43facbb",
         "scripts/build.cjs": "47c8fac5e31212be919425fdfda5ae5c32b46dec99078e35df0d0bda1423d7ce",
@@ -6657,7 +6657,7 @@
         "src/flow-ui-v1933.js": "101bf88c1c878f4d1c05783065a5a10d57a739bfb0eceba5c7595df7e86e021c",
         "src/hybrid-core.js": "0e7efea3edde8c427c64f430ee0135ac0167300c8ac71c913646fe66dc9004fb",
         "src/interaction-model-r9.js": "ba519eede1511703c7639cacc79ef5d514e960ac1f88610808500984054ef1cb",
-        "src/interaction-r9.css": "314ad0d7f349d97a014ab313aee66e42caa25c7709855731daf950c899be0e9f",
+        "src/interaction-r9.css": "22a527a72fe76363ef85ccf011bf93283d10dddac1f271cbfcb9416e69eb6aa9",
         "src/interaction-r9.js": "ff0519992ea770dbd0a003427fdf85887d6fe416f25a7671041135c366df7640",
         "src/journal-ui.js": "3959f362647a8f45117b0704fcd353ad98b0d331cd5f87e62e473e2e8fb8c698",
         "src/layout-model-r8.js": "ee10c03f608dde97e9d41e505264d9fb74d05d48036ce001af44938b972bbc69",
@@ -6669,7 +6669,7 @@
         "src/presentation.js": "7e4e4fb26bf4d67c273e2658b4a8ccd519cbff072b9d5bbf7944e343e2467b64",
         "src/quick-work-flow.js": "f0576b2c0dc56bc98c3c35b44b0269d2f97eff78a37b77c380ec37bfcde159c3",
         "src/staff-tools.js": "cc73a968060ed41dab42cf81963924ebc002caad4d0de1b36ba4ed794414209e",
-        "src/template.html": "d09fa8f69e756072630a4155c90b3c959550297262d20c7277ad34899206df46",
+        "src/template.html": "dc04265c25189f859b120aa646d201db2699893caafa1b8cae72c7d62dd2bb47",
         "src/ux-v12.js": "7c60b1b27343ed1c3e2cdd610e971dab7ca7fde703fff1b0721fc20f04949021",
         "src/work-nav.js": "ce9c610a07b42c0fec654cdf804695b89870cb769070ed9a67d49ab0f98654f2",
         "src/work-next-ui.js": "faecda01335a05a6b303e6993ace12a9b19d6559ad45f315f4633a6c61e62e62",

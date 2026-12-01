@@ -56,7 +56,7 @@ async function hasCurrentDesign(info){
 async function inspect(folder){
  const [major,minor]=process.versions.node.split('.').map(Number);if(major<22||major===22&&minor<16)throw Error('기존 서버에 필요한 Node.js 22.16 이상으로 실행하세요.');
  const root=await fsp.realpath(folder),envFile=await existingFile(path.join(root,'.env')),pkg=JSON.parse(await fsp.readFile(await existingFile(path.join(root,'package.json')),'utf8'));
- if(pkg.name!=='physio-board'||!['1.9.132','1.9.133','1.9.134','1.9.135','1.9.136','1.9.137','1.9.139'].includes(pkg.version))throw Error('기존 FLOW v1.9.132~v1.9.139 서버 폴더를 선택하세요.');
+ if(pkg.name!=='physio-board'||!['1.9.132','1.9.133','1.9.134','1.9.135','1.9.136','1.9.137','1.9.138','1.9.139'].includes(pkg.version))throw Error('기존 FLOW v1.9.132~v1.9.139 서버 폴더를 선택하세요.');
  await existingFile(path.join(root,'server/server.cjs'));await existingFile(path.join(root,'server/local-auth.cjs'));
  const env=parseEnv(await fsp.readFile(envFile,'utf8'));if((env.APP_MODE||'local-secure')!=='local-secure'||env.PT_DATA_KEY||process.env.NODE_TLS_REJECT_UNAUTHORIZED==='0')throw Error('기존 local-secure 서버 설정을 확인하세요. 인증·암호화를 끄지 않고 중단했습니다.');
  const dataDir=await fsp.realpath(path.resolve(root,env.DATA_DIR||'data-secure')),accountsFile=await existingFile(path.resolve(root,env.LOCAL_AUTH_FILE||path.join(dataDir,'accounts.json'))),boardFile=await existingFile(path.join(dataDir,'board.enc'));

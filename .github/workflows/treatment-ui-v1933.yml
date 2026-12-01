@@ -48,6 +48,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Launch real authenticated quick-work and chat views
         run: |
+          python scripts/materialize-build-assets.py
+          node scripts/build.cjs
           node tests/quick-work-browser-v1936.cjs
           node tests/browser-v1939.cjs
       - uses: actions/upload-artifact@v4
