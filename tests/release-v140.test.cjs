@@ -34,6 +34,18 @@ for(const native of [false,true])for(const repaired of [false,true])test(`fresh 
  const result=f.command('rollback');assert.equal(result.status,0,result.stdout+result.stderr);assert.equal(JSON.parse(fs.readFileSync(path.join(f.server,'package.json'))).version,'1.9.139');
 });
 test('unknown mixed release is rejected before files are changed',async t=>{const f=await fixture(t,{native:false,repaired:true}),p=path.join(f.server,'src/app.js'),before=fs.readFileSync(path.join(f.server,'package.json'));fs.appendFileSync(p,'\nunknown');const result=f.command('apply');assert.notEqual(result.status,0);assert.deepEqual(fs.readFileSync(path.join(f.server,'package.json')),before);});
+test('Windows extracted ZIP integrated compile, apply, idempotent reapply and rollback',{skip:process.platform!=='win32'},async t=>{
+ const f=await fixture(t,{native:true,repaired:true});
+ const local=path.join(f.root,'LOCALAPPDATA'),base=path.join(local,'REFOUM-Flow-Integrated');fs.mkdirSync(local);fs.renameSync(f.base,base);fs.writeFileSync(path.join(base,'node-runtime.txt'),process.execPath);
+ const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>k.toUpperCase()!=='LOCALAPPDATA'));env.LOCALAPPDATA=local;
+ const envBefore=fs.readFileSync(path.join(f.server,'.env')),accounts=fs.readFileSync(path.join(f.data,'accounts.json')),board=fs.readFileSync(path.join(f.data,'board.enc'));
+ for(const mode of ['Check','Apply','Apply','Rollback']){
+  const result=spawnSync('powershell.exe',['-NoProfile','-STA','-ExecutionPolicy','Bypass','-File',path.join(delivery,'INTEGRATED_R10.ps1'),'-Mode',mode,'-ServerFolder',f.server],{env,encoding:'utf8',timeout:180000});
+  assert.equal(result.status,0,mode+': '+result.stdout+' '+result.stderr);
+  if(mode==='Apply'){assert.equal(JSON.parse(fs.readFileSync(path.join(f.server,'package.json'))).version,'1.9.140');assert.equal(require(path.join(delivery,'controllers/current.cjs')).assertQuickWork(f.server).patch,'1.9.140');}
+ }
+ assert.equal(JSON.parse(fs.readFileSync(path.join(f.server,'package.json'))).version,'1.9.139');assert.deepEqual(fs.readFileSync(path.join(f.server,'.env')),envBefore);assert.deepEqual(fs.readFileSync(path.join(f.data,'accounts.json')),accounts);assert.deepEqual(fs.readFileSync(path.join(f.data,'board.enc')),board);
+});
 test('both v140 launcher inventories exactly match every final runtime payload',()=>{
  const m=require('../updates/v1.9.140/manifest.json');for(const name of ['controllers/current.cjs','NativeHost/WindowsApp/server-start.cjs']){const script=fs.readFileSync(path.join(delivery,name),'utf8');const pins=JSON.parse(script.match(/const RELEASE_140_FILES=(\{[^\n]+\});/)[1]);for(const f of m.files)assert.equal(pins[f.path],sha(fs.readFileSync(path.join(delivery,'files',f.path))),name+': '+f.path);}
 });

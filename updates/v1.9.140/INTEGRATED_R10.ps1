@@ -64,7 +64,17 @@ try{
   exit 0
  }
  $check=Node-Run 'check'
- if($check.alreadyApplied -and $Mode -eq 'Apply'){throw '서버 v1.9.140이 이미 적용되어 있습니다. 통합 적용은 변경 전 상태에서 시작하세요. 서버 단독 적용 뒤에는 별도 검증이 필요합니다.'}
+ if($check.alreadyApplied -and $Mode -eq 'Apply'){
+  $journalFile=Join-Path $backup 'journal.json'
+  if(!(Test-Path -LiteralPath $journalFile)){throw '서버는 이미 적용되었으나 이 통합 설치기의 완료 기록이 없습니다. 앱 상태를 별도로 확인하세요.'}
+  $existing=Get-Content -LiteralPath $journalFile -Raw -Encoding UTF8|ConvertFrom-Json
+  if(!$existing.complete -or $existing.rolledBack){throw '통합 적용 완료 상태가 아닙니다.'}
+  foreach($entry in $existing.files){if((Hash (Join-Path $app $entry.name)) -ne $entry.after){throw ('설치 파일이 완료 기록과 다릅니다: '+$entry.name)}}
+  $saved=Get-Content -LiteralPath (Join-Path $app $existing.receipt) -Raw -Encoding UTF8|ConvertFrom-Json
+  if($saved.exe -ne (Hash (Join-Path $app $exe)) -or $saved.controller -ne (Hash (Join-Path $app 'server-start.cjs'))){throw '설치 확인 정보가 현재 앱과 다릅니다.'}
+  if((Get-Item -LiteralPath (Join-Path $app $exe)).VersionInfo.FileVersion -ne '1.9.140.0'){throw '네이티브 버전이 다릅니다.'}
+  Write-Host 'v1.9.140 서버·앱이 이미 적용되어 있습니다. 현재 파일과 설치 정보를 검증했으며 중복 교체하지 않았습니다.';exit 0
+ }
  $manifest=Get-Content -LiteralPath (Join-Path $root 'manifest.json') -Raw -Encoding UTF8|ConvertFrom-Json
  $controllerHash=Hash (Join-Path $app 'server-start.cjs');$entry=$manifest.controllers.PSObject.Properties|Where-Object{$_.Name -eq $controllerHash}|Select-Object -First 1
  if(!$entry){throw '확인된 원클릭 컨트롤러가 아닙니다.'}
