@@ -14,7 +14,7 @@ async function unpack(raw,password){
   }catch{throw Error('비밀번호가 다르거나 백업이 손상되었습니다. 현재 데이터는 변경하지 않았습니다.');}
  }
  if(x?.app!=='PT-CARE-BOARD')throw Error('이 앱에서 내보낸 전체 JSON 백업을 선택하세요. Excel이나 내부 .enc 파일은 대상이 아닙니다.');
- C.validate(x.state);return C.copy(x.state);
+ return C.normalizeState(x.state);
 }
 async function verifyExport(file,password){
  const info=await fs.stat(file);if(!info.isFile()||info.size>40*1024*1024)throw Error('40MB 이하의 전체 백업 파일을 선택하세요.');

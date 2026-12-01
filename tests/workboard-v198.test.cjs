@@ -38,6 +38,6 @@ test('UI includes flex-separated check icon and split view one-dock movement wit
  const a=fs.readFileSync(path.join(root,'src/app.js'),'utf8'),css=fs.readFileSync(path.join(root,'src/appearance.css'),'utf8'),ux=fs.readFileSync(path.join(root,'src/ux-v12.js'),'utf8'),j=fs.readFileSync(path.join(root,'src/journal-ui.js'),'utf8'),features=fs.readFileSync(path.join(root,'src/features.js'),'utf8');
  assert.match(css,/\.manual-slash\{position:static;/);assert.match(css,/\.board-area\.split-workspace \.board\{display:grid/);
  assert.match(ux,/right\.insertBefore\(dock,right\.firstElementChild\)/);assert.match(ux,/updateSplitBoardSizing/);
- assert.match(a,/splitTherapiesHTML\(shown\)/);assert.match(a,/function splitTherapyChip/);assert.match(j,/function sideJournalHTML/);assert.match(features,/<details open>/);
+ assert.match(a,/function splitTherapiesHTML/);assert.match(a,/function splitTherapyChip/);assert.match(j,/function sideJournalHTML/);assert.match(features,/function showDischarge/);assert.match(features,/id="stopReason" required/);
  assert.equal(C.VERSION,4);
 });

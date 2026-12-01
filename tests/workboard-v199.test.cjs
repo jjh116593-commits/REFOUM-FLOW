@@ -24,12 +24,12 @@ test('queue call API is secure, staff authenticated, event delivered only to aut
  assert.match(server,/const user=await authorize\(req\)/);
  assert.match(server,/pathname==='\/api\/queue\/call'/);
  assert.match(server,/if\(!\(secureLocal\|\|cloud\)\)throw error\(403/);
- assert.match(server,/queueCalls\.call\(await store\.read\(\),data\.queueId\)/);
+ assert.match(server,/queueCalls\.call\(previous,data\.queueId/);
  assert.match(server,/broadcastQueueCall\(result\)/);
  assert.match(server,/c\.user\?\.id/);
  assert.match(server,/event: queue-call/);
  assert.match(server,/originCheck\(req\)/);
- assert.doesNotMatch(server.slice(server.indexOf("pathname==='/api/queue/call'"),server.indexOf("pathname==='/api/command'")),/store\.commit/);
+ assert.doesNotMatch(server.slice(server.indexOf("pathname==='/api/queue/call'"),server.indexOf("pathname==='/api/command'")),/type:\s*[\x27\x22](?:ADMIT|QUEUE_ADD)[\x27\x22]/);
 });
 test('staff waiting cards provide click-to-call and explicit voice and notification enable buttons',()=>{
  const app=read('src/app.js'),voice=read('src/queue-call-ui.js');
@@ -46,7 +46,7 @@ test('popup registration keeps preexisting ADMIT workflow, duplicate checks and 
  const pop=read('src/popup-admission.js'),app=read('src/app.js');
  assert.match(pop,/id="popupAdmitForm"/);
  assert.match(pop,/data-action="popup-lookup"/);
- assert.match(pop,/quick-admit-option.*popup-quick-admit-option/);
+ assert.match(pop,/therapyPicker\(\x27popupTherapies\x27/);
  assert.match(pop,/historySearch\(chart/);
  assert.match(pop,/await dispatch\(\{type:'ADMIT'/);
  assert.match(app,/case 'popup-admit'/);

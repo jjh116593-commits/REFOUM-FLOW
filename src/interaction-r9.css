@@ -27,3 +27,10 @@ body.r91-access-visible .room-scroll,body.r91-access-visible #sidePanelList{padd
 html[data-theme] body #board>.care-area-heading{margin-block-end:max(0px,calc(12px - var(--r91-board-row-gap,0px)))!important;align-items:center!important;height:auto!important;flex-wrap:wrap}
 @media(max-width:760px){html[data-theme] body #board>.care-area-heading{margin-block-end:max(0px,calc(8px - var(--r91-board-row-gap,0px)))!important}}
 @media(pointer:coarse){html body #r9Access{--r91-height:52px;--r91-button:44px;padding-block:3px}html body #r9Access .r91-item{min-width:44px}html body #r9Access .r91-more-list .r91-item{min-height:44px!important}}
+
+/* v1.9.139: compact navigation controls and an unambiguous practice entry. */
+:root{--flow-nav-width:max(278px,calc(254px * var(--font-scale,1)))}
+#workNavSurface{--work-personal-min-width:248px}
+#workNavSurface .work-personal-tools{min-width:var(--work-personal-min-width)}
+#workStatusSurface #practiceEntry{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-shrink:0;min-height:32px;background-color:#7040ae!important;background-image:none!important;color:#fff!important;border:1px solid #623398!important;font-weight:700;white-space:nowrap}
+#workStatusSurface #practiceEntry:focus-visible{outline:3px solid #b299e3;outline-offset:2px}

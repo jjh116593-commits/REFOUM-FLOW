@@ -75,9 +75,9 @@ body.work19-locked>:not(#work19Away){visibility:hidden!important}
 #work19Away{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;z-index:4000;gap:12px;text-align:center;background:var(--surface,#f8fafc);color:var(--text,#172033)}
 #work19Away[open]{display:grid;place-content:center}
 .work-away-logo{cursor:pointer}
-.work-personal-tools{display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 10px 8px;border-bottom:1px solid var(--line)}
+.work-personal-tools{display:grid;grid-template-columns:1fr 1.2fr 1.1fr;align-items:stretch;gap:4px;padding:6px 0 8px;border-bottom:1px solid var(--line)}
 .work-personal-tools[hidden],#dailyStaffGuide[hidden]{display:none}
-.work-personal-tools .text-btn{font-size:.82rem;text-align:left}
+.work-personal-tools .text-btn{display:flex;align-items:center;justify-content:center;min-width:0;min-height:32px;padding:4px 3px;font-size:calc(12px * var(--font-scale,1));line-height:1.3;text-align:center;white-space:nowrap;border:1px solid var(--line);border-radius:8px;}
 .work-daily-item{display:flex;align-items:flex-start;gap:10px;padding:9px;border-bottom:1px solid var(--line)}
 .work-daily-item span{overflow-wrap:anywhere}
 .work-daily-item:has(input:checked) span{color:var(--muted);text-decoration:line-through}
@@ -192,7 +192,7 @@ body.frontdesk-mode>#work19Pin{display:block!important}
 #modal .journal-date-fields>#fullReportCount {margin:0;align-self:center;}
 
 html body #workNavSurface .work-sidebar-quick {padding-bottom:4px;margin-bottom:6px;}
-#workNavSurface .work-personal-tools {padding:0 4px 7px;gap:6px;}
+#workNavSurface .work-personal-tools {padding:0 0 7px;gap:4px;}
 
 html body :is(#modalBody,#detailPanel) .queue-entry-section>summary {
  display:flex;align-items:center;justify-content:space-between;gap:12px;
