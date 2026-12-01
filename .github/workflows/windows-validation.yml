@@ -20,6 +20,21 @@ jobs:
       - name: 고정 빌드 자산 복원
         shell: powershell
         run: python scripts/materialize-build-assets.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Launcher repair PowerShell parse and real start regression
+        shell: powershell
+        run: |
+          $errors=$null; $tokens=$null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $pwd 'updates/launch-repair-v139/REPAIR.ps1'),[ref]$tokens,[ref]$errors) | Out-Null
+          if ($errors.Count) { $errors | Format-List; exit 1 }
+          npm ci --ignore-scripts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node scripts/build.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --test tests/launcher-integrity-v139.test.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: 통합 설치기 UTF-8 출력 회귀검사
         shell: powershell
         run: '& tests/windows-installer-output-v1937.ps1'

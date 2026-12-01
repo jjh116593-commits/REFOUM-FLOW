@@ -27,6 +27,8 @@ if report.exists():
 sums(staff)
 shutil.copytree(staff,flow/'NativeHost');sums(flow)
 subprocess.run(['node',str(flow/'VERIFY_PACKAGE.cjs')],check=True)
+# A valid payload is insufficient: exercise BOTH actual launcher validators.
+subprocess.run(['node','-e',"for(const file of process.argv.slice(1)){const r=require(file).assertQuickWork(process.cwd());if(r.patch!=='1.9.139')throw Error('Launcher release mismatch');}",str(flow/'controllers/current.cjs'),str(staff/'WindowsApp/server-start.cjs')],cwd=root,check=True)
 archives=[]
 for d,name in [(flow,'REFOUM_FLOW_v1.9.139_Update.zip'),(staff,'REFOUM_SIGNAL_v1.9.139_Install_Update.zip')]:
  zpath=out/name
