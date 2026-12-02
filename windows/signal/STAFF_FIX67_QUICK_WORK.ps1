@@ -1,4 +1,4 @@
-param(
+﻿param(
  [ValidateSet('Rollback','InstallReception','VerifyBuild','VerifyInstalled','BuildIntegrated','StaffUpgrade','InstallStaff')]
  [string]$Mode='VerifyBuild',
  [string]$BuildOutput

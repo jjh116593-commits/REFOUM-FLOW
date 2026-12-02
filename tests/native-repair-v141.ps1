@@ -1,4 +1,4 @@
-param([string]$BeforeBuild,[string]$AfterBuild)
+﻿param([string]$BeforeBuild,[string]$AfterBuild)
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot -Parent
 $package=Join-Path $repo 'windows/signal'

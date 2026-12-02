@@ -1,4 +1,4 @@
-param([ValidateSet('Repair','Verify','Rollback')][string]$Mode='Repair')
+﻿param([ValidateSet('Repair','Verify','Rollback')][string]$Mode='Repair')
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
 $base=Join-Path $env:LOCALAPPDATA 'REFOUM-Flow-Integrated'
