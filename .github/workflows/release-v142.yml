@@ -8,7 +8,7 @@ env:
   PYTHONUTF8: '1'
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -66,17 +66,10 @@ jobs:
         shell: powershell
         run: |
           $prior=Join-Path $env:RUNNER_TEMP 'native141-source'
-          git fetch --no-tags --depth=1 origin 71c2525ed9230301949c625e28ae982f133bebe9
+          python tests/materialize-staff141.py $prior
           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
-          git worktree add --detach $prior 71c2525ed9230301949c625e28ae982f133bebe9
+          & (Join-Path $prior 'SIGNAL_1.9.141/STAFF_FIX67_QUICK_WORK.ps1') -Mode BuildIntegrated -BuildOutput (Join-Path $env:RUNNER_TEMP 'native141')
           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
-          Push-Location $prior
-          try {
-            python scripts/materialize-build-assets.py
-            if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
-            & windows/signal/STAFF_FIX67_QUICK_WORK.ps1 -Mode BuildIntegrated -BuildOutput (Join-Path $env:RUNNER_TEMP 'native141')
-            if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
-          } finally {Pop-Location}
           & extracted142-staff/SIGNAL_1.9.142/STAFF_FIX67_QUICK_WORK.ps1 -Mode BuildIntegrated -BuildOutput (Join-Path $env:RUNNER_TEMP 'native142')
           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
       - name: Actual Windows layout WebView popup and employee update regression
