@@ -103,5 +103,7 @@ jobs:
           path: |
             dist142/*.zip
             dist142/PACKAGES_SHA256.json
-            reports/v142-windows
+            reports/v142-windows/**/*.png
+            reports/v142-windows/**/*.txt
+            reports/v142-windows/*.json
             native-results/*.txt
