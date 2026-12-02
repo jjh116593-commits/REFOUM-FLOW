@@ -9,7 +9,7 @@ Add-Type -AssemblyName System.Windows.Forms
 $root=$PSScriptRoot
 $base=Join-Path $env:LOCALAPPDATA 'REFOUM-Flow-Integrated'
 $app=Join-Path $base 'App'
-$backup=Join-Path $base 'App.before-1.9.141'
+$backup=Join-Path $base 'App.before-1.9.142'
 $source=Join-Path $root 'WindowsApp'
 $exe='REFOUM-Flow-Unified.exe'
 $receipt='fix67-staff-r10.json'
@@ -121,7 +121,8 @@ function Verify-App([string]$Folder,[string]$Receipt,[string]$Release) {
   '1.9.138' {'V1_9_138_CONTROLLER_SHA256.txt'}
   '1.9.139' {'V1_9_139_CONTROLLER_SHA256.txt'}
   '1.9.140' {'V1_9_140_CONTROLLER_SHA256.txt'}
-  '1.9.141' {'RELEASE_CONTROLLER_SHA256.txt'}
+  '1.9.141' {'V1_9_141_CONTROLLER_SHA256.txt'}
+  '1.9.142' {'RELEASE_CONTROLLER_SHA256.txt'}
   'Fix67-Staff-R9' {'FIX67_QUICK_CONTROLLER_SHA256.txt'}
   'Fix65-Workflow' {'FIX65_CONTROLLER_SHA256.txt'}
   'Fix30-CallAndGames' {'FIX20_CONTROLLER_SHA256.txt'}
@@ -151,7 +152,7 @@ function Verify-App([string]$Folder,[string]$Receipt,[string]$Release) {
  }
  Assert-Hash (Join-Path $Folder $exe) $saved.exe
  Assert-Hash (Join-Path $Folder 'server-start.cjs') $controller
- if($Release -in @('Fix67-QuickWork','Fix67-Staff-R6','Fix67-Staff-R9','Fix67-Staff-R10','Fix67-Staff-R10-UIFix1','1.9.133','1.9.134','1.9.135','1.9.136','1.9.137','1.9.138','1.9.139','1.9.140','1.9.141')){
+ if($Release -in @('Fix67-QuickWork','Fix67-Staff-R6','Fix67-Staff-R9','Fix67-Staff-R10','Fix67-Staff-R10-UIFix1','1.9.133','1.9.134','1.9.135','1.9.136','1.9.137','1.9.138','1.9.139','1.9.140','1.9.141','1.9.142')){
   foreach($file in Get-ChildItem -LiteralPath (Join-Path $source 'StaffRuntime') -File){
    Assert-Hash (Join-Path $Folder $file.Name) (Hash $file.FullName)
   }
@@ -165,6 +166,7 @@ function Verify-App([string]$Folder,[string]$Receipt,[string]$Release) {
 }
 function Verify-PreviousApp([string]$Folder) {
  foreach($previous in @(
+  @{file='fix67-staff-r10.json';release='1.9.142'},
   @{file='fix67-staff-r10.json';release='1.9.141'},
   @{file='fix67-staff-r10.json';release='1.9.140'},
   @{file='fix67-staff-r10.json';release='1.9.139'},
@@ -236,7 +238,7 @@ function Verify-PreviousApp([string]$Folder) {
    $release=$previous.release
    if($previous.file -eq 'fix67-staff-r10.json'){
     $existing=Get-Content -LiteralPath (Join-Path $Folder $previous.file) -Raw -Encoding UTF8|ConvertFrom-Json
-    if($existing.release -notin @('Fix67-Staff-R10','Fix67-Staff-R10-UIFix1','1.9.133','1.9.134','1.9.135','1.9.136','1.9.137','1.9.138','1.9.139','1.9.140','1.9.141')){throw '확인되지 않은 직원용 설치 식별자입니다.'}
+    if($existing.release -notin @('Fix67-Staff-R10','Fix67-Staff-R10-UIFix1','1.9.133','1.9.134','1.9.135','1.9.136','1.9.137','1.9.138','1.9.139','1.9.140','1.9.141','1.9.142')){throw '확인되지 않은 직원용 설치 식별자입니다.'}
     $release=$existing.release
    }
    Verify-App $Folder $previous.file $release
@@ -295,7 +297,7 @@ function Build-App([string]$Target,[switch]$Fixture) {
  Copy-Item -LiteralPath $build -Destination (Join-Path $Target $exe) -Force
  Remove-Item -LiteralPath $build
  Copy-Item -LiteralPath (Join-Path $source 'server-start.cjs') -Destination $Target -Force
- @{release='1.9.141';nativeRevision='font-owned-141-20261202';exe=(Hash (Join-Path $Target $exe));controller=(Hash (Join-Path $Target 'server-start.cjs'))} |
+ @{release='1.9.142';nativeRevision='ui-layout-142-20261202';exe=(Hash (Join-Path $Target $exe));controller=(Hash (Join-Path $Target 'server-start.cjs'))} |
   ConvertTo-Json | Set-Content -LiteralPath (Join-Path $Target $receipt) -Encoding UTF8
 }
 try{
@@ -306,9 +308,9 @@ try{
  }
  Verify-Payload
  if($Mode -eq 'VerifyInstalled'){
-  Verify-App $app $receipt '1.9.141'
-  if((Get-Item -LiteralPath (Join-Path $app $exe)).VersionInfo.FileVersion -ne '1.9.141.0'){throw '설치 버전 식별자가 다릅니다.'}
-  Write-Host '설치 실행파일/컨트롤러/의존성 SHA 및 FileVersion 1.9.141.0 확인. 실제 UI 검사는 별도입니다.'
+  Verify-App $app $receipt '1.9.142'
+  if((Get-Item -LiteralPath (Join-Path $app $exe)).VersionInfo.FileVersion -ne '1.9.142.0'){throw '설치 버전 식별자가 다릅니다.'}
+  Write-Host '설치 실행파일/컨트롤러/의존성 SHA 및 FileVersion 1.9.142.0 확인. 실제 UI 검사는 별도입니다.'
   exit 0
  }
  if($Mode -eq 'BuildIntegrated'){
@@ -316,7 +318,7 @@ try{
   Copy-Item -LiteralPath (Join-Path $source 'StaffRuntime') -Destination $BuildOutput -Recurse
   if($ReceptionBuild){'reception'|Set-Content -LiteralPath (Join-Path $BuildOutput 'reception-profile.txt') -Encoding UTF8}
   Build-App $BuildOutput
-  Verify-App $BuildOutput $receipt '1.9.141'
+  Verify-App $BuildOutput $receipt '1.9.142'
   exit 0
  }
  if($Mode -in @('VerifyBuild')){
@@ -346,13 +348,13 @@ try{
     if(!(Test-Path -LiteralPath (Join-Path $app 'reception-profile.txt'))){throw '기존 설치의 역할을 확인할 수 없습니다. 기존 앱을 유지합니다.'}
     Verify-PreviousApp $app
    }
-   if($Mode -eq 'StaffUpgrade' -and (Get-Item -LiteralPath (Join-Path $app $exe)).VersionInfo.FileVersion -eq '1.9.141.0'){
+   if($Mode -eq 'StaffUpgrade' -and (Get-Item -LiteralPath (Join-Path $app $exe)).VersionInfo.FileVersion -eq '1.9.142.0'){
     $installed=Get-Content -LiteralPath (Join-Path $app $receipt) -Raw -Encoding UTF8|ConvertFrom-Json
-    if($installed.nativeRevision -eq 'font-owned-141-20261202'){Verify-App $app $receipt '1.9.141';Write-Host '직원용 v1.9.141 실행 오류 수정본이 이미 적용되어 있습니다.';exit 0}
+    if($installed.nativeRevision -eq 'ui-layout-142-20261202'){Verify-App $app $receipt '1.9.142';Write-Host '직원용 v1.9.142 실행 오류 수정본이 이미 적용되어 있습니다.';exit 0}
     # Repair takes the same mutex and preserves the existing upgrade backup.
     if($held){$mutex.ReleaseMutex();$held=$false}
-    & powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File (Join-Path $root 'REPAIR_STARTUP_141.ps1') -Mode Repair
-    if($LASTEXITCODE -ne 0){throw '직원용 v1.9.141 시작 복구가 완료되지 않았습니다.'}
+    & powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File (Join-Path $root 'REPAIR_STARTUP_142.ps1') -Mode Repair
+    if($LASTEXITCODE -ne 0){throw '직원용 v1.9.142 시작 복구가 완료되지 않았습니다.'}
     exit 0
    }
    if(Test-Path -LiteralPath $backup){throw '이전 백업이 이미 있습니다. 기존 앱을 유지합니다.'}
@@ -365,7 +367,7 @@ try{
   'staff' | Set-Content -LiteralPath (Join-Path $stage 'role.txt') -Encoding UTF8
   if($Mode -eq 'InstallReception' -or ($existing -and (Test-Path -LiteralPath (Join-Path $app 'reception-profile.txt')))){'reception' | Set-Content -LiteralPath (Join-Path $stage 'reception-profile.txt') -Encoding UTF8}
   Build-App $stage
-  Verify-App $stage $receipt '1.9.141'
+  Verify-App $stage $receipt '1.9.142'
   $settingsBackup=Join-Path $base ('Staff-R10-Settings-'+[Guid]::NewGuid().ToString('N'))
   New-Item -ItemType Directory -Path $settingsBackup | Out-Null
   foreach($item in @(@{Path=(Join-Path $base 'UserData');Name='UserData'},@{Path=(Join-Path $env:LOCALAPPDATA 'REFOUM-Receiver');Name='LegacySignal'})){
@@ -378,7 +380,7 @@ try{
   }
   try{
    Move-Item -LiteralPath $stage -Destination $app
-   Verify-App $app $receipt '1.9.141'
+   Verify-App $app $receipt '1.9.142'
   }catch{
    if(Test-Path -LiteralPath $app){Move-Item -LiteralPath $app -Destination ($stage+'-failed')}
    if($existing){Move-Item -LiteralPath $backup -Destination $app}
@@ -404,9 +406,9 @@ try{
    if($shortcutTemp -and (Test-Path -LiteralPath $shortcutTemp)){Remove-Item -LiteralPath $shortcutTemp -Force -ErrorAction SilentlyContinue}
   }
   Write-Host '설치 완료. 기존 계정 설정은 사용자 데이터 폴더에서 연결합니다.'
-  Write-Host '서버 v1.9.141 업데이트를 먼저 적용하세요. 직원용 네이티브 제품 버전은 v1.9.141입니다.'
+  Write-Host '서버 v1.9.142 업데이트를 먼저 적용하세요. 직원용 네이티브 제품 버전은 v1.9.142입니다.'
  }elseif($Mode -eq 'Rollback'){
-  Verify-App $app $receipt '1.9.141'
+  Verify-App $app $receipt '1.9.142'
   if(!(Test-Path -LiteralPath (Join-Path $backup $exe))){throw '복원할 실행 파일이 없습니다.'}
   if((Test-Path -LiteralPath (Join-Path $backup 'role.txt')) -and (Get-Content -LiteralPath (Join-Path $backup 'role.txt') -Raw).Trim() -eq 'staff'){if(!(Test-Path -LiteralPath (Join-Path $app 'role.txt')) -or (Get-Content -LiteralPath (Join-Path $app 'role.txt') -Raw).Trim() -ne 'staff'){throw '직원용 백업과 현재 앱 역할이 다릅니다.'}}else{Verify-PreviousApp $backup}
   $previous=Join-Path $base ('App.Fix67-QuickWork-removed-'+[Guid]::NewGuid().ToString('N'))
@@ -418,7 +420,7 @@ try{
 }catch{
  $problem=$_.Exception.Message
  Write-Host $problem -ForegroundColor Red
- if($Mode -notin @('VerifyBuild','BuildIntegrated')){[Windows.Forms.MessageBox]::Show($problem,'REFOUM SIGNAL v1.9.141 직원용','OK','Warning') | Out-Null}
+ if($Mode -notin @('VerifyBuild','BuildIntegrated')){[Windows.Forms.MessageBox]::Show($problem,'REFOUM SIGNAL v1.9.142 직원용','OK','Warning') | Out-Null}
  exit 1
 }finally{
  if($stage -and (Test-Path -LiteralPath $stage)){Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue}

@@ -1,0 +1,48 @@
+/* Scoped popup geometry. The actual board and bed ordering are unchanged. */
+#modal[data-kind="care-areas"]{width:min(760px,calc(100vw - 28px))}
+#modal[data-kind="care-areas"] .area-bed-settings{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:14px 0}
+#modal[data-kind="care-areas"] .area-bed-row{grid-template-columns:minmax(68px,1fr) minmax(110px,180px) 48px;gap:8px 10px;padding:10px 12px}
+#modal[data-kind="care-areas"] .area-bed-name{min-width:68px;font-weight:600;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35}
+#modal[data-kind="care-areas"] .area-bed-row select{width:100%;max-width:180px;min-width:0;min-height:38px}
+#modal[data-kind="care-areas"] .area-bed-row>.btn{width:48px;min-width:48px;padding:6px;min-height:34px}
+#modal[data-kind="care-areas"] .area-bed-row small{grid-column:1/-1;margin:0;line-height:1.3}
+#modal[data-kind="popup-admit"]{width:min(820px,calc(100vw - 28px))}
+#popupAdmitForm{display:grid;gap:16px}
+#popupAdmitForm .notice{margin:0}
+#popupAdmitForm .form-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin:0}
+#popupAdmitForm .field{display:grid;gap:7px;margin:0;min-width:0}
+#popupAdmitForm .field>label{margin:0;line-height:1.35}
+#popupAdmitForm .field>input{min-height:42px;margin:0;box-sizing:border-box}
+#popupAdmitForm .field>textarea{margin:0;min-height:68px}
+#popupAdmitForm [data-action="popup-lookup"]{margin:0;min-height:40px}
+#popupAdmitForm .therapy-selection{min-width:0;margin:0;padding:16px 4px 4px;border-top:1px solid var(--border,#cad9da)}
+#popupAdmitForm .therapy-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 14px;padding:6px}
+#popupAdmitForm .therapy-choice{display:grid;grid-template-columns:20px 26px minmax(0,1fr);align-items:center;gap:10px;min-height:52px;margin:0;padding:10px;border:1px solid var(--border,#c5d6dc);border-radius:12px;min-width:0;cursor:pointer;box-sizing:border-box}
+#popupAdmitForm .therapy-choice input{width:20px;height:20px;min-width:20px;margin:0}
+#popupAdmitForm .therapy-choice-icon{margin:0;display:grid;place-items:center;width:26px;height:26px}
+#popupAdmitForm .therapy-choice [data-therapy-name]{white-space:normal;word-break:keep-all;overflow-wrap:break-word;line-height:1.45}
+#popupAdmitForm .therapy-choice:has(input:checked){background:var(--surface-soft,#dcefe9);border-color:var(--accent-text,#236e60);box-shadow:inset 0 0 0 1px var(--accent-text,#236e60)}
+#popupAdmitForm .therapy-choice:focus-within{outline:2px solid var(--accent-text,#236e60);outline-offset:2px}
+#modal[data-kind="rb-settings"]{width:min(760px,calc(100vw - 28px))}
+#rbSettings{display:grid;gap:16px}
+#rbSettings .rb-settings-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+#rbSettings .rb-settings-grid>label{display:grid;gap:8px;min-width:0;margin:0;flex:none;line-height:1.4}
+#rbSettings .rb-settings-grid input[type="range"]{width:100%;min-width:0;margin:8px 0;box-sizing:border-box}
+#rbSettings .rb-settings-grid .rb-setting-check{display:flex;align-items:center;gap:8px;min-height:42px;cursor:pointer}
+#rbSettings .rb-setting-check>input{width:18px;height:18px;margin:0;flex:0 0 18px}
+#rbSettings .rb-setting-check small{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}
+#rbSettings .rb-settings-actions{display:flex;flex-wrap:wrap;gap:12px}
+#rbSettings .rb-settings-actions .btn{margin:0}
+#rbSettings .rb-settings-preview{border-top:1px solid var(--border,#c4d5dc);padding-top:14px;min-width:0}
+#rbSettings .rb-settings-preview h3{margin:0 0 6px}
+#rbSettingsPreview{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;padding:8px;box-sizing:border-box;min-width:0}
+#rbSettingsPreview .rb-card{width:100%;margin:0}
+#modal[data-kind="appointment-import"] .sheet-tools{gap:12px 16px;align-items:start}
+#modal[data-kind="appointment-import"] .sheet-registration-date{min-width:180px;display:grid;gap:7px}
+#modal[data-kind="appointment-import"] .sheet-format-hint{font-size:.85rem;line-height:1.6;margin:12px 0;color:var(--muted)}
+#modal[data-kind="appointment-import"] .sheet-year-option{max-width:260px;padding-top:8px}
+#modal[data-kind="appointment-import"] .sheet-year-option label{display:grid;gap:6px}
+.sheet-date-source{display:block;margin-top:5px;color:var(--muted);line-height:1.35;font-size:12px}
+.sheet-date-source.sheet-date-different{color:var(--accent-text,#236e60);font-weight:600}
+@media(max-width:620px){#popupAdmitForm .form-two,#rbSettings .rb-settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){#popupAdmitForm .form-two,#rbSettings .rb-settings-grid{grid-template-columns:minmax(0,1fr)}#modal[data-kind="care-areas"] .area-bed-row{grid-template-columns:minmax(58px,1fr) minmax(100px,1.5fr) 48px}}

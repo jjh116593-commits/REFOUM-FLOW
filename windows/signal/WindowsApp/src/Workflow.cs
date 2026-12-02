@@ -439,6 +439,8 @@ namespace RefoumReceiver {
   }
   public void Present(Notice n,int total,Options o,string status,bool connected,bool busy,int pendingCalls=0){
    popupOptions=o;
+   if(Owner!=null)Owner=null;
+   if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;
 
    NameEntry.SetAvailable(connected&&!busy);TopMost=o.DockTopMost;
    actionable=!n.PatientInactive&&!n.SystemNotice&&!n.ResponseOnly&&!n.Treatment;

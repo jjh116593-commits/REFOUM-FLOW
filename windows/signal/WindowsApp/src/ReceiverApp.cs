@@ -17,9 +17,9 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("REFOUM FLOW Unified")]
-[assembly: AssemblyInformationalVersion("1.9.141")]
+[assembly: AssemblyInformationalVersion("1.9.142")]
 [assembly: AssemblyVersion("0.1.2.0")]
-[assembly: AssemblyFileVersion("1.9.141.0")]
+[assembly: AssemblyFileVersion("1.9.142.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8",FrameworkDisplayName=".NET Framework 4.8")]
 namespace RefoumReceiver {
  public sealed class Options {
@@ -383,7 +383,7 @@ namespace RefoumReceiver {
   async Task ConfirmTreatments(Notice[] notices){if(responding)return;responding=true;SafePresent();try{var real=notices.Where(n=>!n.Demo).ToArray();if(real.Length>0){if(api==null)throw new Exception("서버에 연결한 후 확인하세요.");int epoch=generation;await api.Json("/api/treatment-notices/ack",new {station=options.Station,ids=real.Select(n=>n.Id).ToArray()},connection.Token);if(epoch!=generation)return;}foreach(var n in notices){pending.Remove(n);audioHandled.Remove(n.Id);}bell.Stop();selected=0;}catch(Exception ex){Program.Record("END_CONFIRM_FAILED",ex);Problem(new Exception("종료 알림 확인을 저장하지 못했습니다. 연결 후 다시 확인하세요."));}finally{responding=false;SafePresent();}}
   readonly Dictionary<string,Notice> retryReceipts=new Dictionary<string,Notice>();
   async void Receipt(Notice n,bool played){if(n.Demo||api==null)return;var active=api;int epoch=generation;try{await active.Json("/api/calls/received",new {client=recoveryClient,station=options.Station,ids=new[]{n.Id},receiverDevice=options.Device,audioOk=played},connection.Token);if(epoch==generation){retryReceipts.Remove(n.Id);Program.Record("RECEIPT_OK");}}catch(Exception ex){if(epoch==generation)retryReceipts[n.Id]=n;Program.Record("RECEIPT_RETRY",ex);}}
-  bool SafePresent(){try{ShowPending();return !locked&&(popup.Visible||!options.LargePopup&&pending.Count>0);}catch(Exception ex){Program.Record("POPUP_FAILED",ex);SetStatus("팝업 표시 실패 · 웹 알림을 확인하세요.");return false;}}
+  bool SafePresent(){try{ShowPending();return !locked&&(popup.Visible&&popup.WindowState!=FormWindowState.Minimized||!options.LargePopup&&pending.Count>0);}catch(Exception ex){Program.Record("POPUP_FAILED",ex);SetStatus("팝업 표시 실패 · 웹 알림을 확인하세요.");return false;}}
   void PlayNotice(Notice n){bool manual=n.Treatment&&Protocol.ManualTherapy(n.Therapy,options.ManualKeywords);bool enabled=n.Treatment?options.EndSound:options.Sound;int level=n.Treatment?(manual?(options.ManualVolume<0?options.EndVolume:options.ManualVolume):options.EndVolume):options.Volume;if(!enabled||level<=0)return;int epoch=generation;bell.Play((n.Treatment?(manual?(n.Estimated?"도수치료 예상 마감. ":"도수치료 종료. "):(n.Estimated?"일반 물리치료 예상 마감. ":"일반 물리치료 종료. ")):"호출 안내. ")+n.Text,level,n.Treatment?options.EndVoice:options.Voice,ok=>Ui(()=>{if(epoch!=generation||locked)return;if(ok&&!locked){audioHandled.Add(n.Id);Receipt(n,true);}else {audioHandled.Remove(n.Id);SetStatus("호출 소리 재생 실패 · Windows 출력 장치를 확인하세요.");}}),n.Treatment?(manual?"manual":"general"):"call",n.Treatment?(manual?options.ManualFile:options.GeneralFile):options.CallFile,n.Id);}
   void AddNotice(Notice n){if(!noticeSession.Accept(DismissScope,n)||IsLocallyDismissed(n.Id))return;ApplyClinical(n);if(n.CancelledIn(liveCalls,liveQueues))return;Dictionary<string,object> change;if(teamChanges.TryGetValue(n.Id,out change)){if(Protocol.Str(change,"closed").Length>0)return;n.ClaimId=Protocol.Str(change,"claimId");n.ClaimName=Protocol.Str(change,"claimName");}if(seen.Contains(n.Id)){if(!locked&&(!pending.Any(x=>x.Id==n.Id)||SafePresent()))Receipt(n,audioHandled.Contains(n.Id)&&(!n.Treatment||options.EndSound&&(Protocol.ManualTherapy(n.Therapy,options.ManualKeywords)?(options.ManualVolume<0?options.EndVolume:options.ManualVolume):options.EndVolume)>0));return;}
    if(pending.Count>=200){overflow++;SetStatus(connectionText);return;}

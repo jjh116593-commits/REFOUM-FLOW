@@ -5,14 +5,14 @@ const bedBoardStatus={
  occupied:['사용 중','#F04444'],available:['사용 가능','#22B36D'],
  admitting:['입실 중','#168AF5'],cleaning:['정리 필요','#FFA51F'],review:['종료 확인','#FFA51F'],inactive:['비활성','#94A6B8']
 };
-const bedBoardDefaults={mode:'legacy',beds:'2',treatments:'2',shape:'auto',space:12,chart:true};
+const bedBoardDefaults={mode:'legacy',beds:'2',treatments:'2',shape:'auto',space:12,chart:true,treatmentBody:false};
 function normalizeBedBoard(raw={}){
  return {
   mode:['legacy','summary','standard'].includes(raw.mode)?raw.mode:'legacy',
   beds:['auto','1','2','3','4'].includes(raw.beds)?raw.beds:'2',
   treatments:['auto','1','2','3','4'].includes(raw.treatments)?raw.treatments:'2',
   shape:['auto','square','tall','wide'].includes(raw.shape)?raw.shape:'auto',
-  space:Math.min(16,Math.max(8,Number(raw.space)||12)),chart:raw.chart!==false
+  space:Math.min(16,Math.max(8,Number(raw.space)||12)),chart:raw.chart!==false,treatmentBody:raw.treatmentBody===true
  };
 }
 let bedBoardPrefs=bedBoardDefaults;
@@ -72,8 +72,8 @@ function rb65PrimaryHTML(t,editable,preview=false){if(C.trackingMode(t)==='check
 function rb65TimerHTML(t,status,prefs){const progress=prefs.progress?rb65Progress(t,now()):null;const chars=Math.max(5,rb65Clock(Math.max((Number(t.plannedSec)||0)*1000,Number(t.remainingMs)||0)).length);return `<div class="rb65-time" style="--rb65-time-chars:${chars}">${status}${progress===null?'':`<div class="rb65-progress" role="progressbar" aria-label="타이머 경과율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress)}" data-phase="${esc(t.status)}"><span style="width:${progress}%"></span></div>`}</div>`;}
 function rb65UpdateProgress(el,t){const track=el.closest?.('.rb65-time')?.querySelector('.rb65-progress');if(track){const progress=rb65Progress(t,now());track.hidden=progress===null;if(progress!==null){track.setAttribute('aria-valuenow',String(Math.round(progress)));track.firstElementChild.style.width=progress+'%';track.dataset.phase=t.status==='running'&&C.remaining(t,now())<=0?'ended':t.status;}}}
 function rb65Name(t,name,freeClass,freeHint){return `<button type="button" class="rb-treatment-name${freeClass}" data-rb-free-name="true" ${sessionAttrs(t)} title="${esc(name+freeHint+' · 더블클릭하여 Free 설정')}" aria-label="${esc(name+freeHint+' · Free 설정')}"><span>${esc(name)}</span></button>`;}
-function rb65Body(t,preview=false){const body=String(t.treatmentBody??t.body??'').trim();if(!body||(!preview&&typeof workPrefs!=='undefined'&&workPrefs.privacy))return '';return `<button type="button" class="rb65-body" data-rb65-body="true" ${sessionAttrs(t)} title="${esc(body)}" aria-label="${esc('치료 부위: '+body)}" ${preview?'disabled':''}>${esc(body)}</button>`;}
-function rb65Standard(t,glyph,name,freeClass,freeHint,status,prefs=rb65Prefs(t),preview=false){const editable=userCan('edit');return `<li class="rb-treatment-row rb65-row ${C.trackingMode(t)==='check'?'r9-check-row':''}" data-session="${esc(t.id)}"><div class="rb-treatment-identity">${glyph}<div class="rb65-name-stack">${rb65Name(t,name,freeClass,freeHint)}${rb65Body(t,preview)}</div></div>${C.trackingMode(t)==='check'?'':rb65TimerHTML(t,status,prefs)}<div class="rb-treatment-tools rb65-tools">${rb65PrimaryHTML(t,editable,preview)}${prefs.rows.filter(x=>x.id!=='record'&&x.place==='direct'&&rb65Available(t,x.id,editable)).map(x=>rb65QuickButton(t,x,preview)).join('')}<button type="button" class="rb-control rb-control-more" data-action="board-treatment-menu" ${sessionAttrs(t)} title="치료 더보기" aria-label="치료 더보기" ${preview?'disabled':''}>${icon('more')}</button></div></li>`;}
+function rb65Body(t,preview=false,showBody=false){if(!showBody)return '';const body=String(t.treatmentBody??t.body??'').trim();if(!body||(!preview&&typeof workPrefs!=='undefined'&&workPrefs.privacy))return '';return `<button type="button" class="rb65-body" data-rb65-body="true" ${sessionAttrs(t)} title="${esc(body)}" aria-label="${esc('치료 부위: '+body)}" ${preview?'disabled':''}>${esc(body)}</button>`;}
+function rb65Standard(t,glyph,name,freeClass,freeHint,status,prefs=rb65Prefs(t),preview=false,showBody=bedBoardPrefs.treatmentBody){const editable=userCan('edit');return `<li class="rb-treatment-row rb65-row ${C.trackingMode(t)==='check'?'r9-check-row':''}" data-session="${esc(t.id)}"><div class="rb-treatment-identity">${glyph}<div class="rb65-name-stack">${rb65Name(t,name,freeClass,freeHint)}${rb65Body(t,preview,showBody)}</div></div>${C.trackingMode(t)==='check'?'':rb65TimerHTML(t,status,prefs)}<div class="rb-treatment-tools rb65-tools">${rb65PrimaryHTML(t,editable,preview)}${prefs.rows.filter(x=>x.id!=='record'&&x.place==='direct'&&rb65Available(t,x.id,editable)).map(x=>rb65QuickButton(t,x,preview)).join('')}<button type="button" class="rb-control rb-control-more" data-action="board-treatment-menu" ${sessionAttrs(t)} title="치료 더보기" aria-label="치료 더보기" ${preview?'disabled':''}>${icon('more')}</button></div></li>`;}
 // Measure intrinsic text width rather than already-wrapped DOM geometry.
 let rb65MeasureCanvas;
 function rb65TextWidth(el){
@@ -119,12 +119,12 @@ function rb65ShowSettings(){openModal('치료 버튼 표시 설정',`<div class=
 function rb65PaintSettings(){$('#rb65Rows').innerHTML=rb65Draft.rows.map((x,i)=>`<div class="rb65-setting-row"><strong>${esc(RB65_ACTIONS.find(a=>a[0]===x.id)[1])}</strong><select data-rb65-pref="${x.id}" aria-label="${x.id==='record'?'기록은 더보기에 고정':'표시 위치'}" ${x.id==='record'?'disabled':''}>${screenOptions(x.place,x.id==='record'?[['more','더보기']]:[['direct','상태 버튼 옆'],['more','더보기 안']])}</select><label><input type="checkbox" data-rb65-pref="${x.id}" ${x.label?'checked':''}>이름</label><div><button class="btn small" data-action="board-therapy-move" data-index="${i}" data-dir="-1" ${i===0?'disabled':''}>↑</button><button class="btn small" data-action="board-therapy-move" data-index="${i}" data-dir="1" ${i===rb65Draft.rows.length-1?'disabled':''}>↓</button></div></div>`).join('');rb65PaintPreview();}
 function rb65PaintPreview(){const el=$('#rb65Preview');if(!el)return;const phase=$('#rb65PreviewState').value,free=$('#rb65PreviewFree').checked,manual=phase==='manual-done',chosen=state.therapies?.find(x=>x.id===rb65DraftTherapy),t={id:'preview65',visitId:'preview65',label:chosen?.name||'심층열치료',treatmentBody:'우측 무릎',color:chosen?.color||'#eb4e87',trackingMode:manual?'check':'timer',status:manual||phase==='completed'?'completed':phase,plannedSec:600,activeMs:phase==='paused'?335000:phase==='completed'?600000:0,runStartedAt:phase==='running'?now()-335000:null,deadlineAt:phase==='running'?now()+265000:null,remainingMs:phase==='completed'?0:phase==='ready'?600000:265000,manualCompletedAt:manual?now():null,manualCompletedBy:manual?'training':null};el.style.maxWidth=$('#rb65PreviewWidth').value==='narrow'?'225px':'100%';const [kind,value,hint]=boardTherapyState(t),label=manual?'완료':rb65ClockText(t,value);el.innerHTML=`<ul class="rb65-preview-list">${rb65Standard(t,boardTreatmentGlyph(t),t.label,free?' rb-free-applied':'',free?' · Free 적용':'',`<span class="rb-treatment-status" data-rb-treatment-status="${kind}" aria-label="${esc(hint)}">${esc(label)}</span>`,rb65Draft,true)}</ul>`;el.querySelectorAll('button').forEach(x=>x.disabled=true);rb65Watch();}
 
-function boardTreatment(t,standard,collapsed=false){
+function boardTreatment(t,standard,collapsed=false,showBody=bedBoardPrefs.treatmentBody){
  const [kind,value,hint,live]=boardTherapyState(t),name=String(t.label||'치료').replace(/\s*\([A-Za-z][A-Za-z0-9 -]*\)\s*$/,'');
  const status=`<span class="rb-treatment-status" data-rb-treatment-status="${kind}" ${live?`data-remain="${esc(t.id)}"`:''} aria-label="${esc(hint)}">${kind==='done'&&standard&&!collapsed?'✓ 완료':esc(standard&&!collapsed?rb65ClockText(t,value):value)}</span>`;
  const glyph=boardTreatmentGlyph(t),free=boardEffectiveFree(t),freeClass=free?' rb-free-applied':'',freeHint=free?' · Free 적용':'';
  if(!standard||collapsed)return `<li class="rb-treatment-chip"><button type="button" class="rb-chip-info${freeClass}" data-action="board-treatment-info" ${sessionAttrs(t)} ${collapsed?`data-rb-collapsed-session="${esc(t.id)}" data-rb-treatment-status="${kind}"`:''} title="${esc(name+' · '+hint+' · '+value+freeHint)}" aria-label="${esc(name+' · '+hint+' · '+value+freeHint)}">${glyph}${collapsed?'':status}</button></li>`;
- return rb65Standard(t,glyph,name,freeClass,freeHint,status);
+ return rb65Standard(t,glyph,name,freeClass,freeHint,status,undefined,false,showBody);
 }
 // Fix63: independent read-only information, guarded edit commands, no patient data in menu preferences.
 function boardField(b,p,kind,copy,css){
@@ -217,7 +217,7 @@ function boardCard(b,p,v,rows,prefs=bedBoardPrefs,draft){
  <button type="button" class="rb-status" style="--rb-status:${color}" data-action="board-state" data-id="${id}" title="${label}" aria-label="${label}"><span></span></button></header>
  ${!p?`<div class="rb-empty">${cleaningBedIcon(b,'rb-empty-icon')}${ready?'':`<span>${b.readiness==='cleaning'?'정리 필요':'사용 중지'}</span>`}</div>`:''}
  ${p?boardMemory(b,p,v):''}
- ${p&&rows.length?`<ul class="rb-treatments" style="--rb-collapsed-columns:${Math.min(4,rows.length)}" aria-label="치료 현황">${rows.map(t=>boardTreatment(t,standard,collapsed)).join('')}</ul>`:''}
+ ${p&&rows.length?`<ul class="rb-treatments" style="--rb-collapsed-columns:${Math.min(4,rows.length)}" aria-label="치료 현황">${rows.map(t=>boardTreatment(t,standard,collapsed,prefs.treatmentBody)).join('')}</ul>`:''}
  <footer class="rb-card-tools">${userCan('edit')?action('board-reorder',icon('grip'),`data-drag="${id}" aria-label="베드 순서 이동" title="드래그 또는 방향키로 위치 변경"`):''}${p?action('board-bed-view',collapsed?'펼치기':'접기',`aria-expanded="${!collapsed}" aria-label="${collapsed?'상세 펼치기':'상세 접기'}" title="${collapsed?'상세 펼치기':'상세 접기'}"`):''}
  ${commandRows.filter(x=>x.place==='direct').map(x=>boardCommandButton(x,b,p,true,!standard)).join('')}
  <button type="button" class="rb-control" data-action="board-bed-menu" data-id="${id}" data-visit="${esc(b.visitId||'')}" data-patient="${esc(b.patientId||'')}" data-view="${standard?'standard':'summary'}" aria-label="베드 더보기" title="베드 더보기">${icon('more')}</button></footer></article>`;
@@ -274,7 +274,7 @@ function paintBedBoard(board){
 function saveBedBoard(prefs){deviceStorage.setItem(BED_BOARD_KEY,JSON.stringify(prefs));bedBoardPrefs=prefs;renderBoard();}
 function formBedBoardPrefs(form){
  const values=Object.fromEntries(new FormData(form));
- return normalizeBedBoard({...values,chart:values.chart==='on'});
+ return normalizeBedBoard({...values,chart:values.chart==='on',treatmentBody:values.treatmentBody==='on'});
 }
 function renderBedBoardPreview(){
  const form=$('#rbSettings'),preview=$('#rbSettingsPreview');
@@ -282,15 +282,15 @@ function renderBedBoardPreview(){
  const prefs=formBedBoardPrefs(form),b={id:'preview',number:1,visitId:'preview-visit',patientId:'preview-patient',readiness:'ready',body:'우측 어깨',note:'가상 메모 · 치료 중 상태 확인'};
  const p={id:b.patientId,name:'예시 환자',chart:'0000',attentionTags:[{label:'가상 주의사항'}]};
  const rows=[
-  {id:'sample-heat',visitId:b.visitId,label:'표층열치료',color:'#ef7046',trackingMode:'timer',status:'ready'},
-  {id:'sample-deep',visitId:b.visitId,label:'심층열치료',color:'#eb4e87',trackingMode:'check',status:'ready'}
+  {id:'sample-heat',visitId:b.visitId,treatmentBody:'목',label:'표층열치료',color:'#ef7046',trackingMode:'timer',status:'ready'},
+  {id:'sample-deep',visitId:b.visitId,treatmentBody:'허리',label:'심층열치료',color:'#eb4e87',trackingMode:'check',status:'ready'}
  ];
  const room=document.createElement('template');
  
  for(const button of room.content.querySelectorAll('button'))button.disabled=true;
  const fit=Math.max(1,Math.min(4,Math.floor(Math.max(0,preview.clientWidth-6)/220)));
- const previewColumns=prefs.beds==='auto'?fit:Math.min(Number(prefs.beds),fit);
- const previewWidth=Math.max(0,(preview.clientWidth-16-(previewColumns-1)*16)/previewColumns);
+ const previewColumns=1;
+ const previewWidth=Math.max(0,Math.min(580,preview.clientWidth-16));
  room.innerHTML=boardCard(b,p,{id:b.visitId},rows,{...prefs,cardWidth:previewWidth});
  for(const button of room.content.querySelectorAll('button'))button.disabled=true;
  preview.style.setProperty('--rb-card-target',previewWidth+'px');
@@ -308,8 +308,8 @@ function showBedBoardSettings(){
  ${select('treatments','치료 열 수',[['auto','자동'],...['1','2','3','4'].map(n=>[n,n+'열'])])}
  ${select('shape','카드 형태',[['auto','자동'],['wide','가로형'],['square','정사각형'],['tall','세로형']])}
  <label>카드 여백<input type="range" name="space" min="8" max="16" value="${bedBoardPrefs.space}"></label>
- <label><input type="checkbox" name="chart" ${bedBoardPrefs.chart?'checked':''}> 차트번호 표시</label></div>
- <button type="button" class="btn" data-action="board-menu-settings">베드 업무 메뉴 편집</button> <button type="button" class="btn" data-action="board-therapy-settings">치료 버튼 표시 설정</button><div id="rbSettingsPreview" class="rb-board" aria-label="가상 베드 미리보기"></div>
+ <label class="rb-setting-check"><input type="checkbox" name="chart" ${bedBoardPrefs.chart?'checked':''}><span>차트번호 표시</span></label><label class="rb-setting-check"><input type="checkbox" name="treatmentBody" ${bedBoardPrefs.treatmentBody?'checked':''}><span>개별 치료 부위 표시<small>대표 부위는 환자 이름 행에 항상 유지</small></span></label></div>
+ <div class="rb-settings-actions"><button type="button" class="btn" data-action="board-menu-settings">베드 업무 메뉴 편집</button><button type="button" class="btn" data-action="board-therapy-settings">치료 버튼 표시 설정</button></div><section class="rb-settings-preview"><h3>미리보기</h3><p class="small">변경은 저장할 때 적용됩니다. 취소·닫기·Esc는 기존 설정을 유지합니다.</p><div id="rbSettingsPreview" class="rb-board" aria-label="가상 베드 미리보기"></div></section>
  <div class="modal-footer"><button type="button" class="btn" data-action="board-reset">기본값</button><button type="button" class="btn" data-action="close-modal">취소</button><button class="btn primary" type="submit">저장</button></div></form>`,'rb-settings');
  $('#rbSettings').addEventListener('input',renderBedBoardPreview);
  renderBedBoardPreview();
@@ -334,7 +334,7 @@ function bedBoardAction(a,el){
  if(a==='board-settings'){showBedBoardSettings();return true;}
  if(a==='board-reset'){
   const f=$('#rbSettings');
-  for(const [key,value] of Object.entries(bedBoardDefaults))if(key==='chart')f.elements.chart.checked=value;else f.elements[key].value=value;
+  for(const [key,value] of Object.entries(bedBoardDefaults))if(['chart','treatmentBody'].includes(key))f.elements[key].checked=value;else f.elements[key].value=value;
   renderBedBoardPreview();return true;
  }
  if(a==='board-treatment-info'){

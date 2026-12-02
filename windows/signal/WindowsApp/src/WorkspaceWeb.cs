@@ -94,8 +94,10 @@ namespace RefoumReceiver {
    r10Tabs=new WorkspaceTabs();var work=new WorkspacePage("업무");web.Parent=work;r10Tabs.AddPage(work);
    r10Side=new Panel{Dock=DockStyle.Fill};r10Split=new SplitContainer{Dock=DockStyle.Fill,FixedPanel=FixedPanel.Panel2,Panel2Collapsed=true};r10Split.Panel1.Controls.Add(r10Tabs);r10Split.Panel2.Controls.Add(r10Side);content.Controls.Add(r10Split);
    r10Tabs.NewRequested+=()=>OpenR10Link("",true);
+   r10Tabs.PageChanged+=()=>UpdateHeader142Title();
+   LoadHeader142();
    r10OpenMode=0;try{int n;if(File.Exists(R10Settings)&&Int32.TryParse(File.ReadAllText(R10Settings),out n)&&n>=0&&n<3)r10OpenMode=n;}catch{}
-   if(r10OpenButton==null){r10OpenButton=new SoftButton{Text="웹 보기",Width=86,Height=36};Theme.Button(r10OpenButton);r10OpenButton.CompactChrome=true;r10OpenButton.Height=36;r10OpenButton.Margin=new Padding(3);r10OpenButton.AccessibleName="새 웹 보기 열기";commands.Controls.Add(r10OpenButton);r10OpenButton.Click+=(s,e)=>OpenR10Link("",true);}
+   if(r10OpenButton==null){r10OpenButton=new SoftButton{Text="웹 보기",Width=86,Height=32};Theme.Button(r10OpenButton);r10OpenButton.CompactChrome=true;r10OpenButton.Height=32;r10OpenButton.Margin=new Padding(2);r10OpenButton.AccessibleName="새 웹 보기 열기";commands.Controls.Add(r10OpenButton);r10OpenButton.Click+=(s,e)=>OpenR10Link("",true);}
   }
   void SetR10OpenMode(int mode){if(mode<0||mode>2)return;try{File.WriteAllText(R10Settings,mode.ToString());r10OpenMode=mode;}catch{connectionLabel.Text="링크 열기 설정을 저장하지 못했습니다.";}}
 

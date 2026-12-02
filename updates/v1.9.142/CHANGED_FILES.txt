@@ -1,0 +1,12 @@
+src/appointment-import.js
+src/appointment-ui.js
+src/care-areas-v1943.js
+src/ui-v142.css
+src/bed-board-ui.js
+src/bed-board.css
+windows/signal/WindowsApp/src/Header142.cs
+windows/signal/WindowsApp/src/UnifiedWindow.cs
+windows/signal/WindowsApp/src/WorkspaceTabs.cs
+windows/signal/WindowsApp/src/WorkspaceWeb.cs
+windows/signal/WindowsApp/src/Workflow.cs
+windows/signal/WindowsApp/src/ReceiverApp.cs

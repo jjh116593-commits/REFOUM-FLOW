@@ -8,6 +8,7 @@ exports.materialize=function(repo){
  const fixture=fs.readFileSync(path.join(repo,'tests/fixtures/launch139-release.json.gz.b64'),'ascii');
  const payload=JSON.parse(zlib.gunzipSync(Buffer.from(fixture,'base64')));
  for(const [name,text] of Object.entries(payload)){const p=path.join(root,name);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,text);}
+ fs.rmSync(path.join(root,'src/ui-v142.css'),{force:true});
  const build=spawnSync(process.execPath,[path.join(root,'scripts/build.cjs')],{cwd:root,encoding:'utf8'});
  if(build.status!==0)throw Error(build.stdout+' '+build.stderr);
  for(const f of require(path.join(repo,'updates/v1.9.139/manifest.json')).files){const h=crypto.createHash('sha256').update(fs.readFileSync(path.join(root,f.path))).digest('hex');if(h!==f.after)throw Error('Historical fixture mismatch: '+f.path);}

@@ -24,27 +24,29 @@ namespace RefoumReceiver {
  public sealed class WorkspacePage : Panel {public WorkspacePage(string title){Text=title;Dock=DockStyle.Fill;BackColor=Theme.Background;}}
  public sealed class WorkspaceTabs : UserControl {
   readonly List<WorkspacePage> pages=new List<WorkspacePage>();readonly Panel header=new Panel{Dock=DockStyle.Top,Height=44};readonly Panel body=new Panel{Dock=DockStyle.Fill};readonly ToolTip hints=CompactTheme.Tip();WorkspacePage selected;
-  public event Action NewRequested;
+  public event Action NewRequested,PageChanged;bool headerCollapsed;
+  public void SetHeaderCollapsed(bool value){headerCollapsed=value;PaintTabs();}
+  public void ShowPageMenu(Control anchor){var menu=new DeferredContextMenu();foreach(var page in pages){var captured=page;menu.Items.Add(page.Text,null,(s,e)=>SelectedTab=captured);}menu.Show(anchor,new Point(0,anchor.Height));}
   public WorkspaceTabs(){Dock=DockStyle.Fill;BackColor=Theme.Background;Controls.Add(body);Controls.Add(header);header.Resize+=(s,e)=>PaintTabs();}
-  public WorkspacePage SelectedTab{get{return selected;}set{if(!pages.Contains(value))return;selected=value;foreach(var page in pages)page.Visible=page==value;value.BringToFront();PaintTabs();}}
+  public WorkspacePage SelectedTab{get{return selected;}set{if(!pages.Contains(value))return;selected=value;foreach(var page in pages)page.Visible=page==value;value.BringToFront();PaintTabs();if(PageChanged!=null)PageChanged();}}
   public int SelectedIndex{get{return pages.IndexOf(selected);}set{if(value>=0&&value<pages.Count)SelectedTab=pages[value];}}
   public void AddPage(WorkspacePage page){pages.Add(page);page.Visible=false;body.Controls.Add(page);if(selected==null)SelectedTab=page;else PaintTabs();}
   public void RemovePage(WorkspacePage page){if(pages.IndexOf(page)<=0)return;pages.Remove(page);body.Controls.Remove(page);if(selected==page)SelectedTab=pages[0];else PaintTabs();}
-  public void UpdateTitle(WorkspacePage page,string title){page.Text=title;PaintTabs();}
+  public void UpdateTitle(WorkspacePage page,string title){page.Text=title;PaintTabs();if(PageChanged!=null)PageChanged();}
   SoftButton Button(string text,int width,Action click){return WorkspaceChrome.Button(text,width,text,click);}
   void PaintTabs(){
-   if(IsDisposed||Disposing)return;header.Visible=pages.Count>1;if(!header.Visible)return;
+   if(IsDisposed||Disposing)return;header.Visible=pages.Count>1&&!headerCollapsed;header.Height=header.Visible?(int)(38*DeviceDpi/96f):0;if(!header.Visible)return;
    header.SuspendLayout();foreach(Control c in header.Controls.Cast<Control>().ToArray()){header.Controls.Remove(c);c.Dispose();}
    // Positions use actual DPI, including 125% and 150%.
    float scale=DeviceDpi/96f;int reserve=(int)(88*scale),available=Math.Max(0,header.ClientSize.Width-reserve),x=(int)(6*scale);
    var shown=new List<WorkspacePage>();foreach(var p in pages)if(p==pages[0]||p==selected)shown.Add(p);foreach(var p in pages)if(!shown.Contains(p))shown.Add(p);
    int slots=Math.Max(1,Math.Min(5,available/(int)(150*scale))),tabWidth=Math.Min((int)(230*scale),Math.Max((int)(126*scale),available/slots));
-   foreach(var page in shown){if(x+tabWidth>available)continue;var captured=page;int closeWidth=page==pages[0]?0:(int)(36*scale);var button=Button(page.Text,Math.Max(64,tabWidth-closeWidth-4),()=>SelectedTab=captured);button.MinimumSize=Size.Empty;button.Height=(int)(36*scale);button.Location=new Point(x,(int)(4*scale));if(page==selected){button.Accent=Theme.WorkspaceWell;button.CustomInk=Theme.Green;button.CustomEdge=CompactTheme.SelectionEdge;}button.AccessibleName="탭: "+page.Text;hints.SetToolTip(button,page.Text);header.Controls.Add(button);
+   foreach(var page in shown){if(x+tabWidth>available)continue;var captured=page;int closeWidth=page==pages[0]?0:(int)(32*scale);var button=Button(page.Text,Math.Max(64,tabWidth-closeWidth-4),()=>SelectedTab=captured);button.MinimumSize=Size.Empty;button.Height=(int)(32*scale);button.Location=new Point(x,(int)(3*scale));if(page==selected){button.Accent=Theme.WorkspaceWell;button.CustomInk=Theme.Green;button.CustomEdge=CompactTheme.SelectionEdge;}button.AccessibleName="탭: "+page.Text;hints.SetToolTip(button,page.Text);header.Controls.Add(button);
     button.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Right){SelectedIndex=(SelectedIndex+1)%pages.Count;e.Handled=true;}if(e.KeyCode==Keys.Left){SelectedIndex=(SelectedIndex+pages.Count-1)%pages.Count;e.Handled=true;}};
-    if(closeWidth>0){var close=Button("×",36,()=>{var action=captured.Tag as Action;if(action!=null)action();});close.MinimumSize=Size.Empty;close.Size=new Size(closeWidth,(int)(36*scale));close.AccessibleName=page.Text+" 탭 닫기";close.Location=new Point(x+tabWidth-closeWidth,(int)(4*scale));header.Controls.Add(close);}x+=tabWidth+4;
+    if(closeWidth>0){var close=Button("×",36,()=>{var action=captured.Tag as Action;if(action!=null)action();});close.MinimumSize=Size.Empty;close.Size=new Size(closeWidth,(int)(32*scale));close.AccessibleName=page.Text+" 탭 닫기";close.Location=new Point(x+tabWidth-closeWidth,(int)(3*scale));header.Controls.Add(close);}x+=tabWidth+4;
    }
-   var add=Button("＋",36,()=>{if(NewRequested!=null)NewRequested();});add.MinimumSize=Size.Empty;add.Size=new Size((int)(36*scale),(int)(36*scale));add.Location=new Point(Math.Max(0,header.ClientSize.Width-(int)(82*scale)),(int)(4*scale));add.AccessibleName="새 웹 탭";header.Controls.Add(add);
-   var list=Button("⋯",36,()=>{var menu=new DeferredContextMenu();foreach(var page in pages){var item=page;menu.Items.Add(page.Text,null,(s,e)=>SelectedTab=item);}menu.Show(header,new Point(Math.Max(0,header.Width-180),header.Height));});list.MinimumSize=Size.Empty;list.Size=new Size((int)(36*scale),(int)(36*scale));list.Location=new Point(Math.Max(0,header.ClientSize.Width-(int)(42*scale)),(int)(4*scale));list.AccessibleName="전체 탭 목록";header.Controls.Add(list);header.Height=(int)(44*scale);header.ResumeLayout();
+   var add=Button("＋",36,()=>{if(NewRequested!=null)NewRequested();});add.MinimumSize=Size.Empty;add.Size=new Size((int)(32*scale),(int)(32*scale));add.Location=new Point(Math.Max(0,header.ClientSize.Width-(int)(82*scale)),(int)(3*scale));add.AccessibleName="새 웹 탭";header.Controls.Add(add);
+   var list=Button("⋯",36,()=>{var menu=new DeferredContextMenu();foreach(var page in pages){var item=page;menu.Items.Add(page.Text,null,(s,e)=>SelectedTab=item);}menu.Show(header,new Point(Math.Max(0,header.Width-180),header.Height));});list.MinimumSize=Size.Empty;list.Size=new Size((int)(32*scale),(int)(32*scale));list.Location=new Point(Math.Max(0,header.ClientSize.Width-(int)(42*scale)),(int)(3*scale));list.AccessibleName="전체 탭 목록";header.Controls.Add(list);header.Height=(int)(38*scale);header.ResumeLayout();
   }
   protected override void Dispose(bool disposing){if(disposing)hints.Dispose();base.Dispose(disposing);}
  }

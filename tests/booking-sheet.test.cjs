@@ -4,10 +4,10 @@ const date='2026-11-16', now=Date.parse(date+'T09:00:00+09:00');
 const initial=()=>C.createState(now);
 const row=(chart='0099',rawTherapy='도수(5) 2/2',overrides={})=>({chart,name:'테스트'+chart,date,time:'09:00',rawTherapy,...overrides});
 function save(s,rows,batchId=crypto.randomUUID()){return C.reduce(s,{type:'BOOKING_SHEET_IMPORT',batchId,rows},now,'test-staff');}
-test('hospital paste supports inherited and explicit dates, leading zero charts and true empty slots',()=>{
+test('hospital paste supports independent missing and explicit dates, leading zero charts and true empty slots',()=>{
  const rows=reader.readText('2026-11-16\t09:00\t0099\t가상가\t도수(5)\n\t09:30\t123\t가상나\t체충20(3) 2/2\n10:00\n2026-11-17\t10:30\t234\t가상다\t체충15 2/3\n11:00\t\t가상라\t신장분사');
  const parsed=reader.parseHospital({rows});
- assert.equal(parsed.blank,1);assert.deepEqual(parsed.rows.map(r=>r.date),[date,date,'2026-11-17','2026-11-17']);assert.equal(parsed.rows[0].chart,'0099');assert.equal(parsed.rows.at(-1).chart,'');
+ assert.equal(parsed.blank,1);assert.deepEqual(parsed.rows.map(r=>r.date),[date,'','2026-11-17','']);assert.equal(parsed.rows[0].chart,'0099');assert.equal(parsed.rows.at(-1).chart,'');
  assert.equal(reader.parseHospital({rows:reader.readText('09:00 0099 가상가 도수')}).rows[0].date,'');
  assert.equal(reader.parseHospital({rows:reader.readText('2026-11-16 09:00 0099 가상가 도수(5) 3/3')}).rows[0].rawTherapy,'도수(5) 3/3');
 });

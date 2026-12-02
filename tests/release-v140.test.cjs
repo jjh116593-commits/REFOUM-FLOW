@@ -1,5 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),net=require('node:net'),{spawnSync}=require('node:child_process');
+if(require('../package.json').version!=='1.9.140'){test('historical v140 packaging',{skip:'Current release packaging is checked by release-v142.test.cjs'},()=>{});return;}
 const repo=path.resolve(__dirname,'..'),sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 let staging,delivery,historical;
 test.before(()=>{

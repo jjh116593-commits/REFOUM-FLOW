@@ -28,7 +28,7 @@ function sheetRows(d, reset=false){
  const file=d.sheets?.[d.sheet]||{name:'붙여넣기',rows:PTAppointments.readText(d.text)};
  const data=PTAppointments.parseHospital(file,{baseDate:d.date,year:d.year||d.date.slice(0,4)});
  d.blank=data.blank;
- d.rows=data.rows.map((r,i)=>({...r,...(d.edits.get(i)||{})}));
+ d.rows=data.rows.map((r,i)=>{const edit=d.edits.get(i)||{};return {...r,...edit,...(Object.hasOwn(edit,'date')?{dateSource:'manual'}:{})};});
  if(reset)d.offset=0;
 }
 function loadSheetText(value){
@@ -48,7 +48,7 @@ function sheetPreview(d){
   let issue='',kind='add';
   if(d.excluded.has(i))kind='excluded';
   else if(row.inputIssue||!row.chart||!row.name||row.name.length>50||row.chart.length>40||/^\d+$/.test(row.name))issue='차트번호·이름 확인';
-  else if(!PTAppointments.dayValid(row.date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(row.time))issue='날짜·시간 확인';
+  else if(!PTAppointments.dayValid(row.date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(row.time))issue=!PTAppointments.dayValid(row.date)?'날짜 확인 필요':'시간 확인 필요';
   else if(!t)issue='치료명·횟수 확인';
   else if(people.has(row.chart)&&people.get(row.chart)!==row.name||old&&old.name!==row.name)issue='기존 차트·이름 불일치';
   else if(seen.has(id)&&seen.get(id)!==t.original)issue='같은 환자·시간에 서로 다른 예약';
@@ -73,8 +73,9 @@ function paintSheet(inPlace=false){
  const masked=workPrefs.privacy&&!appointmentReveal;
  const report=d.report;
  const markup=`<section class="sheet-work">
- <div class="sheet-tools"><label>Excel · CSV · TSV<input id="sheetFile" type="file" accept=".xlsx,.csv,.tsv,.txt"></label>${d.sheets?.length>1?`<label>시트<select id="sheetSelect">${d.sheets.map((sh,i)=>`<option value="${i}" ${d.sheet===i?'selected':''}>${esc(sh.name)}</option>`).join('')}</select></label>`:''}<label>기준일<input id="sheetDate" type="date" value="${esc(d.date)}"></label><label>기준 연도<input id="sheetYear" type="number" min="1900" max="9999" value="${esc(d.year)}"></label></div>
- <form id="sheetAnalyze"><label>예약표 붙여넣기<textarea name="rows" rows="3" placeholder="날짜 / 시간 / 차트번호 / 이름 / 치료명">${masked?'':esc(d.text)}</textarea></label><button type="submit" class="btn soft">분석</button></form>
+ <div class="sheet-tools"><label>Excel · CSV · TSV<input id="sheetFile" type="file" accept=".xlsx,.csv,.tsv,.txt"></label>${d.sheets?.length>1?`<label>시트<select id="sheetSelect">${d.sheets.map((sh,i)=>`<option value="${i}" ${d.sheet===i?'selected':''}>${esc(sh.name)}</option>`).join('')}</select></label>`:''}<label class="sheet-registration-date">등록 날짜<input id="sheetDate" type="date" value="${esc(d.date)}"><small>${d.date?esc(d.date)+" · 날짜 없는 행에 적용":"선택 안 함 · 날짜 없는 행은 확인 필요"}</small></label><details class="sheet-year-option"><summary>연도 없는 행 설정</summary><label>행 날짜에 사용할 연도<input id="sheetYear" type="number" min="1900" max="9999" value="${esc(d.year)}" placeholder="등록 날짜의 연도"></label><small>행에 연도가 없을 때만 적용합니다. 미입력하면 등록 날짜의 연도를 사용합니다.</small></details></div>
+ <form id="sheetAnalyze"><label>예약표 붙여넣기<textarea name="rows" rows="3" placeholder="09:00 / 001234 / 가상환자 / 도수치료">${masked?'':esc(d.text)}</textarea></label><button type="submit" class="btn soft">분석</button></form>
+ <p class="sheet-format-hint">날짜 없이: 시간 · 차트번호 · 이름 · 치료명 순서로 탭 또는 쉼표로 구분해 붙여넣고 등록 날짜를 선택하세요. 날짜가 있는 행은 행 날짜를 우선합니다.</p>
  ${workPrefs.privacy?`<label class="checkbox-line"><input type="checkbox" id="sheetReveal" ${appointmentReveal?'checked':''}>이름·차트번호 원본 보기 및 수정</label>`:''}
  <div class="sheet-summary">분석 ${list.length}건 · 정상 ${count('add','update')}건 · 수정 필요 ${count('error')}건 · 중복 ${count('duplicate','review')}건 · 빈 시간 제외 ${d.blank||0}건</div>
  ${report?`<div class="notice" role="status">신규 ${report.added} · 변경 ${report.updated} · 중복 건너뜀 ${report.duplicate} · 빈 시간 제외 ${d.blank} · 오류 ${report.error} · Free 확인 필요 ${report.free}<details><summary>결과 상세</summary>${report.details.map(esc).join('<br>')}</details></div>`:''}
@@ -83,7 +84,7 @@ function paintSheet(inPlace=false){
  ${list.slice(d.offset,d.offset+100).map(({row,t,kind,issue,old},n)=>{
    const i=d.offset+n;
    return `<tr class="${kind==='error'?'appointment-bad':''}"><td><input type="checkbox" aria-label="${i+1}행 포함" data-sheet-include="${i}" ${d.excluded.has(i)?'':'checked'}></td>
-   ${columns.map(([k,label])=>`<td><input aria-label="${i+1}행 ${label}" data-sheet-index="${i}" data-sheet-field="${k}" value="${esc(masked&&k==='chart'?C.maskChart(row[k]):masked&&k==='name'?C.maskName(row[k]):row[k]||'')}" ${masked&&['chart','name'].includes(k)?'readonly':''}></td>`).join('')}
+   ${columns.map(([k,label])=>`<td><input aria-label="${i+1}행 ${label}" data-sheet-index="${i}" data-sheet-field="${k}" value="${esc(masked&&k==='chart'?C.maskChart(row[k]):masked&&k==='name'?C.maskName(row[k]):row[k]||'')}" ${masked&&['chart','name'].includes(k)?'readonly':''}>${k==='date'?`<small class="sheet-date-source ${d.date&&row.date&&row.date!==d.date?'sheet-date-different':''}">${esc(({row:'행 날짜',registration:'등록 날짜',manual:'직접 수정',merged:'병합 날짜',header:'문서 날짜',missing:'날짜 확인 필요',invalid:'행 날짜 확인 필요'})[row.dateSource]||'날짜 확인')}${d.date&&row.date&&row.date!==d.date?' · 등록 날짜와 다름':''}</small>`:''}</td>`).join('')}
    <td>${t?.sourceCount??'—'}</td><td>${esc(t?.freeMark||'—')}${t?.freeState==='pending'?' · 확인 필요':''}</td>
    <td>${esc(issue||({add:t?.label,update:'기존 예약 변경',duplicate:'동일 · 건너뜀',excluded:'제외',review:'기존 예약 비교'})[kind]||'')}${row.sourceCell?`<small>${esc(row.sourceCell)}</small>`:`<small>${row.rowNumber}행</small>`}
    ${kind==='review'?`<button class="btn small" data-action="sheet-approve" data-index="${i}">변경 포함</button><small>기존 ${esc(old.sheetTreatment?.original||old.therapy||'—')}</small>`:''}</td></tr>`;
@@ -99,6 +100,7 @@ function paintSheet(inPlace=false){
   const updates=fragment.content.querySelectorAll('tbody tr');
   $$('.sheet-work tbody tr').forEach((row,i)=>{
    row.className=updates[i].className;
+   const hint=row.querySelector('.sheet-date-source'),nextHint=updates[i].querySelector('.sheet-date-source');if(hint&&nextHint)hint.replaceWith(nextHint.cloneNode(true));
    for(const n of [6,7,8])if(row.cells[n].innerHTML!==updates[i].cells[n].innerHTML)row.cells[n].innerHTML=updates[i].cells[n].innerHTML;
   });
   return;
@@ -216,7 +218,7 @@ async function appointmentSubmit(f){
  if(f.id==='sheetAnalyze'){loadSheetText(new FormData(f).get('rows'));return true;}
  if(f.id==='sheetBulk'){
   const d=sheetDraft, data=new FormData(f), date=data.get('date'),rawTherapy=data.get('therapy').trim();
-  d.rows.forEach((r,i)=>{if(!d.excluded.has(i)){const changes={...d.edits.get(i),...(date?{date}:{}),...(rawTherapy?{rawTherapy}:{})};d.edits.set(i,changes);Object.assign(r,changes);d.approved.delete(i);}});
+  d.rows.forEach((r,i)=>{if(!d.excluded.has(i)){const changes={...d.edits.get(i),...(date?{date,dateSource:'manual'}:{}),...(rawTherapy?{rawTherapy}:{})};d.edits.set(i,changes);Object.assign(r,changes);d.approved.delete(i);}});
   paintSheet();return true;
  }
  if(f.id==='todayFilter'){const d=new FormData(f);daySearch=d.get('search').trim();dayTherapy=d.get('therapy');dayStaff=d.get('staff')||'';showTodayBookings(d.get('date'));return true;}
@@ -249,7 +251,7 @@ async function appointmentChange(e){const target=e.target;
  if(target.id==='sheetReveal'){appointmentReveal=target.checked;paintSheet();return true;}
  if(target.dataset.sheetField){
   const i=Number(target.dataset.sheetIndex),key=target.dataset.sheetField;
-  const edit={...d.edits.get(i),[key]:target.value.trim(),...(['chart','name'].includes(key)?{inputIssue:''}:{})};
+  const edit={...d.edits.get(i),[key]:target.value.trim(),...(['chart','name'].includes(key)?{inputIssue:''}:{}),...(key==='date'?{dateSource:'manual'}:{})};
   d.edits.set(i,edit);Object.assign(d.rows[i],edit);d.approved.delete(i);paintSheet(true);return true;
  }
  if(target.dataset.sheetInclude!==undefined){const i=Number(target.dataset.sheetInclude);target.checked?d.excluded.delete(i):d.excluded.add(i);paintSheet(true);return true;}

@@ -24,6 +24,7 @@ export function callBody(row, preset, station, requestId) {
   return {name:row.name, template:preset.template, targetStation:preset.targetStation, sourceMode:station,
     requestId, callKind:'patient', matchedOnly:true, ...(row.queue ?
       {queueId:row.id, queueChart:row.chart || ''} :
+      row.unresolved ? {identityStatus:'unresolved'} :
       {identityStatus:'confirmed', patientId:row.id, chart:row.chart})};
 }
 

@@ -185,7 +185,9 @@ export async function mountQuick(root, api, me, params) {
     const primary=api.presets(source).primary;
     const preset={template:row?.template || primary.template,targetStation:row?.targetStation || settings.target};
     try {
-      const matches=exact ? [exact] : await api.match(query);
+      const intent=JSON.stringify([query,preset.template,preset.targetStation,source]);
+      if(pendingCall && pendingCall.intent!==intent) throw Error('이전 호출 결과를 확인하려면 같은 이름과 문구로 다시 호출하세요.');
+      const matches=pendingCall ? [pendingCall.person] : exact ? [exact] : await api.match(query);
       if (matches.length>1) {
         candidates.replaceChildren(...matches.map(person=>{
           const choice=button(name(person)+(privacy?'':' · '+(person.chart||'차트 미등록')),()=>{
@@ -199,11 +201,10 @@ export async function mountQuick(root, api, me, params) {
         message('호출할 환자를 선택하세요.');
         return;
       }
-      if (!matches.length) throw Error('일치하는 환자를 찾지 못했습니다.');
-      const person=matches[0];
-      const key=JSON.stringify([person.id,person.queue,preset.template,preset.targetStation,source]);
+      const person=matches[0] || {name:query,unresolved:true};
+      const key=JSON.stringify([person.name,person.id,person.queue,preset.template,preset.targetStation,source]);
       if (pendingCall && pendingCall.key!==key) throw Error('이전 호출 결과를 확인하려면 같은 환자와 문구로 다시 호출하세요.');
-      pendingCall ||= {key,id:nonce()};
+      pendingCall ||= {key,id:nonce(),intent,person};
       const response=await api.quickCall(person,preset,source,pendingCall.id);
       if (!response.ok) throw Error('호출 결과를 확인하지 못했습니다.');
       pendingCall=null;

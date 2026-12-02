@@ -73,6 +73,7 @@ require('./release-check.cjs').assertBuilt(html);
 fs.mkdirSync(path.join(root,'public'),{recursive:true});html=html.replace('</style>',()=>fs.readFileSync(path.join(root,'src/layout-r8.css'),'utf8')+'\n</style>');
 html=html.replace('/*__INTERACTION_MODEL_R9__*/',()=>fs.readFileSync(path.join(root,'src/interaction-model-r9.js'),'utf8')).replace('/*__INTERACTION_UI_R9__*/',()=>fs.readFileSync(path.join(root,'src/interaction-r9.js'),'utf8'));
 html=html.replace('</style>',()=>fs.readFileSync(path.join(root,'src/interaction-r9.css'),'utf8')+'\n</style>');
+html=html.replace('</style>',()=>fs.readFileSync(path.join(root,'src/ui-v142.css'),'utf8')+'\n</style>');
 fs.writeFileSync(path.join(root,'public/index.html'),html);
 console.log('Built public/index.html ('+Buffer.byteLength(html)+' bytes)');
 
