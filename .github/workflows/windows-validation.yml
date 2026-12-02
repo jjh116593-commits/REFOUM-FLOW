@@ -24,7 +24,7 @@ jobs:
             if($mode -eq 'before'){Copy-Item tests/fixtures/native-141-before.cs $src -Force}else{[IO.File]::WriteAllText($src,$fixed,(New-Object Text.UTF8Encoding($false)))}
             $root=Join-Path $pwd 'windows/signal'
             $sums=Join-Path $root 'SHA256SUMS.txt'
-            $lines=@(Get-Content $sums | ForEach-Object { $name=($_ -split '  ',2)[1];if($name){(Get-FileHash (Join-Path $root $name) -Algorithm SHA256).Hash.ToLower()+'  '+$name} })
+            $lines=@(Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object {$_.FullName -ne $sums} | Sort-Object FullName | ForEach-Object { $name=$_.FullName.Substring($root.Length+1).Replace('\','/');(Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()+'  '+$name })
             [IO.File]::WriteAllLines($sums,$lines,(New-Object Text.UTF8Encoding($false)))
             $stage=Join-Path $env:RUNNER_TEMP ('native141-'+$mode)
             & windows/signal/STAFF_FIX67_QUICK_WORK.ps1 -Mode BuildIntegrated -BuildOutput $stage
@@ -35,6 +35,14 @@ jobs:
             & $test $mode (Join-Path $pwd ('native-results/'+$mode))
             if($LASTEXITCODE -ne 0){throw ('Native regression failed: '+$mode)}
           }
+      - name: Repair the installed v141 fixture and preserve settings and backups
+        shell: powershell
+        run: |
+          & tests/native-repair-v141.ps1 -BeforeBuild (Join-Path $env:RUNNER_TEMP 'native141-before') -AfterBuild (Join-Path $env:RUNNER_TEMP 'native141-after')
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          $deliver=Join-Path $pwd 'native-results/STARTUP_1.9.141'
+          Copy-Item windows/signal $deliver -Recurse
+          Compress-Archive -Path $deliver -DestinationPath (Join-Path $pwd 'native-results/REFOUM_v1.9.141_Startup_Repair.zip')
       - uses: actions/upload-artifact@v4
         if: always()
         with:
