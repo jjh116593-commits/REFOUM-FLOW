@@ -1,4 +1,4 @@
-﻿﻿param([Parameter(Mandatory=$true)][string]$CurrentBuild,[Parameter(Mandatory=$true)][string]$PreviousBuild,[Parameter(Mandatory=$true)][string]$PackageRoot)
+﻿param([Parameter(Mandatory=$true)][string]$CurrentBuild,[Parameter(Mandatory=$true)][string]$PreviousBuild,[Parameter(Mandatory=$true)][string]$PackageRoot)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $installer=Join-Path $PackageRoot 'STAFF_FIX67_QUICK_WORK.ps1'
