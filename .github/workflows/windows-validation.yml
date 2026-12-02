@@ -43,6 +43,14 @@ jobs:
           $deliver=Join-Path $pwd 'native-results/STARTUP_1.9.141'
           Copy-Item windows/signal $deliver -Recurse
           Compress-Archive -Path $deliver -DestinationPath (Join-Path $pwd 'native-results/REFOUM_v1.9.141_Startup_Repair.zip')
+      - name: Validate native rollback reapply and backup preservation
+        shell: powershell
+        run: |
+          $errors=$null;$tokens=$null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $pwd 'updates/v1.9.141/INTEGRATED_R10.ps1'),[ref]$tokens,[ref]$errors)|Out-Null
+          if($errors.Count){throw ($errors|Out-String)}
+          & tests/native-reapply-v141.ps1
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
