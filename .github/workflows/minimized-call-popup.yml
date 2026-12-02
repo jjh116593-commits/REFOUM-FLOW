@@ -1,0 +1,37 @@
+name: Minimized call popup regression
+on:
+  push:
+    branches: ['fix/minimized-call-popup']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore pinned build assets
+        shell: powershell
+        run: python scripts/materialize-build-assets.py
+      - name: Build and test actual Windows popup
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $root=Join-Path $pwd 'windows/signal'
+          $sums=Join-Path $root 'SHA256SUMS.txt'
+          $lines=@(Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object {$_.FullName -ne $sums} | Sort-Object FullName | ForEach-Object { $name=$_.FullName.Substring($root.Length+1).Replace('\','/');(Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()+'  '+$name })
+          [IO.File]::WriteAllLines($sums,$lines,(New-Object Text.UTF8Encoding($false)))
+          $stage=Join-Path $env:RUNNER_TEMP 'minimized-call'
+          & windows/signal/STAFF_FIX67_QUICK_WORK.ps1 -Mode BuildIntegrated -BuildOutput $stage
+          if($LASTEXITCODE -ne 0){throw 'Native compile failed'}
+          $compiler=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          $test=Join-Path $stage 'MinimizedCall.exe'
+          & $compiler /nologo /target:exe /platform:x64 ('/out:'+$test) /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/r:'+(Join-Path $stage 'REFOUM-Flow-Unified.exe')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.Core.dll')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.WinForms.dll')) (Join-Path $pwd 'tests/minimized-call-popup.cs')
+          if($LASTEXITCODE -ne 0){throw 'Regression compile failed'}
+          & $test (Join-Path $pwd 'popup-results')
+          if($LASTEXITCODE -ne 0){throw 'Minimized popup regression failed'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: minimized-call-popup-results
+          path: popup-results
