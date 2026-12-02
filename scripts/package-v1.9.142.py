@@ -20,7 +20,8 @@ for f in manifest['files']:
  if digest(source)!=f['after']:raise SystemExit('소스와 업데이트 해시 불일치: '+f['path'])
  target=flow/'files'/f['path'];target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
 provenance={'productVersion':version,'sourceCommit':a.commit,'nativeFileVersion':'1.9.142.0','verification':'See paired final acceptance report; this archive is built before testing','productionDeployed':False}
-for d in [flow,staff]:(d/'SOURCE_COMMIT.json').write_text(json.dumps(provenance,ensure_ascii=False,indent=2)+'\n')
+for d in [flow,staff]:
+ for name in ['SOURCE_COMMIT.json','SOURCE_INFO.json']:(d/name).write_text(json.dumps(provenance,ensure_ascii=False,indent=2)+'\n')
 report=root/'docs/REFOUM_v1.9.142_Verification_KO.md'
 if report.exists():
  for d in [flow,staff]:shutil.copy2(report,d/'VERIFICATION_REPORT_KO.md')

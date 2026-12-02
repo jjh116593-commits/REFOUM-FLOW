@@ -85,6 +85,12 @@ jobs:
           $ErrorActionPreference='Stop'
           $stage=Join-Path $env:RUNNER_TEMP 'native142'
           $compiler=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          $priorStage=Join-Path $env:RUNNER_TEMP 'native141'
+          $priorTest=Join-Path $priorStage 'Header142.exe'
+          & $compiler /nologo /target:exe /platform:x64 ('/out:'+$priorTest) /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/r:'+(Join-Path $priorStage 'REFOUM-Flow-Unified.exe')) ('/r:'+(Join-Path $priorStage 'Microsoft.Web.WebView2.Core.dll')) ('/r:'+(Join-Path $priorStage 'Microsoft.Web.WebView2.WinForms.dll')) (Join-Path $pwd 'tests/windows-header-v142.cs')
+          if($LASTEXITCODE -ne 0){throw 'Before UI harness compile failed'}
+          & $priorTest (Join-Path $pwd 'reports/v142-windows/Header141-before') 'before'
+          if($LASTEXITCODE -ne 0){throw 'Before UI harness failed'}
           foreach($item in @(@('windows-header-v142.cs','Header142'),@('minimized-call-popup.cs','MinimizedCall'),@('native-startup-v141.cs','Startup141'))){
             $test=Join-Path $stage ($item[1]+'.exe')
             & $compiler /nologo /target:exe /platform:x64 ('/out:'+$test) /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/r:'+(Join-Path $stage 'REFOUM-Flow-Unified.exe')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.Core.dll')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.WinForms.dll')) (Join-Path $pwd ('tests/'+$item[0]))
