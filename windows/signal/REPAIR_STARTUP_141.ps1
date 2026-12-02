@@ -41,7 +41,9 @@ try{
  if(!$receiptName){throw '실행 파일과 설치 확인 정보가 일치하지 않습니다.'}
  $receiptPath=Join-Path $app $receiptName
  $stage=Join-Path $base ('Startup141-stage-'+[Guid]::NewGuid().ToString('N'))
- & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'STAFF_FIX67_QUICK_WORK.ps1') -Mode BuildIntegrated -BuildOutput $stage
+ $buildArgs=@('-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $root 'STAFF_FIX67_QUICK_WORK.ps1'),'-Mode','BuildIntegrated','-BuildOutput',$stage)
+ if(Test-Path -LiteralPath (Join-Path $app 'reception-profile.txt') -PathType Leaf){$buildArgs+='-ReceptionBuild'}
+ & powershell.exe @buildArgs
  if($LASTEXITCODE -ne 0){throw '빌드 검사 실패. 설치 파일을 변경하지 않았습니다.'}
  $next=Join-Path $stage 'REFOUM-Flow-Unified.exe'
  if((Get-Item -LiteralPath $next).VersionInfo.FileVersion -ne '1.9.141.0'){throw '빌드 버전 오류'}

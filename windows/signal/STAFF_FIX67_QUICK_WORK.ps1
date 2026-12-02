@@ -1,7 +1,8 @@
 ﻿param(
  [ValidateSet('Rollback','InstallReception','VerifyBuild','VerifyInstalled','BuildIntegrated','StaffUpgrade','InstallStaff')]
  [string]$Mode='VerifyBuild',
- [string]$BuildOutput
+ [string]$BuildOutput,
+ [switch]$ReceptionBuild
 )
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Windows.Forms
@@ -313,6 +314,7 @@ try{
  if($Mode -eq 'BuildIntegrated'){
   if(!$BuildOutput -or (Test-Path -LiteralPath $BuildOutput)){throw '새 빌드 출력 폴더가 필요합니다.'}
   Copy-Item -LiteralPath (Join-Path $source 'StaffRuntime') -Destination $BuildOutput -Recurse
+  if($ReceptionBuild){'reception'|Set-Content -LiteralPath (Join-Path $BuildOutput 'reception-profile.txt') -Encoding UTF8}
   Build-App $BuildOutput
   Verify-App $BuildOutput $receipt '1.9.141'
   exit 0
