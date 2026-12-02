@@ -294,7 +294,7 @@ function Build-App([string]$Target,[switch]$Fixture) {
  Copy-Item -LiteralPath $build -Destination (Join-Path $Target $exe) -Force
  Remove-Item -LiteralPath $build
  Copy-Item -LiteralPath (Join-Path $source 'server-start.cjs') -Destination $Target -Force
- @{release='1.9.141';exe=(Hash (Join-Path $Target $exe));controller=(Hash (Join-Path $Target 'server-start.cjs'))} |
+ @{release='1.9.141';nativeRevision='font-owned-141-20261202';exe=(Hash (Join-Path $Target $exe));controller=(Hash (Join-Path $Target 'server-start.cjs'))} |
   ConvertTo-Json | Set-Content -LiteralPath (Join-Path $Target $receipt) -Encoding UTF8
 }
 try{
@@ -343,6 +343,15 @@ try{
    }else{
     if(!(Test-Path -LiteralPath (Join-Path $app 'reception-profile.txt'))){throw '기존 설치의 역할을 확인할 수 없습니다. 기존 앱을 유지합니다.'}
     Verify-PreviousApp $app
+   }
+   if($Mode -eq 'StaffUpgrade' -and (Get-Item -LiteralPath (Join-Path $app $exe)).VersionInfo.FileVersion -eq '1.9.141.0'){
+    $installed=Get-Content -LiteralPath (Join-Path $app $receipt) -Raw -Encoding UTF8|ConvertFrom-Json
+    if($installed.nativeRevision -eq 'font-owned-141-20261202'){Verify-App $app $receipt '1.9.141';Write-Host '직원용 v1.9.141 실행 오류 수정본이 이미 적용되어 있습니다.';exit 0}
+    # Repair takes the same mutex and preserves the existing upgrade backup.
+    if($held){$mutex.ReleaseMutex();$held=$false}
+    & powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File (Join-Path $root 'REPAIR_STARTUP_141.ps1') -Mode Repair
+    if($LASTEXITCODE -ne 0){throw '직원용 v1.9.141 시작 복구가 완료되지 않았습니다.'}
+    exit 0
    }
    if(Test-Path -LiteralPath $backup){throw '이전 백업이 이미 있습니다. 기존 앱을 유지합니다.'}
   }

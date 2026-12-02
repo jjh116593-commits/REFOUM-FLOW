@@ -45,7 +45,7 @@ try{
  if($LASTEXITCODE -ne 0){throw '빌드 검사 실패. 설치 파일을 변경하지 않았습니다.'}
  $next=Join-Path $stage 'REFOUM-Flow-Unified.exe'
  if((Get-Item -LiteralPath $next).VersionInfo.FileVersion -ne '1.9.141.0'){throw '빌드 버전 오류'}
- $newReceipt=Join-Path $stage 'repair-receipt.json';$prior.exe=Hash $next;$prior|ConvertTo-Json -Depth 8|Set-Content -LiteralPath $newReceipt -Encoding UTF8
+ $newReceipt=Join-Path $stage 'repair-receipt.json';$prior.exe=Hash $next;$prior|Add-Member -NotePropertyName nativeRevision -NotePropertyValue 'font-owned-141-20261202' -Force;$prior|ConvertTo-Json -Depth 8|Set-Content -LiteralPath $newReceipt -Encoding UTF8
  New-Item -ItemType Directory -Path $backup|Out-Null
  Copy-Item -LiteralPath $exe -Destination (Join-Path $backup 'before.exe');Copy-Item -LiteralPath $receiptPath -Destination (Join-Path $backup 'receipt.before.json')
  Copy-Item -LiteralPath $next -Destination (Join-Path $backup 'after.exe');Copy-Item -LiteralPath $newReceipt -Destination (Join-Path $backup 'receipt.after.json')

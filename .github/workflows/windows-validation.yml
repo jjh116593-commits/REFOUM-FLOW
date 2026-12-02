@@ -51,6 +51,49 @@ jobs:
           if($errors.Count){throw ($errors|Out-String)}
           & tests/native-reapply-v141.ps1
           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+      - name: Build old v140 employee baseline and test the extracted final employee ZIP
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          git fetch origin ecb622e2a33272b26527f76380dcd07fa4ddbda6 --depth=1
+          if($LASTEXITCODE -ne 0){throw 'Cannot fetch employee v140 baseline'}
+          $root=Join-Path $pwd 'windows/signal'
+          function Update-Sums {
+            $sums=Join-Path $root 'SHA256SUMS.txt'
+            $lines=@(Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object {$_.FullName -ne $sums} | Sort-Object FullName | ForEach-Object {$n=$_.FullName.Substring($root.Length+1).Replace('\','/');(Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()+'  '+$n})
+            [IO.File]::WriteAllLines($sums,$lines,(New-Object Text.UTF8Encoding($false)))
+          }
+          $previous=Join-Path $env:RUNNER_TEMP 'staff140-before'
+          $fixed=@{}
+          try{
+            foreach($n in @('ReceiverApp.cs','Workflow.cs')){
+              $p=Join-Path $root ('WindowsApp/src/'+$n);$fixed[$n]=[IO.File]::ReadAllBytes($p)
+              git show ('ecb622e2a33272b26527f76380dcd07fa4ddbda6:windows/signal/WindowsApp/src/'+$n)|Set-Content -LiteralPath $p -Encoding UTF8
+              if($LASTEXITCODE -ne 0){throw 'Cannot read baseline source'}
+            }
+            Update-Sums
+            & windows/signal/STAFF_FIX67_QUICK_WORK.ps1 -Mode BuildIntegrated -BuildOutput $previous
+            if($LASTEXITCODE -ne 0){throw 'v140 baseline compile failed'}
+          }finally{foreach($n in $fixed.Keys){[IO.File]::WriteAllBytes((Join-Path $root ('WindowsApp/src/'+$n)),$fixed[$n])};Update-Sums}
+          if((Get-Item (Join-Path $previous 'REFOUM-Flow-Unified.exe')).VersionInfo.FileVersion -ne '1.9.140.0'){throw 'Previous version is not 140'}
+          $target=Join-Path $previous 'server-start.cjs'
+          python -c "import pathlib,subprocess;pathlib.Path(r'$target').write_bytes(subprocess.check_output(['git','show','ecb622e2a33272b26527f76380dcd07fa4ddbda6:windows/signal/WindowsApp/server-start.cjs']))"
+          if($LASTEXITCODE -ne 0){throw 'Cannot restore previous controller'}
+          $receipt=Join-Path $previous 'fix67-staff-r10.json';$old=Get-Content $receipt -Raw -Encoding UTF8|ConvertFrom-Json;$old.release='1.9.140';$old.controller=(Get-FileHash $target).Hash.ToLower();$old|ConvertTo-Json -Depth 8|Set-Content $receipt -Encoding UTF8
+          $package=Join-Path $pwd 'native-results/employee/SIGNAL_1.9.141'
+          Copy-Item -LiteralPath $root -Destination $package -Recurse
+          $zip=Join-Path $pwd 'native-results/REFOUM_SIGNAL_v1.9.141_Install_Update.zip'
+          Compress-Archive -LiteralPath $package -DestinationPath $zip
+          $extract=Join-Path $pwd 'native-results/employee-extracted'
+          Expand-Archive -LiteralPath $zip -DestinationPath $extract
+          $delivered=Join-Path $extract 'SIGNAL_1.9.141'
+          $after=Join-Path $env:RUNNER_TEMP 'native141-after'
+          & tests/windows-staff-update-v141.ps1 -PackageRoot $delivered -CurrentBuild $after -PreviousBuild $previous
+          if($LASTEXITCODE -ne 0){throw 'Employee upgrade rollback regression failed'}
+          & tests/windows-staff-broken141.ps1 -PackageRoot $delivered -BeforeBuild (Join-Path $env:RUNNER_TEMP 'native141-before') -AfterBuild $after -PreviousBuild $previous
+          if($LASTEXITCODE -ne 0){throw 'Employee existing-141 repair regression failed'}
+          Copy-Item (Join-Path $after 'staff-*') (Join-Path $pwd 'native-results/employee/')
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
