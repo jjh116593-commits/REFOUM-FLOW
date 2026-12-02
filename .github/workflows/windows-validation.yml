@@ -79,6 +79,10 @@ jobs:
           Expand-Archive -LiteralPath (Join-Path $package 'REFOUM_SIGNAL_v1.9.140_Install_Update.zip') -DestinationPath $extract
           & tests/windows-staff-update-v140.ps1 -PackageRoot (Join-Path $extract 'SIGNAL_1.9.140') -CurrentBuild (Join-Path $env:RUNNER_TEMP 'refoum-1.9.140') -PreviousBuild (Join-Path $env:RUNNER_TEMP 'refoum-139-before')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $tested=Join-Path $env:RUNNER_TEMP 'refoum-1.9.140/tested-staff-package'
+          New-Item -ItemType Directory -Path $tested | Out-Null
+          Copy-Item -LiteralPath (Join-Path $package 'REFOUM_SIGNAL_v1.9.140_Install_Update.zip') -Destination $tested
+          Copy-Item -LiteralPath (Join-Path $package 'PACKAGES_SHA256.json') -Destination $tested
       - name: Capture and check actual Windows top bar
         shell: powershell
         run: |
