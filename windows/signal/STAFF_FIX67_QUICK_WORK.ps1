@@ -22,6 +22,38 @@ function Hash([string]$File) {
 function Assert-Hash([string]$File,[string]$Expected) {
  if((Hash $File) -ne $Expected){throw ('파일의 검사값이 다릅니다. '+$File)}
 }
+function Backup-StaffSettings([string]$SourcePath,[string]$Destination) {
+ # Browser profiles remain in place. Do not enumerate live WebView cache trees.
+ if(!(Test-Path -LiteralPath $SourcePath -PathType Container)){return}
+ $sourceItem=Get-Item -LiteralPath $SourcePath -Force
+ if($sourceItem.Attributes -band [IO.FileAttributes]::ReparsePoint){throw '설정 폴더 연결을 확인할 수 없어 업데이트를 중단합니다.'}
+ New-Item -ItemType Directory -Path $Destination | Out-Null
+ $queue=New-Object 'System.Collections.Generic.Queue[object]'
+ $queue.Enqueue(@{Source=$SourcePath;Target=$Destination;Relative=''})
+ $manifest=New-Object 'System.Collections.Generic.List[object]'
+ while($queue.Count -gt 0){
+  $entry=$queue.Dequeue()
+  foreach($child in Get-ChildItem -LiteralPath $entry.Source -Force -ErrorAction Stop){
+   if(!$entry.Relative -and $child.Name -in @('WebProfiles','ExternalWebProfiles')){continue}
+   if($child.Attributes -band [IO.FileAttributes]::ReparsePoint){throw ('설정 파일 연결은 자동 백업하지 않습니다: '+$child.Name)}
+   $relative=if($entry.Relative){$entry.Relative+'/'+$child.Name}else{$child.Name}
+   $target=Join-Path $entry.Target $child.Name
+   if($child.PSIsContainer){
+    New-Item -ItemType Directory -Path $target | Out-Null
+    $queue.Enqueue(@{Source=$child.FullName;Target=$target;Relative=$relative})
+   }else{
+    $before=Hash $child.FullName
+    Copy-Item -LiteralPath $child.FullName -Destination $target -ErrorAction Stop
+    Assert-Hash $target $before
+    Assert-Hash $child.FullName $before
+    $manifest.Add(@{path=$relative;sha256=$before})
+   }
+  }
+ }
+ # Sibling manifest avoids colliding with an existing user settings filename.
+ @{schema=1;files=@($manifest.ToArray());excluded=@('WebProfiles','ExternalWebProfiles');profilesPreservedInPlace=$true} |
+  ConvertTo-Json -Depth 6 | Set-Content -LiteralPath ($Destination+'.backup-manifest.json') -Encoding UTF8
+}
 function Verify-Payload {
  foreach($line in Get-Content -LiteralPath (Join-Path $root 'SHA256SUMS.txt') -Encoding UTF8) {
   if($line -notmatch '^([a-f0-9]{64})  ([A-Za-z0-9_./-]+)$'){throw '패치 검사 목록 형식 오류'}
@@ -324,8 +356,9 @@ try{
   $settingsBackup=Join-Path $base ('Staff-R10-Settings-'+[Guid]::NewGuid().ToString('N'))
   New-Item -ItemType Directory -Path $settingsBackup | Out-Null
   foreach($item in @(@{Path=(Join-Path $base 'UserData');Name='UserData'},@{Path=(Join-Path $env:LOCALAPPDATA 'REFOUM-Receiver');Name='LegacySignal'})){
-   if(Test-Path -LiteralPath $item.Path -PathType Container){Copy-Item -LiteralPath $item.Path -Destination (Join-Path $settingsBackup $item.Name) -Recurse}
+   Backup-StaffSettings $item.Path (Join-Path $settingsBackup $item.Name)
   }
+  Write-Host '계정·설정 백업 확인 완료. WebView 프로필은 원래 위치에 보존합니다.'
   if($existing){
    # UserData and legacy settings stay at their original paths.
    Move-Item -LiteralPath $app -Destination $backup

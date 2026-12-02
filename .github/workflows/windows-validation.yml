@@ -69,6 +69,11 @@ jobs:
           & tests/windows-ui-v1940.ps1 -Stage $stage -Before
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item -LiteralPath (Join-Path $stage 'ui-regression') -Destination (Join-Path $env:RUNNER_TEMP 'refoum-1.9.140/before-ui') -Recurse
+      - name: Staff upgrade with locked WebView cache and rollback
+        shell: powershell
+        run: |
+          & tests/windows-staff-update-v140.ps1 -CurrentBuild (Join-Path $env:RUNNER_TEMP 'refoum-1.9.140') -PreviousBuild (Join-Path $env:RUNNER_TEMP 'refoum-139-before')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Capture and check actual Windows top bar
         shell: powershell
         run: |
@@ -90,3 +95,4 @@ jobs:
           name: Windows-build-v1.9.140
           path: ${{ runner.temp }}/refoum-1.9.140
           if-no-files-found: error
+
