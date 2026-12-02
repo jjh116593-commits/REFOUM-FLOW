@@ -1,7 +1,7 @@
-﻿param([Parameter(Mandatory=$true)][string]$CurrentBuild,[Parameter(Mandatory=$true)][string]$PreviousBuild)
+﻿param([Parameter(Mandatory=$true)][string]$CurrentBuild,[Parameter(Mandatory=$true)][string]$PreviousBuild,[Parameter(Mandatory=$true)][string]$PackageRoot)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$installer=Join-Path $root 'windows/signal/STAFF_FIX67_QUICK_WORK.ps1'
+$installer=Join-Path $PackageRoot 'STAFF_FIX67_QUICK_WORK.ps1'
 $errors=$null;$tokens=$null
 $ast=[Management.Automation.Language.Parser]::ParseFile($installer,[ref]$tokens,[ref]$errors)
 if($errors.Count){throw ($errors | Out-String)}

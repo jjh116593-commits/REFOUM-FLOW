@@ -72,7 +72,12 @@ jobs:
       - name: Staff upgrade with locked WebView cache and rollback
         shell: powershell
         run: |
-          & tests/windows-staff-update-v140.ps1 -CurrentBuild (Join-Path $env:RUNNER_TEMP 'refoum-1.9.140') -PreviousBuild (Join-Path $env:RUNNER_TEMP 'refoum-139-before')
+          $package=Join-Path $env:RUNNER_TEMP 'staff-package'
+          python scripts/package-staff-v140.py --source windows/signal --commit $env:GITHUB_SHA --output $package
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $extract=Join-Path $env:RUNNER_TEMP 'staff-extracted'
+          Expand-Archive -LiteralPath (Join-Path $package 'REFOUM_SIGNAL_v1.9.140_Install_Update.zip') -DestinationPath $extract
+          & tests/windows-staff-update-v140.ps1 -PackageRoot (Join-Path $extract 'SIGNAL_1.9.140') -CurrentBuild (Join-Path $env:RUNNER_TEMP 'refoum-1.9.140') -PreviousBuild (Join-Path $env:RUNNER_TEMP 'refoum-139-before')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Capture and check actual Windows top bar
         shell: powershell
