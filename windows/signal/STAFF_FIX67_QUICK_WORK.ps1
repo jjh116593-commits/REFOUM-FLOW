@@ -371,12 +371,25 @@ try{
    if($existing){Move-Item -LiteralPath $backup -Destination $app}
    throw
   }
-  $shell=New-Object -ComObject WScript.Shell
-  $link=$shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'REFOUM FLOW 통합.lnk'))
-  $link.TargetPath=Join-Path $app $exe
-  $link.WorkingDirectory=$app
-  $link.Description='리포움 안내데스크 직원 앱'
-  $link.Save()
+  # App and receipt have already been verified. A shortcut failure is not an app failure.
+  $shortcutTemp=$null
+  try{
+   $desktop=[Environment]::GetFolderPath('Desktop')
+   if(!$desktop){throw '바탕화면 위치를 확인할 수 없습니다.'}
+   if(!(Test-Path -LiteralPath $desktop -PathType Container)){New-Item -ItemType Directory -Path $desktop -Force | Out-Null}
+   $shortcutTemp=Join-Path $desktop ('REFOUM-'+[Guid]::NewGuid().ToString('N')+'.lnk')
+   $shell=New-Object -ComObject WScript.Shell
+   $link=$shell.CreateShortcut($shortcutTemp)
+   $link.TargetPath=Join-Path $app $exe
+   $link.WorkingDirectory=$app
+   $link.Description='리포움 안내데스크 직원 앱'
+   $link.Save()
+   Move-Item -LiteralPath $shortcutTemp -Destination (Join-Path $desktop 'REFOUM FLOW 통합.lnk') -Force
+  }catch{
+   Write-Host ('앱 설치와 무결성 검사는 완료됐지만 바로가기를 만들지 못했습니다. 실행 경로: '+(Join-Path $app $exe)) -ForegroundColor Yellow
+  }finally{
+   if($shortcutTemp -and (Test-Path -LiteralPath $shortcutTemp)){Remove-Item -LiteralPath $shortcutTemp -Force -ErrorAction SilentlyContinue}
+  }
   Write-Host '설치 완료. 기존 계정 설정은 사용자 데이터 폴더에서 연결합니다.'
   Write-Host '서버 v1.9.140 업데이트를 먼저 적용하세요. 직원용 네이티브 제품 버전은 v1.9.140입니다.'
  }elseif($Mode -eq 'Rollback'){

@@ -74,6 +74,7 @@ try{
   Run-Installer 'StaffUpgrade'
   Check $true 'actual StaffUpgrade completes with locked WebView cache'
  }finally{$lock.Dispose()}
+ Check (Test-Path -LiteralPath $shortcut) 'shortcut created even when desktop directory was absent'
  Check ((Get-Item (Join-Path $app 'REFOUM-Flow-Unified.exe')).VersionInfo.FileVersion -eq '1.9.140.0') 'installed native FileVersion is 1.9.140.0'
  Check ((Hash $settings) -eq $settingsHash -and (Hash $credential) -eq $credentialHash) 'existing settings and credential unchanged after upgrade'
  Check ((Hash (Join-Path $base 'App.before-1.9.140/REFOUM-Flow-Unified.exe')) -eq $oldHash) 'previous executable preserved in versioned backup'
