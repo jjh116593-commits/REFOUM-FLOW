@@ -9,7 +9,7 @@ $marker=Join-Path $backup 'repair.json'
 $mutex=New-Object Threading.Mutex($false,'Local\REFOUM_OneClick_StartAll')
 $held=$false;$stage=$null
 function Hash([string]$p){(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()}
-function Replace([string]$from,[string]$to){$tmp=$to+'.repair-'+[Guid]::NewGuid().ToString('N');try{Copy-Item -LiteralPath $from -Destination $tmp;[IO.File]::Replace($tmp,$to,$null)}finally{if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Force}}}
+function Replace([string]$from,[string]$to){$tmp=$to+'.repair-'+[Guid]::NewGuid().ToString('N');$swap=$tmp+'.old';try{Copy-Item -LiteralPath $from -Destination $tmp;[IO.File]::Replace($tmp,$to,$swap)}finally{foreach($p in @($tmp,$swap)){if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Force}}}}
 try{
  if(![Environment]::Is64BitProcess){throw '64비트 Windows PowerShell이 필요합니다.'}
  $held=$mutex.WaitOne(0);if(!$held){throw '다른 설치 또는 실행 작업이 진행 중입니다.'}
