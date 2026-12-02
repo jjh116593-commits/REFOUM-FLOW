@@ -29,3 +29,6 @@ node_modules/
 # 임시 파일
 .DS_Store
 *.log
+
+# Pinned compatibility verifier required by the Windows source build (not the product EXE).
+!windows/signal/WindowsApp/REFOUM-RuntimeCheck.exe

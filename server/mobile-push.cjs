@@ -14,7 +14,7 @@ const profileRouting=(state,user,sub,profile)=>{
  const staff=(state.staff||[]).find(x=>x.active&&x.userId===user.id);
  return {scope:'mine',staffId:staff?.id||null,includeUnassigned:false};
 };
-const webpush=require('web-push');
+const webpush=(()=>{try{return require('web-push');}catch(e){if(e.code!=='MODULE_NOT_FOUND'||!e.message.startsWith("Cannot find module 'web-push'"))throw e;return require('./push-vendor/node_modules/web-push');}})();
 function fail(s,m){const e=Error(m);e.status=s;throw e;}
 function preferences(p={}){if(!['therapy','frontdesk','manual','radiology'].includes(p.station)||typeof p.calls!=='boolean'||typeof p.treatments!=='boolean'||!Number.isInteger(p.hours)||p.hours<1||p.hours>12)fail(400,'수신 장소·종류·시간을 확인하세요.');if(p.types!==undefined&&(p.types===null||typeof p.types!=='object'||Array.isArray(p.types)||Object.entries(p.types).some(([k,x])=>
  !Object.hasOwn(links.types,k)||!x||!['enabled','quiet','vibrate','important'].every(f=>typeof x[f]==='boolean')||!Number.isInteger(x.minutes)||x.minutes<1||x.minutes>1440)))fail(400,'알림별 유효시간은 1~1440분으로 설정하세요.');

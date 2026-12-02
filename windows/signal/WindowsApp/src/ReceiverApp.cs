@@ -1,0 +1,542 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.IO;
+using System.Linq;
+using System.Media;
+using System.Net;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Reflection;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web.Script.Serialization;
+using System.Windows.Forms;
+using Microsoft.Win32;
+
+[assembly: AssemblyTitle("REFOUM FLOW Unified")]
+[assembly: AssemblyInformationalVersion("1.9.140")]
+[assembly: AssemblyVersion("0.1.2.0")]
+[assembly: AssemblyFileVersion("1.9.140.0")]
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8",FrameworkDisplayName=".NET Framework 4.8")]
+namespace RefoumReceiver {
+ public sealed class Options {
+  public string RadiologyStatus="available";public bool DockExpanded=true,DockCallOnly=false,DockPresetsExpanded=true;public int DockView=0,DockDetail=-1;public bool LargePopup=true,SmallNotifications=false,DockTopMost=true;public int DockX=-1,DockY=-1,DockWidth=440,DockHeight=520;
+  public int Fix67QuickX,Fix67QuickY,Fix67QuickWidth=380,Fix67QuickHeight=240;public bool Fix67QuickPlaced;
+  public int StaffChatX,StaffChatY,StaffChatWidth=440,StaffChatHeight=480;public bool StaffChatPlaced;public bool? StaffChatTopMost;
+  public int DockOverview=-1,DockDensityMode=1,DockOverviewHeight,DockSplitPercent=44,DockNarrowTab=1;
+  public DockDisplaySettings DockDisplay;
+  public Dictionary<string,string> DockClickByUser=new Dictionary<string,string>();
+  public bool DockHasPlacement,DockBedSidebar;
+  public string CallPreset="call";public int TonePercent=55,SpeechPercent=100;
+  public bool SimpleFinishDisplay=false;
+  public CallPhrase PatientPrimary;
+  public List<CallPhrase> PatientPhrases=new List<CallPhrase>();
+  public string PatientTarget="";
+  public string PatientTemplate="{name}님 물리치료 대기 중입니다.";
+  public bool HasPlacement=false,PopupToolsExpanded=true;public string Monitor="",AudioDevice="";public int PopupX=-1,PopupY=-1,PopupHeight=0,PopupCompactHeight=0;public Dictionary<string,List<QuickCall>> Profiles=new Dictionary<string,List<QuickCall>>();
+  public List<QuickCall> QuickCalls=new List<QuickCall>();
+  public string Server="",User="",Station="therapy",Position="center";
+  public Dictionary<string,bool> EndByStation=new Dictionary<string,bool>();
+  public string Device=Guid.NewGuid().ToString();
+  public bool TreatmentConfigured=false,TreatmentEnabled=true,EndSound=true,EndVoice=false,EndRepeat=true;public int EndVolume=100;public int ManualVolume=-1;public string ManualKeywords="";public string CallFile="",GeneralFile="",ManualFile="";public string CallFileName="",GeneralFileName="",ManualFileName="";
+  public int Width=700,Volume=100;public bool Sound=true,Voice=true,Privacy=false,Remember=true,AutoStart=false;
+ }
+ public sealed class SavedCredential {public string Server,User,Password;}
+ public sealed class SavedCookie {public string Name,Value;public long Expires;}
+ public sealed class SavedSession {public string Server;public List<SavedCookie> Cookies=new List<SavedCookie>();}
+ public static class Storage {
+  public static readonly string Dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"REFOUM-Flow-Integrated","UserData");
+  static string PathOf(string name){Directory.CreateDirectory(Dir);return Path.Combine(Dir,name);}
+  public static Options Load(){Options value;try{value=new JavaScriptSerializer().Deserialize<Options>(File.ReadAllText(PathOf("settings.json")))??new Options();}catch{value=new Options();}try{string app=Path.GetDirectoryName(Application.ExecutablePath),role=Path.Combine(app,"role.txt"),profile=Path.Combine(Directory.GetParent(Dir).FullName,"OneClick","server-profile.json");if(File.Exists(role)&&File.ReadAllText(role).Trim()=="server"&&File.Exists(profile)){var saved=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(File.ReadAllText(profile));string origin=Protocol.Str(saved,"origin");if(!String.IsNullOrEmpty(origin))value.Server=origin;}}catch{}return value;}
+  public static void Save(Options o){string path=PathOf("settings.json"),tmp=path+".tmp";File.WriteAllText(tmp,new JavaScriptSerializer().Serialize(o),Encoding.UTF8);if(File.Exists(path))File.Replace(tmp,path,null);else File.Move(tmp,path);}
+  public static void Forget(){foreach(string name in new[]{"session.bin","credentials.bin"}){string p=PathOf(name);if(File.Exists(p))File.Delete(p);}}
+  public static void SaveCredential(string server,string user,string password){var value=new SavedCredential{Server=server,User=user,Password=password};byte[] plain=Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(value));try{byte[] encrypted=ProtectedData.Protect(plain,null,DataProtectionScope.CurrentUser);string dest=PathOf("credentials.bin"),tmp=dest+".tmp";File.WriteAllBytes(tmp,encrypted);if(File.Exists(dest))File.Replace(tmp,dest,null);else File.Move(tmp,dest);}finally{Array.Clear(plain,0,plain.Length);value.Password=null;}}
+  public static string ReadCredential(string server,string user){try{byte[] plain=ProtectedData.Unprotect(File.ReadAllBytes(PathOf("credentials.bin")),null,DataProtectionScope.CurrentUser);try{var saved=new JavaScriptSerializer().Deserialize<SavedCredential>(Encoding.UTF8.GetString(plain));return saved.Server==server&&saved.User==user?saved.Password:null;}finally{Array.Clear(plain,0,plain.Length);}}catch{return null;}}
+  public static bool HasCredential(){return File.Exists(PathOf("credentials.bin"));}
+  public static void SaveSession(ReceiverApi api){var s=new SavedSession{Server=api.Server.AbsoluteUri};foreach(Cookie c in api.Cookies.GetCookies(api.Server))if(c.Name=="pt_access"&&!c.Expired)s.Cookies.Add(new SavedCookie{Name=c.Name,Value=c.Value,Expires=(c.Expires==DateTime.MinValue?DateTime.UtcNow.AddHours(8):c.Expires.ToUniversalTime()).Ticks});byte[] bytes=Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(s));File.WriteAllBytes(PathOf("session.bin"),ProtectedData.Protect(bytes,null,DataProtectionScope.CurrentUser));Array.Clear(bytes,0,bytes.Length);}
+  public static bool Restore(ReceiverApi api){try{byte[] clear=ProtectedData.Unprotect(File.ReadAllBytes(PathOf("session.bin")),null,DataProtectionScope.CurrentUser);SavedSession s;try{s=new JavaScriptSerializer().Deserialize<SavedSession>(Encoding.UTF8.GetString(clear));}finally{Array.Clear(clear,0,clear.Length);}if(s.Server!=api.Server.AbsoluteUri)return false;foreach(var c in s.Cookies)if(c.Name=="pt_access"&&c.Expires>DateTime.UtcNow.Ticks)api.Cookies.Add(api.Server,new Cookie(c.Name,c.Value,"/"){Secure=api.Server.Scheme=="https",HttpOnly=true,Expires=new DateTime(c.Expires,DateTimeKind.Utc)});return api.Cookies.GetCookies(api.Server).Count>0;}catch{return false;}}
+  public static void Startup(bool enabled){using(var key=Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run")){if(enabled){string folder=Path.GetDirectoryName(Application.ExecutablePath),script=Path.Combine(folder,"START_ALL.ps1"),role=Path.Combine(folder,"role.txt");bool serverRole=File.Exists(role)&&File.ReadAllText(role).Trim()=="server"&&File.Exists(Path.Combine(Directory.GetParent(Storage.Dir).FullName,"OneClick","server-profile.json"));string command=serverRole&&File.Exists(script)?"\""+Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),@"WindowsPowerShell\v1.0\powershell.exe")+"\" -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File \""+script+"\" -Tray":"\""+Application.ExecutablePath+"\" --tray";key.SetValue("REFOUMReceiver",command);}else key.DeleteValue("REFOUMReceiver",false);}}
+ }
+ public sealed class SoftButton : Button {
+  public bool CompactChrome;public string ChromeGlyph="";
+  public string IconKey="";public bool ShowIconAndText,IconAboveText;public int BadgeCount=-1;
+  bool pressed,hover;public bool Primary;
+  public Color Accent { get; set; }
+  public Color CustomInk { get; set; }
+  public Color CustomEdge { get; set; }
+  public bool FitLabel { get; set; }
+  public bool WrapLabel { get; set; }
+  public SoftButton(){SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.ResizeRedraw,true);FlatStyle=FlatStyle.Flat;FlatAppearance.BorderSize=0;UseVisualStyleBackColor=false;}
+  protected override void OnMouseEnter(EventArgs e){hover=true;Invalidate();base.OnMouseEnter(e);}
+  protected override void OnMouseLeave(EventArgs e){hover=false;pressed=false;Invalidate();base.OnMouseLeave(e);}
+  protected override void OnMouseDown(MouseEventArgs e){pressed=true;Invalidate();base.OnMouseDown(e);}
+  protected override void OnMouseUp(MouseEventArgs e){pressed=false;Invalidate();base.OnMouseUp(e);}
+  protected override void OnKeyDown(KeyEventArgs e){if(e.KeyCode==Keys.Space)pressed=true;Invalidate();base.OnKeyDown(e);}
+  protected override void OnKeyUp(KeyEventArgs e){pressed=false;Invalidate();base.OnKeyUp(e);}
+  protected override void OnEnabledChanged(EventArgs e){pressed=false;Invalidate();base.OnEnabledChanged(e);}
+  protected override void OnPaint(PaintEventArgs e){
+   var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;g.Clear(Parent==null?Theme.Background:Parent.BackColor);
+   float d=g.DpiX/96f;float inset=CompactChrome?2:5;var r=new RectangleF(inset*d,inset*d,Math.Max(1,Width-(inset*2+1)*d),Math.Max(1,Height-(inset*2+1)*d));
+   bool active=pressed&&Enabled;
+   bool colored=Enabled&&!SystemInformation.HighContrast&&!Accent.IsEmpty;
+   Color fill=colored?Accent:Enabled&&Primary?Theme.Green:Theme.Background;
+   if(hover&&Enabled)fill=colored?ControlPaint.Light(fill,0.14f):Primary?Theme.Green:Color.FromArgb(247,249,251);
+   Color textColor=Enabled?(colored||Primary?Color.White:Theme.Ink):Color.FromArgb(113,125,127);
+   if(Enabled&&!SystemInformation.HighContrast&&!CustomInk.IsEmpty)textColor=CustomInk;
+   if(SystemInformation.HighContrast){
+    fill=Enabled&&(Primary||active)?SystemColors.Highlight:SystemColors.Window;
+    textColor=Enabled&&(Primary||active)?SystemColors.HighlightText:Enabled?SystemColors.WindowText:SystemColors.GrayText;
+    CompactTheme.Surface(g,r,fill,textColor,10,false);
+   }else if(CompactTheme.Applies(this)){
+    if(!Enabled){fill=Theme.Background;textColor=CompactTheme.DisabledInk;}
+    else if(!colored&&!Primary)fill=active?CompactTheme.Pressed:hover?CompactTheme.Hover:CompactTheme.Paper;
+    else if(active)fill=ControlPaint.Dark(colored?Accent:Theme.Green,0.08f);
+    CompactTheme.Surface(g,r,fill,active?CompactTheme.SelectionEdge:CustomEdge.IsEmpty?CompactTheme.Edge:CustomEdge,10,!active&&Enabled);
+   }else Theme.Surface(g,r,fill,active,d);
+   if(CompactChrome&&!SystemInformation.HighContrast){using(var edge=Theme.Round(r,10*d))using(var pen=new Pen(Primary?Color.FromArgb(110,158,149):Theme.Border,d))g.DrawPath(pen,edge);}
+   var bounds=Rectangle.Round(r);bounds.Inflate(-(int)((CompactChrome?4:6)*d),0);if(active)bounds.Offset(1,1);
+   if(CompactChrome&&!String.IsNullOrEmpty(ChromeGlyph))WorkspaceChrome.DrawGlyph(g,bounds,ChromeGlyph,textColor);
+   else if(!String.IsNullOrEmpty(IconKey)&&!ShowIconAndText)CallIcons.Draw(g,bounds,IconKey,textColor);
+   else {
+    if(ShowIconAndText&&IconAboveText&&!String.IsNullOrEmpty(IconKey)&&bounds.Height>=22*d){int ih=Math.Max(9,(int)(bounds.Height*.50f));CallIcons.Draw(g,new Rectangle(bounds.X,bounds.Y,bounds.Width,ih),IconKey,textColor);bounds.Y+=ih;bounds.Height=Math.Max(1,bounds.Height-ih);}
+    else if(ShowIconAndText&&!String.IsNullOrEmpty(IconKey)){int iconWidth=Math.Min(bounds.Width/3,(int)(22*d));CallIcons.Draw(g,new Rectangle(bounds.X,bounds.Y,iconWidth,bounds.Height),IconKey,textColor);bounds.X+=iconWidth;bounds.Width=Math.Max(1,bounds.Width-iconWidth);}
+    var flags=TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine|TextFormatFlags.NoPadding|TextFormatFlags.NoPrefix;
+    if(WrapLabel)TextRenderer.DrawText(g,Text,Font,bounds,textColor,TextFormatFlags.WordBreak|TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix);
+    else if(FitLabel&&TextRenderer.MeasureText(g,Text,Font,System.Drawing.Size.Empty,flags).Width>bounds.Width){
+     bool drawn=false;
+     for(float size=Font.Size-.5f;size>=7f&&!drawn;size-=.5f){
+      using(var smaller=new Font(Font.FontFamily,size,Font.Style)){
+       if(TextRenderer.MeasureText(g,Text,smaller,System.Drawing.Size.Empty,flags).Width>bounds.Width)continue;
+       TextRenderer.DrawText(g,Text,smaller,bounds,textColor,flags);drawn=true;
+      }
+     }
+     if(!drawn)TextRenderer.DrawText(g,Text,Font,bounds,textColor,flags|TextFormatFlags.EndEllipsis);
+    }else TextRenderer.DrawText(g,Text,Font,bounds,textColor,flags|TextFormatFlags.EndEllipsis);
+   }
+   if(Focused&&ShowFocusCues){bounds.Inflate(-3,-5);ControlPaint.DrawFocusRectangle(g,bounds,colored||Primary?Color.White:Theme.Green,fill);}
+   if(BadgeCount>0){string count=BadgeCount>99?"99+":BadgeCount.ToString();int bh=Math.Max(12,(int)(13*d));int bw=Math.Max(bh,(int)((count.Length*5+5)*d));var badge=new Rectangle(Math.Max(0,Width-bw-1),1,bw,bh);using(var brush=new SolidBrush(SystemInformation.HighContrast?SystemColors.Highlight:Color.FromArgb(180,43,55)))using(var path=Theme.Round(badge,bh/2f))using(var font=new Font("Segoe UI",7f,FontStyle.Bold)){g.FillPath(brush,path);TextRenderer.DrawText(g,count,font,badge,SystemInformation.HighContrast?SystemColors.HighlightText:Color.White,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPadding|TextFormatFlags.SingleLine);}}
+  }
+ }
+ public static class Theme {
+  public static readonly Color Green=Color.FromArgb(35,100,86),Ink=Color.FromArgb(42,50,61),Background=Color.FromArgb(240,242,244),Border=Color.FromArgb(200,211,211);
+  public static readonly Color Blue=Color.FromArgb(28,77,178), Indigo=Color.FromArgb(67,57,151), Slate=Color.FromArgb(51,75,111), Teal=Color.FromArgb(14,98,100);
+  public static GraphicsPath Round(RectangleF r,float radius){var p=new GraphicsPath();float d=Math.Min(radius*2,Math.Min(r.Width,r.Height));p.AddArc(r.X,r.Y,d,d,180,90);p.AddArc(r.Right-d,r.Y,d,d,270,90);p.AddArc(r.Right-d,r.Bottom-d,d,d,0,90);p.AddArc(r.X,r.Bottom-d,d,d,90,90);p.CloseFigure();return p;}
+  public static void Surface(Graphics g,RectangleF r,Color fill,bool inset,float scale){
+   for(int i=3;i>=1;i--){var light=r;light.Offset((inset?i:-i)*scale,(inset?i:-i)*scale);var dark=r;dark.Offset((inset?-i:i)*scale,(inset?-i:i)*scale);using(var p=Round(light,10*scale))using(var brush=new SolidBrush(Color.FromArgb(65,255,255,255)))g.FillPath(brush,p);using(var p=Round(dark,10*scale))using(var brush=new SolidBrush(Color.FromArgb(25,83,103,106)))g.FillPath(brush,p);}
+   using(var p=Round(r,14*scale)){using(var brush=new LinearGradientBrush(r,inset?Color.FromArgb(Math.Max(0,fill.R-5),Math.Max(0,fill.G-5),Math.Max(0,fill.B-5)):fill,fill,LinearGradientMode.ForwardDiagonal))g.FillPath(brush,p);using(var pen=new Pen(inset?Border:Color.FromArgb(245,249,250),scale))g.DrawPath(pen,p);}
+   if(inset){var line=r;line.Inflate(-2*scale,-2*scale);using(var p=Round(line,8*scale))using(var pen=new Pen(Color.FromArgb(65,98,120,128),scale))g.DrawPath(pen,p);}
+
+  }
+  public static void Card(Control c){c.BackColor=Background;c.Paint+=(s,e)=>{e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;float d=e.Graphics.DpiX/96f;var area=new RectangleF(6*d,6*d,Math.Max(1,c.Width-13*d),Math.Max(1,c.Height-13*d));if(CompactTheme.Applies(c))CompactTheme.Surface(e.Graphics,area,CompactTheme.Paper,CompactTheme.Edge,13,true);else Surface(e.Graphics,area,Background,false,d);};c.Resize+=(s,e)=>c.Invalidate();}
+  public static Color WorkspacePaper {get{return SystemInformation.HighContrast?SystemColors.Window:Color.FromArgb(248,250,251);}}
+  public static Color WorkspaceWell {get{return SystemInformation.HighContrast?SystemColors.Window:Color.FromArgb(231,240,238);}}
+  public static Color WorkspaceMuted {get{return SystemInformation.HighContrast?SystemColors.WindowText:Color.FromArgb(81,101,109);}}
+  public static void WorkspaceCard(Control control,Color fill){
+   control.BackColor=Background;
+   control.Paint+=(s,e)=>{
+    float d=e.Graphics.DpiX/96f;e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;
+    var area=new RectangleF(4*d,4*d,Math.Max(1,control.Width-9*d),Math.Max(1,control.Height-9*d));
+    if(CompactTheme.Applies(control))CompactTheme.Surface(e.Graphics,area,fill,CompactTheme.Edge,13,true);else Surface(e.Graphics,area,fill,false,d);
+   };
+   control.Resize+=(s,e)=>control.Invalidate();
+  }
+  public static PictureBox Logo(string resource,Size size){var box=new PictureBox{Size=size,SizeMode=PictureBoxSizeMode.Zoom,Margin=new Padding(4)};using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream(resource)){if(stream!=null)using(var image=Image.FromStream(stream))box.Image=new Bitmap(image);}return box;}
+  public static void Button(Button b,bool primary=false){b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderColor=Border;b.FlatAppearance.BorderSize=0;b.BackColor=Background;b.ForeColor=primary?Color.White:Ink;var soft=b as SoftButton;if(soft!=null)soft.Primary=primary;if(b.Font.Style!=FontStyle.Bold)b.Font=new Font("Malgun Gothic",9,FontStyle.Regular);b.Cursor=Cursors.Hand;b.Margin=new Padding(4);b.Height=40;b.Invalidate();}
+  public static FlowLayoutPanel Page(TabControl tabs,string title){var page=new TabPage(title){BackColor=Background,Padding=new Padding(8)};tabs.TabPages.Add(page);var panel=new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoScroll=true,Padding=new Padding(8)};page.Controls.Add(panel);return panel;}
+  public static void Tabs(TabControl tabs){tabs.SizeMode=TabSizeMode.Fixed;tabs.ItemSize=new Size(108,44);tabs.Font=new Font("Malgun Gothic",9,FontStyle.Regular);tabs.DrawMode=TabDrawMode.OwnerDrawFixed;tabs.DrawItem+=(s,e)=>{e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;using(var b=new SolidBrush(Background))e.Graphics.FillRectangle(b,e.Bounds);var r=e.Bounds;r.Inflate(-4,-3);bool selected=e.Index==tabs.SelectedIndex;Surface(e.Graphics,r,selected?Color.FromArgb(224,233,230):Background,selected,e.Graphics.DpiX/96f);TextRenderer.DrawText(e.Graphics,tabs.TabPages[e.Index].Text,tabs.Font,r,selected?Green:Ink,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);if(selected&&tabs.Focused)ControlPaint.DrawFocusRectangle(e.Graphics,r);};}
+  public static void Heading(FlowLayoutPanel root,string title,string description){root.Controls.Add(new Label{Text=title,AutoSize=true,ForeColor=Green,Font=new Font("Malgun Gothic",11,FontStyle.Bold),Margin=new Padding(4,10,4,5)});root.Controls.Add(new Label{Text=description,Size=new Size(620,44),ForeColor=Color.FromArgb(77,96,102),Margin=new Padding(4,0,4,10)});}
+ }
+ public sealed class Bell : IDisposable {
+  public string CallPreset="call";public int TonePercent=55,SpeechPercent=100;
+  readonly System.Collections.Concurrent.ConcurrentDictionary<string,byte> cancelledKeys=new System.Collections.Concurrent.ConcurrentDictionary<string,byte>();public void Cancel(string key){cancelledKeys.TryAdd(key,0);}
+  public string Device="";int epoch;readonly object gate=new object();System.Threading.Tasks.Task tail=System.Threading.Tasks.Task.FromResult(0);readonly HashSet<string> queued=new HashSet<string>();object speech;Type speechType;
+  public Bell(){try{var assembly=Assembly.Load("System.Speech, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35");speechType=assembly.GetType("System.Speech.Synthesis.SpeechSynthesizer");speech=Activator.CreateInstance(speechType);var voices=(System.Collections.IEnumerable)speechType.GetMethod("GetInstalledVoices",Type.EmptyTypes).Invoke(speech,null);string selected=null;foreach(var v in voices){object info=v.GetType().GetProperty("VoiceInfo").GetValue(v,null);var culture=(System.Globalization.CultureInfo)info.GetType().GetProperty("Culture").GetValue(info,null);if(culture.TwoLetterISOLanguageName=="ko"){selected=(string)info.GetType().GetProperty("Name").GetValue(info,null);break;}}if(selected==null)throw new Exception();speechType.GetMethod("SelectVoice").Invoke(speech,new object[]{selected});}catch{if(speech is IDisposable)((IDisposable)speech).Dispose();speech=null;}}
+  public bool HasVoice {get{return speech!=null;}}
+  void CancelVoice(){if(speech!=null)try{speechType.GetMethod("SpeakAsyncCancelAll").Invoke(speech,null);}catch{}}
+  public void Stop(){Interlocked.Increment(ref epoch);CancelVoice();}
+  public void Play(string text,int volume,bool voice,Action<bool> done=null,string pattern="call",string custom="",string key=""){
+   if(key.Length==0)key="preview:"+Guid.NewGuid().ToString();int ticket=epoch;string device=Device;lock(gate){if(volume<=0||queued.Count>=200||key.Length>0&&!queued.Add(key))return;
+    tail=tail.ContinueWith(prior=>{try{if(ticket!=epoch||cancelledKeys.ContainsKey(key))return;AudioOutput.Play(Wave(volume*TonePercent/100,pattern=="call"?CallPreset:pattern,custom),device,()=>ticket!=epoch||cancelledKeys.ContainsKey(key));if(ticket!=epoch||cancelledKeys.ContainsKey(key))return;if(done!=null)done(true);
+     if(voice&&speech!=null){using(var stream=new MemoryStream()){speechType.GetProperty("Volume").SetValue(speech,volume*SpeechPercent/100,null);speechType.GetMethod("SetOutputToWaveStream",new[]{typeof(Stream)}).Invoke(speech,new object[]{stream});speechType.GetMethod("Speak",new[]{typeof(string)}).Invoke(speech,new object[]{text});speechType.GetMethod("SetOutputToNull",Type.EmptyTypes).Invoke(speech,null);if(ticket==epoch)AudioOutput.Play(stream.ToArray(),device,()=>ticket!=epoch||cancelledKeys.ContainsKey(key));}}
+    }catch(Exception ex){Program.Record("AUDIO_FAILED",ex);if(done!=null&&ticket==epoch)done(false);}finally{lock(gate){if(key.Length>0)queued.Remove(key);}}},System.Threading.Tasks.TaskScheduler.Default);
+   }
+  }
+  static byte[] Wave(int volume,string pattern,string custom){
+   if(!String.IsNullOrEmpty(custom))try{return CustomSound.Scale(CustomSound.Read(custom),volume);}catch(Exception ex){Program.Record("CUSTOM_SOUND_FALLBACK",ex);}
+   if(pattern!="manual"&&pattern!="general"&&pattern!="call-soft"&&pattern!="call-ding")pattern="call";
+   using(var resource=Assembly.GetExecutingAssembly().GetManifestResourceStream("sound-"+pattern+".wav")){if(resource==null)throw new InvalidDataException("알림음 리소스가 없습니다.");using(var output=new MemoryStream()){resource.CopyTo(output);return CustomSound.Scale(output.ToArray(),volume);}}
+  }
+  public void Dispose(){Stop();/* Speech object is kept until process exit while queued callbacks drain. */}
+ }
+ public sealed partial class MainWindow : BrandWindow {
+  StaffChatWindow liveChat;
+  int staffNoteUnread=-1;bool staffNoteLoading,staffNoteRefresh;
+  async void RefreshStaffNoteUnread(){
+   if(api==null||connection==null||locked)return;
+   if(staffNoteLoading){staffNoteRefresh=true;return;}
+   var active=api;int epoch=generation;staffNoteLoading=true;
+   try{var data=await active.Json("/api/staff/messages",null,connection.Token);if(epoch!=generation||locked)return;object raw;staffNoteUnread=data.TryGetValue("unread",out raw)?Math.Max(0,Convert.ToInt32(raw)):-1;if(liveDock!=null&&!liveDock.IsDisposed)liveDock.SetStaffNoteUnread(staffNoteUnread);}
+   catch(Exception){if(epoch==generation){staffNoteUnread=-1;if(liveDock!=null&&!liveDock.IsDisposed)liveDock.SetStaffNoteUnread(-1);}}
+   finally{staffNoteLoading=false;if(staffNoteRefresh){staffNoteRefresh=false;RefreshStaffNoteUnread();}}
+  }
+  readonly HashSet<string> receivedChatIds=new HashSet<string>();
+  readonly Queue<string> receivedChatOrder=new Queue<string>();
+  StaffChatWindow fix67Quick;
+  async void OpenFix67Quick(){
+   if(locked)return;
+   if(api==null||String.IsNullOrEmpty(myId)){OpenSettings();return;}
+   if(dockPermissionUser==null||!Protocol.Can(dockPermissionUser,"view")||!Protocol.Can(dockPermissionUser,"call"))return;
+   if(fix67Quick==null||fix67Quick.IsDisposed){fix67Quick=new StaffChatWindow(options,true);fix67Quick.OpenChat+=()=>OpenLiveChat();fix67Quick.OpenExistingWork+=OpenLiveDock;}
+   try{await fix67Quick.Open(api,myId,false,false);}
+   catch(Exception ex){if(!locked)Problem(ex);}
+  }
+  void CloseFix67Quick(){if(fix67Quick!=null){fix67Quick.Shutdown();fix67Quick=null;}}
+  async void OpenLiveChat(bool notes=false,bool toggle=false,bool incoming=false){
+   if(api==null||locked){if(!incoming&&!locked)Problem(new Exception("직원 계정으로 연결한 후 사용하세요."));return;}
+   if(dockPermissionUser==null||!Protocol.Can(dockPermissionUser,"message")){if(!incoming)Problem(new Exception("직원 메시지 권한이 필요합니다."));return;}
+   if(liveChat==null||liveChat.IsDisposed){liveChat=new StaffChatWindow(options);liveChat.NoteReadChanged+=RefreshStaffNoteUnread;}
+   if(!incoming)RefreshStaffNoteUnread();
+   var window=liveChat;
+   if(toggle&&window.Visible){window.Hide();return;}
+   try{await window.Open(api,myId,notes,incoming);}
+   catch(Exception error){if(window==liveChat&&!locked&&!incoming)Problem(error);}
+  }
+  void ReceiveLiveChat(string json){
+   if(locked)return;
+   try{
+    var row=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(json);
+    string id=Protocol.Str(row,"id");
+    if(id.Length==0||Protocol.Str(row,"senderId")==myId||!receivedChatIds.Add(id))return;
+    receivedChatOrder.Enqueue(id);
+    if(receivedChatOrder.Count>2000)receivedChatIds.Remove(receivedChatOrder.Dequeue());
+    OpenLiveChat(false,false,true);
+   }catch(Exception ex){Program.Record("LIVE_CHAT_EVENT",ex);}
+  }
+  bool applyingSoundSettings;readonly ComboBox callPresetChoice=new ComboBox();readonly NumericUpDown toneLevel=new NumericUpDown(),speechLevel=new NumericUpDown();
+  readonly List<Action> soundLabels=new List<Action>();
+  string selectedCall,selectedGeneral,selectedManual,callName,generalName,manualName;
+  string SoundFile(string kind){return kind=="call"?selectedCall:kind=="manual"?selectedManual:selectedGeneral;}
+  void ChooseSound(string kind,string file,string name){if(kind=="call"){selectedCall=file;callName=name;}else if(kind=="manual"){selectedManual=file;manualName=name;}else{selectedGeneral=file;generalName=name;}}
+  void AddSoundCard(FlowLayoutPanel root,string kind,string title,string subtitle,NumericUpDown level,Color accent){
+   var card=new Panel{Width=650,Height=196,Margin=new Padding(2,6,2,12),Padding=new Padding(20)};Theme.Card(card);root.Controls.Add(card);
+   var bar=new Panel{BackColor=accent,Location=new Point(20,24),Size=new Size(4,42)};card.Controls.Add(bar);
+   card.Controls.Add(new Label{Text=title,Location=new Point(34,18),Size=new Size(380,30),ForeColor=Theme.Ink,Font=new Font("Malgun Gothic",11,FontStyle.Bold)});
+   card.Controls.Add(new Label{Text=subtitle,Location=new Point(34,49),Size=new Size(470,24),ForeColor=Color.FromArgb(83,102,108)});
+   card.Controls.Add(new Label{Text="음량 %",Location=new Point(520,22),Size=new Size(90,24)});level.Location=new Point(520,50);level.Width=90;card.Controls.Add(level);
+   var fileLabel=new Label{Location=new Point(30,83),Size=new Size(580,28),AutoEllipsis=true,ForeColor=Theme.Green};card.Controls.Add(fileLabel);
+   Action update=()=>{string name=kind=="call"?callName:kind=="manual"?manualName:generalName;fileLabel.Text=String.IsNullOrEmpty(SoundFile(kind))?"기본 알림음 사용 중":"선택한 음원 · "+name;};soundLabels.Add(update);update();
+   string[] names={"음원 선택","미리듣기","기본음 복원"};for(int i=0;i<names.Length;i++){int action=i;var button=new SoftButton{Text=names[i],Location=new Point(24+i*204,128),Size=new Size(188,48)};Theme.Button(button,i==0);card.Controls.Add(button);button.Click+=(sender,e)=>{try{
+    if(action==0){using(var picker=new OpenFileDialog{Title=title+" 음원 선택",Filter="PCM WAV 파일 (*.wav)|*.wav",CheckFileExists=true,Multiselect=false}){if(picker.ShowDialog(this)!=DialogResult.OK)return;string imported=CustomSound.Import(picker.FileName);ChooseSound(kind,imported,Path.GetFileName(picker.FileName));update();SetStatus("음원을 선택했습니다. ‘사운드 설정 저장’을 눌러 적용하세요.");}}
+    else if(action==2){ChooseSound(kind,"","");update();SetStatus("기본음을 선택했습니다. 저장하면 적용됩니다.");}
+    else{if(pending.Count>0){MessageBox.Show(this,"미확인 알림을 확인한 후 미리듣기를 실행하세요.");return;}if(level.Value==0){MessageBox.Show(this,"음량을 올린 뒤 미리듣기 하세요.");return;}string file=SoundFile(kind);if(!String.IsNullOrEmpty(file))CustomSound.Read(file);bell.Stop();bell.CallPreset=callPresetChoice.SelectedIndex==1?"call-soft":callPresetChoice.SelectedIndex==2?"call-ding":"call";bell.TonePercent=(int)toneLevel.Value;bell.SpeechPercent=(int)speechLevel.Value;bell.Play(kind=="call"?"홍길동님 물리치료실로 들어오세요.":"",(int)level.Value,kind=="call",null,kind,file);}
+   }catch(Exception ex){Problem(ex);}};}
+  }
+
+  void OpenMessenger(){OpenLiveChat(true);}
+
+  Options options=Storage.Load();ReceiverApi api;CancellationTokenSource connection;int generation;bool connected,loggingIn,responding,exiting,locked,lostWarned;bool openWorkspaceOnLogin;bool autoBlocked,switching;CookieContainer stationCookies;readonly System.Windows.Forms.Timer autoRetry=new System.Windows.Forms.Timer();readonly Button[] stationButtons={new SoftButton(),new SoftButton(),new SoftButton(),new SoftButton()};readonly Label routeLabel=new Label();
+  readonly string recoveryClient=Guid.NewGuid().ToString();readonly HashSet<string> audioHandled=new HashSet<string>();readonly System.Windows.Forms.Timer reminder=new System.Windows.Forms.Timer();
+  readonly Bell bell=new Bell();int reminderKind;readonly Popup popup=new Popup();readonly List<Notice> pending=new List<Notice>();readonly HashSet<string> seen=new HashSet<string>();readonly Queue<string> seenOrder=new Queue<string>();int selected,overflow;string connectionText="연결 전";
+  readonly TextBox server=new TextBox(),username=new TextBox(),password=new TextBox();readonly ComboBox station=new ComboBox(),position=new ComboBox(),size=new ComboBox();readonly CheckBox sound=new CheckBox(),voice=new CheckBox(),privacy=new CheckBox(),remember=new CheckBox(),startup=new CheckBox();readonly CheckBox treatment=new CheckBox(),endSound=new CheckBox(),endVoice=new CheckBox(),endRepeat=new CheckBox();readonly NumericUpDown endVolume=new NumericUpDown(),manualVolume=new NumericUpDown();readonly TextBox manualKeywords=new TextBox();readonly NumericUpDown volume=new NumericUpDown();readonly Label status=new Label(),unread=new Label();readonly Button login=new SoftButton(),logout=new SoftButton();readonly NotifyIcon tray=new NotifyIcon();
+  public MainWindow(bool background){bell.Device=options.AudioDevice;bell.CallPreset=options.CallPreset;bell.TonePercent=options.TonePercent;bell.SpeechPercent=options.SpeechPercent;openWorkspaceOnLogin=!background;
+   if(String.IsNullOrEmpty(options.Server)&&IsStaffInstallation())options.Station="frontdesk";selectedCall=options.CallFile;selectedGeneral=options.GeneralFile;selectedManual=options.ManualFile;callName=options.CallFileName;generalName=options.GeneralFileName;manualName=options.ManualFileName;WorkspaceFrame=true;Padding=new Padding(4);Text="RE:FOUM FLOW · 통합 설정";Size=new Size(760,800);MinimumSize=new Size(760,620);Font=new Font("Malgun Gothic",10);BackColor=Theme.Background;ForeColor=Theme.Ink;AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;StartPosition=FormStartPosition.CenterScreen;
+   if(options.EndByStation==null)options.EndByStation=new Dictionary<string,bool>();if(!options.EndByStation.ContainsKey(options.Station))options.EndByStation[options.Station]=options.TreatmentEnabled&&(options.TreatmentConfigured||options.Station!="frontdesk");
+   var shell=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=4,Padding=new Padding(14)};shell.RowStyles.Add(new RowStyle(SizeType.Absolute,76));shell.RowStyles.Add(new RowStyle(SizeType.Absolute,96));shell.RowStyles.Add(new RowStyle(SizeType.Percent,100));shell.RowStyles.Add(new RowStyle(SizeType.Absolute,120));Controls.Add(shell);
+   var header=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false,BackColor=Theme.Background,Padding=new Padding(14)};header.Controls.Add(Theme.Logo("brand-icon.png",new Size(58,58)));header.Controls.Add(new Label{Text="RE:FOUM FLOW",Font=new Font("Segoe UI",18,FontStyle.Regular),ForeColor=Theme.Green,Size=new Size(280,48),Margin=new Padding(14,6,0,0)});header.Controls.Add(new Label{Text="플로우 + 시그널\n전체 화면 · 업무센터 · 수신",AutoSize=true,Margin=new Padding(16,8,0,0),ForeColor=Theme.Green});Theme.Card(header);shell.Controls.Add(header);
+   var routes=new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.TopDown,WrapContents=false};routeLabel.Size=new Size(680,32);routeLabel.Font=new Font(Font.FontFamily,12,FontStyle.Bold);routeLabel.Padding=new Padding(4,6,0,0);routes.Controls.Add(routeLabel);var pills=new FlowLayoutPanel{Width=700,Height=64};string[] routeNames={"물리치료실","안내데스크","도수치료실","방사선실"};for(int i=0;i<4;i++){int index=i;var button=stationButtons[i];button.Text=routeNames[i];button.Width=160;button.Height=44;button.Click+=async(sender,e)=>await SwitchStation(index);if(!StationPackage.Reception||i==1||i==3)pills.Controls.Add(button);}routes.Controls.Add(pills);shell.Controls.Add(routes);
+   station.Items.AddRange(routeNames);if(StationPackage.Reception&&options.Station!="frontdesk"&&options.Station!="radiology")options.Station="frontdesk";station.SelectedIndex=options.Station=="radiology"?3:options.Station=="manual"?2:options.Station=="frontdesk"?1:0;
+   var tabs=new TabControl{Dock=DockStyle.Fill,Font=new Font("Malgun Gothic",11),Padding=new Point(18,8)};Theme.Tabs(tabs);shell.Controls.Add(tabs);settingsTabs=tabs;FlowLayoutPanel root=Theme.Page(tabs,"연결"),alerts=Theme.Page(tabs,"알림 동작"),sounds=Theme.Page(tabs,"시그널 소리"),responses=Theme.Page(tabs,"응답 버튼"),display=Theme.Page(tabs,"화면");
+   BuildFlowSettingsTab(tabs,sounds.Parent as TabPage);
+   Theme.Heading(root,"병원 현황판에 연결","직원 계정으로 한 번 저장하면 Windows 로그인 후 자동으로 수신을 시작합니다.");server.Width=username.Width=password.Width=630;server.Text=options.Server;username.Text=options.User;password.UseSystemPasswordChar=true;Field(root,"현황판 주소 (https://서버주소:포트)",server);Field(root,"직원 아이디",username);Field(root,"비밀번호 (자동 로그인 선택 시 이 Windows 계정에 암호화 저장)",password);
+   remember.Text="자동 로그인 저장 · Windows 로그인 시 자동 실행";remember.AutoSize=true;remember.Checked=options.Remember;remember.Margin=new Padding(4,18,4,14);root.Controls.Add(remember);startup.Checked=remember.Checked;
+   var row=new FlowLayoutPanel{Width=650,Height=66};login.Text="로그인 · 저장";logout.Text="로그아웃 · 저장 삭제";var save=new SoftButton{Text="설정 저장"};foreach(var button in new[]{login,logout,save}){button.Width=200;Theme.Button(button,button==login);row.Controls.Add(button);}root.Controls.Add(row);
+   root.Controls.Add(new Label{Text="이전 버전에서 업데이트했다면 비밀번호를 한 번 입력하고 ‘설정 저장’을 누르세요.\n자동 로그인 해제 후 저장하거나 로그아웃하면 저장된 로그인 정보가 삭제됩니다.",Size=new Size(640,65),ForeColor=Color.DimGray});
+   Theme.Heading(alerts,"환자 호출","선택한 구역의 호출과 본인이 보낸 호출에 대한 응답을 받습니다.");sound.Text="호출벨";sound.Checked=options.Sound;voice.Text="음성 안내";voice.Checked=options.Voice&&bell.HasVoice;voice.Enabled=bell.HasVoice;volume.Minimum=0;volume.Maximum=100;volume.Value=Math.Max(0,Math.Min(100,options.Volume));volume.Width=70;row=new FlowLayoutPanel{Width=650,Height=45};foreach(var c in new Control[]{sound,voice}){c.AutoSize=true;row.Controls.Add(c);}alerts.Controls.Add(row);var test=new SoftButton{Text="환자 호출 테스트",Width=210};Theme.Button(test);alerts.Controls.Add(test);
+   if(!StationPackage.Reception){
+   Theme.Heading(alerts,"치료 종료","타이머 종료와 체크 치료의 예상 마감을 구분합니다. 확인해도 퇴실되지는 않습니다.");treatment.Text="이 구역의 치료 종료 알림 받기";treatment.AutoSize=true;treatment.Checked=options.EndByStation[options.Station];alerts.Controls.Add(treatment);endSound.Text="종료벨";endSound.Checked=options.EndSound;endVoice.Text="종료 음성";endVoice.Checked=options.EndVoice&&bell.HasVoice;endVoice.Enabled=bell.HasVoice;endRepeat.Text="15초 반복";endRepeat.Checked=options.EndRepeat;endVolume.Minimum=0;endVolume.Maximum=100;endVolume.Value=Math.Max(0,Math.Min(100,options.EndVolume));endVolume.Width=70;row=new FlowLayoutPanel{Width=650,Height=48};foreach(var c in new Control[]{endSound,endVoice,endRepeat}){c.AutoSize=true;row.Controls.Add(c);}alerts.Controls.Add(row);var testEnd=new SoftButton{Text="치료 종료 테스트",Width=210};Theme.Button(testEnd);testEnd.Click+=(sender,e)=>{try{SaveOptions();AddNotice(new Notice{Id=Guid.NewGuid().ToString(),Text="테스트 베드 · 표층열치료 타이머 종료",Therapy="표층열치료",At=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),Demo=true,Treatment=true,ResponseOnly=true});}catch(Exception ex){Problem(ex);}};alerts.Controls.Add(testEnd);
+   Theme.Heading(alerts,"구분되는 알림음","환자 호출: 빠른 상승음 두 묶음 / 일반 치료: 짧은 3회 / 도수치료: 긴 2회 하강음");
+   manualVolume.Minimum=0;manualVolume.Maximum=100;manualVolume.Value=Math.Max(0,Math.Min(100,options.ManualVolume<0?options.EndVolume:options.ManualVolume));manualVolume.Width=80;
+   manualKeywords.Width=620;manualKeywords.Text=options.ManualKeywords;Field(alerts,"도수치료 추가 명칭 (쉼표 구분) · 도수, Manual Therapy, MT는 자동 구분",manualKeywords);
+   Theme.Heading(sounds,"소리만 들어도 알 수 있게","각 알림에 원하는 WAV 음원을 지정하세요. 16bit PCM · 최대 15초 · 10MB 이하");
+   }
+   Theme.Heading(sounds,"기본 호출음 · 음성 균형","파일 없이 기본 제공 호출음을 선택합니다. 권장: 호출벨55% · 안내 음성100%. 전체 음량 및 Windows 소리와 함께 적용됩니다.");callPresetChoice.DropDownStyle=ComboBoxStyle.DropDownList;callPresetChoice.Width=620;callPresetChoice.Items.AddRange(new object[]{"맑은 상승음","부드러운 두 음","딩동 안내음"});callPresetChoice.SelectedIndex=options.CallPreset=="call-soft"?1:options.CallPreset=="call-ding"?2:0;Field(sounds,"기본 제공 호출음",callPresetChoice);toneLevel.Maximum=speechLevel.Maximum=100;toneLevel.Value=Math.Max(0,Math.Min(100,options.TonePercent));speechLevel.Value=Math.Max(0,Math.Min(100,options.SpeechPercent));Field(sounds,"호출벨 비율 %",toneLevel);Field(sounds,"환자명 · 호출문구 음성 비율 %",speechLevel);callPresetChoice.SelectedIndexChanged+=(sender,args)=>{if(applyingSoundSettings)return;ChooseSound("call","","");foreach(var update in soundLabels)update();};
+   AddSoundCard(sounds,"call","01  환자 호출","기본음: 빠른 상승음 두 묶음 · 호출 및 응답 안내",volume,Color.FromArgb(35,100,86));
+   if(!StationPackage.Reception)AddSoundCard(sounds,"general","02  일반 물리치료 종료","기본음: 짧고 명확한 3회 알림",endVolume,Color.FromArgb(58,107,143));
+   if(!StationPackage.Reception)AddSoundCard(sounds,"manual","03  도수치료 종료","기본음: 긴 2회 하강음 · 치료명으로 자동 구분",manualVolume,Color.FromArgb(163,109,50));
+   var saveSounds=new SoftButton{Text="사운드 설정 저장",Width=270};Theme.Button(saveSounds,true);saveSounds.Click+=(sender,e)=>{try{SaveOptions();SetStatus("사운드 설정을 저장했습니다.");}catch(Exception ex){Problem(ex);}};sounds.Controls.Add(saveSounds);
+   sounds.Controls.Add(new Label{Text="선택한 음원은 이 PC에 복사됩니다. 원본을 옮겨도 유지됩니다.\n음원이 없거나 손상되면 기본 알림음으로 자동 재생합니다.",Size=new Size(620,60),Margin=new Padding(8,8,8,8)});
+   var testManual=new SoftButton{Text="도수치료 종료 테스트",Width=230};Theme.Button(testManual);testManual.Click+=(sender,e)=>{try{SaveOptions();AddNotice(new Notice{Id=Guid.NewGuid().ToString(),Text="테스트 베드 · 도수치료 타이머 종료",Therapy="도수치료",At=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),Demo=true,Treatment=true,ResponseOnly=true});}catch(Exception ex){Problem(ex);}};alerts.Controls.Add(testManual);
+   var saveAlerts=new SoftButton{Text="알림 설정 저장",Width=210};Theme.Button(saveAlerts,true);saveAlerts.Click+=(sender,e)=>{try{SaveOptions();SetStatus("알림 설정을 저장했습니다.");}catch(Exception ex){Problem(ex);}};alerts.Controls.Add(saveAlerts);
+   BuildQuickCalls(responses);BuildTeam(root);BuildDevices(display);BuildProfiles(responses);
+   Theme.Heading(display,"팝업 화면","지정한 모니터와 저장한 위치에 표시합니다. 미확인 팝업은 최상단 표시를 다시 요청합니다.");position.DropDownStyle=size.DropDownStyle=ComboBoxStyle.DropDownList;position.Items.AddRange(new object[]{"화면 중앙","우측 상단"});position.SelectedIndex=options.Position=="right"?1:0;size.Items.AddRange(new object[]{"작게 520","기본 700","크게 840","아주 크게 920"});size.SelectedIndex=PopupSizing.IndexFor(options.Width);size.SelectedIndexChanged+=(s,e)=>{options.HasPlacement=false;options.PopupHeight=options.PopupCompactHeight=0;};position.SelectedIndexChanged+=(s,e)=>{options.HasPlacement=false;};Field(display,"팝업 위치",position);Field(display,"팝업 크기",size);privacy.Text="환자 이름 가리기";privacy.AutoSize=true;privacy.Checked=options.Privacy;privacy.Margin=new Padding(4,15,4,10);display.Controls.Add(privacy);
+   var simpleFinish=new CheckBox{Text="종료 예정 시간 간단히 표시",AutoSize=true,Checked=options.SimpleFinishDisplay};
+   simpleFinish.CheckedChanged+=(sender,e)=>{options.SimpleFinishDisplay=simpleFinish.Checked;Storage.Save(options);};
+   display.Controls.Add(simpleFinish);
+   Theme.Heading(display,"웹과 중복 소리 방지","같은 PC의 웹 호출 설정에 연결 코드를 입력하세요. 계정과 수신 구역도 맞춰주세요.");var pair=new TextBox{Text=options.Device,ReadOnly=true,Width=630};Field(display,"이 PC 연결 코드",pair);var copy=new SoftButton{Text="연결 코드 복사",Width=210};Theme.Button(copy);copy.Click+=(sender,e)=>{try{Clipboard.SetText(options.Device);SetStatus("연결 코드를 복사했습니다.");}catch(Exception ex){Problem(ex);}};display.Controls.Add(copy);var saveDisplay=new SoftButton{Text="화면 설정 저장",Width=210};Theme.Button(saveDisplay,true);saveDisplay.Click+=(sender,e)=>{try{SaveOptions();SetStatus("화면 설정을 저장했습니다.");}catch(Exception ex){Problem(ex);}};display.Controls.Add(saveDisplay);
+   BuildDeviceOverview(root);BuildTransfer(display);BuildLiveSettings(display);
+   var footer=new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.TopDown,WrapContents=false,Padding=new Padding(14,12,14,4)};status.Size=new Size(675,40);unread.Size=new Size(110,32);footer.Controls.Add(status);var actions=new FlowLayoutPanel{Width=690,Height=64};actions.Controls.Add(unread);var chatButton=new SoftButton{Text="쪽지",Width=150};Theme.Button(chatButton,true);chatButton.Click+=(s,e)=>OpenMessenger();actions.Controls.Add(chatButton);var liveChatButton=new SoftButton{Text="실시간 채팅",Width=140};Theme.Button(liveChatButton);liveChatButton.Click+=(s,e)=>OpenLiveChat();actions.Controls.Add(liveChatButton);var open=new SoftButton{Text="알림 목록",Width=150};Theme.Button(open);actions.Controls.Add(open);footer.Controls.Add(actions);Theme.Card(footer);shell.Controls.Add(footer);
+   var menu=new ContextMenuStrip();menu.Items.Add("간편업무",null,(s,e)=>OpenFix67Quick());menu.Items.Add("Flow 전체 업무 화면",null,async(s,e)=>await ShowUnifiedFlow());menu.Items.Add("답신 관리·기록",null,async(s,e)=>await ShowReplyManagement());menu.Items.Add("미확인 전체 강제 닫기 · 이 PC",null,(s,e)=>ForceDismiss(true));menu.Items.Add("강제 숨김 해제",null,(s,e)=>ResetDismissals());menu.Items.Add("기존 시그널 업무센터",null,(s,e)=>OpenLiveDock());menu.Items.Add("실시간 채팅",null,(s,e)=>OpenLiveChat());menu.Items.Add("쪽지",null,(s,e)=>OpenMessenger());menu.Items.Add("통합 설정",null,(s,e)=>OpenSettings());menu.Items.Add("미확인 알림 보기",null,(s,e)=>ShowPending());menu.Items.Add("로그아웃",null,async(s,e)=>await Logout());menu.Items.Add("완전 종료",null,(s,e)=>CloseApp());try{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);}catch{Icon=SystemIcons.Information;}tray.Icon=Icon;tray.Text="RE:FOUM FLOW · 연결 전";tray.Visible=true;tray.ContextMenuStrip=menu;tray.DoubleClick+=async(s,e)=>await ShowUnifiedFlow();tray.BalloonTipClicked+=(s,e)=>OpenMessenger();
+   login.Click+=async(s,e)=>{autoBlocked=false;await Login(false);};logout.Click+=async(s,e)=>await Logout();save.Click+=async(s,e)=>{try{if(password.Text.Length>0){Disconnect(false);autoBlocked=false;await Login(false);}else{SaveOptions();SetStatus("설정을 저장했습니다.");}}catch(Exception ex){Problem(ex);}};test.Click+=(s,e)=>{try{SaveOptions();AddNotice(new Notice{Id=Guid.NewGuid().ToString(),Text="테스트 환자 대기 알림입니다.",Name="테스트",TargetStation=options.Station,At=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),Demo=true});}catch(Exception ex){Problem(ex);}};open.Click+=(s,e)=>OpenAlertList();
+   BindNameEntry(popup.NameEntry);popup.ForceDismiss+=()=>ForceDismiss(false);popup.ForceDismissAll+=()=>ForceDismiss(true);popup.Claim+=async()=>await ClaimCurrent();popup.WorkReply+=async text=>await SendWorkReply(text);popup.ReadNotice+=async()=>await TrackSelectedRead();popup.ManageReplies+=async()=>await ShowReplyManagement();popup.OpenFlow+=async()=>await OpenFlowCurrent();popup.SavePlacement+=(bounds,monitor)=>{options.PopupX=bounds.X;options.PopupY=bounds.Y;options.Width=bounds.Width;if(options.PopupToolsExpanded)options.PopupHeight=bounds.Height;else options.PopupCompactHeight=bounds.Height;options.Monitor=monitor;options.HasPlacement=true;int monitorIndex=monitorChoice.Items.IndexOf(monitor);if(monitorIndex>=0)monitorChoice.SelectedIndex=monitorIndex;Storage.Save(options);};popup.Register+=async()=>await RegisterWaiting();popup.Dismiss+=()=>{if(pending.Count>0){var n=pending[Math.Min(selected,pending.Count-1)];TrackClosed(n);DismissLocally(new[]{n});SafePresent();}else{bell.Stop();popup.Clear();}};popup.ReadTreatment+=async()=>{if(pending.Count>0){var n=pending[Math.Min(selected,pending.Count-1)];if(n.Treatment)await ConfirmTreatments(new[]{n});}};popup.DismissTreatments+=async()=>await ConfirmTreatments(pending.Where(n=>n.Treatment).ToArray());popup.Next+=()=>OpenAlertList();
+   Shown+=async(s,e)=>{Hide();if(options.Remember&&!String.IsNullOrEmpty(options.Server))await Login(true);else OpenSettings();};FormClosing+=(s,e)=>{if(!exiting&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();}};
+   reminder.Interval=15000;reminder.Tick+=(s,e)=>{if(!locked&&pending.Count>0&&!responding){SafePresent();if(options.EndRepeat){var kinds=pending.Where(x=>x.Treatment).GroupBy(x=>Protocol.ManualTherapy(x.Therapy,options.ManualKeywords)).Select(g=>g.First()).ToArray();if(kinds.Length>0)PlayNotice(kinds[(reminderKind++&Int32.MaxValue)%kinds.Length]);}}};reminder.Start();
+   autoRetry.Interval=15000;autoRetry.Tick+=async(s,e)=>{if(!exiting&&!autoBlocked&&!loggingIn&&api==null&&options.Remember&&Storage.HasCredential())await Login(true);};autoRetry.Start();
+   SystemEvents.SessionSwitch+=SessionChanged;SetStatus("연결 전 · 주소와 직원 계정으로 로그인하세요.");var area=Screen.PrimaryScreen.WorkingArea;Size=new Size(Math.Min(760,area.Width-40),Math.Min(800,area.Height-40));
+  }
+  internal static string StationName(string route){return route=="radiology"?"방사선실":route=="manual"?"도수치료실":route=="frontdesk"?"안내데스크":"물리치료실";}
+  void PaintStation(){for(int i=0;i<stationButtons.Length;i++){stationButtons[i].Text=(i==station.SelectedIndex?"● ":"")+StationName(i==3?"radiology":i==2?"manual":i==1?"frontdesk":"therapy");Theme.Button(stationButtons[i],i==station.SelectedIndex);stationButtons[i].Height=44;stationButtons[i].Enabled=!loggingIn&&!switching;}routeLabel.Text="수신 구역 · "+StationName(options.Station);}
+  async Task SwitchStation(int index){if(StationPackage.Reception&&index!=1&&index!=3)return;if(switching||loggingIn||station.SelectedIndex==index)return;switching=true;preserveUnifiedWorkspace=true;bool reconnect=api!=null;try{SaveOptions();stationCookies=api==null?null:api.Cookies;Disconnect(false);station.SelectedIndex=index;options.Station=index==3?"radiology":index==2?"manual":index==1?"frontdesk":"therapy";bool end; treatment.Checked=options.EndByStation.TryGetValue(options.Station,out end)?end:options.Station!="frontdesk";SaveOptions();SetStatus(StationName(options.Station)+" 수신으로 전환했습니다.");if(reconnect)await Login(true);}catch(Exception ex){Problem(ex);}finally{switching=false;preserveUnifiedWorkspace=false;PaintStation();}}
+  static void Field(FlowLayoutPanel root,string title,Control control){root.Controls.Add(new Label{Text=title,AutoSize=true,Margin=new Padding(3,8,3,2)});root.Controls.Add(control);}
+  void Ui(Action action){if(IsDisposed||Disposing)return;try{BeginInvoke((MethodInvoker)(()=>{if(!IsDisposed)action();}));}catch(InvalidOperationException){}}
+  static bool IsStaffInstallation(){
+   try {return File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"role.txt")).Trim()=="staff";}
+   catch(IOException){return false;}
+   catch(UnauthorizedAccessException){return false;}
+  }
+  void OpenSettings(){Show();WindowState=FormWindowState.Normal;Activate();}
+  void SetStatus(string text){if(unified!=null&&!unified.IsDisposed)unified.UpdateConnection(text);if(mainNameEntry!=null)mainNameEntry.SetAvailable(connected&&!responding&&!locked);PaintStation();connectionText=text;status.Text=text;status.ForeColor=connected?Color.DarkGreen:Color.Firebrick;tray.Text="RE:FOUM FLOW · "+(connected?"호출 수신 중":"연결 확인 필요");unread.Text="미확인 "+pending.Count+"건"+(overflow>0?" · 표시 한도 초과 "+overflow+"건: 현황판에서 확인":"");}
+  void Problem(Exception ex){
+   var http=ex as ApiException;
+   work19ProblemCode=http!=null?"HTTP "+http.Status:"WORKFLOW_ERROR";
+   work19ProblemAt=DateTime.UtcNow;
+   using(var dialog=new BrandWindow{UseCompactHeader=true,Text="리포움 · 오류 확인",ClientSize=new Size(450,220),StartPosition=FormStartPosition.CenterParent}){
+    var footer=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=54,Padding=new Padding(8),FlowDirection=FlowDirection.RightToLeft};
+    var close=new SoftButton{Text="닫기",Width=94,DialogResult=DialogResult.OK};
+    var copy=new SoftButton{Text="지원 정보 복사",Width=140};
+    copy.Click+=(sender,args)=>CopySupportInfo();
+    footer.Controls.Add(close);footer.Controls.Add(copy);
+    var details=new TextBox{Dock=DockStyle.Fill,Text=ex.Message,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical};
+    dialog.Controls.Add(details);dialog.Controls.Add(footer);
+    dialog.AcceptButton=close;dialog.CancelButton=close;
+    dialog.ShowDialog(this);
+   }
+  }
+  void SaveOptions(){var quick=ReadQuickCalls();Uri uri=null;if(!String.IsNullOrWhiteSpace(server.Text))uri=Protocol.Origin(server.Text);if(api!=null&&(uri==null||uri.AbsoluteUri!=api.Server.AbsoluteUri||options.Station!=(station.SelectedIndex==3?"radiology":station.SelectedIndex==2?"manual":station.SelectedIndex==1?"frontdesk":"therapy")))throw new ArgumentException("서버 또는 수신 장소를 변경하려면 먼저 로그아웃하세요.");
+   options.CallPreset=callPresetChoice.SelectedIndex==1?"call-soft":callPresetChoice.SelectedIndex==2?"call-ding":"call";options.TonePercent=(int)toneLevel.Value;options.SpeechPercent=(int)speechLevel.Value;bell.CallPreset=options.CallPreset;bell.TonePercent=options.TonePercent;bell.SpeechPercent=options.SpeechPercent;options.QuickCalls=quick;SaveDevices();options.Server=uri==null?"":uri.AbsoluteUri;options.User=username.Text.Trim();options.Station=station.SelectedIndex==3?"radiology":station.SelectedIndex==2?"manual":station.SelectedIndex==1?"frontdesk":"therapy";options.Position=position.SelectedIndex==1?"right":"center";if(!options.HasPlacement)options.Width=PopupSizing.WidthAt(size.SelectedIndex);options.TreatmentConfigured=true;options.TreatmentEnabled=treatment.Checked;options.EndByStation[options.Station]=treatment.Checked;options.EndSound=endSound.Checked;options.EndVoice=endVoice.Checked;options.EndRepeat=endRepeat.Checked;options.EndVolume=(int)endVolume.Value;options.ManualVolume=(int)manualVolume.Value;options.ManualKeywords=manualKeywords.Text.Trim();options.CallFile=selectedCall;options.GeneralFile=selectedGeneral;options.ManualFile=selectedManual;options.CallFileName=callName;options.GeneralFileName=generalName;options.ManualFileName=manualName;if(!options.TreatmentEnabled){pending.RemoveAll(n=>n.Treatment);audioHandled.RemoveWhere(id=>id.StartsWith("treatment:")||id.StartsWith("estimate:"));}
+   options.Sound=sound.Checked;options.Voice=voice.Checked;options.Volume=(int)volume.Value;bool hideChanged=options.Privacy!=privacy.Checked;options.Privacy=privacy.Checked;options.Remember=remember.Checked;options.AutoStart=options.Remember;Storage.Save(options);Storage.Startup(options.AutoStart);if(!options.Remember)Storage.Forget();else if(api!=null&&connected)Storage.SaveSession(api);if(hideChanged&&unified!=null)unified.UpdatePrivacy(options.Privacy);if(hideChanged)CloseFix67Quick();bell.Stop();if(hideChanged&&options.Privacy)foreach(var n in pending)n.Text="호출 안내가 도착했습니다. 현황판에서 확인하세요.";RefreshAlertList();if(popup.Visible)ShowPending();
+  }
+  void StartBackground(Func<Task> work,int epoch){Task.Run(work).ContinueWith(t=>{var ignored=t.Exception;Ui(()=>{if(epoch==generation){connected=false;SetStatus("수신 처리 오류 · 로그아웃 후 다시 연결하세요.");WarnDisconnected();}});},TaskContinuationOptions.OnlyOnFaulted);}
+  async Task Login(bool restore){if(loggingIn||api!=null)return;loggingIn=true;login.Enabled=false;string supplied=password.Text;password.Clear();try{SaveOptions();if(String.IsNullOrEmpty(options.Server))throw new ArgumentException("현황판 주소를 입력하세요.");var candidate=new ReceiverApi(Protocol.Origin(options.Server));api=candidate;connection=new CancellationTokenSource();int epoch=++generation;SetStatus("서버 연결 확인 중…");bool restored=options.Remember&&Storage.Restore(candidate);if(stationCookies!=null){candidate.Cookies=stationCookies;stationCookies=null;restored=true;}
+    var chatUser=await candidate.Authenticate(options.User,supplied,restored,()=>options.Remember?Storage.ReadCredential(candidate.Server.AbsoluteUri,options.User):null,connection.Token);
+    if(epoch!=generation)return;myId=Protocol.Str(chatUser,"id");dockPermissionUser=chatUser;await BeginNoticeSession(candidate,epoch,connection.Token);if(epoch!=generation)return;teamMissing=false;teamChanges.Clear();if(options.Remember){if(!String.IsNullOrEmpty(supplied))Storage.SaveCredential(candidate.Server.AbsoluteUri,options.User,supplied);Storage.SaveSession(candidate);Storage.Startup(true);}autoBlocked=false;if(epoch!=generation)return;server.Enabled=username.Enabled=false;SetStatus(Storage.HasCredential()?"자동 로그인 저장 완료 · 호출 연결 중…":"로그인 완료 · 다음 날 자동 로그인은 비밀번호 입력 후 설정 저장이 필요합니다.");var token=connection.Token;StartBackground(()=>ReceiveLoop(candidate,options.Station,epoch,token),epoch);StartBackground(()=>Monitor(candidate,epoch,token),epoch);if(dockPermissionUser!=null&&Protocol.Can(dockPermissionUser,"view")&&Protocol.Can(dockPermissionUser,"call"))OpenFix67Quick();if(openWorkspaceOnLogin){openWorkspaceOnLogin=false;await ShowUnifiedFlow();}
+   }catch(Exception ex){var auth=ex as ApiException;bool invalid=auth!=null&&(auth.Status==401||auth.Status==403);Disconnect(invalid);autoBlocked=invalid||ex is ArgumentException;SetStatus(Friendly(ex)+(autoBlocked?"":" · 자동 재시도 대기"));if(!restore)Problem(new Exception(Friendly(ex)));else if(autoBlocked)OpenSettings();}finally{supplied=null;loggingIn=false;login.Enabled=api==null;PaintStation();}}
+  async void AuthenticationLost(int epoch,int status){if(epoch!=generation)return;Disconnect(status==403);if(status==401&&options.Remember&&Storage.HasCredential()){await Login(true);}else{autoBlocked=true;SetStatus("로그인 또는 호출 권한을 확인하세요.");OpenSettings();}}
+  string Friendly(Exception ex){var a=ex as ApiException;if(a!=null)return a.Message;if(ex is ArgumentException)return ex.Message;return "연결 실패: 서버 실행·병원 네트워크·주소·인증서를 확인하세요. 브라우저에서 같은 주소가 정상 연결되는지 확인해 주세요.";}
+  async void ReceiveFix34Test(ReceiverApi active,string json,int epoch,CancellationToken token){
+   try{
+    var row=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(json);
+    Guid id;
+    if(!Guid.TryParse(Protocol.Str(row,"id"),out id)||row.ContainsKey("result")||locked)return;
+    if(options.Sound&&options.Volume>0)bell.Play("직원 PC 호출 수신 테스트입니다.",options.Volume,options.Voice);
+    using(var dialog=new BrandWindow{UseCompactHeader=true,Text="직원 PC 호출 수신 테스트",Width=510,Height=170,TopMost=true,StartPosition=FormStartPosition.CenterScreen}){
+     var buttons=new FlowLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(18)};
+     buttons.Controls.Add(new Label{Text="팝업이 도착했습니다. 시험음이 들렸나요?",AutoSize=true,Width=450});
+     foreach(bool heard in new[]{true,false}){
+      var button=new Button{Text=heard?"소리 들림":"소리 안 들림",AutoSize=true};
+      button.Click+=(sender,args)=>{dialog.DialogResult=heard?DialogResult.Yes:DialogResult.No;dialog.Close();};
+      buttons.Controls.Add(button);
+     }
+     dialog.Controls.Add(buttons);
+     var result=dialog.ShowDialog();
+     if(epoch==generation&&(result==DialogResult.Yes||result==DialogResult.No)){
+      await active.Json("/api/fix34/call-test",new {id=id.ToString(),popup=true,sound=result==DialogResult.Yes},token);
+     }
+    }
+   }catch(Exception ex){if(epoch==generation&&!token.IsCancellationRequested)SetStatus("시험 호출 확인 실패 · "+Friendly(ex));}
+  }
+  async Task ReceiveLoop(ReceiverApi active,string route,int epoch,CancellationToken token){int delay=1000;while(!token.IsCancellationRequested){try{await active.Verify(token);await active.Events(route,(kind,json)=>Ui(()=>{if(epoch!=generation)return;if(kind=="receiver-connected"){connected=true;lostWarned=false;SetStatus("호출 수신 중 · "+StationName(route));RefreshStaffNoteUnread();if(pending.Count>0)SafePresent();return;}if(kind=="fix34-call-test"){ReceiveFix34Test(active,json,epoch,token);return;}if(kind=="staff-message"){RefreshStaffNoteUnread();var note=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(json);if(Protocol.Str(note,"target")=="station:frontdesk")ReceiveStaffPopup(json);else if(options.SmallNotifications&&!locked&&!exiting&&(liveChat==null||!liveChat.ContainsFocus))tray.ShowBalloonTip(4000,"리포움 시그널 · 업무 메시지","새 쪽지가 도착했습니다.",ToolTipIcon.Info);return;}if(kind=="signal-chat"){ReceiveLiveChat(json);return;}if(kind=="signal-change"){ApplyTeamChange(new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(json));return;}if(kind=="maintenance"){SetStatus("서버 점검 안내 · 현황판의 점검 상태를 확인하세요.");return;}try{var n=Protocol.Parse(kind,json,route,options.Privacy);if(n!=null)AddNotice(n);}catch{SetStatus("일부 호출 형식을 확인하지 못했습니다. 현황판을 확인하세요.");}}),token);delay=1000;}
+    catch(ApiException ex){if(ex.Status==401||ex.Status==403){Ui(()=>AuthenticationLost(epoch,ex.Status));return;}Ui(()=>{if(epoch==generation){connected=false;SetStatus("서버 연결 중단 · 자동 재연결 중. 중단 중 호출은 대기 현황에서 확인하세요.");WarnDisconnected();}});}
+    catch(Exception){if(token.IsCancellationRequested)return;Ui(()=>{if(epoch==generation){connected=false;SetStatus("서버 연결 중단 · 자동 재연결 중. 중단 중 호출은 대기 현황에서 확인하세요.");WarnDisconnected();}});}
+    try{await Task.Delay(delay,token);}catch(OperationCanceledException){return;}delay=Math.Min(15000,delay*2);
+   }}
+  async Task Monitor(ReceiverApi active,int epoch,CancellationToken token){
+   while(!token.IsCancellationRequested){
+    try{await Recover(active,epoch,token);await RecoverTreatments(active,epoch,token);await SyncTeam(active,epoch,token);Ui(()=>{if(epoch==generation)foreach(var n in retryReceipts.Values.ToArray())Receipt(n,audioHandled.Contains(n.Id));});}
+    catch(ApiException e){
+     if(e.Status==401||e.Status==403){Ui(()=>AuthenticationLost(epoch,e.Status));return;}
+     Program.Record("RECOVERY_HTTP_FAILED",e);
+    }
+    catch(Exception ex){
+     if(token.IsCancellationRequested)return;
+     Program.Record("RECOVERY_FAILED",ex);
+     Ui(()=>{if(epoch==generation)SetStatus("누락 조회 지연 · 자동 재시도 중 / 실시간 연결 "+(connected?"유지":"확인 필요"));});
+    }
+    // C# 5: await is not permitted in a catch/finally body.
+    // Both successful polls and transient failures use the same cancellable delay.
+    try{await Task.Delay(2000,token);}catch(OperationCanceledException){return;}
+   }
+  }
+  void WarnDisconnected(){if(pending.Count>0){ShowPending();return;}if(lostWarned||locked)return;lostWarned=true;popup.Present(new Notice{Text="호출 연결이 끊겼습니다. 자동 재연결 중입니다. 중단 중 호출은 현황판에서 확인하세요.",SystemNotice=true},0,options,"서버와 병원 네트워크를 확인하세요.",false,false);}
+  async Task Recover(ReceiverApi active,int epoch,CancellationToken token){
+   var data=await active.Json("/api/calls/pending?station="+options.Station+"&client="+recoveryClient,null,token);object rows;
+   if(data.TryGetValue("events",out rows))foreach(var item in (System.Collections.IEnumerable)rows){var e=item as Dictionary<string,object>;if(e==null)continue;object raw;if(!e.TryGetValue("data",out raw))continue;var n=Protocol.Parse(Protocol.Str(e,"type"),new JavaScriptSerializer().Serialize(raw),options.Station,options.Privacy);if(n!=null)Ui(()=>{if(epoch==generation)AddNotice(n);});}
+  }
+  async Task RecoverTreatments(ReceiverApi active,int epoch,CancellationToken token){
+   if(!options.TreatmentEnabled)return;var data=await active.Json("/api/treatment-notices?station="+options.Station,null,token);object rows;if(!data.TryGetValue("events",out rows))return;var notices=new List<Notice>();foreach(var item in (System.Collections.IEnumerable)rows){var e=item as Dictionary<string,object>;object raw;if(e==null||!e.TryGetValue("data",out raw))continue;var n=Protocol.Parse("treatment-end",new JavaScriptSerializer().Serialize(raw),options.Station,options.Privacy);if(n!=null)notices.Add(n);}
+   Ui(()=>{if(epoch!=generation||!options.TreatmentEnabled)return;var current=pending.Count>0?pending[Math.Min(selected,pending.Count-1)]:null;var ids=new HashSet<string>(notices.Select(n=>n.Id));pending.RemoveAll(n=>n.Treatment&&!n.Demo&&!ids.Contains(n.Id));if(current!=null&&pending.Contains(current))selected=pending.IndexOf(current);else selected=0;foreach(var n in notices){var existing=pending.FirstOrDefault(x=>x.Id==n.Id);if(existing!=null)existing.Text=n.Text;AddNotice(n);}if(pending.Count==0)popup.Clear();});
+  }
+  async Task ConfirmTreatments(Notice[] notices){if(responding)return;responding=true;SafePresent();try{var real=notices.Where(n=>!n.Demo).ToArray();if(real.Length>0){if(api==null)throw new Exception("서버에 연결한 후 확인하세요.");int epoch=generation;await api.Json("/api/treatment-notices/ack",new {station=options.Station,ids=real.Select(n=>n.Id).ToArray()},connection.Token);if(epoch!=generation)return;}foreach(var n in notices){pending.Remove(n);audioHandled.Remove(n.Id);}bell.Stop();selected=0;}catch(Exception ex){Program.Record("END_CONFIRM_FAILED",ex);Problem(new Exception("종료 알림 확인을 저장하지 못했습니다. 연결 후 다시 확인하세요."));}finally{responding=false;SafePresent();}}
+  readonly Dictionary<string,Notice> retryReceipts=new Dictionary<string,Notice>();
+  async void Receipt(Notice n,bool played){if(n.Demo||api==null)return;var active=api;int epoch=generation;try{await active.Json("/api/calls/received",new {client=recoveryClient,station=options.Station,ids=new[]{n.Id},receiverDevice=options.Device,audioOk=played},connection.Token);if(epoch==generation){retryReceipts.Remove(n.Id);Program.Record("RECEIPT_OK");}}catch(Exception ex){if(epoch==generation)retryReceipts[n.Id]=n;Program.Record("RECEIPT_RETRY",ex);}}
+  bool SafePresent(){try{ShowPending();return !locked&&(popup.Visible||!options.LargePopup&&pending.Count>0);}catch(Exception ex){Program.Record("POPUP_FAILED",ex);SetStatus("팝업 표시 실패 · 웹 알림을 확인하세요.");return false;}}
+  void PlayNotice(Notice n){bool manual=n.Treatment&&Protocol.ManualTherapy(n.Therapy,options.ManualKeywords);bool enabled=n.Treatment?options.EndSound:options.Sound;int level=n.Treatment?(manual?(options.ManualVolume<0?options.EndVolume:options.ManualVolume):options.EndVolume):options.Volume;if(!enabled||level<=0)return;int epoch=generation;bell.Play((n.Treatment?(manual?(n.Estimated?"도수치료 예상 마감. ":"도수치료 종료. "):(n.Estimated?"일반 물리치료 예상 마감. ":"일반 물리치료 종료. ")):"호출 안내. ")+n.Text,level,n.Treatment?options.EndVoice:options.Voice,ok=>Ui(()=>{if(epoch!=generation||locked)return;if(ok&&!locked){audioHandled.Add(n.Id);Receipt(n,true);}else {audioHandled.Remove(n.Id);SetStatus("호출 소리 재생 실패 · Windows 출력 장치를 확인하세요.");}}),n.Treatment?(manual?"manual":"general"):"call",n.Treatment?(manual?options.ManualFile:options.GeneralFile):options.CallFile,n.Id);}
+  void AddNotice(Notice n){if(!noticeSession.Accept(DismissScope,n)||IsLocallyDismissed(n.Id))return;ApplyClinical(n);if(n.CancelledIn(liveCalls,liveQueues))return;Dictionary<string,object> change;if(teamChanges.TryGetValue(n.Id,out change)){if(Protocol.Str(change,"closed").Length>0)return;n.ClaimId=Protocol.Str(change,"claimId");n.ClaimName=Protocol.Str(change,"claimName");}if(seen.Contains(n.Id)){if(!locked&&(!pending.Any(x=>x.Id==n.Id)||SafePresent()))Receipt(n,audioHandled.Contains(n.Id)&&(!n.Treatment||options.EndSound&&(Protocol.ManualTherapy(n.Therapy,options.ManualKeywords)?(options.ManualVolume<0?options.EndVolume:options.ManualVolume):options.EndVolume)>0));return;}
+   if(pending.Count>=200){overflow++;SetStatus(connectionText);return;}
+   bool firstNotice=pending.Count==0;pending.Add(n);if(firstNotice)selected=0;SetStatus(connectionText);
+   if(!locked&&!SafePresent()){pending.Remove(n);return;}
+   seen.Add(n.Id);seenOrder.Enqueue(n.Id);while(seenOrder.Count>5000){string old=seenOrder.Dequeue();seen.Remove(old);audioHandled.Remove(old);}
+   Program.Record("CALL_QUEUED");if(!locked){Receipt(n,false);PlayNotice(n);}
+  }
+  void ShowPending(bool manual=false){RefreshAlertList();PaintLiveDock();SetStatus(connectionText);if(!options.LargePopup&&!manual&&!popup.Visible){popup.Clear();return;}if(pending.Count==0||locked){popup.Clear();return;}selected=Math.Min(selected,pending.Count-1);var chosen=pending[selected];var display=chosen;RefreshReplyPhrases();popup.Present(display,pending.Count,options,responding?"응답 전송 중…":!LiveFresh&&chosen.ClinicalKey.Length>0?"현황 갱신 지연 · 입실/베드 상태를 다시 확인하세요.":connected?"":"서버 미연결 · 응답 전송 불가",(connected||LiveFresh),responding,pending.Count(CanBatchConfirm));}
+  string replyPhraseScope="";
+  DateTime replyPhraseRefresh=DateTime.MinValue;
+  bool fetchingReplyPhrases;
+  async void RefreshReplyPhrases(){
+   if(api==null||connection==null||locked)return;
+   var scope=api.Server.AbsoluteUri+"|"+myId+"|"+options.Station;
+   if(replyPhraseScope!=scope){replyPhraseScope=scope;replyPhraseRefresh=DateTime.MinValue;popup.SetReplyCatalog(null);}
+   if(fetchingReplyPhrases||DateTime.UtcNow<replyPhraseRefresh)return;
+   replyPhraseRefresh=DateTime.UtcNow.AddSeconds(15);fetchingReplyPhrases=true;
+   var active=api;int epoch=generation;
+   try{
+    var values=await active.Json("/api/reply-operations?station="+options.Station,null,connection.Token);
+    object items;
+    if(epoch==generation&&scope==replyPhraseScope&&values.TryGetValue("items",out items)&&items is System.Collections.IEnumerable)
+     popup.SetReplyCatalog(((System.Collections.IEnumerable)items).Cast<object>().OfType<string>().Take(12).ToArray(),Protocol.Str(values,"defaultReply"));
+   }catch(Exception ex){Program.Record("REPLY_PHRASES",ex);}finally{fetchingReplyPhrases=false;}
+  }
+  async Task ShowReplyManagement(){
+   await ShowUnifiedFlow();
+   if(unified!=null&&!unified.IsDisposed){
+    var legacy=(options.QuickCalls??new List<QuickCall>()).Where(x=>x.Enabled&&!String.IsNullOrEmpty(x.Template))
+     .Select(x=>x.Template.Replace("{name}","환자분")).Where(x=>x.Length<=200).Take(12).ToArray();
+    await unified.NavigateTarget(new Dictionary<string,object>{{"replyManagement",true},{"legacyReplyPhrases",legacy}});
+   }
+  }
+  bool CanTrackReply(Notice n){return api!=null&&connection!=null&&!locked&&!n.Demo&&!n.Treatment&&!n.SystemNotice&&(!n.ResponseOnly||n.Id.StartsWith("reply:",StringComparison.Ordinal));}
+  async Task TrackSelectedRead(){
+   if(pending.Count==0)return;
+   var n=pending[Math.Min(selected,pending.Count-1)];
+   if(!CanTrackReply(n)||n.WorkReadSaved||n.WorkReadPending)return;
+   n.WorkReadPending=true;
+   try{
+    await api.Json("/api/reply-operations?station="+options.Station,new {id=n.Id,action="read"},connection.Token);n.WorkReadSaved=true;
+   }catch(Exception ex){Program.Record("REPLY_READ",ex);SetStatus("읽음 기록을 저장하지 못했습니다.");}
+   finally{n.WorkReadPending=false;SafePresent();}
+  }
+  async void TrackClosed(Notice n){
+   if(!CanTrackReply(n))return;
+   try{await api.Json("/api/reply-operations?station="+options.Station,new {id=n.Id,action="closed"},connection.Token);}
+   catch(Exception ex){Program.Record("REPLY_CLOSED",ex);}
+  }
+  async Task SendWorkReply(string text){
+   if(responding||locked||pending.Count==0)return;
+   var n=pending[Math.Min(selected,pending.Count-1)];
+   if(n.ResponseOnly||n.Treatment||n.SystemNotice||n.PatientInactive)return;
+   var active=api;int epoch=generation;
+   if(!n.Demo&&(active==null||connection==null))return;
+   var token=n.Demo?CancellationToken.None:connection.Token;
+   responding=true;SafePresent();
+   try{
+    if(!n.Demo){
+     var body=n.Response("acknowledged");body["calledAt"]=n.At;body["station"]=options.Station;body["replyText"]=text;
+     n.WorkReplyError=null;
+     await active.Json("/api/queue/respond",body,token);
+    }
+    if(epoch==generation){DismissLocally(new[]{n});SetStatus(n.Demo?"시험 답신을 확인했습니다.":"업무 답신을 전송했습니다.");}
+   }catch(Exception ex){if(epoch==generation&&!token.IsCancellationRequested){n.WorkReplyError=ex.Message;SetStatus(ex.Message);}}
+   finally{responding=false;if(epoch==generation)SafePresent();}
+  }
+  async Task Respond(string value){if(responding||pending.Count==0)return;Notice n=pending[selected];if(n.ResponseRequest!=null&&Protocol.Str(n.ResponseRequest,"status")!=value&&MessageBox.Show(popup,"이전 응답 결과가 미확인입니다. 새 응답 대신 이전 요청을 재확인할까요?","응답 재확인",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;if(n.ActionRequest!=null){MessageBox.Show(popup,"이전 커스텀 상태 변경 결과를 먼저 재확인하세요. 같은 커스텀 버튼을 누르면 재확인할 수 있습니다.");return;}if(n.Demo){pending.Remove(n);selected=0;ShowPending();return;}if(api==null||!connected&&!LiveFresh)return;int epoch=generation;ReceiverApi active=api;responding=true;ShowPending();try{await active.Verify(connection.Token);if(n.ResponseRequest==null){n.ResponseRequest=n.Response(value);n.ResponseRequest["op"]="respond";n.ResponseRequest["calledAt"]=n.At;n.ResponseRequest["requestId"]=Guid.NewGuid().ToString();}await ResponseCompatibility.Send((path,body)=>active.Json(path,body,connection.Token),n.ResponseRequest);n.ResponseRequest=null;if(epoch==generation){DismissLocally(new[]{n});SetStatus("응답 저장 완료 · 입실 상태는 시그널 업무센터에서 확인할 수 있습니다.");}}
+   catch(ApiException ex){if(epoch==generation){if(ex.Status<500&&ex.Status!=429)n.ResponseRequest=null;if(ex.Status==401||ex.Status==403){Disconnect(true);OpenSettings();}SetStatus(ex.Message);MessageBox.Show(popup.Visible?(IWin32Window)popup:this,ex.Message+"\n전송 성공 전에는 호출을 처리 완료로 표시하지 않습니다.","응답 확인");}}
+   catch{if(epoch==generation){SetStatus("응답 전송 결과를 확인하지 못했습니다. 현황판 상태를 확인한 후 다시 시도하세요.");MessageBox.Show(popup.Visible?(IWin32Window)popup:this,connectionText,"응답 확인");}}
+   finally{responding=false;if(epoch==generation)ShowPending();}}
+  void Disconnect(bool forget){CloseFix67Quick();ClearDismissUndo();if(!preserveUnifiedWorkspace)SuspendUnified();if(liveChat!=null){liveChat.Shutdown();liveChat=null;}staffNoteUnread=-1;staffNoteRefresh=false;if(liveDock!=null&&!liveDock.IsDisposed)liveDock.SetStaffNoteUnread(-1);receivedChatIds.Clear();receivedChatOrder.Clear();ClearLiveData();teamChanges.Clear();sentCalls.Clear();teamMissing=false;myId="";if(alertList!=null)alertList.ClearItems();generation++;connected=false;responding=false;if(connection!=null){connection.Cancel();connection.Dispose();connection=null;}if(api!=null){api.Dispose();api=null;}bell.Stop();popup.Clear();pending.Clear();seen.Clear();seenOrder.Clear();audioHandled.Clear();overflow=0;server.Enabled=username.Enabled=station.Enabled=login.Enabled=true;if(forget)try{Storage.Forget();}catch{}SetStatus("연결 종료");}
+  async Task Logout(){stationCookies=null;autoBlocked=true;remember.Checked=false;options.Remember=false;options.AutoStart=false;Storage.Startup(false);Storage.Save(options);if(api==null){Disconnect(true);return;}var active=api;try{await active.Json("/api/auth/logout",new {},CancellationToken.None);}catch{}Disconnect(true);password.Clear();SetStatus("로그아웃 완료 · 다시 로그인해야 호출을 받습니다.");}
+  void SessionChanged(object sender,SessionSwitchEventArgs e){Ui(()=>{if(e.Reason==SessionSwitchReason.SessionLock){locked=true;CloseFix67Quick();ClearFinishWindow();ClearStaffPopup();ClearDismissUndo();Hide();if(unified!=null)unified.HideSensitive();if(liveChat!=null)liveChat.Hide();if(liveDock!=null)liveDock.ClearAndHide();if(alertList!=null){alertList.Hide();alertList.ClearItems();}popup.Clear();bell.Stop();}else if(e.Reason==SessionSwitchReason.SessionUnlock){locked=false;if(pending.Count>0){SafePresent();PlayNotice(pending[selected]);}}});}
+  readonly NoticeSession noticeSession=new NoticeSession();
+  async Task BeginNoticeSession(ReceiverApi active,int epoch,CancellationToken token){
+   string scope=DismissScope;if(noticeSession.HasScope(scope))return;
+   // Establish the server clock boundary before starting SSE and all recovery paths.
+   var snapshot=await active.Json("/api/state",null,token);if(epoch!=generation)return;
+   object raw;long stamp;if(!snapshot.TryGetValue("serverTime",out raw)||!Int64.TryParse(Convert.ToString(raw),out stamp))throw new InvalidDataException("서버 시작 시각을 확인하지 못했습니다. 연결을 다시 시도하세요.");
+   noticeSession.Begin(scope,stamp);bell.Stop();pending.Clear();popup.Clear();overflow=0;SetStatus("이전 미확인 알림 초기화 완료 · 새 호출 연결 중…");
+  }
+  DismissalLedger localDismissals;readonly HashSet<string> temporaryDismissals=new HashSet<string>();
+  string DismissScope {get{return options.Server+"|"+options.User+"|"+options.Station;}}
+  long DismissNow {get{return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();}}
+  void LoadDismissals(){if(localDismissals!=null)return;localDismissals=new DismissalLedger();try{string p=Path.Combine(Storage.Dir,"dismissed-alarm-ids.bin");if(File.Exists(p)){byte[] plain=ProtectedData.Unprotect(File.ReadAllBytes(p),null,DataProtectionScope.CurrentUser);localDismissals.Items=new JavaScriptSerializer().Deserialize<Dictionary<string,long>>(Encoding.UTF8.GetString(plain))??new Dictionary<string,long>();Array.Clear(plain,0,plain.Length);}localDismissals.Prune(DismissNow);}catch(Exception ex){Program.Record("DISMISS_LOAD_FAILED",ex);}}
+  bool IsLocallyDismissed(string id){LoadDismissals();return temporaryDismissals.Contains(DismissalLedger.Key(DismissScope,id))||localDismissals.Contains(DismissScope,id,DismissNow);}
+  void SaveDismissals(){try{Directory.CreateDirectory(Storage.Dir);string path=Path.Combine(Storage.Dir,"dismissed-alarm-ids.bin"),tmp=path+".tmp";byte[] plain=Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(localDismissals.Items));byte[] data=ProtectedData.Protect(plain,null,DataProtectionScope.CurrentUser);Array.Clear(plain,0,plain.Length);File.WriteAllBytes(tmp,data);if(File.Exists(path))File.Replace(tmp,path,null);else File.Move(tmp,path);}catch(Exception ex){Program.Record("DISMISS_SAVE_FAILED",ex);SetStatus("알람은 닫았습니다. 재실행 후 숨김 유지 설정은 저장하지 못했습니다.");}}
+  void DismissLocally(IEnumerable<Notice> notices,bool stopAll=true){
+   LoadDismissals();
+   var current=pending.Count>0?pending[Math.Min(selected,pending.Count-1)]:null;
+   foreach(var n in notices.ToArray()){
+    temporaryDismissals.Add(DismissalLedger.Key(DismissScope,n.Id));
+    localDismissals.Add(DismissScope,n.Id,DismissNow);
+    pending.Remove(n);audioHandled.Remove(n.Id);retryReceipts.Remove(n.Id);
+    bell.Cancel(n.Id);
+   }
+   if(stopAll)bell.Stop();
+   selected=current!=null&&pending.Contains(current)?pending.IndexOf(current):0;
+   SaveDismissals();popup.Clear();RefreshAlertList();SetStatus(connectionText);
+  }
+  bool CanBatchConfirm(Notice n){
+   return !n.Demo&&!n.SystemNotice&&!n.ResponseOnly&&!n.Treatment&&!n.PatientInactive&&n.ResponseRequest==null&&n.ActionRequest==null&&
+    (String.IsNullOrEmpty(n.TargetStation)||n.TargetStation==options.Station);
+  }
+  async Task ConfirmPendingCalls(){
+   if(responding||locked||!connected||api==null||connection==null)return;
+   var selectedCalls=pending.Where(CanBatchConfirm).ToArray();
+   if(selectedCalls.Length==0)return;
+   var active=api;var token=connection.Token;int epoch=generation;string station=options.Station;
+   int confirmed=0,already=0,skipped=0;
+   responding=true;ShowPending();
+   try{
+    for(int i=0;i<selectedCalls.Length;i+=100){
+     var group=selectedCalls.Skip(i).Take(100).ToArray();
+     var result=await active.Json("/api/queue/respond",new {station=station,calls=group.Select(n=>n.Response("acknowledged")).ToArray()},token);
+     if(epoch!=generation||station!=options.Station)return;
+     var close=new List<Notice>();
+     foreach(string key in new[]{"confirmed","already","skipped"}){
+      object raw;if(!result.TryGetValue(key,out raw))continue;
+      foreach(var row in DictRows(raw)){
+       var n=group.FirstOrDefault(x=>String.IsNullOrEmpty(x.QueueId)?Protocol.Str(row,"callId")==x.Id:
+        Protocol.Str(row,"queueId")==x.QueueId&&Number(row,"calledAt")==x.At);
+       if(n==null||close.Contains(n))continue;
+       close.Add(n);if(key=="confirmed")confirmed++;else if(key=="already")already++;else skipped++;
+      }
+     }
+     if(close.Count>0)DismissLocally(close,false);
+    }
+   }catch(Exception ex){if(epoch==generation)Problem(ex);}
+   finally{
+    if(epoch==generation){responding=false;ShowPending();SetStatus("확인 저장 "+confirmed+"건 · 이전 응답 "+already+"건 · 만료·변경 "+skipped+"건");}
+   }
+  }
+  void ForceDismiss(bool all){if(locked)return;var items=all?pending.ToArray():pending.Count>0?new[]{pending[Math.Min(selected,pending.Count-1)]}:new Notice[0];if(items.Length>0&&MessageBox.Show(popup.Visible?(IWin32Window)popup:this,(all?"미확인 알람 "+items.Length+"건":"현재 알람")+"을 이 PC에서 강제로 닫을까요?\n24시간 동안 같은 알람은 다시 표시하지 않습니다.\n다른 PC의 확인 상태와 Flow 치료 기록은 바꾸지 않습니다.\n전송 중인 요청은 이미 서버에 저장됐을 수 있습니다.","알람 강제 닫기",MessageBoxButtons.YesNo,MessageBoxIcon.Warning)!=DialogResult.Yes)return;DismissLocally(items);lostWarned=true;}
+  void ResetDismissals(){if(MessageBox.Show(this,"이 PC에서 숨긴 알람의 표시를 다시 허용할까요? 미처리 알람이 다시 나타날 수 있습니다.","강제 숨김 해제",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;ClearDismissUndo();LoadDismissals();localDismissals.Items.Clear();temporaryDismissals.Clear();seen.Clear();seenOrder.Clear();SaveDismissals();liveRevision=-1;SetStatus("숨김을 해제했습니다. 다음 조회에서 미처리 알람을 다시 확인합니다.");}
+  void CloseApp(){if(exiting)return;exiting=true;if(unified!=null)unified.Shutdown();autoRetry.Stop();autoRetry.Dispose();reminder.Stop();reminder.Dispose();SystemEvents.SessionSwitch-=SessionChanged;Disconnect(false);tray.Visible=false;tray.Dispose();if(alertList!=null)alertList.Dispose();popup.Dispose();if(liveDock!=null)liveDock.Dispose();liveTimer.Stop();liveTimer.Dispose();bell.Dispose();Close();}
+ }
+ public static class Program {
+  public static void Record(string stage,Exception error=null){try{Directory.CreateDirectory(Storage.Dir);string log=Path.Combine(Storage.Dir,"startup.log");if(File.Exists(log)&&new FileInfo(log).Length>1048576)File.Delete(log);var text=DateTime.Now.ToString("s")+" | "+stage;if(error!=null)text+=" | "+error.GetType().FullName+" | HRESULT="+error.HResult.ToString("X8")+Environment.NewLine+error.StackTrace;if(error is TypeLoadException)text+=" | Type="+((TypeLoadException)error).TypeName;File.AppendAllText(Path.Combine(Storage.Dir,"startup.log"),text+Environment.NewLine,Encoding.UTF8);}catch{}}
+  static void Failure(Exception error){Record("ERROR",error);MessageBox.Show("프로그램 실행 중 오류가 발생했습니다.\n오류 종류: "+error.GetType().Name+"\n진단 파일: "+Path.Combine(Storage.Dir,"startup.log")+"\n이 화면 또는 진단 파일을 보내 주세요.","RE:FOUM 실행 오류",MessageBoxButtons.OK,MessageBoxIcon.Error);}
+  [STAThread]public static void Main(string[] args){
+   try{
+    Record("START Flow Unified FileVersion="+System.Diagnostics.FileVersionInfo.GetVersionInfo(Application.ExecutablePath).FileVersion+" PID="+System.Diagnostics.Process.GetCurrentProcess().Id);
+    Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+    Application.ThreadException+=(s,e)=>{Failure(e.Exception);Application.Exit();};
+    AppDomain.CurrentDomain.UnhandledException+=(s,e)=>{var ex=e.ExceptionObject as Exception;Record("UNHANDLED",ex);};
+    bool first;using(var mutex=new Mutex(true,"Local\\REFOUMReceiver_010",out first)){
+     if(!first){Record("ALREADY RUNNING");try{using(var signal=EventWaitHandle.OpenExisting("Local\\REFOUMUnified_OpenFlow"))signal.Set();}catch{MessageBox.Show("기존 Signal 또는 통합 앱이 실행 중입니다. 트레이에서 확인하세요.");}return;}
+     ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;UnifiedMigration.ImportOnce();
+     Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
+     Record("BUILD WINDOW");using(var activate=new EventWaitHandle(false,EventResetMode.AutoReset,"Local\\REFOUMUnified_OpenFlow")){var window=new MainWindow(args.Contains("--tray"));var registration=ThreadPool.RegisterWaitForSingleObject(activate,(state,timedOut)=>{try{if(window.IsHandleCreated&&!window.IsDisposed)window.BeginInvoke(new Action(window.ActivateUnified));}catch{}},null,-1,false);window.Shown+=(sender,e)=>Record("WINDOW SHOWN");try{Application.Run(window);}finally{registration.Unregister(null);}Record("EXIT");}
+    }
+   }catch(Exception ex){Failure(ex);}
+  }
+ }
+}
