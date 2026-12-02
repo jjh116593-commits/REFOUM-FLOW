@@ -81,6 +81,7 @@ jobs:
           if($LASTEXITCODE -ne 0){throw 'Cannot restore previous controller'}
           $receipt=Join-Path $previous 'fix67-staff-r10.json';$old=Get-Content $receipt -Raw -Encoding UTF8|ConvertFrom-Json;$old.release='1.9.140';$old.controller=(Get-FileHash $target).Hash.ToLower();$old|ConvertTo-Json -Depth 8|Set-Content $receipt -Encoding UTF8
           $package=Join-Path $pwd 'native-results/employee/SIGNAL_1.9.141'
+          New-Item -ItemType Directory -Path (Split-Path $package -Parent) -Force|Out-Null
           Copy-Item -LiteralPath $root -Destination $package -Recurse
           $zip=Join-Path $pwd 'native-results/REFOUM_SIGNAL_v1.9.141_Install_Update.zip'
           Compress-Archive -LiteralPath $package -DestinationPath $zip
