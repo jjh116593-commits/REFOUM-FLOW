@@ -355,9 +355,11 @@ namespace RefoumReceiver {
     bool treatment=displayedNotice!=null&&displayedNotice.Treatment;
     bool expanded=popupOptions.PopupToolsExpanded&&!treatment;
     bool narrow=ClientSize.Width<Scaled(620);
-    grid.Padding=new Padding(Scaled(narrow?12:20),Scaled(8),Scaled(narrow?12:20),Scaled(4));
+    grid.Padding=new Padding(Scaled(6),Scaled(3),Scaled(6),Scaled(2));
+    float points=Math.Max(12,Math.Min(48,popupOptions.PopupMessagePoints));
+    if(message.Font.SizeInPoints!=points){var previous=message.Font;message.Font=new Font("Malgun Gothic",points,FontStyle.Bold);previous.Dispose();}
     heading.Height=Scaled(27);detail.Height=Scaled(20);
-    message.Parent.Padding=new Padding(Scaled(12),Scaled(8),Scaled(12),Scaled(8));
+    message.Parent.Padding=new Padding(Scaled(4),Scaled(4),Scaled(4),Scaled(4));
     bool showReply=actionable;
     int available=Math.Max(1,ClientSize.Width-grid.Padding.Horizontal-SystemInformation.VerticalScrollBarWidth);
     int columns=available>=Scaled(310)?2:1;
@@ -372,11 +374,11 @@ namespace RefoumReceiver {
      for(int i=0;i<12;i++)replyChoices.RowStyles.Add(new RowStyle(SizeType.Absolute,i<rows?Scaled(47):0));
      replyChoices.ResumeLayout();
     }
-    int measured=TextRenderer.MeasureText(message.Text,message.Font,new Size(Math.Max(1,available-Scaled(24)),10000),TextFormatFlags.WordBreak|TextFormatFlags.TextBoxControl|TextFormatFlags.NoPrefix).Height;
-    int messageCap=Scaled(treatment?136:154);
-    message.ScrollBars=measured+Scaled(18)>messageCap?ScrollBars.Vertical:ScrollBars.None;
+    int measured=TextRenderer.MeasureText(message.Text,message.Font,new Size(Math.Max(1,available-Scaled(8)),10000),TextFormatFlags.WordBreak|TextFormatFlags.TextBoxControl|TextFormatFlags.NoPrefix).Height;
+    int messageCap=Scaled(treatment?210:280);
+    message.ScrollBars=measured+Scaled(12)>messageCap?ScrollBars.Vertical:ScrollBars.None;
     grid.RowStyles[1].SizeType=SizeType.Absolute;
-    grid.RowStyles[1].Height=Math.Min(messageCap,Math.Max(Scaled(42),measured+Scaled(18)));
+    grid.RowStyles[1].Height=Math.Min(messageCap,Math.Max(Scaled(42),measured+Scaled(12)));
     defaultHint.Text="기본 답신 · "+EffectiveDefault;
     responses.Visible=showReply;
     responses.RowStyles[0].Height=Scaled(47)*((replyCount+columns-1)/columns);responses.RowStyles[1].Height=0;

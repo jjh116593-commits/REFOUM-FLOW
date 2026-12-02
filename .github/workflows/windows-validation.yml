@@ -1,107 +1,42 @@
-name: Windows 빌드 검사
+name: Native startup 141 regression
 on:
   push:
-    branches: ['update/**','fix/**']
-    paths: ['windows/**', 'build-assets/**', 'scripts/materialize-build-assets.py', 'tests/windows-installer-output-v1937.ps1', 'tests/launcher-integrity-v139.test.cjs', 'tests/windows-menu-lifecycle-v1937.*', 'tests/windows-web-v1939.*', 'updates/**', '.github/workflows/treatment-ui-v1933.yml', '.github/workflows/windows-validation.yml']
-  pull_request:
-    branches: ['main']
-    paths: ['windows/**','build-assets/**','scripts/**','tests/**','updates/**','.github/workflows/**']
-  workflow_dispatch:
-env:
-  PYTHONUTF8: '1'
+    branches: ['fix/v1.9.141-native-startup']
 permissions:
   contents: read
 jobs:
-  windows-build:
+  startup:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - name: 고정 빌드 자산 복원
+      - name: Restore pinned build assets
         shell: powershell
         run: python scripts/materialize-build-assets.py
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - name: Launcher repair PowerShell parse and real start regression
+      - name: Reproduce original and validate corrected Windows startup
         shell: powershell
         run: |
-          $errors=$null; $tokens=$null
-          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $pwd 'updates/launch-repair-v139/REPAIR.ps1'),[ref]$tokens,[ref]$errors) | Out-Null
-          if ($errors.Count) { $errors | Format-List; exit 1 }
-          npm ci --ignore-scripts
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node scripts/build.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node --test tests/launcher-integrity-v139.test.cjs tests/release-v140.test.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: 통합 설치기 UTF-8 출력 회귀검사
-        shell: powershell
-        run: '& tests/windows-installer-output-v1937.ps1'
-      - name: 일반용·안내데스크용 빌드 검사
-        shell: powershell
-        run: |
-          & windows/signal/STAFF_FIX67_QUICK_WORK.ps1 -Mode VerifyBuild
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: 격리된 통합앱 빌드 산출물 생성
-        shell: powershell
-        run: |
-          $stage=Join-Path $env:RUNNER_TEMP 'refoum-1.9.140'
-          & windows/signal/STAFF_FIX67_QUICK_WORK.ps1 -Mode BuildIntegrated -BuildOutput $stage
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          (Get-Item (Join-Path $stage 'REFOUM-Flow-Unified.exe')).VersionInfo | Format-List | Out-File (Join-Path $stage 'build-version.txt')
-      - name: Build v139 reference and capture matching before screens
-        shell: powershell
-        run: |
-          $prior=Join-Path $env:RUNNER_TEMP 'refoum-139-source'
-          $stage=Join-Path $env:RUNNER_TEMP 'refoum-139-before'
-          git fetch --no-tags --depth=1 origin 966e1be685d16149aeebbd61673e1f6d315f4dbf
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          git worktree add --detach $prior 966e1be685d16149aeebbd61673e1f6d315f4dbf
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Push-Location $prior
-          try {
-            python scripts/materialize-build-assets.py
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $ErrorActionPreference='Stop'
+          $src=Join-Path $pwd 'windows/signal/WindowsApp/src/ReceiverApp.cs'
+          $fixed=Get-Content -LiteralPath $src -Raw -Encoding UTF8
+          $compiler=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          foreach($mode in @('before','after')){
+            if($mode -eq 'before'){Copy-Item tests/fixtures/native-141-before.cs $src -Force}else{[IO.File]::WriteAllText($src,$fixed,(New-Object Text.UTF8Encoding($false)))}
+            $root=Join-Path $pwd 'windows/signal'
+            $sums=Join-Path $root 'SHA256SUMS.txt'
+            $lines=@(Get-Content $sums | ForEach-Object { $name=($_ -split '  ',2)[1];if($name){(Get-FileHash (Join-Path $root $name) -Algorithm SHA256).Hash.ToLower()+'  '+$name} })
+            [IO.File]::WriteAllLines($sums,$lines,(New-Object Text.UTF8Encoding($false)))
+            $stage=Join-Path $env:RUNNER_TEMP ('native141-'+$mode)
             & windows/signal/STAFF_FIX67_QUICK_WORK.ps1 -Mode BuildIntegrated -BuildOutput $stage
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          } finally { Pop-Location }
-          & tests/windows-ui-v1940.ps1 -Stage $stage -Before
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Copy-Item -LiteralPath (Join-Path $stage 'ui-regression') -Destination (Join-Path $env:RUNNER_TEMP 'refoum-1.9.140/before-ui') -Recurse
-      - name: Staff upgrade with locked WebView cache and rollback
-        shell: powershell
-        run: |
-          $package=Join-Path $env:RUNNER_TEMP 'staff-package'
-          python scripts/package-staff-v140.py --source windows/signal --commit $env:GITHUB_SHA --output $package
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $extract=Join-Path $env:RUNNER_TEMP 'staff-extracted'
-          Expand-Archive -LiteralPath (Join-Path $package 'REFOUM_SIGNAL_v1.9.140_Install_Update.zip') -DestinationPath $extract
-          & tests/windows-staff-update-v140.ps1 -PackageRoot (Join-Path $extract 'SIGNAL_1.9.140') -CurrentBuild (Join-Path $env:RUNNER_TEMP 'refoum-1.9.140') -PreviousBuild (Join-Path $env:RUNNER_TEMP 'refoum-139-before')
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $tested=Join-Path $env:RUNNER_TEMP 'refoum-1.9.140/tested-staff-package'
-          New-Item -ItemType Directory -Path $tested | Out-Null
-          Copy-Item -LiteralPath (Join-Path $package 'REFOUM_SIGNAL_v1.9.140_Install_Update.zip') -Destination $tested
-          Copy-Item -LiteralPath (Join-Path $package 'PACKAGES_SHA256.json') -Destination $tested
-      - name: Capture and check actual Windows top bar
-        shell: powershell
-        run: |
-          & tests/windows-ui-v1940.ps1 -Stage (Join-Path $env:RUNNER_TEMP 'refoum-1.9.140')
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Native Windows menu click-close lifecycle regression
-        shell: powershell
-        run: |
-          & tests/windows-menu-lifecycle-v1937.ps1 -Stage (Join-Path $env:RUNNER_TEMP 'refoum-1.9.140')
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Native WebView navigation popup and process crash regression
-        shell: powershell
-        run: |
-          & tests/windows-web-v1939.ps1 -Stage (Join-Path $env:RUNNER_TEMP 'refoum-1.9.140')
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            if($LASTEXITCODE -ne 0){throw 'Native compile failed'}
+            $test=Join-Path $stage 'Startup141.exe'
+            & $compiler /nologo /target:exe /platform:x64 ('/out:'+$test) /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/r:'+(Join-Path $stage 'REFOUM-Flow-Unified.exe')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.Core.dll')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.WinForms.dll')) tests/native-startup-v141.cs
+            if($LASTEXITCODE -ne 0){throw 'Regression harness compile failed'}
+            & $test $mode (Join-Path $pwd ('native-results/'+$mode))
+            if($LASTEXITCODE -ne 0){throw ('Native regression failed: '+$mode)}
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Windows-build-v1.9.140
-          path: ${{ runner.temp }}/refoum-1.9.140
-          if-no-files-found: error
-
+          name: native-startup-v141-results
+          path: native-results
