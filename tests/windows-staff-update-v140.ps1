@@ -13,10 +13,22 @@ foreach($name in @('Hash','Assert-Hash','Backup-StaffSettings')){
 Add-Type -AssemblyName System.Security
 function Run-Installer([string]$Mode){
  $log=Join-Path $CurrentBuild ('staff-'+$Mode+'-'+[Guid]::NewGuid().ToString('N'))
- $proc=Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList @('-NoProfile','-STA','-ExecutionPolicy','Bypass','-File',('"'+$installer+'"'),'-Mode',$Mode) -PassThru -RedirectStandardOutput ($log+'.out.log') -RedirectStandardError ($log+'.err.log')
- if(!$proc.WaitForExit(120000)){Stop-Process -Id $proc.Id -Force;throw ('Installer timed out: '+$Mode)}
- $proc.Refresh()
- if($proc.ExitCode -ne 0){throw ('Installer failed: '+$Mode+' '+(Get-Content -LiteralPath ($log+'.out.log') -Raw))}
+ $proc=New-Object Diagnostics.Process
+ $proc.StartInfo.FileName=Join-Path $PSHOME 'powershell.exe'
+ $proc.StartInfo.Arguments='-NoProfile -STA -ExecutionPolicy Bypass -File "'+$installer+'" -Mode '+$Mode
+ $proc.StartInfo.UseShellExecute=$false
+ $proc.StartInfo.RedirectStandardOutput=$true
+ $proc.StartInfo.RedirectStandardError=$true
+ try{
+  if(!$proc.Start()){throw 'Cannot start installer process'}
+  $output=$proc.StandardOutput.ReadToEndAsync()
+  $errorOutput=$proc.StandardError.ReadToEndAsync()
+  if(!$proc.WaitForExit(120000)){$proc.Kill();throw ('Installer timed out: '+$Mode)}
+  [IO.File]::WriteAllText(($log+'.out.log'),$output.Result)
+  [IO.File]::WriteAllText(($log+'.err.log'),$errorOutput.Result)
+  $code=$proc.ExitCode
+  if($code -ne 0){throw ('Installer failed: '+$Mode+' exitCode='+$code+' '+$output.Result+' '+$errorOutput.Result)}
+ }finally{$proc.Dispose()}
 }
 $checks=New-Object 'System.Collections.Generic.List[string]'
 function Check([bool]$ok,[string]$label){if(!$ok){throw $label};$checks.Add($label);Write-Host ('PASS '+$label)}

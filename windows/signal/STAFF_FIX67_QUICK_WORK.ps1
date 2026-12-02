@@ -412,3 +412,6 @@ try{
  if($held){$mutex.ReleaseMutex()}
  $mutex.Dispose()
 }
+
+# All failures exit through catch; successful install and rollback return an explicit status.
+exit 0
