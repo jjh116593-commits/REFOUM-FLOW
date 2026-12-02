@@ -30,7 +30,7 @@ jobs:
             & windows/signal/STAFF_FIX67_QUICK_WORK.ps1 -Mode BuildIntegrated -BuildOutput $stage
             if($LASTEXITCODE -ne 0){throw 'Native compile failed'}
             $test=Join-Path $stage 'Startup141.exe'
-            & $compiler /nologo /target:exe /platform:x64 ('/out:'+$test) /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/r:'+(Join-Path $stage 'REFOUM-Flow-Unified.exe')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.Core.dll')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.WinForms.dll')) tests/native-startup-v141.cs
+            & $compiler /nologo /target:exe /platform:x64 ('/out:'+$test) /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/r:'+(Join-Path $stage 'REFOUM-Flow-Unified.exe')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.Core.dll')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.WinForms.dll')) (Join-Path $pwd 'tests/native-startup-v141.cs')
             if($LASTEXITCODE -ne 0){throw 'Regression harness compile failed'}
             & $test $mode (Join-Path $pwd ('native-results/'+$mode))
             if($LASTEXITCODE -ne 0){throw ('Native regression failed: '+$mode)}
