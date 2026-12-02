@@ -6,8 +6,12 @@ function Test-RefoumNativeReapply([string]$Backup,[string]$App,[string]$ServerFo
  $journalPath=Join-Path $Backup 'journal.json'
  if(!(Test-Path -LiteralPath $journalPath -PathType Leaf)){throw '기존 백업의 롤백 기록이 없습니다. 백업을 보존하고 중단합니다.'}
  $old=Get-Content -LiteralPath $journalPath -Raw -Encoding UTF8|ConvertFrom-Json
- if($old.complete -ne $false -or $old.rolledBack -ne $true){throw '기존 백업에 정상 롤백 완료 기록이 없습니다. 백업을 보존하고 중단합니다.'}
+ # Historical automatic rollback paths did not consistently update these flags.
+ # Current native bytes, validated backup bytes and the caller's server/receipt
+ # checks establish restoration; flags alone neither accept nor reject it.
  if(![string]::Equals([IO.Path]::GetFullPath($old.server),[IO.Path]::GetFullPath($ServerFolder),[StringComparison]::OrdinalIgnoreCase)){throw '기존 네이티브 백업의 서버 경로가 다릅니다.'}
+ $filesFolder=Get-Item -LiteralPath (Join-Path $Backup 'files') -Force
+ if(!($filesFolder -is [IO.DirectoryInfo]) -or ($filesFolder.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw '기존 백업 파일 폴더를 확인할 수 없습니다.'}
  $allowed=@('REFOUM-Flow-Unified.exe','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll');$seen=@{}
  if(@($old.files).Count -ne $allowed.Count){throw '기존 네이티브 백업 목록이 올바르지 않습니다.'}
  foreach($entry in $old.files){
@@ -21,6 +25,7 @@ function Test-RefoumNativeReapply([string]$Backup,[string]$App,[string]$ServerFo
    }
   }elseif($entry.existed -eq $false){if(Test-Path -LiteralPath $current){throw ('롤백 후 없어야 할 앱 파일이 있습니다: '+$entry.name)}}else{throw '기존 백업의 파일 존재 기록 오류'}
  }
+ if($old.complete -ne $false -or $old.rolledBack -ne $true){Write-Host '이전 롤백 표시와 무관하게 앱·백업의 원본 검사값 일치를 확인했습니다.'}
  return $true
 }
 function Save-RefoumRolledBackNativeBackup([string]$Backup){

@@ -65,6 +65,7 @@ try{
  }
  $check=Node-Run 'check'
  . (Join-Path $root 'NATIVE_REAPPLY.ps1')
+ Write-Host '재적용 검사 기준: 앱·백업 원본 파일 해시 (2026-12-02)' 
  $canReapply=$false
  if(!$check.alreadyApplied){$canReapply=Test-RefoumNativeReapply $backup $app $ServerFolder}
  if($check.alreadyApplied -and $Mode -eq 'Apply'){
@@ -117,7 +118,7 @@ try{
  Write-Host 'v1.9.141 서버와 Windows 앱 파일 적용 완료. 실행 후 화면 및 업무 검사를 진행하세요. 운영 검증 완료를 의미하지 않습니다.'
 }catch{
  $problem=$_.Exception.Message
- if($applied){try{if($nativeStarted){Restore-Native $journal};Node-Run 'rollback'|Out-Null;Write-Host '적용 오류로 서버와 앱을 복원했습니다.'}catch{Write-Host ('자동 복원 오류: '+$_.Exception.Message+'. 서버를 재시작하지 말고 백업과 journal.json을 확인하세요.') -ForegroundColor Red}}
+ if($applied){try{if($nativeStarted){Restore-Native $journal};Node-Run 'rollback'|Out-Null;if($journal){$journal.complete=$false;$journal|Add-Member -NotePropertyName rolledBack -NotePropertyValue $true -Force;$journal|ConvertTo-Json -Depth 5|Set-Content -LiteralPath (Join-Path $backup 'journal.json') -Encoding UTF8};Write-Host '적용 오류로 서버와 앱을 복원했습니다.'}catch{Write-Host ('자동 복원 오류: '+$_.Exception.Message+'. 서버를 재시작하지 말고 백업과 journal.json을 확인하세요.') -ForegroundColor Red}}
  Write-Host $problem -ForegroundColor Red;exit 1
 }finally{
  if(Test-Path -LiteralPath $stage){Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue}
