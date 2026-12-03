@@ -23,6 +23,7 @@ function board(state, user, at) {
   const editable = has(user, 'edit');
   for (const row of queues) {
     const saved = state.queue.find(q => q.id === row.id);
+    row.cancellable = editable && row.status === 'waiting' && !!saved;
     row.assignable = editable && row.status === 'waiting' && !!row.chart && !row.away && saved.identityStatus !== 'unresolved';
   }
   for (const bed of beds) {
@@ -41,6 +42,15 @@ function board(state, user, at) {
 
 function command(state, user, input, C) {
   if (!has(user, 'edit')) throw fail(403, '베드 및 치료 정보 수정 권한이 필요합니다.');
+  if (input.op === 'cancel-queue') {
+    if (input.revision !== state.revision) throw fail(409, '대기 현황이 변경되었습니다. 다시 확인하세요.');
+    if (typeof input.queueId !== 'string' || !input.queueId) throw fail(400, '대기 환자를 확인하세요.');
+    const queue = state.queue.find(q => q.id === input.queueId && q.status === 'waiting');
+    if (!queue) throw fail(409, '이미 입실했거나 취소된 대기입니다.');
+    const reason = typeof input.reason === 'string' ? input.reason.trim() : '';
+    if (!reason || reason.length > 200) throw fail(400, '대기 취소 사유를 200자 이내로 입력하세요.');
+    return {type:'QUEUE_CANCEL', queueId:queue.id, reason};
+  }
   const bed = state.beds.find(b => b.id === input.bedId);
   if (!bed) throw fail(409, '베드가 변경되었습니다. 다시 선택하세요.');
   const expectedRevision = input.revision;

@@ -123,6 +123,27 @@ export async function mountQuick(root, api, me, params) {
   menu.setAttribute('aria-label','베드 조작 메뉴');
   menu.hidden = true;
   shell.append(menu);
+  const queueMenu=el('div','bed-menu queue-context-menu');
+  queueMenu.hidden=true;queueMenu.setAttribute('role','group');queueMenu.setAttribute('aria-label','대기 환자 메뉴');
+  shell.append(queueMenu);
+  let queueMenuRow=null;
+  function closeQueueMenu(restore=false){
+    const id=queueMenuRow;queueMenuRow=null;queueMenu.hidden=true;queueMenu.replaceChildren();
+    if(restore&&id) shell.querySelector(`[data-queue-id="${CSS.escape(id)}"] .person`)?.focus();
+  }
+  function openQueueMenu(row,anchor,x,y){
+    if(privacy||!row.cancellable||!canEdit()||actionBusy||callBusy||dialog.open)return;
+    closeMenu();closeQueueMenu();queueMenuRow=row.id;
+    const revision=board.revision;
+    const head=el('header','bed-menu-head');head.append(el('strong','',name(row)),tool('대기 메뉴 닫기','close',()=>closeQueueMenu(true)));
+    const content=el('div','bed-menu-body');
+    content.append(button('대기 등록 취소',()=>{closeQueueMenu();openCancelQueue(row,revision);},'row-call'));
+    queueMenu.replaceChildren(head,content);queueMenu.hidden=false;
+    const rect=anchor.getBoundingClientRect();
+    queueMenu.style.left=Math.max(6,Math.min(x??rect.left,innerWidth-queueMenu.offsetWidth-6))+'px';
+    queueMenu.style.top=Math.max(6,Math.min(y??rect.bottom,innerHeight-queueMenu.offsetHeight-6))+'px';
+    content.querySelector('button')?.focus();
+  }
   const toolbar = $('.title-tools');
   const docking=attachChat(root,shell,api,me);
   const chat = tool('직원채팅','chat',()=>docking.show());
@@ -223,6 +244,36 @@ export async function mountQuick(root, api, me, params) {
   const dialog = el('dialog','dialog');
   dialog.setAttribute('aria-labelledby','quick-settings-title');
   shell.append(dialog);
+  function openCancelQueue(row,revision){
+    if(dialog.open||privacy||!canEdit()||!row.cancellable||actionBusy||callBusy)return;
+    const current=board?.queues.find(q=>q.id===row.id&&q.status==='waiting'&&q.cancellable);
+    if(!current||board.revision!==revision){message('대기 현황이 변경되었습니다. 다시 선택하세요.',true);void refresh();return;}
+    const head=el('header','dialog-head'),title=el('h2','','대기 등록 취소');title.id='quick-settings-title';
+    head.append(title,tool('대기 취소 창 닫기','close',()=>dialog.close()));
+    const form=el('form','settings-form'),body=el('div','settings-content'),footer=el('footer','dialog-footer');
+    const patient=el('p','',name(current)+(current.chart?' · '+current.chart:''));
+    const reason=el('input');reason.type='text';reason.maxLength=200;reason.required=true;reason.value='잘못 호출하여 대기 등록 취소';
+    const hint=el('p','setting-error');hint.setAttribute('role','alert');
+    body.append(patient,el('p','','입실 대기만 취소합니다. 환자 기록은 삭제하지 않으며 이미 전달된 호출은 회수하지 않습니다.'),control('취소 사유',reason),hint);
+    const back=button('닫기',()=>dialog.close(),'row-call'),save=el('button','call','대기 등록 취소');save.type='submit';
+    footer.append(back,save);form.append(body,footer);dialog.replaceChildren(head,form);
+    let sending=false;
+    const preventClose=event=>{if(sending)event.preventDefault();};
+    dialog.addEventListener('cancel',preventClose);
+    dialog.addEventListener('close',()=>{dialog.removeEventListener('cancel',preventClose);if(api.host)native('quick-layout');if(api.preview)window.parent.postMessage('quick-preview-resize',location.origin);shell.querySelector(`[data-queue-id="${CSS.escape(row.id)}"] .person`)?.focus();},{once:true});
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();if(sending||actionBusy||callBusy||privacy||!canEdit())return;
+      if(!reason.value.trim()){hint.textContent='취소 사유를 입력하세요.';return;}
+      if(board.revision!==revision){hint.textContent='다른 직원이 현황을 변경했습니다. 닫고 다시 선택하세요.';save.disabled=true;return;}
+      sending=true;actionBusy=true;for(const b of dialog.querySelectorAll('button'))b.disabled=true;reason.readOnly=true;
+      try{
+        const result=await api.quickAction({op:'cancel-queue',queueId:row.id,reason:reason.value.trim(),revision,requestId:nonce()});
+        if(selected?.id===row.id)selected=null;adopt(result);paintBoard();dialog.close();message('대기 등록을 취소했습니다.');
+      }catch(error){hint.textContent=error.message||'대기 등록 취소에 실패했습니다.';void refresh();}
+      finally{sending=false;actionBusy=false;for(const b of dialog.querySelectorAll('button'))b.disabled=false;reason.readOnly=false;}
+    });
+    dialog.showModal();reason.focus();if(api.host)native('quick-layout');if(api.preview)window.parent.postMessage('quick-preview-resize',location.origin);
+  }
   function openSettings(initial) {
     if (dialog.open) return;
     const draft = {...settings,presets:settings.presets.map(row=>({...row}))};
@@ -347,6 +398,7 @@ export async function mountQuick(root, api, me, params) {
       $(`[data-area="${id}"]`).hidden=!visible;
     }
     if (!panels.has('beds')) closeMenu();
+    if (!panels.has('queue')) closeQueueMenu();
     if (api.host) native('quick-layout');
   }
   for (const tab of shell.querySelectorAll('[data-panel]')) tab.addEventListener('click',()=>{
@@ -386,6 +438,7 @@ export async function mountQuick(root, api, me, params) {
   }
   function paintBoard() {
     if (!board) return;
+    closeQueueMenu();
     const waiting=board.queues.filter(row=>row.status==='waiting');
     if (selected && !waiting.some(row=>row.id===selected.id&&row.assignable)) selected=null;
     $('.tab[data-panel="queue"] .count').textContent=waiting.length;
@@ -411,6 +464,11 @@ export async function mountQuick(root, api, me, params) {
       },'row-call');
       rowCall.disabled=privacy||Boolean(row.away);
       li.append(pick,timer,rowCall);
+      if(!privacy&&row.cancellable&&canEdit()){
+        pick.setAttribute('aria-description','마우스 오른쪽 버튼 또는 Shift+F10으로 대기 메뉴 열기');
+        li.addEventListener('contextmenu',event=>{event.preventDefault();openQueueMenu(row,pick,event.clientX,event.clientY);});
+        li.addEventListener('keydown',event=>{if(event.key==='ContextMenu'||(event.key==='F10'&&event.shiftKey)){event.preventDefault();openQueueMenu(row,pick);}});
+      }
       li.addEventListener('pointerdown',event=>{
         if (!row.assignable||privacy||actionBusy||event.button!==0||event.target.closest('.row-call')) return;
         pointer={id:event.pointerId,x:event.clientX,y:event.clientY,row,revision:board.revision};
@@ -525,6 +583,7 @@ export async function mountQuick(root, api, me, params) {
     shell.querySelector(`[data-queue-id="${CSS.escape(row.id)}"] .person`)?.focus();
   }
   function openBed(id) {
+    closeQueueMenu();
     if (activeBed===id) {closeMenu();return;}
     activeBed=id;
     for (const tile of map.children) tile.setAttribute('aria-expanded',String(tile.dataset.bedId===id));
@@ -587,11 +646,14 @@ export async function mountQuick(root, api, me, params) {
     menu.style.top=Math.max(6,Math.min(rect.bottom+5,innerHeight-height-6))+'px';
   }
   addEventListener('resize',positionMenu);
+  addEventListener('resize',()=>closeQueueMenu());
   addEventListener('scroll',positionMenu,true);
   document.addEventListener('click',event=>{
     if (!menu.hidden&&!menu.contains(event.target)&&!event.target.closest('.bed')) closeMenu();
+    if(!queueMenu.hidden&&!queueMenu.contains(event.target))closeQueueMenu();
   });
   document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!queueMenu.hidden){event.preventDefault();closeQueueMenu(true);return;}
     if (event.key==='Escape'&&drag) {event.preventDefault();finishDrag();return;}
     if (event.key==='Escape'&&!dialog.open&&activeBed) {event.preventDefault();closeMenu(true);}
   });

@@ -259,3 +259,38 @@ html body .call-reply-footer button{white-space:nowrap;text-align:center}
 
 #mobileTreatmentNotice{display:grid;gap:7px;border:1px solid var(--line);border-radius:15px;background:var(--surface-raised)}
 #mobileTreatmentNotice .call-notice-actions>button{justify-self:start}
+
+/* v1.9.144: a single stretching column; the inner response grid owns two columns. */
+html body :is(.call-notice .call-notice-actions,#flowReplyDialog){
+ width:100%;max-width:none;min-width:0;box-sizing:border-box;grid-template-columns:minmax(0,1fr);align-items:stretch;justify-items:stretch;align-content:start;gap:6px;
+}
+html body :is(.call-notice-actions,#flowReplyDialog)>.call-reply-compose,
+html body :is(.call-notice-actions,#flowReplyDialog)>.call-reply-footer{
+ width:100%;min-width:0;max-width:none;box-sizing:border-box;justify-self:stretch;
+}
+html body .call-reply-compose{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;justify-items:stretch;gap:6px;container-type:inline-size}
+html body .call-reply-presets{width:100%;max-width:none;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:6px;justify-items:stretch;align-items:stretch}
+html body .call-reply-presets[data-columns="1"]{grid-template-columns:minmax(0,1fr)}
+@container (max-width:259px){html body .call-reply-presets{grid-template-columns:minmax(0,1fr)}}
+html body .call-reply-presets button{width:100%;max-width:none;min-width:0;min-height:34px;height:auto;padding:5px 6px;align-self:stretch;white-space:normal;line-height:1.35;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+html body .call-reply-presets button span{display:block;max-width:100%;overflow:visible;-webkit-line-clamp:unset;white-space:normal}
+html body .call-reply-compose textarea{width:100%;max-width:none;min-width:0;justify-self:stretch}
+html body .call-reply-default{width:100%;max-width:none;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+html body .call-reply-title{justify-self:stretch;text-align:center;min-height:30px;width:100%;max-width:none}
+html body .call-reply-footer{width:100%;max-width:none;min-width:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;justify-items:stretch;gap:6px}
+html body .call-reply-footer button{width:100%;min-width:0;max-width:none;white-space:normal;word-break:keep-all}
+html body .call-reply-footer:has(>button:only-child){grid-template-columns:minmax(0,1fr)}
+html body .call-notice .call-notice-message{text-align:center;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
+html body .call-notice .call-notice-message[data-align="left"]{text-align:left}
+.rf144-phrase{display:inline-block;max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;vertical-align:baseline}
+html body .call-reply-presets[hidden],html body .call-reply-compose textarea[hidden],html body .call-reply-title[hidden]{display:none}
+html body .call-notice[data-density="compact"]{gap:7px;padding:10px}
+html body .call-notice[data-density="compact"] .call-notice-message{padding:7px 8px}
+html body .call-notice[data-density="roomy"]{gap:14px;padding:16px}
+html body .rf144-call-settings{width:min(440px,calc(100vw - 24px));max-height:90dvh;overflow:auto;border:1px solid var(--line,#cad9da);border-radius:14px;background:var(--surface,#f1f5f6);color:var(--text,#26343c);padding:16px}
+.rf144-call-settings label{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,1fr);align-items:center;gap:8px;margin:7px 0}
+.rf144-call-settings :is(select,input){width:100%;min-width:0}
+.rf144-call-settings .rf144-actions{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.rf144-call-settings .rf144-preview{text-align:center;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;padding:8px;background:var(--surface-soft,#e5efed);border-radius:8px}
+
+html body .call-reply-compose .rf144-actions{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;width:100%}

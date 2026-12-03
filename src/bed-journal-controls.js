@@ -76,7 +76,7 @@ document.addEventListener('keydown',event=>{
  if(event.key==='ContextMenu'||event.shiftKey&&event.key==='F10')openBedSummaryMenu(event);
 });
 
-// v1.9.142: number gestures open the existing, server-validated transfer flow.
+// v1.9.144: number gestures open the existing, server-validated transfer flow.
 const bed139Selector='.bed-number[data-action="select-bed"],.rb-bed-name[data-action="select-bed"],.reference-number[data-action="select-bed"]';
 let bed139Click=null;
 function bed139Snapshot(el){const b=state.beds.find(b=>b.id===el.dataset.id);return b?{id:b.id,visit:b.visitId,epoch:sessionEpoch}:null;}

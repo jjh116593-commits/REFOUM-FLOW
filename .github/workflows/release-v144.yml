@@ -1,0 +1,30 @@
+name: Release 1.9.144 Windows acceptance
+on:
+  push:
+    branches: ['update/v1.9.144-stabilization']
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: '1'
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Exact source packages and isolated GUI acceptance
+        shell: powershell
+        run: |
+          & tests/windows-v144.ps1
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v144-windows-evidence
+          path: |
+            reports/v144/**
+            native-results/**

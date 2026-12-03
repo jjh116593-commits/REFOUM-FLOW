@@ -1,0 +1,231 @@
+'use strict';
+window.PTCallReply=(()=>{
+ const presets=['물리치료실로 들어오세요','잠시만 기다려주세요','지금 가능해요','곧 호출드릴게요','직접 와주세요','확인했습니다'];
+ const stations={frontdesk:'안내데스크',therapy:'물리치료실',manual:'도수치료실',radiology:'방사선실'};
+ const pending=new Set(),completed=new Set();
+ const defaults={therapy:presets[0],frontdesk:presets[1],radiology:presets[5]};
+ const drafts=new WeakMap();
+ const modeDefault=station=>defaults[station]||presets[5];
+ function snapshot(root){return drafts.get(root)?.();}
+ function treatment(data,privacy){
+  const person=data.name?(privacy?'환자':data.name+' 환자'):'';
+  const identity=[data.bedLabel,person].filter(Boolean).join(' · ');
+  const status=data.estimated?'종료 예정시간 도달':data.completed?'시행 완료 기록':'타이머 종료';
+  return [identity,[data.therapy,status].filter(Boolean).join(' · ')].filter(Boolean).join('\n');
+ }
+ function button(text,action){
+  const node=document.createElement('button');node.type='button';node.className='btn small';node.textContent=text;node.onclick=action;return node;
+ }
+ function header(root,{sourceStation,at,title,message}){
+  const top=document.createElement('header');top.className='call-notice-header';
+  const from=document.createElement('strong');from.textContent=stations[sourceStation]||title;top.append(from);
+  if(Number.isFinite(at)&&at>0){
+   const clock=document.createElement('time');clock.dateTime=new Date(at).toISOString();
+   clock.textContent=new Date(at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});top.append(clock);
+  }
+  root.append(top);
+  const body=document.createElement('p');body.className='call-notice-message';body.textContent=message;root.append(body);
+ }
+ function mount(root,options){
+  const id=options.id;
+  const host=root.closest?.('.call-notice,.mobile-reply-card')||root.parentElement;
+  let marked=false;
+  const markRead=()=>{
+   if(marked||!options.mark)return;
+   marked=true;
+   return Promise.resolve(options.mark('read')).catch(()=>{marked=false;});
+  };
+  if(options.mark&&root.parentElement){
+   const top=host?.querySelector('.call-notice-header');
+   if(top){
+    const read=button('읽음 표시',async()=>{read.disabled=true;await markRead();read.disabled=marked;read.textContent=marked?'읽음':'읽음 표시';});
+    read.classList.add('call-mark-read');top.append(read);
+   }
+  }
+  const footer=document.createElement('div');footer.className='call-reply-footer';
+  let dismissed=false;
+  const dismiss=()=>{dismissed=true;options.close(id);if(options.mark)void Promise.resolve(options.mark('closed')).catch(()=>{});};
+  const x=button('×',dismiss);x.setAttribute('aria-label','알림 닫기');x.classList.add('call-notice-close');host?.querySelector('.call-notice-header')?.append(x);
+  footer.append(button('닫기',dismiss));
+  if(options.ack){
+   const feedback=element('p','','call-reply-status');feedback.setAttribute('role','status');root.append(feedback);
+   const ack=button('읽음 표시',async()=>{if(ack.disabled)return;ack.disabled=true;try{await options.ack();options.close(id);}catch(error){feedback.textContent=error.message||'읽음 상태를 저장하지 못했습니다.';options.error?.(feedback.textContent);ack.disabled=!options.canSend();}});
+   ack.classList.add('primary');ack.disabled=!options.canSend();footer.append(ack);
+  }
+  if(!options.ref){root.append(footer);return;}
+  const panel=document.createElement('div');panel.className='call-reply-compose';root.append(panel);
+  const title=element('strong','빠른 답신','call-reply-title');panel.append(title);
+  const picks=document.createElement('div');picks.className='call-reply-presets';picks.setAttribute('role','group');picks.setAttribute('aria-label','빠른 답신');panel.append(picks);
+  const input=document.createElement('textarea');input.rows=1;input.maxLength=200;input.placeholder='답신 직접 입력';input.setAttribute('aria-label','업무 답신');
+  input.value=typeof options.draft==='string'?options.draft:options.draft?.text||'';
+  let selected=options.draft?.selected||'',mode=options.getMode?options.getMode():options.mode,defaultText=options.defaultReply||modeDefault(mode),sending=false,catalog;
+  drafts.set(root,()=>({text:input.value,selected}));
+  const defaultLine=element('p','','call-reply-default'),choices=[];
+  const showDefault=()=>{defaultLine.textContent='기본 답신 · '+defaultText;};
+  function paintSelection(){for(const [pick,text] of choices)pick.setAttribute('aria-pressed',String(selected===text));}
+  function renderPicks(texts){
+   const phrases=[...new Set(texts)].filter(text=>typeof text==='string'&&text.trim()&&text.length<=200).slice(0,12);
+   choices.length=0;picks.replaceChildren();
+   for(const text of phrases){
+    const pick=button('',()=>{if(!sending){selected=text;paintSelection();}});
+    const label=element('span',text);pick.append(label);pick.title=text;
+    pick.addEventListener('dblclick',e=>{if(e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents)return;e.preventDefault();void send(text);});
+    choices.push([pick,text]);picks.append(pick);
+   }
+   paintSelection();picks.hidden=!choices.length;title.hidden=!choices.length;
+  }
+  function fit(){input.style.height='auto';input.style.height=input.scrollHeight+2+'px';}
+  input.addEventListener('input',fit);
+  panel.append(input,defaultLine);
+  const status=element('p','','call-reply-status');status.setAttribute('role','status');panel.append(status);
+  async function send(exact){
+   if(sending||pending.has(id)||completed.has(id)||!options.canSend())return;
+   refreshMode();
+   const written=exact||input.value.trim()||selected;
+   sending=true;pending.add(id);submit.disabled=true;input.readOnly=true;status.textContent='전송 중…';
+   try{
+    if(!written&&catalog)await catalog;
+    if(dismissed)return;
+    if(!options.canSend())throw Error('현재 화면에서 답신할 수 없습니다.');
+    const replyText=(written||defaultText).replace(/[\r\n\t]+/g,' ').trim();
+    await options.send({...options.ref,replyText});
+    completed.add(id);if(completed.size>500)completed.delete(completed.values().next().value);
+    options.close(id);options.result?.('업무 답신을 전송했습니다.');
+   }catch(err){status.textContent=err.message||'전송 결과를 확인하지 못했습니다. 같은 문구로 다시 시도하세요.';}
+   finally{sending=false;pending.delete(id);submit.disabled=!options.canSend();input.readOnly=false;}
+  }
+  const submit=button('답신 보내기',()=>send());submit.classList.add('primary');submit.disabled=!options.canSend();footer.append(submit);root.append(footer);
+  showDefault();renderPicks([...presets,...(options.presets||[])]);
+  function load(){
+   if(options.loadPhrases){
+    const requestedMode=mode;
+    catalog=options.loadPhrases(requestedMode).then(data=>{
+     if(root.isConnected===false||mode!==requestedMode)return;
+     if(Array.isArray(data))renderPicks(data);
+     else{if(data.defaultReply){defaultText=data.defaultReply;showDefault();}if(Array.isArray(data.items))renderPicks(data.items);}
+    }).catch(()=>{});
+   }
+  }
+  function refreshMode(){
+   if(!options.getMode)return;
+   const next=options.getMode();if(next===mode)return;
+   mode=next;defaultText=modeDefault(mode);showDefault();load();
+  }
+  drafts.get(root).refreshMode=refreshMode;
+  load();
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit.click();}});
+  if(input.value&&typeof requestAnimationFrame==='function')requestAnimationFrame(fit);
+ }
+ const stationNames={...stations,common:'공통 문구',personal:'내 즐겨찾기'};
+ const date=value=>new Date(value).toLocaleString('ko-KR');
+ function element(tag,text,cls){
+  const node=document.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;return node;
+ }
+ function operations({station,api,mask,legacy=[],history=false}){
+  const endpoint='/api/reply-operations?station='+encodeURIComponent(station);
+  const old=document.querySelector('dialog.reply-operations');if(old)old.close();
+  const dialog=element('dialog','','reply-operations');
+  const title=element('h2','답신 관리');title.id='replyOperationsTitle';
+  dialog.setAttribute('aria-labelledby',title.id);
+  const nav=element('nav','','reply-ops-actions'),body=element('section'),status=element('p','','reply-ops-status');
+  status.setAttribute('role','status');
+  const dismiss=button('닫기',()=>dialog.close());
+  let view='',ticket=0;
+  dialog.append(title,nav,status,body,dismiss);document.body.append(dialog);
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  const busy=message=>{status.textContent=message;};
+  const load=async(type)=>{
+   view=type;
+   phraseTab.setAttribute('aria-pressed',String(type==='phrases'));recordTab.setAttribute('aria-pressed',String(type==='history'));
+   body.replaceChildren();busy('불러오는 중…');
+   const token=++ticket;
+   try{
+    if(type==='history'){await loadHistory(0,token);return;}
+    const data=await api(endpoint);
+    if(ticket!==token||!dialog.open)return;
+    busy('');renderPhrases(data.groups);
+   }catch(err){if(ticket===token)busy(err.message);}
+  };
+  const phraseTab=button('빠른 문구',()=>load('phrases')),recordTab=button('답신 기록',()=>load('history'));
+  nav.append(phraseTab,recordTab);
+  function renderPhrases(groups){
+   const picker=element('select');picker.setAttribute('aria-label','문구 구분');
+   for(const group of groups){const option=element('option',stationNames[group.scope]||group.scope);option.value=group.scope;picker.append(option);}
+   const list=element('div','','reply-ops-list');body.replaceChildren(picker,list);
+   picker.value='personal';
+   const draw=()=>{
+    const group=groups.find(x=>x.scope===picker.value);let draft=[...group.items];
+    const defaultField=element('input');defaultField.maxLength=200;defaultField.value=group.defaultReply||'';defaultField.readOnly=!group.editable;defaultField.setAttribute('aria-label','모드 기본 답신');
+    const rows=element('div','','reply-ops-list'),controls=element('div','','reply-ops-actions');
+    const save=button('저장',async()=>{
+     save.disabled=true;picker.disabled=true;
+     try{
+      const updated=await api(endpoint,{action:'phrases',scope:group.scope,revision:group.revision,items:draft,...(stations[group.scope]?{defaultReply:defaultField.value}:{})});
+      const fresh=updated.groups.find(x=>x.scope===group.scope);Object.assign(group,fresh);
+      if(dialog.open&&view==='phrases'){draw();busy('저장했습니다.');}
+     }catch(err){busy(err.message);}finally{save.disabled=false;picker.disabled=false;}
+    });
+    const add=button('문구 추가',()=>{draft.push('');paint();rows.lastElementChild?.querySelector('input')?.focus();});
+    const borrow=element('select');borrow.setAttribute('aria-label','기존 호출 문구 가져오기');
+    const first=element('option','기존 호출 문구 가져오기');first.value='';borrow.append(first);
+    for(const text of [...new Set(legacy)].filter(Boolean)){const option=element('option',text);option.value=text;borrow.append(option);}
+    borrow.onchange=()=>{if(borrow.value&&draft.length<12&&!draft.includes(borrow.value)){draft.push(borrow.value);paint();}borrow.value='';};
+    function paint(){
+     rows.replaceChildren();
+     if(!draft.length)rows.append(element('p','저장된 문구가 없습니다.'));
+     draft.forEach((text,index)=>{
+      const row=element('div','','reply-ops-phrase'),input=element('input');
+      input.type='text';input.maxLength=200;input.value=text;input.readOnly=!group.editable;
+      input.setAttribute('aria-label',(index+1)+'번 답신 문구');input.oninput=()=>{draft[index]=input.value;};row.append(input);
+      if(group.editable){
+       const move=step=>{[draft[index],draft[index+step]]=[draft[index+step],draft[index]];paint();rows.children[index+step].querySelector('input').focus();};
+       const up=button('위',()=>move(-1)),down=button('아래',()=>move(1));up.disabled=index===0;down.disabled=index===draft.length-1;
+       row.append(up,down,button('삭제',()=>{draft.splice(index,1);paint();}));
+      }
+      rows.append(row);
+     });
+     add.disabled=borrow.disabled=draft.length>=12;
+    }
+    list.replaceChildren(rows,controls);
+    if(stations[group.scope]){
+     const label=element('label','기본 답신');label.append(defaultField);list.prepend(label);
+    }
+    if(group.editable){controls.append(add);if(borrow.options.length>1)controls.append(borrow);controls.append(save);}
+    else controls.append(element('p','공통·부서 문구는 관리자가 수정할 수 있습니다.'));
+    paint();
+   };
+   picker.onchange=()=>{busy('');draw();};draw();
+  }
+  async function loadHistory(offset,token){
+   const data=await api(endpoint+'&view=history&mask='+(mask?'on':'off')+'&offset='+offset);
+   if(ticket!==token||!dialog.open)return;
+   busy('');if(!offset)body.replaceChildren();
+   if(!data.rows.length&&!offset)body.append(element('p','확인할 호출·답신 기록이 없습니다.'));
+   for(const row of data.rows){
+    const card=element('article','','reply-ops-record');
+    const area=key=>stations[key]||'미기록';
+    card.append(element('strong',row.label+' · '+date(row.at)),element('p',area(row.from)+' → '+area(row.to)+' · 호출 ID '+row.id));
+    if(row.subject)card.append(element('p','원래 알림 · '+row.subject));
+    for(const a of row.activity){
+     const place=a.side==='reply'?'수신 답신':'원래 호출';
+     if(a.read)card.append(element('p',place+' 읽음 · '+a.actor.name+' · '+date(a.read)));
+     if(a.closed)card.append(element('p',place+' 닫음 · '+a.actor.name+' · '+date(a.closed)));
+    }
+    if(row.reply)card.append(element('p','답신 보냄 · '+(row.reply.actor?.name||'발신 계정 미기록')+' · '+date(row.reply.at)),element('p',row.reply.text??'가림 모드에서 문구가 숨겨져 있습니다.','reply-ops-message'));
+    if(row.completed)card.append(element('p','처리 완료 · '+row.completed.actor.name+' · '+date(row.completed.at)));
+    else if(row.canComplete){
+     const done=button('처리 완료',async()=>{
+      done.disabled=true;try{await api(endpoint,{action:'completed',id:row.id});if(view==='history')await load('history');}catch(err){busy(err.message);done.disabled=false;}
+     });card.append(done);
+    }
+    body.append(card);
+   }
+   if(data.more){const more=button('이전 기록 더 보기',async()=>{more.disabled=true;try{await loadHistory(offset+50,token);more.remove();}catch(err){more.disabled=false;busy(err.message);}});body.append(more);}
+  }
+  dialog.showModal();void load(history?'history':'phrases');
+ }
+ function track(api,station,id,action){
+  return api('/api/reply-operations?station='+encodeURIComponent(station),{id,action});
+ }
+ return {mount,header,presets,operations,track,treatment,snapshot,modeDefault,refreshMode:root=>drafts.get(root)?.refreshMode()};
+})();

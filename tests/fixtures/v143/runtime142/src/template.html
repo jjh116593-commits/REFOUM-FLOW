@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta name="refoum-release" content="1.9.142">
+<meta name="refoum-ui-revision" content="v1.9.142">
+<meta name="pt-server-mode" content="standalone">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#152e50"><meta name="description" content="리포움 플로우 — 베드별 독립 타이머와 일일 치료 기록">
+<title>리포움 플로우 | RE:FOUM FLOW</title>
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<meta name="apple-mobile-web-app-title" content="RE:FOUM">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+<!-- PWA resources are registered only when served over HTTPS/localhost. -->
+<style>/*__STYLE__*/</style>
+</head>
+<body>
+<nav id="workNavSurface" class="sidebar unified-sidebar" aria-label="주 메뉴">
+ <div class="brand refoum-icon-wrap" title="RE:FOUM" aria-label="RE:FOUM 브랜드"><svg xmlns="http://www.w3.org/2000/svg" class="rf-static-vector" viewBox="0 0 860 600" aria-hidden="true"><g fill="currentColor"><path d="M4 0H392L470 98V236L386 326H334L550 600H382L150 328H135V600H0V208Q0 204 4 204H320C376 204 376 121 320 121H4Q0 121 0 117V4Q0 0 4 0Z"/><path d="M446 0H856Q860 0 860 4V117Q860 121 856 121H510V93Z"/><path d="M514 204H856Q860 204 860 208V326H640V596Q640 600 636 600H594L510 488V208Q510 204 514 204Z"/></g></svg></div>
+</nav>
+<div class="shell">
+ <header class="topbar">
+  <div class="clinic-heading"><div id="headerLogo" class="clinic-header-logo" hidden><img id="headerLogoImage" alt="병원 로고"></div><div class="clinic-heading-text"><div class="eyebrow refoum-brandline"><span class="refoum-lockup flow-lockup rf-approved" role="img" aria-label="RE:FOUM FLOW"><svg xmlns="http://www.w3.org/2000/svg" class="rf-static-vector" viewBox="0 0 860 600" aria-hidden="true"><g fill="currentColor"><path d="M4 0H392L470 98V236L386 326H334L550 600H382L150 328H135V600H0V208Q0 204 4 204H320C376 204 376 121 320 121H4Q0 121 0 117V4Q0 0 4 0Z"/><path d="M446 0H856Q860 0 860 4V117Q860 121 856 121H510V93Z"/><path d="M514 204H856Q860 204 860 208V326H640V596Q640 600 636 600H594L510 488V208Q510 204 514 204Z"/></g></svg><span class="rf-approved-name" aria-hidden="true">RE:FOUM FLOW</span></span><span class="refoum-tagline">RE:FOUM FLOW / 물리치료실 운영 관리</span></div><h1 id="boardTitle">리포움 플로우</h1><p class="subtitle"><span id="clinicName">물리치료실</span> · 업무는 흐르게, 치료에 집중하게</p></div></div>
+  <div class="kpis" id="kpis" aria-label="치료실 요약"></div>
+  <div class="top-actions"><button id="practiceEntry" type="button" class="btn practice-entry" data-action="training" aria-label="격리된 연습모드 열기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 3h6M10 3v7L4 20h16l-6-10V3M8 15h8"/></svg> 연습모드</button><button id="largeViewExit" class="btn soft" data-action="large-view">큰 화면 종료</button>
+   <div class="date-clock"><div class="date" id="currentDate"></div><div class="time mono" id="currentTime"></div></div>
+   <button class="btn soft desk-call-header" data-action="desk-call-open" type="button" title="이름 입력 후 안내데스크 또는 물리치료실에 맞춤 음성·팝업 전달"><span data-icon="volume"></span>맞춤 음성 안내</button>
+   <button class="btn icon-only" id="soundButton" data-action="sound" aria-label="알람 소리 켜기" title="알람 소리 켜기"><span data-icon="mute"></span><span class="label">소리 켜기</span></button>
+   <button class="btn icon-only" data-action="alarm-settings" title="알람음 · 볼륨 설정" aria-label="알람음 · 볼륨 설정"><span data-icon="settings"></span><span class="label">알람 설정</span></button>
+   <button class="btn icon-only alert-badge" data-action="alerts" aria-label="종료 알림 확인" title="종료 알림 확인"><span data-icon="bell"></span><span id="alertCount" class="counter-dot hidden">0</span></button>
+   <button class="btn" data-action="storage"><span data-icon="cloud"></span><span class="label" id="modeLabel">저장 · 연결</span></button>
+   <button class="btn mobile-display-shortcut" data-action="mobile-menu" aria-label="모바일 메뉴 및 화면 설정"><span data-icon="settings"></span>메뉴</button>
+  </div>
+ </header>
+ <div id="trainingGuide" class="training-banner" hidden></div><div id="maintenanceBanner" hidden></div>
+ <div class="status-banner" id="storageBanner"><div class="flex"><span data-icon="shield"></span><span id="storageMessage">데모를 준비하고 있습니다.</span></div><button data-action="storage">저장 방식 보기</button></div>
+ <details class="display-options"><summary>화면 배치 · 글자 크기 설정</summary><div class="display-toolbar">
+  <div class="stepper"><strong>베드</strong><button data-action="remove-bed" aria-label="빈 베드 줄이기">−</button><span class="count" id="bedCount">8</span><button class="add" data-action="add-bed" aria-label="베드 추가">+</button></div>
+  <label for="boardColumns">정렬</label><select id="boardColumns" aria-label="베드 열 수"><option value="4" selected>4열 · 기본</option><option value="2">2열 · 세로 (좌: 베드 / 우: 일지·알림)</option><option value="auto">화면에 맞춤</option><option value="1">1열</option><option value="3">3열</option><option value="5">5열</option><option value="6">6열</option></select>
+  <label for="textScale">글자</label><select id="textScale" aria-label="전체 글자 크기"><option value="1">100%</option><option value="1.15">115%</option><option value="1.3">130%</option><option value="1.5">150%</option><option value="1.75">175%</option><option value="2">200%</option></select>
+  <div class="segmented" aria-label="화면 배치"><button class="active" id="gridMode" data-action="grid"><span data-icon="grid"></span>자동 정렬</button><button id="roomMode" data-action="room"><span data-icon="move"></span>드래그</button></div>
+  <button class="btn icon-only" id="resetLayout" data-action="reset-layout" title="베드 번호순 정렬" aria-label="베드 번호순 정렬"><span data-icon="reset"></span></button>
+  <button class="btn" id="fitEightButton" data-action="fit-eight" aria-pressed="true">8베드 한눈에 ON</button><button class="btn" id="therapyViewButton" data-action="toggle-therapy-view" aria-pressed="false" title="치료 글자/아이콘 보기 전환"><span data-icon="grid"></span><span id="therapyViewLabel">간단 보기</span></button>
+  <button class="btn" data-action="appearance"><span data-icon="palette"></span>색상 · 스타일</button>
+  <button class="btn" data-action="reset-display" title="4열·100%로 복원 (기록 유지)">기본 화면</button>
+  <button class="btn green" data-action="report"><span data-icon="sheet"></span>일일 기록</button>
+  <details class="tools-tray" id="toolsTray"><summary>추가 메뉴 <span data-icon="chevron"></span></summary><div class="tools-popover">
+  <div class="tool-right"><button class="btn" data-action="today-bookings">오늘 예약</button><button class="btn" data-action="staff-message"><span data-icon="message"></span>직원 메시지</button><button class="btn" data-action="staff-accounts"><span data-icon="account"></span>직원 계정</button><button class="btn" data-action="statistics">일별 · 월별 통계</button><button class="btn" data-action="policy-center">보험 · 횟수 관리</button><button class="btn" data-action="training">직원 연습 모드</button><button class="btn" data-action="safe-update">안전 업데이트</button><button class="btn" data-action="user-guide">전체 기능 설명서</button><button class="btn" data-action="patients">전체 환자 목록</button><button class="btn soft" data-action="appointments">예약표 가져오기</button><button class="btn" data-action="clinic">병원명 · 로고</button><button class="btn" data-action="history">환자 이력</button><button class="btn" data-action="therapies">치료 항목 설정</button><button class="btn" data-action="display-settings">화면 설정</button><button class="btn soft" id="desktopButton" data-action="desktop-settings">바탕화면 알림 OFF</button></div>
+
+</div></details></div></details>
+<div class="workflow-bar"><div class="workflow-actions"><button class="btn soft" data-action="chart-copy">차트 양식 복사</button><button class="btn soft" data-action="queue">입실 대기 <span id="queueCount">0</span></button><button class="btn primary" data-action="next-tasks" id="nextTasksButton">업무 목록 <span id="nextTaskCount">0</span></button><button class="btn" data-action="templates">치료 묶음</button><button class="btn" id="privacyButton" data-action="toggle-privacy" aria-pressed="false"><span data-icon="shield"></span>환자명 가림 OFF</button><button class="btn" data-action="large-view" id="largeViewButton">큰 화면</button><button class="btn soft" data-action="closing"><span data-icon="check"></span>마감 점검</button></div><div class="workflow-status"><span id="deviceRouteLabel">전체 베드 알림</span><span id="unassignedLabel"></span></div><p id="privacyHint"></p></div>
+ <button class="mobile-storage" id="mobileStorageSummary" data-action="storage" type="button" aria-label="저장 방식 및 연결 상태 확인"></button><div class="mobile-stats" id="mobileStats"></div>
+ <div class="save-strip"><span id="lastSavedAt">저장 상태 확인 중</span><span>타이머 숫자 = 남은 시간 · 종료 시 환자와 장비 확인</span></div>
+ <div class="mobile-controls"><label><span class="hidden">베드 바로가기</span><select id="mobileBedJump" aria-label="베드 바로가기"><option value="">베드 바로가기</option></select></label><button class="btn" data-action="display-settings">글자 · 화면</button></div>
+ <div class="workspace">
+  <main class="board-area" id="boardArea">
+   <section class="beds-region" aria-label="베드 현황 영역">
+   <div class="board-heading"><h2>실시간 베드 현황</h2><span id="boardWidthHint">기본 4열 · 화면 너비 맞춤</span></div>
+   <div id="nextNearStrip" class="next-near-strip" aria-label="곧 종료되는 치료"></div>
+   <div id="waitingDock" class="waiting-dock" aria-label="입실 대기 환자 영역"></div>
+   <div class="layout-note"><span data-icon="move"></span>손잡이를 다른 베드 칸으로 끌면 두 베드가 자리를 맞바꿉니다. 대기 환자는 빈 베드로 드래그합니다. 칸 밖에 놓으면 취소됩니다. 방향키로도 이동할 수 있습니다.</div>
+   <div id="bedBoardControls"></div><div id="layoutAnnounce" class="small layout-announcement" role="status" aria-live="polite"></div><div class="room-scroll"><div class="board" id="board" aria-label="베드 치료 현황"></div></div>
+   </section>
+   <div class="split-resize-handle" id="splitResizeHandle" role="separator" aria-orientation="vertical" aria-label="베드 현황과 업무 패널 너비 조절, 방향키로 변경" tabindex="0" aria-valuemin="35" aria-valuemax="70" aria-valuenow="54" title="끌어서 좌우 너비 변경 · 더블클릭하면 초기화"><span></span></div>
+   <div class="bottom-grid" id="sidePanelList" data-side-view="all">
+    <div class="side-panel-toolbar" role="group" aria-label="우측 업무 패널 선택"><strong>업무 패널</strong><select id="sidePanelView" aria-label="업무 패널 표시"><option value="all">전체</option><option value="journal">일일 일지</option><option value="appointments">오늘 예약</option><option value="alerts">종료 알림</option></select><button type="button" class="btn small" data-action="r8-edit">배치 편집</button><button class="btn small" data-action="resize-reset" title="좌우 패널 크기를 초기화">크기 초기화</button></div>
+    <section class="box appointment-side-box"><div class="box-head"><h2><span data-icon="sheet"></span>일일 치료 예약</h2><div class="report-controls"><input type="date" id="sideAppointmentDate" aria-label="예약표 날짜"><button class="btn soft" data-action="appointments">전체 예약</button></div></div><div class="appointment-side-list" id="sideAppointmentList"></div></section>
+    <section class="box alert-box"><div class="box-head"><h2><span data-icon="bell"></span>최근 종료 알림</h2><div class="flow-alert-actions"><button class="btn small soft" type="button" id="flowConfirmAllAlerts" data-action="flow-confirm-all-alerts" disabled>전체 확인</button><button class="text-btn" data-action="alerts">전체 보기</button></div></div><div class="alert-list" id="recentAlerts"></div></section>
+    <section class="box daily-journal-box"><div class="box-head"><h2><span data-icon="sheet"></span><span id="reportTitle">일일 물리치료 기록</span></h2><div class="report-controls"><input type="date" id="reportDate" aria-label="조회할 날짜"><button class="btn" data-action="copy-report"><span data-icon="copy"></span>복사</button><button class="btn green" data-action="xlsx"><span data-icon="download"></span>Excel</button></div></div><div class="daily-journal-tools"><div id="dailyPatientCounts" class="daily-patient-counts" aria-label="일일 환자 수"></div><button class="btn small soft" type="button" data-action="work19-compare">두 날짜 비교</button><button type="button" class="btn small" data-action="report">원본 표 · 전체 기록</button></div><div class="table-wrap" id="dailyTable"></div><div class="table-footer"><span id="dailyCount"></span><span>한국시간 · 입실일 기준 · 퇴실 후에도 기록 유지</span></div></section>
+   </div>
+  </main>
+ </div>
+ <footer class="app-footer"><span><span data-icon="shield"></span>RE:FOUM · 리포움 플로우 · v1.9.142 · 메뉴 · 채팅 배치 · 완료 UI · 예약표 가져오기 · 보험·횟수 관리 · 현장 검증 필요 · 실제 환자정보 입력 전 보안 검토 필요</span><span>타이머는 치료 장비를 제어하지 않습니다. 장비의 종료 여부를 직접 확인하세요.</span></footer>
+</div>
+<nav class="mobile-nav" id="mobileNav" aria-label="모바일 주 메뉴">
+ <button data-action="mobile-home" aria-current="page"><span data-icon="grid"></span><span>현황</span></button>
+ <button data-action="mobile-alerts"><span data-icon="bell"></span><span>알림</span><b class="mobile-count" id="mobileAlertCount" hidden></b></button>
+ <button data-action="mobile-queue"><span data-icon="users"></span><span>대기</span><b class="mobile-count" id="mobileQueueCount" hidden></b></button>
+ <button data-action="mobile-records"><span data-icon="sheet"></span><span>기록</span></button>
+ <button data-action="mobile-menu"><span data-icon="settings"></span><span>설정</span></button>
+</nav>
+<!-- The fixed drawer and its backdrop share the body layer, outside animated workspaces. -->
+<aside class="panel" id="detailPanel" aria-label="선택한 베드 상세 정보"></aside>
+<div class="mobile-overlay" id="panelOverlay" data-action="close-panel"></div>
+<dialog class="modal" id="modal" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle"></h2><button class="btn icon-only" data-action="close-modal" aria-label="창 닫기"><span data-icon="x"></span></button></div><div class="modal-body" id="modalBody"></div></dialog>
+<dialog class="modal" id="alarmModal" aria-label="치료 종료 알림"><div class="modal-head"><h2><span data-icon="bell"></span> 치료 종료 알림</h2><button class="btn icon-only" data-action="hide-alarm" aria-label="알림 창 접기 (소리는 계속)" title="창만 접기 · 종료 확인 전까지 소리는 계속됩니다"><span data-icon="x"></span></button></div><div class="modal-body" id="alarmBody"></div></dialog>
+<div id="queueCallNotices" class="queue-call-notices" aria-label="직원 간 음성 호출 팝업"></div>
+<div class="toast-area" id="toasts" aria-live="polite"></div>
+<noscript>이 현황표를 사용하려면 브라우저에서 JavaScript를 허용해야 합니다.</noscript>
+<script>/*__LAYOUT_MODEL_R8__*/
+/*__INTERACTION_MODEL_R9__*/</script>
+<script>/*__WORKFLOW__*/</script>
+<script>/*__SERVICES__*/</script>
+<script>/*__POLICY__*/</script>
+<script>/*__OPS__*/
+/*__BOOKING__*/
+/*__SAFETY__*/
+/*__WORK_NEXT__*/
+/*__FLOW__*/
+/*__WORKHUB__*/
+/*__SHORTCUT_CORE__*/
+/*__EFFICIENCY_CORE__*/
+/*__MANAGEMENT_CORE__*/
+/*__APPOINTMENT_READER__*/
+/*__CORE__*/</script>
+<script>/*__ICONS__*/</script>
+<script>/*__EXPORT__*/</script>
+<script>/*__SUMMARY__*/</script>
+<script>/*__JOURNAL__*/</script>
+<script>/*__PRESENTATION__*/</script>
+<script>/*__APPEARANCE__*/</script>
+<script>/*__DESKTOP__*/</script>
+<script>/*__ALARM__*/</script><script>/*__CALL_AUDIO__*/</script>
+<script>/*__STATISTICS__*/</script>
+<script>/*__QR_VENDOR__*/</script>
+<script>/*__CALL_REPLY__*/</script>
+<script>/*__TEAMWORK__*/
+/*__APP__*/</script>
+</body></html>
