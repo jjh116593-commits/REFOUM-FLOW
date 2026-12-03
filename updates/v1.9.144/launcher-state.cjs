@@ -61,6 +61,11 @@ function choose(current,exe,baseline,active,historical){
  // and exact legacy runtime + Windows binary identity must be checked before replacement.
  return {kind:'replacement-candidate',item,target,proof:null};
 }
+function startupAllowed(kind,baseline,actual,current){
+ if(kind==='applied')return validHex(current)&&actual===current;
+ if(kind==='verified'&&baseline==='1.9.143-startup-integrity-repair')return actual==='f0ed14230f93ab167bd90ba4c1e8d259d98912c397ca6318ec5701d6886a46d8';
+ return null;
+}
 function resolveLauncher(launcher,baseline,{inspectExe=oldExeEvidence}={}){
  const original=safeRead(launcher,'App/server-start.cjs'),exeBytes=safeRead(launcher,'App/'+exeName),current=sha(original),exe=sha(exeBytes);
  if(!original||!exeBytes)throw Error('원클릭 실행기 또는 기존 앱 파일이 없습니다.');
@@ -72,7 +77,10 @@ function resolveLauncher(launcher,baseline,{inspectExe=oldExeEvidence}={}){
   if(!identity.ok)selection={kind:'blocked',reason:'기존 설치 확인 정보의 SHA-256 증거가 없고 '+identity.reason};
   else selection.kind='native-rebuild';
  }
- const summary={status:selection.kind,controllerHash:current,controllerKnown:knownControllers.has(current),exeHash:exe,receipt:selection.target?.name||null,receiptHash:selection.target?sha(selection.target.raw):null,proofSource:selection.proof?.source||null,proofName:selection.proof?.name||null,originalExeReceiptVerified:!!selection.proof,identity,receipts:evidence.report,reason:selection.reason||null};
+ const startupHash=sha(safeRead(launcher,'App/START_ALL.ps1'));
+ const startupKnown=startupAllowed(selection.kind,baseline,startupHash,sha(safeRead(path.join(__dirname,'NativeHost','WindowsApp','StaffRuntime'),'START_ALL.ps1')));
+ if(startupKnown===false)selection={...selection,kind:'blocked',reason:'원클릭 시작 스크립트 START_ALL.ps1의 SHA-256이 해당 배포 기준과 다릅니다.'};
+ const summary={startupHash,startupKnown,status:selection.kind,controllerHash:current,controllerKnown:knownControllers.has(current),exeHash:exe,receipt:selection.target?.name||null,receiptHash:selection.target?sha(selection.target.raw):null,proofSource:selection.proof?.source||null,proofName:selection.proof?.name||null,originalExeReceiptVerified:!!selection.proof,identity,receipts:evidence.report,reason:selection.reason||null};
  return {original,exeBytes,selection,summary};
 }
 function checkStage(launcher,stage){
@@ -90,4 +98,4 @@ function assertPreparedNativeBackup(launcher,summary,stage){
  const entry=Array.isArray(journal.files)&&journal.files.find(f=>f.name===exeName);
  if(!entry||entry.existed!==true||entry.before!==summary.exeHash||sha(safeRead(launcher,'Native.before-1.9.144/files/'+exeName))!==summary.exeHash)throw Error('기존 앱 원본 백업 SHA-256 불일치');
 }
-module.exports={resolveLauncher,choose,checkStage,assertPreparedNativeBackup,parseReceipt,receiptNames,sha,known141,recoveryBaseline};
+module.exports={startupAllowed,resolveLauncher,choose,checkStage,assertPreparedNativeBackup,parseReceipt,receiptNames,sha,known141,recoveryBaseline};

@@ -41,8 +41,8 @@ function Node-Run($operation){
 }
 function Restore-Native($journal){
  $after=$null
- $allowed=@($exe,'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll');$seen=@{}
- if(@($journal.files).Count -ne 4 -or $journal.receipt -notin @('fix67-staff-r10.json','cumulative-verified-fix66-r5.json') -or ![String]::Equals([IO.Path]::GetFullPath($journal.server),[IO.Path]::GetFullPath($ServerFolder),[StringComparison]::OrdinalIgnoreCase)){throw '네이티브 복구 목록 또는 서버 경로 오류'}
+ $allowed=@($exe,'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll','START_ALL.ps1');$seen=@{}
+ if(@($journal.files).Count -ne 5 -or $journal.receipt -notin @('fix67-staff-r10.json','cumulative-verified-fix66-r5.json') -or ![String]::Equals([IO.Path]::GetFullPath($journal.server),[IO.Path]::GetFullPath($ServerFolder),[StringComparison]::OrdinalIgnoreCase)){throw '네이티브 복구 목록 또는 서버 경로 오류'}
  foreach($entry in $journal.files){if($entry.name -notin $allowed -or $seen.ContainsKey($entry.name) -or $entry.after -notmatch '^[a-f0-9]{64}$'){throw '네이티브 복구 파일 경로 오류'};$seen[$entry.name]=$true}
  foreach($entry in $journal.files){if($entry.existed -and (Hash (Join-Path $backup ('files\'+$entry.name))) -ne $entry.before){throw ('네이티브 백업 무결성 오류: '+$entry.name)}}
 
@@ -125,7 +125,7 @@ try{
  $again=Node-Run 'check'
  if($again.alreadyApplied -or $again.launcherState.controllerHash -ne $selection.controllerHash -or $again.launcherState.exeHash -ne $selection.exeHash -or $again.launcherState.receiptHash -ne $selection.receiptHash -or $again.launcherState.receipt -ne $receipt -or $again.launcherState.status -ne $selection.status){throw '빌드 중 설치 기준 파일이 변경되었습니다. 기존 앱을 보존하고 중단합니다.'}
  # Check exclusive write access before changing the server or archiving any backup.
- foreach($name in @($exe,'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll','server-start.cjs',$receipt)){
+ foreach($name in @($exe,'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll','START_ALL.ps1','server-start.cjs',$receipt)){
   $p=Join-Path $app $name
   if(Test-Path -LiteralPath $p -PathType Leaf){$probe=$null;try{$probe=[IO.File]::Open($p,[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)}catch{throw ('앱 파일이 사용 중이거나 쓰기 권한이 없습니다: '+$name)}finally{if($probe){$probe.Dispose()}}}
  }
@@ -136,7 +136,7 @@ try{
   Write-Host ('이전 롤백 백업을 보존했습니다: '+$archived)
  }
  New-Item -ItemType Directory -Path (Join-Path $backup 'files') -Force|Out-Null
- $names=@($exe,'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll');$files=@()
+ $names=@($exe,'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll','START_ALL.ps1');$files=@()
  foreach($name in $names){$from=Join-Path $app $name;$exists=Test-Path -LiteralPath $from -PathType Leaf;if($exists){$beforeHash=Hash $from;$savedPath=Join-Path $backup ('files\'+$name);Copy-Item -LiteralPath $from -Destination $savedPath;if((Hash $savedPath) -ne $beforeHash -or (Hash $from) -ne $beforeHash){throw ('원본 앱 백업 체크섬 불일치: '+$name)}}else{$beforeHash=$null};$files+=@{name=$name;existed=$exists;before=$beforeHash;after=(Hash (Join-Path $stage $name))}}
  $journal=@{complete=$false;rolledBack=$false;receipt=$receipt;files=$files;newExe=(Hash (Join-Path $stage $exe));server=$ServerFolder;launcherState=@{status=$selection.status;controllerHash=$selection.controllerHash;exeHash=$selection.exeHash;receipt=$selection.receipt;receiptHash=$selection.receiptHash}}
  $journal|ConvertTo-Json -Depth 5|Set-Content -LiteralPath (Join-Path $backup 'journal.json') -Encoding UTF8

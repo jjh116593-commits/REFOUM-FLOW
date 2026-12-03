@@ -12,7 +12,7 @@ function Test-RefoumNativeReapply([string]$Backup,[string]$App,[string]$ServerFo
  if(![string]::Equals([IO.Path]::GetFullPath($old.server),[IO.Path]::GetFullPath($ServerFolder),[StringComparison]::OrdinalIgnoreCase)){throw '기존 네이티브 백업의 서버 경로가 다릅니다.'}
  $filesFolder=Get-Item -LiteralPath (Join-Path $Backup 'files') -Force
  if(!($filesFolder -is [IO.DirectoryInfo]) -or ($filesFolder.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw '기존 백업 파일 폴더를 확인할 수 없습니다.'}
- $allowed=@('REFOUM-Flow-Unified.exe','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll');$seen=@{}
+ $allowed=@('REFOUM-Flow-Unified.exe','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll','START_ALL.ps1');$seen=@{}
  if(@($old.files).Count -ne $allowed.Count){throw '기존 네이티브 백업 목록이 올바르지 않습니다.'}
  foreach($entry in $old.files){
   if($entry.name -notin $allowed -or $seen.ContainsKey($entry.name)){throw '기존 네이티브 백업 경로가 올바르지 않습니다.'};$seen[$entry.name]=$true
