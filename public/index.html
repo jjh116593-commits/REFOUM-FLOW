@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta name="refoum-release" content="1.9.142">
-<meta name="refoum-ui-revision" content="v1.9.142">
+<meta name="refoum-release" content="1.9.144">
+<meta name="refoum-ui-revision" content="v1.9.144">
 <meta name="pt-server-mode" content="standalone">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#152e50"><meta name="description" content="리포움 플로우 — 베드별 독립 타이머와 일일 치료 기록">
@@ -3012,6 +3012,41 @@ html body .call-reply-footer button{white-space:nowrap;text-align:center}
 #mobileTreatmentNotice{display:grid;gap:7px;border:1px solid var(--line);border-radius:15px;background:var(--surface-raised)}
 #mobileTreatmentNotice .call-notice-actions>button{justify-self:start}
 
+/* v1.9.144: a single stretching column; the inner response grid owns two columns. */
+html body :is(.call-notice .call-notice-actions,#flowReplyDialog){
+ width:100%;max-width:none;min-width:0;box-sizing:border-box;grid-template-columns:minmax(0,1fr);align-items:stretch;justify-items:stretch;align-content:start;gap:6px;
+}
+html body :is(.call-notice-actions,#flowReplyDialog)>.call-reply-compose,
+html body :is(.call-notice-actions,#flowReplyDialog)>.call-reply-footer{
+ width:100%;min-width:0;max-width:none;box-sizing:border-box;justify-self:stretch;
+}
+html body .call-reply-compose{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;justify-items:stretch;gap:6px;container-type:inline-size}
+html body .call-reply-presets{width:100%;max-width:none;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:6px;justify-items:stretch;align-items:stretch}
+html body .call-reply-presets[data-columns="1"]{grid-template-columns:minmax(0,1fr)}
+@container (max-width:259px){html body .call-reply-presets{grid-template-columns:minmax(0,1fr)}}
+html body .call-reply-presets button{width:100%;max-width:none;min-width:0;min-height:34px;height:auto;padding:5px 6px;align-self:stretch;white-space:normal;line-height:1.35;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+html body .call-reply-presets button span{display:block;max-width:100%;overflow:visible;-webkit-line-clamp:unset;white-space:normal}
+html body .call-reply-compose textarea{width:100%;max-width:none;min-width:0;justify-self:stretch}
+html body .call-reply-default{width:100%;max-width:none;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+html body .call-reply-title{justify-self:stretch;text-align:center;min-height:30px;width:100%;max-width:none}
+html body .call-reply-footer{width:100%;max-width:none;min-width:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;justify-items:stretch;gap:6px}
+html body .call-reply-footer button{width:100%;min-width:0;max-width:none;white-space:normal;word-break:keep-all}
+html body .call-reply-footer:has(>button:only-child){grid-template-columns:minmax(0,1fr)}
+html body .call-notice .call-notice-message{text-align:center;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
+html body .call-notice .call-notice-message[data-align="left"]{text-align:left}
+.rf144-phrase{display:inline-block;max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;vertical-align:baseline}
+html body .call-reply-presets[hidden],html body .call-reply-compose textarea[hidden],html body .call-reply-title[hidden]{display:none}
+html body .call-notice[data-density="compact"]{gap:7px;padding:10px}
+html body .call-notice[data-density="compact"] .call-notice-message{padding:7px 8px}
+html body .call-notice[data-density="roomy"]{gap:14px;padding:16px}
+html body .rf144-call-settings{width:min(440px,calc(100vw - 24px));max-height:90dvh;overflow:auto;border:1px solid var(--line,#cad9da);border-radius:14px;background:var(--surface,#f1f5f6);color:var(--text,#26343c);padding:16px}
+.rf144-call-settings label{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,1fr);align-items:center;gap:8px;margin:7px 0}
+.rf144-call-settings :is(select,input){width:100%;min-width:0}
+.rf144-call-settings .rf144-actions{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.rf144-call-settings .rf144-preview{text-align:center;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;padding:8px;background:var(--surface-soft,#e5efed);border-radius:8px}
+
+html body .call-reply-compose .rf144-actions{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;width:100%}
+
 /* R6 bed action visibility: no nested action-strip scroll or timer/progress overlap. */
 html.fit-eight[data-theme] body #board{height:auto!important;min-height:var(--hy-board-min, var(--eight-height,600px))!important;grid-template-rows:var(--hy-board-rows, var(--area-fit-rows,none))!important;align-items:var(--hy-board-align,stretch)!important}
 html.fit-eight[data-theme] body #board>.bed-card.reference-card{height:auto!important;min-height:var(--hy-reference-min,240px)!important;max-height:none!important;align-self:var(--hy-board-align,stretch)!important}
@@ -4142,7 +4177,7 @@ html[data-theme] body #board>.care-area-heading{margin-block-end:max(0px,calc(12
    </div>
   </main>
  </div>
- <footer class="app-footer"><span><span data-icon="shield"></span>RE:FOUM · 리포움 플로우 · v1.9.142 · 메뉴 · 채팅 배치 · 완료 UI · 예약표 가져오기 · 보험·횟수 관리 · 현장 검증 필요 · 실제 환자정보 입력 전 보안 검토 필요</span><span>타이머는 치료 장비를 제어하지 않습니다. 장비의 종료 여부를 직접 확인하세요.</span></footer>
+ <footer class="app-footer"><span><span data-icon="shield"></span>RE:FOUM · 리포움 플로우 · v1.9.144 · 메뉴 · 채팅 배치 · 완료 UI · 예약표 가져오기 · 보험·횟수 관리 · 현장 검증 필요 · 실제 환자정보 입력 전 보안 검토 필요</span><span>타이머는 치료 장비를 제어하지 않습니다. 장비의 종료 여부를 직접 확인하세요.</span></footer>
 </div>
 <nav class="mobile-nav" id="mobileNav" aria-label="모바일 주 메뉴">
  <button data-action="mobile-home" aria-current="page"><span data-icon="grid"></span><span>현황</span></button>
@@ -9000,6 +9035,29 @@ window.PTCallReply=(()=>{
  const defaults={therapy:presets[0],frontdesk:presets[1],radiology:presets[5]};
  const drafts=new WeakMap();
  const modeDefault=station=>defaults[station]||presets[5];
+
+ // Display preferences are device + account scoped, not patient or call data.
+ const viewDefaults={size:15,align:'center',density:'compact',columns:'2',expanded:true,direct:true};
+ let viewIdentity=null,viewStorage=null;
+ function configureView(identity,storage){viewIdentity=typeof identity==='function'?identity:null;viewStorage=storage||null;}
+ function viewKey(){try{const id=viewIdentity?.();if(typeof id==='string'&&id)return 'refoum-web-call-view-v144:'+id;if(typeof currentUser!=='undefined'&&currentUser?.id)return 'refoum-web-call-view-v144:'+currentUser.id;if(typeof IS_TRAINING!=='undefined'&&IS_TRAINING)return 'refoum-web-call-view-v144:training';}catch{}return null;}
+ function viewStore(){return viewStorage||(typeof deviceStorage!=='undefined'?deviceStorage:window.localStorage);}
+ function normalizeView(v={}){return {size:Math.max(12,Math.min(32,Number(v.size)||15)),align:v.align==='left'?'left':'center',density:['compact','standard','roomy'].includes(v.density)?v.density:'compact',columns:v.columns==='1'?'1':'2',expanded:v.expanded!==false,direct:v.direct!==false};}
+ function readView(){try{const key=viewKey();return normalizeView(key?JSON.parse(viewStore().getItem(key)||'{}'):{});}catch{return {...viewDefaults};}}
+ const phrasePattern=/(안내 부탁드립니다[.!?。]?|입실 부탁드립니다[.!?。]?|잠시만 기다려\s*주세요[.!?。]?|치료 (?:중입니다|종료 후)[.!?。]?|물리치료실로 이동해 주세요[.!?。]?|\d+번 베드|\d+분 후)/g;
+ function wrapMessage(node,text){node.replaceChildren();let end=0;for(const m of text.matchAll(phrasePattern)){if(m.index>end)node.append(document.createTextNode(text.slice(end,m.index)));const span=element('span',m[0],'rf144-phrase');node.append(span);end=m.index+m[0].length;}if(end<text.length)node.append(document.createTextNode(text.slice(end)));}
+ function applyView(root,p){root.dataset.density=p.density;const message=root.querySelector('.call-notice-message');if(message){message.dataset.align=p.align;message.style.fontSize=p.size+'px';}}
+ function editView(owner,initial,onSave){
+  const key=viewKey(),dialog=document.createElement('dialog');dialog.className='rf144-call-settings';dialog.setAttribute('aria-label','웹 호출 화면 설정');
+  const title=element('h3','웹 호출 화면 설정'),preview=element('div','','rf144-preview');dialog.append(title);let draft={...initial};const fields={};
+  function add(name,label,values){const row=element('label',label),select=document.createElement('select');for(const [val,caption] of values){const o=element('option',caption);o.value=val;select.append(o);}select.value=String(draft[name]);select.onchange=()=>{draft[name]=name==='size'?Number(select.value):['expanded','direct'].includes(name)?select.value==='true':select.value;paint();};fields[name]=select;row.append(select);dialog.append(row);}
+  add('size','메시지 글자 크기',[12,15,18,22,26,32].map(n=>[String(n),n+'px']));add('align','메시지 정렬',[['center','가운데'],['left','왼쪽']]);add('density','화면 밀도',[['compact','압축'],['standard','표준'],['roomy','여유']]);add('columns','답신 열 수',[['2','2열'],['1','1열']]);add('expanded','빠른 답신 초기 표시',[['true','펼침'],['false','접힘']]);add('direct','직접 답신 초기 표시',[['true','표시'],['false','접힘']]);
+  function paint(){preview.style.fontSize=draft.size+'px';preview.style.textAlign=draft.align;preview.style.padding=draft.density==='compact'?'7px':draft.density==='roomy'?'16px':'11px';wrapMessage(preview,'가상환자님 물리치료실로 안내 부탁드립니다.');}dialog.append(preview);paint();
+  const footer=element('div','','rf144-actions'),feedback=element('p','');feedback.setAttribute('role','status');dialog.append(feedback,footer);
+  footer.append(button('기본값',()=>{draft={...viewDefaults};for(const [k,f] of Object.entries(fields))f.value=String(draft[k]);paint();}),button('취소',()=>dialog.close()),button('저장',()=>{if(key!==viewKey()){feedback.textContent='로그인 계정이 바뀌었습니다. 다시 열어주세요.';return;}const value=normalizeView(draft);try{if(key)viewStore().setItem(key,JSON.stringify(value));}catch{feedback.textContent='화면 설정을 저장하지 못했습니다.';return;}onSave(value);dialog.close();}));
+  document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
+ }
+
  function snapshot(root){return drafts.get(root)?.();}
  function treatment(data,privacy){
   const person=data.name?(privacy?'환자':data.name+' 환자'):'';
@@ -9018,7 +9076,7 @@ window.PTCallReply=(()=>{
    clock.textContent=new Date(at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});top.append(clock);
   }
   root.append(top);
-  const body=document.createElement('p');body.className='call-notice-message';body.textContent=message;root.append(body);
+  const body=document.createElement('p');body.className='call-notice-message';wrapMessage(body,String(message??''));root.append(body);applyView(root,readView());
  }
  function mount(root,options){
   const id=options.id;
@@ -9048,29 +9106,33 @@ window.PTCallReply=(()=>{
   }
   if(!options.ref){root.append(footer);return;}
   const panel=document.createElement('div');panel.className='call-reply-compose';root.append(panel);
-  const title=element('strong','빠른 답신','call-reply-title');panel.append(title);
+  let view=readView(),expanded=view.expanded,directVisible=view.direct;
+  const title=button('빠른 답신',()=>{expanded=!expanded;paintView();});title.classList.add('call-reply-title');panel.append(title);
   const picks=document.createElement('div');picks.className='call-reply-presets';picks.setAttribute('role','group');picks.setAttribute('aria-label','빠른 답신');panel.append(picks);
   const input=document.createElement('textarea');input.rows=1;input.maxLength=200;input.placeholder='답신 직접 입력';input.setAttribute('aria-label','업무 답신');
   input.value=typeof options.draft==='string'?options.draft:options.draft?.text||'';
   let selected=options.draft?.selected||'',mode=options.getMode?options.getMode():options.mode,defaultText=options.defaultReply||modeDefault(mode),sending=false,catalog;
   drafts.set(root,()=>({text:input.value,selected}));
   const defaultLine=element('p','','call-reply-default'),choices=[];
+  const directToggle=button('직접 답신',()=>{directVisible=!directVisible;paintView();if(directVisible)input.focus();});
+  const settings=button('표시 설정',()=>editView(host||root,view,p=>{view=p;expanded=p.expanded;directVisible=p.direct;paintView();}));
+  function paintView(){applyView(host||root,view);picks.dataset.columns=view.columns;picks.hidden=!expanded||!choices.length;title.hidden=!choices.length;title.textContent='빠른 답신 '+(expanded?'▴':'▾');title.setAttribute('aria-expanded',String(expanded));input.hidden=!directVisible;directToggle.textContent='직접 답신 '+(directVisible?'접기':'펼치기');directToggle.setAttribute('aria-expanded',String(directVisible));}
   const showDefault=()=>{defaultLine.textContent='기본 답신 · '+defaultText;};
   function paintSelection(){for(const [pick,text] of choices)pick.setAttribute('aria-pressed',String(selected===text));}
   function renderPicks(texts){
    const phrases=[...new Set(texts)].filter(text=>typeof text==='string'&&text.trim()&&text.length<=200).slice(0,12);
    choices.length=0;picks.replaceChildren();
    for(const text of phrases){
-    const pick=button('',()=>{if(!sending){selected=text;paintSelection();}});
+    const pick=button('',()=>{if(!sending){if(!input.value.trim()||input.value===selected){input.value=text;fit();}selected=text;paintSelection();}});
     const label=element('span',text);pick.append(label);pick.title=text;
     pick.addEventListener('dblclick',e=>{if(e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents)return;e.preventDefault();void send(text);});
     choices.push([pick,text]);picks.append(pick);
    }
-   paintSelection();picks.hidden=!choices.length;title.hidden=!choices.length;
+   paintSelection();paintView();
   }
   function fit(){input.style.height='auto';input.style.height=input.scrollHeight+2+'px';}
   input.addEventListener('input',fit);
-  panel.append(input,defaultLine);
+  const viewActions=element('div','','rf144-actions');viewActions.append(directToggle,settings);panel.append(viewActions,input,defaultLine);
   const status=element('p','','call-reply-status');status.setAttribute('role','status');panel.append(status);
   async function send(exact){
    if(sending||pending.has(id)||completed.has(id)||!options.canSend())return;
@@ -9221,7 +9283,7 @@ window.PTCallReply=(()=>{
  function track(api,station,id,action){
   return api('/api/reply-operations?station='+encodeURIComponent(station),{id,action});
  }
- return {mount,header,presets,operations,track,treatment,snapshot,modeDefault,refreshMode:root=>drafts.get(root)?.refreshMode()};
+ return {mount,header,presets,operations,track,treatment,snapshot,modeDefault,configureView,refreshMode:root=>drafts.get(root)?.refreshMode()};
 })();
 </script>
 <script>(function(root){'use strict';
@@ -9234,7 +9296,7 @@ const api={parse,review,forecast};if(typeof module==='object'&&module.exports)mo
 
 (function(){'use strict';
 const C=PTCore,E=PTExport,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const RELEASE_VERSION='1.9.142';
+const RELEASE_VERSION='1.9.144';
 function createChartExport(){
  const names={manual:'도수치료',eswt:'체외충격파',spray:'신장분사'};
  const str=v=>v==null?'':String(v),num=v=>v!==''&&v!=null&&Number.isFinite(Number(v))?String(v):'';
@@ -9327,6 +9389,7 @@ const alarmPlayer=new PTAlarm.Player(()=>{const AC=window.AudioContext||window.w
 let workPrefs={privacy:false,scope:'all',staffId:null,includeUnassigned:true};
 let sessionEpoch=0;
 let currentUser=null,revealedPatientId=null,revealUntil=0,exportOriginal=false,alarmViewAll=false,closingDate=C.day();
+window.PTCallReply?.configureView?.(()=>IS_TRAINING?'training':currentUser?.id,deviceStorage);
 function displayName(value){return workPrefs.privacy?C.maskName(value):value;}
 function displayChart(value){return workPrefs.privacy?C.maskChart(value):value;}
 function myStaff(){return (state.staff||[]).find(x=>x.active&&(authenticatedMode()?x.userId===currentUser?.id:x.id===workPrefs.staffId));}
@@ -10258,7 +10321,7 @@ function mountWorkStatus(){let el=$('#workStatusSurface');if(el)return el;el=doc
  placeWorkStatusMessages();if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>queueFitEightSizing()).observe(el);return el;
 }
 function workReleaseLabel(serverPatch,mode){
- const client='1.9.142';
+ const client='1.9.144';
  if(IS_TRAINING||mode==='training')return '화면 '+client+' · 교육 화면 · 운영 서버 미연결';
  if(mode==='local')return '화면 '+client+' · 로컬 데모';
  const safe=/^(?:[0-9]+\.[0-9]+\.[0-9]+|Fix[0-9]{1,4}(?:-R[0-9]{1,2})?)$/.test(serverPatch||'')?serverPatch:'확인 불가';
@@ -13642,7 +13705,7 @@ document.addEventListener('keydown',event=>{
  if(event.key==='ContextMenu'||event.shiftKey&&event.key==='F10')openBedSummaryMenu(event);
 });
 
-// v1.9.142: number gestures open the existing, server-validated transfer flow.
+// v1.9.144: number gestures open the existing, server-validated transfer flow.
 const bed139Selector='.bed-number[data-action="select-bed"],.rb-bed-name[data-action="select-bed"],.reference-number[data-action="select-bed"]';
 let bed139Click=null;
 function bed139Snapshot(el){const b=state.beds.find(b=>b.id===el.dataset.id);return b?{id:b.id,visit:b.visitId,epoch:sessionEpoch}:null;}
@@ -14106,7 +14169,7 @@ function tick(){if(!booted)return;const delay=$('#fix34DelayLabel');if(delay)del
 async function init(){
  if(window.__REFOUM_UNIFIED_CONTEXT__?.chatHost&&new URLSearchParams(location.search).get("staffChat")==="window"){await initStaffChatHost();return;}
  await loadCustomAlarm();
- if(IS_TRAINING){config={mode:'training',pushEnabled:false,uiRevision:'v1.9.142 · 교육',uiFeatures:['bed-detail','preset-editor','ordered-beds','batch-queue','patient-free','updates-menu']};document.body.classList.add('training-mode');state=seedTraining();trainingPreferences.set('pt-board-work-v3',JSON.stringify({privacy:false}));trainingPreferences.set('pt-board-alarm-v12',JSON.stringify({sound:'chime',volume:25}));}
+ if(IS_TRAINING){config={mode:'training',pushEnabled:false,uiRevision:'v1.9.144 · 교육',uiFeatures:['bed-detail','preset-editor','ordered-beds','batch-queue','patient-free','updates-menu']};document.body.classList.add('training-mode');state=seedTraining();trainingPreferences.set('pt-board-work-v3',JSON.stringify({privacy:false}));trainingPreferences.set('pt-board-alarm-v12',JSON.stringify({sound:'chime',volume:25}));}
  loadBedBoard();mountWorkNav();initFitEight();initBedDesign();initAppearance();loadCallStationPrefs();drawIcons();wireSplitResize();try{const w=JSON.parse(deviceStorage.getItem('pt-board-work-v3')||'{}');workPrefs={privacy:w.privacy!==false,...C.normalizeRoute(w)};}catch{}try{const saved=deviceStorage.getItem('pt-board-alarm-v12');if(saved)alarmPrefs=PTAlarm.normalize(JSON.parse(saved));else{const old=JSON.parse(deviceStorage.getItem('pt-board-alarm-v2')||'null');alarmPrefs={sound:'clinic',volume:old?.volume===0?0:55};}}catch{}
  try{const savedSide=deviceStorage.getItem('pt-board-side-view-v196');if(['all','journal','appointments','alerts'].includes(savedSide))sidePanelMode=savedSide;}catch{}
  try{desktopManager.setEnabled(JSON.parse(deviceStorage.getItem('pt-board-desktop-v12')||'{}').enabled===true);}catch{}alarmPlayer.configure(alarmPrefs);renderSoundButton();const declared=document.querySelector('meta[name=pt-server-mode]')?.content;if(['cloud','shared-demo','local-secure'].includes(declared))config.mode=declared;try{displayPrefs=P.migrate(JSON.parse(deviceStorage.getItem('pt-board-ui-v1')||'{}'));layout=displayPrefs.layout;savePrefs();}catch{}applyPresentation();

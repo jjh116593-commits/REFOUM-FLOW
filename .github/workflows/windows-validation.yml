@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: 고정 빌드 자산 복원
         shell: powershell
         run: python scripts/materialize-build-assets.py
@@ -47,7 +49,7 @@ jobs:
       - name: 격리된 통합앱 빌드 산출물 생성
         shell: powershell
         run: |
-          $stage=Join-Path $env:RUNNER_TEMP 'refoum-1.9.140'
+          $stage=Join-Path $env:RUNNER_TEMP 'refoum-1.9.144'
           & windows/signal/STAFF_FIX67_QUICK_WORK.ps1 -Mode BuildIntegrated -BuildOutput $stage
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           (Get-Item (Join-Path $stage 'REFOUM-Flow-Unified.exe')).VersionInfo | Format-List | Out-File (Join-Path $stage 'build-version.txt')
@@ -69,25 +71,25 @@ jobs:
           } finally { Pop-Location }
           & tests/windows-ui-v1940.ps1 -Stage $stage -Before
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Copy-Item -LiteralPath (Join-Path $stage 'ui-regression') -Destination (Join-Path $env:RUNNER_TEMP 'refoum-1.9.140/before-ui') -Recurse
+          Copy-Item -LiteralPath (Join-Path $stage 'ui-regression') -Destination (Join-Path $env:RUNNER_TEMP 'refoum-1.9.144/before-ui') -Recurse
       - name: Capture and check actual Windows top bar
         shell: powershell
         run: |
-          & tests/windows-ui-v1940.ps1 -Stage (Join-Path $env:RUNNER_TEMP 'refoum-1.9.140')
+          & tests/windows-ui-v1940.ps1 -Stage (Join-Path $env:RUNNER_TEMP 'refoum-1.9.144')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Native Windows menu click-close lifecycle regression
         shell: powershell
         run: |
-          & tests/windows-menu-lifecycle-v1937.ps1 -Stage (Join-Path $env:RUNNER_TEMP 'refoum-1.9.140')
+          & tests/windows-menu-lifecycle-v1937.ps1 -Stage (Join-Path $env:RUNNER_TEMP 'refoum-1.9.144')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Native WebView navigation popup and process crash regression
         shell: powershell
         run: |
-          & tests/windows-web-v1939.ps1 -Stage (Join-Path $env:RUNNER_TEMP 'refoum-1.9.140')
+          & tests/windows-web-v1939.ps1 -Stage (Join-Path $env:RUNNER_TEMP 'refoum-1.9.144')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Windows-build-v1.9.140
-          path: ${{ runner.temp }}/refoum-1.9.140
+          name: Windows-build-v1.9.144
+          path: ${{ runner.temp }}/refoum-1.9.144
           if-no-files-found: error

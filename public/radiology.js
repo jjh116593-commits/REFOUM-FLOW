@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id),templates={xray:'{name}님 X-RAY 촬영을 위해 보내주세요.',carm:'{name}님 C-ARM 치료를 위해 보내주세요.',return:'{name}님 촬영·치료가 완료되어 복귀합니다.'};
 let cloudEdition=null,busy=false,sending=false,offset=0,last=null,lastSuccess=0,privacy=true,audio=false,presenceChoice=null,lastPresence=0,userKey='',configVersion='',closed=new Set();const client=crypto.randomUUID(),events=new Map(),spoken=new Set();let inboxSignature='';
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+window.PTCallReply?.configureView?.(()=>userKey,{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)});
 privacy=store.get('refoum-radio-privacy')!=='off';
 const device=(()=>{let v=store.get('refoum-radio-device');if(!/^[a-f0-9-]{36}$/i.test(v||'')){v=crypto.randomUUID();store.set('refoum-radio-device',v)}return v})();
 function el(tag,text){const n=document.createElement(tag);n.textContent=text;return n;}

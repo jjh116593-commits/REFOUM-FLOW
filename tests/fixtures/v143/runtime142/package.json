@@ -1,0 +1,22 @@
+{
+  "name": "physio-board",
+  "version": "1.9.142",
+  "private": true,
+  "description": "리포움 플로우 · RE:FOUM FLOW · 물리치료실 운영 관리",
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "start": "node scripts/launch.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "build": "node scripts/build.cjs",
+    "vapid": "node scripts/vapid.cjs",
+    "start:demo": "node scripts/demo.cjs",
+    "recover": "node scripts/recover.cjs",
+    "check": "node scripts/check.cjs",
+    "verify-backup": "node scripts/verify-backup.cjs"
+  },
+  "optionalDependencies": {
+    "web-push": "3.6.7"
+  }
+}

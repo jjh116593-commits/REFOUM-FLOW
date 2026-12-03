@@ -114,7 +114,7 @@ async function main(){if(!['demo','local-secure','cloud'].includes(process.env.A
  const csp="default-src 'self'; script-src 'self' "+hashes.join(' ')+"; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
  const tls=process.env.TLS_CERT&&process.env.TLS_KEY?{cert:await fs.readFile(process.env.TLS_CERT),key:await fs.readFile(process.env.TLS_KEY)}:null;const handler=async(req,res)=>{try{
   headers(res);if(shuttingDown)throw error(503,'서버 종료 중입니다. 다시 연결한 뒤 확인하세요.');if(req.headers.host!==new URL(ORIGIN).host)throw error(403,'설정된 병원 주소로 접속하세요.');const url=new URL(req.url,ORIGIN),pathname=url.pathname;
-  if(pathname==='/api/config'&&req.method==='GET')return json(res,200,{version:RELEASE,patch:'1.9.142',uiRevision:'v1.9.142',uiFeatures:['bed-detail','preset-editor','ordered-beds','batch-queue','patient-free','updates-menu'],googleReservationSync:!!bookingSheets,fix67QuickWork:secureLocal,fix67QuickProtocol:secureLocal||cloud?1:null,mode:cloud?'cloud':secureLocal?'local-secure':'shared-demo',pushEnabled:!!pushEnabled||!!mobilePush?.status().enabled,vapidPublicKey:mobilePush?.status().publicKey||(pushEnabled?process.env.VAPID_PUBLIC_KEY:null),mobilePushAvailable:!!mobilePush&&mobilePush.status().available});
+  if(pathname==='/api/config'&&req.method==='GET')return json(res,200,{version:RELEASE,patch:'1.9.144',uiRevision:'v1.9.144',uiFeatures:['bed-detail','preset-editor','ordered-beds','batch-queue','patient-free','updates-menu'],googleReservationSync:!!bookingSheets,fix67QuickWork:secureLocal,fix67QuickProtocol:secureLocal||cloud?1:null,mode:cloud?'cloud':secureLocal?'local-secure':'shared-demo',pushEnabled:!!pushEnabled||!!mobilePush?.status().enabled,vapidPublicKey:mobilePush?.status().publicKey||(pushEnabled?process.env.VAPID_PUBLIC_KEY:null),mobilePushAvailable:!!mobilePush&&mobilePush.status().available});
   if(pathname==='/healthz')return json(res,lastWorkerAt&&Date.now()-lastWorkerAt<30000?200:503,{status:lastWorkerAt&&Date.now()-lastWorkerAt<30000?'ok':'starting-or-degraded',workerLastSeen:lastWorkerAt});
   if(!pathname.startsWith('/api/')){
    if(!['GET','HEAD'].includes(req.method))throw error(405,'허용하지 않는 메서드입니다.');
@@ -242,7 +242,7 @@ async function main(){if(!['demo','local-secure','cloud'].includes(process.env.A
   if(pathname==='/api/fix67/quick-action'&&req.method==='POST'){
    if(!(secureLocal||cloud)||!hasPermission(user,'view')||!hasPermission(user,'call')||!hasPermission(user,'edit'))throw error(403,'호출과 베드 수정 권한이 필요합니다.');
    const b=await body(req,4096);
-   if(!Number.isSafeInteger(b.revision)||b.revision<0||!['assign','clean','acknowledge','start','pause'].includes(b.op)||typeof b.requestId!=='string'||!(/^[a-f0-9-]{36}$/i).test(b.requestId))throw error(400,'업무 요청을 확인하세요.');
+   if(!Number.isSafeInteger(b.revision)||b.revision<0||!['assign','clean','acknowledge','start','pause','cancel-queue'].includes(b.op)||typeof b.requestId!=='string'||!(/^[a-f0-9-]{36}$/i).test(b.requestId))throw error(400,'업무 요청을 확인하세요.');
    const current=await store.read();
    if(current.revision!==b.revision)throw error(409,'다른 직원이 현황을 변경했습니다. 최신 상태를 확인하세요.');
    const result=await mutation(fix67Quick.command(current,user,b,C),b.revision,user,b.requestId);

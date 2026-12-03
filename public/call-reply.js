@@ -6,6 +6,29 @@ window.PTCallReply=(()=>{
  const defaults={therapy:presets[0],frontdesk:presets[1],radiology:presets[5]};
  const drafts=new WeakMap();
  const modeDefault=station=>defaults[station]||presets[5];
+
+ // Display preferences are device + account scoped, not patient or call data.
+ const viewDefaults={size:15,align:'center',density:'compact',columns:'2',expanded:true,direct:true};
+ let viewIdentity=null,viewStorage=null;
+ function configureView(identity,storage){viewIdentity=typeof identity==='function'?identity:null;viewStorage=storage||null;}
+ function viewKey(){try{const id=viewIdentity?.();if(typeof id==='string'&&id)return 'refoum-web-call-view-v144:'+id;if(typeof currentUser!=='undefined'&&currentUser?.id)return 'refoum-web-call-view-v144:'+currentUser.id;if(typeof IS_TRAINING!=='undefined'&&IS_TRAINING)return 'refoum-web-call-view-v144:training';}catch{}return null;}
+ function viewStore(){return viewStorage||(typeof deviceStorage!=='undefined'?deviceStorage:window.localStorage);}
+ function normalizeView(v={}){return {size:Math.max(12,Math.min(32,Number(v.size)||15)),align:v.align==='left'?'left':'center',density:['compact','standard','roomy'].includes(v.density)?v.density:'compact',columns:v.columns==='1'?'1':'2',expanded:v.expanded!==false,direct:v.direct!==false};}
+ function readView(){try{const key=viewKey();return normalizeView(key?JSON.parse(viewStore().getItem(key)||'{}'):{});}catch{return {...viewDefaults};}}
+ const phrasePattern=/(안내 부탁드립니다[.!?。]?|입실 부탁드립니다[.!?。]?|잠시만 기다려\s*주세요[.!?。]?|치료 (?:중입니다|종료 후)[.!?。]?|물리치료실로 이동해 주세요[.!?。]?|\d+번 베드|\d+분 후)/g;
+ function wrapMessage(node,text){node.replaceChildren();let end=0;for(const m of text.matchAll(phrasePattern)){if(m.index>end)node.append(document.createTextNode(text.slice(end,m.index)));const span=element('span',m[0],'rf144-phrase');node.append(span);end=m.index+m[0].length;}if(end<text.length)node.append(document.createTextNode(text.slice(end)));}
+ function applyView(root,p){root.dataset.density=p.density;const message=root.querySelector('.call-notice-message');if(message){message.dataset.align=p.align;message.style.fontSize=p.size+'px';}}
+ function editView(owner,initial,onSave){
+  const key=viewKey(),dialog=document.createElement('dialog');dialog.className='rf144-call-settings';dialog.setAttribute('aria-label','웹 호출 화면 설정');
+  const title=element('h3','웹 호출 화면 설정'),preview=element('div','','rf144-preview');dialog.append(title);let draft={...initial};const fields={};
+  function add(name,label,values){const row=element('label',label),select=document.createElement('select');for(const [val,caption] of values){const o=element('option',caption);o.value=val;select.append(o);}select.value=String(draft[name]);select.onchange=()=>{draft[name]=name==='size'?Number(select.value):['expanded','direct'].includes(name)?select.value==='true':select.value;paint();};fields[name]=select;row.append(select);dialog.append(row);}
+  add('size','메시지 글자 크기',[12,15,18,22,26,32].map(n=>[String(n),n+'px']));add('align','메시지 정렬',[['center','가운데'],['left','왼쪽']]);add('density','화면 밀도',[['compact','압축'],['standard','표준'],['roomy','여유']]);add('columns','답신 열 수',[['2','2열'],['1','1열']]);add('expanded','빠른 답신 초기 표시',[['true','펼침'],['false','접힘']]);add('direct','직접 답신 초기 표시',[['true','표시'],['false','접힘']]);
+  function paint(){preview.style.fontSize=draft.size+'px';preview.style.textAlign=draft.align;preview.style.padding=draft.density==='compact'?'7px':draft.density==='roomy'?'16px':'11px';wrapMessage(preview,'가상환자님 물리치료실로 안내 부탁드립니다.');}dialog.append(preview);paint();
+  const footer=element('div','','rf144-actions'),feedback=element('p','');feedback.setAttribute('role','status');dialog.append(feedback,footer);
+  footer.append(button('기본값',()=>{draft={...viewDefaults};for(const [k,f] of Object.entries(fields))f.value=String(draft[k]);paint();}),button('취소',()=>dialog.close()),button('저장',()=>{if(key!==viewKey()){feedback.textContent='로그인 계정이 바뀌었습니다. 다시 열어주세요.';return;}const value=normalizeView(draft);try{if(key)viewStore().setItem(key,JSON.stringify(value));}catch{feedback.textContent='화면 설정을 저장하지 못했습니다.';return;}onSave(value);dialog.close();}));
+  document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
+ }
+
  function snapshot(root){return drafts.get(root)?.();}
  function treatment(data,privacy){
   const person=data.name?(privacy?'환자':data.name+' 환자'):'';
@@ -24,7 +47,7 @@ window.PTCallReply=(()=>{
    clock.textContent=new Date(at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});top.append(clock);
   }
   root.append(top);
-  const body=document.createElement('p');body.className='call-notice-message';body.textContent=message;root.append(body);
+  const body=document.createElement('p');body.className='call-notice-message';wrapMessage(body,String(message??''));root.append(body);applyView(root,readView());
  }
  function mount(root,options){
   const id=options.id;
@@ -54,29 +77,33 @@ window.PTCallReply=(()=>{
   }
   if(!options.ref){root.append(footer);return;}
   const panel=document.createElement('div');panel.className='call-reply-compose';root.append(panel);
-  const title=element('strong','빠른 답신','call-reply-title');panel.append(title);
+  let view=readView(),expanded=view.expanded,directVisible=view.direct;
+  const title=button('빠른 답신',()=>{expanded=!expanded;paintView();});title.classList.add('call-reply-title');panel.append(title);
   const picks=document.createElement('div');picks.className='call-reply-presets';picks.setAttribute('role','group');picks.setAttribute('aria-label','빠른 답신');panel.append(picks);
   const input=document.createElement('textarea');input.rows=1;input.maxLength=200;input.placeholder='답신 직접 입력';input.setAttribute('aria-label','업무 답신');
   input.value=typeof options.draft==='string'?options.draft:options.draft?.text||'';
   let selected=options.draft?.selected||'',mode=options.getMode?options.getMode():options.mode,defaultText=options.defaultReply||modeDefault(mode),sending=false,catalog;
   drafts.set(root,()=>({text:input.value,selected}));
   const defaultLine=element('p','','call-reply-default'),choices=[];
+  const directToggle=button('직접 답신',()=>{directVisible=!directVisible;paintView();if(directVisible)input.focus();});
+  const settings=button('표시 설정',()=>editView(host||root,view,p=>{view=p;expanded=p.expanded;directVisible=p.direct;paintView();}));
+  function paintView(){applyView(host||root,view);picks.dataset.columns=view.columns;picks.hidden=!expanded||!choices.length;title.hidden=!choices.length;title.textContent='빠른 답신 '+(expanded?'▴':'▾');title.setAttribute('aria-expanded',String(expanded));input.hidden=!directVisible;directToggle.textContent='직접 답신 '+(directVisible?'접기':'펼치기');directToggle.setAttribute('aria-expanded',String(directVisible));}
   const showDefault=()=>{defaultLine.textContent='기본 답신 · '+defaultText;};
   function paintSelection(){for(const [pick,text] of choices)pick.setAttribute('aria-pressed',String(selected===text));}
   function renderPicks(texts){
    const phrases=[...new Set(texts)].filter(text=>typeof text==='string'&&text.trim()&&text.length<=200).slice(0,12);
    choices.length=0;picks.replaceChildren();
    for(const text of phrases){
-    const pick=button('',()=>{if(!sending){selected=text;paintSelection();}});
+    const pick=button('',()=>{if(!sending){if(!input.value.trim()||input.value===selected){input.value=text;fit();}selected=text;paintSelection();}});
     const label=element('span',text);pick.append(label);pick.title=text;
     pick.addEventListener('dblclick',e=>{if(e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents)return;e.preventDefault();void send(text);});
     choices.push([pick,text]);picks.append(pick);
    }
-   paintSelection();picks.hidden=!choices.length;title.hidden=!choices.length;
+   paintSelection();paintView();
   }
   function fit(){input.style.height='auto';input.style.height=input.scrollHeight+2+'px';}
   input.addEventListener('input',fit);
-  panel.append(input,defaultLine);
+  const viewActions=element('div','','rf144-actions');viewActions.append(directToggle,settings);panel.append(viewActions,input,defaultLine);
   const status=element('p','','call-reply-status');status.setAttribute('role','status');panel.append(status);
   async function send(exact){
    if(sending||pending.has(id)||completed.has(id)||!options.canSend())return;
@@ -227,5 +254,5 @@ window.PTCallReply=(()=>{
  function track(api,station,id,action){
   return api('/api/reply-operations?station='+encodeURIComponent(station),{id,action});
  }
- return {mount,header,presets,operations,track,treatment,snapshot,modeDefault,refreshMode:root=>drafts.get(root)?.refreshMode()};
+ return {mount,header,presets,operations,track,treatment,snapshot,modeDefault,configureView,refreshMode:root=>drafts.get(root)?.refreshMode()};
 })();

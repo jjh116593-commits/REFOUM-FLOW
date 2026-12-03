@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),net=require('node:net'),{spawnSync}=require('node:child_process');
-const repo=path.resolve(__dirname,'..'),sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+const current=path.resolve(__dirname,'..'),repo=require('../package.json').version==='1.9.142'?current:require('./helpers/source142.cjs').materialize(current),sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 let staging,delivery,historical;
 test.before(()=>{
  staging=fs.mkdtempSync(path.join(os.tmpdir(),'flow142-release-'));

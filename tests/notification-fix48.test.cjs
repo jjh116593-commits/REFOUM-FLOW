@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const source=fs.readFileSync(require.resolve('../public/call-reply.js'),'utf8');
 const {preferences,savePhrases}=require('../server/reply-operations.cjs');
 function node(tag){
- return {tag,value:'',style:{},children:[],events:{},attributes:{},classList:{add(){}},append(...x){this.children.push(...x);},replaceChildren(){this.children=[];},setAttribute(k,v){this.attributes[k]=v;},addEventListener(k,f){this.events[k]=f;}};
+ return {tag,value:'',dataset:{},querySelector(){return null;},style:{},children:[],events:{},attributes:{},classList:{add(){}},append(...x){this.children.push(...x);},replaceChildren(){this.children=[];},setAttribute(k,v){this.attributes[k]=v;},addEventListener(k,f){this.events[k]=f;}};
 }
 function mounted(options={}){
  const scope={window:{},document:{createElement:node}};
@@ -12,7 +12,7 @@ function mounted(options={}){
  const api=scope.window.PTCallReply;
  api.mount(root,{id:'call-123',ref:{callId:'call-123',calledAt:123},mode:'therapy',canSend:()=>true,close:()=>events.push('close'),send:async x=>{sent.push(x.replyText);},...options});
  const [panel,footer]=root.children;
- return {api,root,picks:panel.children[1],input:panel.children[2],hint:panel.children[3],status:panel.children[4],close:footer.children[0],send:footer.children[1],sent,events};
+ return {api,root,picks:panel.children[1],input:panel.children[3],hint:panel.children[4],status:panel.children[5],close:footer.children[0],send:footer.children[1],sent,events};
 }
 test('single click selects without sending; double click sends exactly once and ignores touch',async()=>{
  let sendCount=0,finish;
