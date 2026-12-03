@@ -51,7 +51,7 @@ async function flowAction(a,el){
   if(!original)throw Error('답신할 호출을 다시 확인하세요.');
   openModal('업무 답신','<div id="flowReplyDialog" class="queue-call-confirm-row call-notice-actions"></div>','work-reply');
   const presets=savedCallPresets().map(p=>p.template.replace('{name}','환자분'));
-  window.PTCallReply.mount($('#flowReplyDialog'),{mode,getMode:flowReplyMode,id:desk?id:'queue:'+id+':'+calledAt,ref:desk?{callId:id,calledAt}:{queueId:id,calledAt},presets,loadPhrases:currentMode=>flowReplyApi('/api/reply-operations?station='+encodeURIComponent(currentMode||station)).then(data=>currentMode?data:{items:data.items}),
+  window.PTCallReply.mount($('#flowReplyDialog'),{mode,getMode:flowReplyMode,id:desk?id:'queue:'+id+':'+calledAt,ref:desk?{callId:id,calledAt}:{queueId:id,calledAt},presets,loadPhrases:currentMode=>flowReplyApi('/api/reply-operations?station='+encodeURIComponent(currentMode||station)).then(data=>data),
    close:()=>closeModal(),canSend:()=>actor===currentUser?.id&&station===queueCallStation&&queueCallCanUse()&&userCan('call')&&userCan('view'),
    send:payload=>api('/api/queue/respond',{method:'POST',body:JSON.stringify({...payload,station})}),result:toast});
   return true;

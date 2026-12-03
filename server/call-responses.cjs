@@ -5,11 +5,13 @@ function responseNotice(previous,next,input){
  if(row.workReply&&row.workReply.calledAt===(desk?row.at:row.lastCalledAt)){
   const reply=row.workReply;
   if(old?.workReply?.id===reply.id)return null;
-  return {id:reply.id,status:'reply',responseOnly:true,message:reply.text,
+  return {id:reply.id,status:'reply',responseOnly:true,message:reply.text,name:String(desk?row.callName||'':row.lastCallTicket?'':row.name||''),originalCallText:desk?String(row.callText||''):row.lastCallTicket?'대기번호 '+row.lastCallTicket+'번 호출입니다.':String(row.name||'')+'님 호출입니다.',replyAuthor:reply.authorName||'',originalCallId:desk?row.id:'queue:'+row.id+':'+reply.calledAt,callId:desk?row.id:undefined,queueId:desk?undefined:row.id,
    maskedMessage:'업무 답신이 도착했습니다. 직원 화면에서 확인하세요.',
    at:reply.at,calledAt:reply.calledAt,sourceStation:reply.sourceStation,
    targetStation:reply.targetStation,callerId:reply.callerId};
  }
+ const named=(next.deskCallStatuses||[]).find(x=>x.id===row.responseAnnouncementId);
+ if(named?.responseOrigin?.kind===(desk?'desk':'queue')&&named.responseOrigin.id===row.id&&named.responseOrigin.calledAt===(desk?row.at:row.lastCalledAt))return null;
  const response=desk?{status:row.status,at:row.responseAt,readyAt:row.readyAt,preferredBedId:row.preferredBedId}:row.callResponse,prior=desk?{status:old?.status,readyAt:old?.readyAt,preferredBedId:old?.preferredBedId}:old?.callResponse;
  const station=desk?row.targetStation:row.callStation||'therapy';if(!['frontdesk','therapy','manual','radiology'].includes(station)||!response||!['acknowledged','hold','ready','waiting_ready'].includes(response.status))return null;
  if(response.status==='acknowledged')return null;
@@ -19,7 +21,7 @@ function responseNotice(previous,next,input){
  const prefix=name?(name.endsWith('님')?name:name+'님'):'환자분';
  const sentence=who=>response.status==='waiting_ready'?who+' 준비되면 알려주세요.':response.status==='ready'?who+' '+destination+'로 들어오세요.':response.status==='hold'?who+' 잠시 대기해주세요.':who+' 호출을 확인했습니다.';
  const message=sentence(prefix),maskedMessage=sentence('환자분');
- return {message,maskedMessage,name,destination,id:'response:'+ (desk?'desk:':'queue:')+row.id+':'+response.at+':'+response.status,status:response.status,at:response.at,calledAt:desk?row.at:row.lastCalledAt,sourceStation:station,targetStation:desk?row.sourceStation||null:'frontdesk',callerId:desk?row.actor:row.lastCalledBy,summary:desk?String(row.callText||'대기 환자 알림').slice(0,160):String(row.name||'대기 환자').slice(0,50)+'님 대기 호출',readyAt:response.readyAt||null,bedLabel:next.beds.find(b=>b.id===response.preferredBedId)?.label||null};
+ return {originalCallText:desk?String(row.callText||''):row.lastCallTicket?'대기번호 '+row.lastCallTicket+'번 호출입니다.':String(row.name||'')+'님 호출입니다.',originalCallId:desk?row.id:'queue:'+row.id+':'+row.lastCalledAt,message,maskedMessage,name,destination,id:'response:'+ (desk?'desk:':'queue:')+row.id+':'+response.at+':'+response.status,status:response.status,at:response.at,calledAt:desk?row.at:row.lastCalledAt,sourceStation:station,targetStation:desk?row.sourceStation||null:'frontdesk',callerId:desk?row.actor:row.lastCalledBy,summary:desk?String(row.callText||'대기 환자 알림').slice(0,160):String(row.name||'대기 환자').slice(0,50)+'님 대기 호출',readyAt:response.readyAt||null,bedLabel:next.beds.find(b=>b.id===response.preferredBedId)?.label||null};
 }
 function responseRecipient(client,payload,can){return !!payload&&!client.res.writableEnded&&!!client.user?.id&&can(client.user,'call')&&responseDestination(client.user.id,client.station,payload);}
 function responseDestination(userId,station,payload){
@@ -46,11 +48,12 @@ function prepareWorkReply(previous,input,user,at,C){
   if(prior.text===content)return {duplicate:true};
   reject(409,'이 호출에는 이미 업무 답신이 저장되었습니다.');
  }
+ if(desk&&row.status==='cancelled'||(previous.replyOperations?.records||[]).some(r=>r.id===(desk?row.id:'queue:'+row.id+':'+calledAt)&&r.completed))reject(409,'이미 처리 완료되거나 취소된 호출입니다.');
  if((previous.signalTeam||[]).some(x=>x.closed&&x.at===calledAt&&x.id===(desk?row.id:'queue:'+row.id+':'+calledAt)))reject(409,'이미 취소된 호출입니다.');
  const status=content==='물리치료실로 들어오세요'||content==='지금 가능해요'?'ready':content==='잠시만 기다려주세요'?'hold':'acknowledged';
  const next=C.reduce(previous,desk?{type:'DESK_CALL_RESPOND',callId:row.id,status}:{type:'QUEUE_RESPOND',queueId:row.id,calledAt,status},at,user.id);
  const updated=desk?next.deskCallStatuses.find(x=>x.id===row.id):next.queue.find(x=>x.id===row.id);
- updated.workReply={id:'reply:'+ (desk?'desk:':'queue:')+row.id+':'+calledAt,text:content,at,calledAt,sourceStation:station,targetStation,callerId};
+ updated.workReply={id:'reply:'+ (desk?'desk:':'queue:')+row.id+':'+calledAt,text:content,at,calledAt,sourceStation:station,targetStation,callerId,authorName:String(user.nickname||user.username||user.id).slice(0,80)};
  return {next,notice:responseNotice(previous,next,input)};
 }
 module.exports={responseNotice,responseRecipient,responseDestination,prepareWorkReply};

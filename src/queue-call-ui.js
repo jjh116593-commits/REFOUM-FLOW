@@ -354,7 +354,7 @@ async function submitDeskCall(form){
   toast(result.replayed?'이미 처리된 호출을 확인했습니다. 중복 등록·재알림은 하지 않았습니다.':(general?'':patientCallRegistrationText(result.registration)+' · ')+(result.delivered>0?destinationName+' PC '+result.delivered+'개 연결에 호출 메시지를 보냈습니다. 실제 음성 재생 여부는 현장에서 확인하세요.':destinationName+' 수신 연결 대기 · 최근 10분 내 미응답 호출은 재접속 시 복구됩니다.'),!result.replayed&&!result.delivered);
  }catch(e){if(e.status)deskCallRetry=null;throw e;}finally{send.disabled=false;}
 }
-function deskCallNoticeText(data,privacy){const original=String(data.text||'').slice(0,160),general=data.name==='대기 환자'&&original==='대기 환자가 있습니다. 확인해 주세요.';return privacy&&!general?'직원 PC에서 환자 안내를 전송했습니다.':original;}
+function deskCallNoticeText(data,privacy){return window.PTCallReply.noticeMessage(data,privacy,'desk-call');}
 function receiveDeskCall(data){if(typeof nextReceptionMode!=='undefined'&&nextReceptionMode)return;
  if(!queueCallCanUse()||!data||data.targetStation!==queueCallStation||typeof data.id!=='string'||queueCallSeen.has(data.id)||localClosedCall(data.id)||typeof data.text!=='string')return;
  const message=(data.recovered?'복구된 호출 · '+time(data.at)+'\n':'')+deskCallNoticeText(data,workPrefs.privacy);
@@ -375,7 +375,7 @@ function receiveCallResponse(data){
  
  const status={reply:'업무 답신',acknowledged:'확인',waiting_ready:'준비되면 알려주세요',hold:'잠시 대기',ready:'입실 가능'}[data.status],title=stationName(data.sourceStation)+' 응답 · '+status;
  const fallback=data.status==='ready'?'환자분 '+stationName(data.sourceStation)+'로 들어오세요.':data.status==='hold'?'환자분 잠시 대기해주세요.':'호출을 치료실에서 확인했습니다.';
- const summary=String((workPrefs.privacy?data.maskedMessage:data.message)||fallback).slice(0,220);
+ const summary=window.PTCallReply.noticeMessage(data,workPrefs.privacy,'call-response')||fallback;
  const message=data.status==='reply'?summary:summary+'\n'+(Number.isFinite(data.calledAt)?'호출 '+time(data.calledAt)+' · ':'')+status+(data.readyAt?' · 예상 '+time(data.readyAt)+' 이후 가능':'')+(data.bedLabel?' · '+String(data.bedLabel).slice(0,24)+' 제안':'');
  if(!showQueueCallNotice(data.id,title,message,data))return;queueCallSeen.add(data.id);void confirmCallArrival(data.id);
  queueCallSpeech(summary,data.id);
@@ -421,9 +421,9 @@ function flowReplyMode(){
 function mountFlowCallReply(card,data,ref){
  const station=queueCallStation,mode=flowReplyMode(),actor=currentUser?.id,root=card.querySelector('.queue-call-confirm-row');
  const presets=savedCallPresets().map(p=>p.template.replace('{name}','환자분'));
- window.PTCallReply.mount(root,{id:data.id,ref,presets,mode,getMode:flowReplyMode,close:closeQueueCallCard,
+ window.PTCallReply.mount(root,{id:data.id,ref,presets,manage:()=>window.PTCallReply.operations({station,api:flowReplyApi,mask:workPrefs.privacy,legacy:presets}),mode,getMode:flowReplyMode,close:closeQueueCallCard,
   mark:Number.isFinite(data.at)?action=>trackFlowReply(data.id,action,station,actor):null,
-  loadPhrases:ref&&window.PTCallReply.track?currentMode=>flowReplyApi('/api/reply-operations?station='+encodeURIComponent(currentMode||station)).then(data=>currentMode?data:{items:data.items}):null,
+  loadPhrases:ref&&window.PTCallReply.track?currentMode=>flowReplyApi('/api/reply-operations?station='+encodeURIComponent(currentMode||station)).then(data=>data):null,
   canSend:()=>currentUser?.id===actor&&queueCallStation===station&&queueCallCanUse()&&userCan('view'),
   send:payload=>api('/api/queue/respond',{method:'POST',body:JSON.stringify({...payload,station})}),result:toast});
 }

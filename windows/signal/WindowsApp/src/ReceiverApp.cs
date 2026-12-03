@@ -17,9 +17,9 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("REFOUM FLOW Unified")]
-[assembly: AssemblyInformationalVersion("1.9.144")]
+[assembly: AssemblyInformationalVersion("1.9.145")]
 [assembly: AssemblyVersion("0.1.2.0")]
-[assembly: AssemblyFileVersion("1.9.144.0")]
+[assembly: AssemblyFileVersion("1.9.145.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8",FrameworkDisplayName=".NET Framework 4.8")]
 namespace RefoumReceiver {
  public sealed class Options {
@@ -437,7 +437,7 @@ namespace RefoumReceiver {
   }
   async Task SendWorkReply(string text){
    if(responding||locked||pending.Count==0)return;
-   var n=pending[Math.Min(selected,pending.Count-1)];
+   var n=popup.CurrentNotice;if(n==null||!pending.Contains(n))return;
    if(n.ResponseOnly||n.Treatment||n.SystemNotice||n.PatientInactive)return;
    var active=api;int epoch=generation;
    if(!n.Demo&&(active==null||connection==null))return;
@@ -445,12 +445,15 @@ namespace RefoumReceiver {
    responding=true;SafePresent();
    try{
     if(!n.Demo){
-     var body=n.Response("acknowledged");body["calledAt"]=n.At;body["station"]=options.Station;body["replyText"]=text;
+     if(n.WorkReplyRequest145==null){n.WorkReplyRequest145=n.Response("acknowledged");n.WorkReplyRequest145["calledAt"]=n.At;n.WorkReplyRequest145["station"]=options.Station;n.WorkReplyRequest145["replyText"]=text;n.WorkReplyRequest145["requestId"]=Guid.NewGuid().ToString();}
+     var body=n.WorkReplyRequest145;
+     if(Protocol.Str(body,"replyText")!=text)throw new InvalidOperationException("이전 답신 전송 결과를 먼저 확인하세요. 같은 문구로 다시 시도할 수 있습니다.");
      n.WorkReplyError=null;
-     await active.Json("/api/queue/respond",body,token);
+     var result=await active.Json("/api/queue/respond",body,token);object ok;if(!result.TryGetValue("ok",out ok)||!Object.Equals(ok,true))throw new InvalidOperationException("답신 저장 결과를 확인하지 못했습니다.");
+     replyPhraseRefresh=DateTime.MinValue;RefreshReplyPhrases();
     }
     if(epoch==generation){DismissLocally(new[]{n});SetStatus(n.Demo?"시험 답신을 확인했습니다.":"업무 답신을 전송했습니다.");}
-   }catch(Exception ex){if(epoch==generation&&!token.IsCancellationRequested){n.WorkReplyError=ex.Message;SetStatus(ex.Message);}}
+   }catch(Exception ex){if(epoch==generation&&!token.IsCancellationRequested){var failure=ex as ApiException;if(failure!=null&&failure.Status>=400&&failure.Status<500&&failure.Status!=408&&failure.Status!=429)n.WorkReplyRequest145=null;n.WorkReplyError=ex.Message;SetStatus(ex.Message);}}
    finally{responding=false;if(epoch==generation)SafePresent();}
   }
   async Task Respond(string value){if(responding||pending.Count==0)return;Notice n=pending[selected];if(n.ResponseRequest!=null&&Protocol.Str(n.ResponseRequest,"status")!=value&&MessageBox.Show(popup,"이전 응답 결과가 미확인입니다. 새 응답 대신 이전 요청을 재확인할까요?","응답 재확인",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;if(n.ActionRequest!=null){MessageBox.Show(popup,"이전 커스텀 상태 변경 결과를 먼저 재확인하세요. 같은 커스텀 버튼을 누르면 재확인할 수 있습니다.");return;}if(n.Demo){pending.Remove(n);selected=0;ShowPending();return;}if(api==null||!connected&&!LiveFresh)return;int epoch=generation;ReceiverApi active=api;responding=true;ShowPending();try{await active.Verify(connection.Token);if(n.ResponseRequest==null){n.ResponseRequest=n.Response(value);n.ResponseRequest["op"]="respond";n.ResponseRequest["calledAt"]=n.At;n.ResponseRequest["requestId"]=Guid.NewGuid().ToString();}await ResponseCompatibility.Send((path,body)=>active.Json(path,body,connection.Token),n.ResponseRequest);n.ResponseRequest=null;if(epoch==generation){DismissLocally(new[]{n});SetStatus("응답 저장 완료 · 입실 상태는 시그널 업무센터에서 확인할 수 있습니다.");}}

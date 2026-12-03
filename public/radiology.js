@@ -7,7 +7,7 @@ privacy=store.get('refoum-radio-privacy')!=='off';
 const device=(()=>{let v=store.get('refoum-radio-device');if(!/^[a-f0-9-]{36}$/i.test(v||'')){v=crypto.randomUUID();store.set('refoum-radio-device',v)}return v})();
 function el(tag,text){const n=document.createElement(tag);n.textContent=text;return n;}
 function masked(s){return privacy?String(s).replace(/[\p{L}\p{N}]/gu,'○'):String(s);}
-function message(e){const d=e.data;if(e.type==='treatment-end')return window.PTCallReply.treatment(d,privacy);if(privacy)return d.maskedMessage||'환자 호출이 도착했습니다. 상세는 환자명 가림을 해제하고 확인하세요.';return d.message||d.text||(d.name?d.name+'님 대기 중입니다.':'환자 호출을 확인하세요.');}
+function message(e){return e.type==='treatment-end'?window.PTCallReply.treatment(e.data,privacy):window.PTCallReply.noticeMessage(e.data,privacy,e.type);}
 async function api(path,body){const r=await fetch(path,{cache:'no-store',method:body?'POST':'GET',headers:body?{'Content-Type':'application/json','X-Care-Version':configVersion}:{},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw Object.assign(Error(d.error||'요청을 처리하지 못했습니다.'),{status:r.status});return d;}
 function canCall(){return !!last?.capabilities?.call&&Date.now()-lastSuccess<15000;}
 function updateControls(){$('send').disabled=sending||!canCall();$('presence').disabled=!last?.capabilities?.presence||Date.now()-lastSuccess>=15000;for(const b of $('inbox').querySelectorAll('[data-response]'))b.disabled=!canCall();$('privacy').textContent='환자명 가림 '+(privacy?'ON':'OFF');$('privacy').setAttribute('aria-pressed',String(privacy));}
@@ -23,7 +23,7 @@ let replyContext='';
 function renderInbox(){
  const root=$('inbox'),station='radiology',actor=userKey;
  const signature=JSON.stringify([...events.values()].map(e=>[e.data.id,e.data.status,e.data.message,e.data.text]))+privacy+canCall()+[...closed].join(',');
- const context=JSON.stringify([station,actor,privacy,canCall()]);
+ const context=JSON.stringify([station,actor,privacy]);
  if(signature===inboxSignature&&replyContext===context)return;
  const drafts=new Map();let focusedId;
  if(replyContext===context){
@@ -55,7 +55,7 @@ function renderInbox(){
   card.append(actions);
   window.PTCallReply.mount(actions,{id:e.data.id,ref,mode:station,draft:drafts.get(e.data.id),close:closeEvent,
    mark:e.type==='treatment-end'?null:action=>mark(e.data.id,action),
-   loadPhrases:ref?()=>api('/api/reply-operations?station='+encodeURIComponent(station)):null,
+   manage:()=>window.refoumRoomReplyManagement(),loadPhrases:ref?()=>api('/api/reply-operations?station='+encodeURIComponent(station)):null,
    ack:e.type==='treatment-end'?()=>api('/api/treatment-notices/ack',{station,ids:[e.data.id]}):null,
    error:text=>{$('error').textContent=text;},
    canSend:()=>actor===userKey&&station==='radiology'&&canCall(),

@@ -41,7 +41,7 @@ for(const kind of ['queue','desk'])test(kind+' work reply is persisted once and 
 });
 
 function element(tag){
- return {tag,dataset:{},style:{},querySelector(){return null;},children:[],classList:{add(){}},append(...items){this.children.push(...items);},replaceChildren(){this.children=[];},setAttribute(){},focus(){},addEventListener(){}};
+ return {tag,dataset:{},style:{},querySelector(){return null;},children:[],classList:{add(){}},append(...items){this.children.push(...items);},prepend(...items){this.children.unshift(...items);},replaceChildren(){this.children=[];},setAttribute(){},focus(){},addEventListener(){}};
 }
 test('shared composer closes locally, prevents an in-flight second send, and renders reply-only events with close only',async()=>{
  const box={window:{},document:{createElement:element,createTextNode:text=>({tag:'#text',textContent:text})}};

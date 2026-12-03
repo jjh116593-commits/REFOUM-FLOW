@@ -10,13 +10,23 @@ const area=station=>stations.includes(station)?station:null;
 
 const modeDefaults={therapy:defaults[0],frontdesk:defaults[1],radiology:defaults[5]};
 function fallback(scope){return modeDefaults[scope]||defaults[5];}
-function preferences(state,user,station){
+function preferences(state,user,station,now=Date.now()){
  const groups=state.replyOperations?.groups||[];
  const own=['common',...(user.role==='owner'?stations:[station]),'personal'].map(scope=>{
   const group=groups.find(x=>x.scope===scope&&(scope!=='personal'||x.owner===user.id));
-  return {scope,revision:group?.revision||0,defaultReply:stations.includes(scope)?group?.defaultReply||fallback(scope):undefined,items:group?.items??(scope==='common'?defaults:[]),editable:scope==='personal'||user.role==='owner'};
+  return {scope,revision:group?.revision||0,defaultReply:scope==='personal'?group?.defaultReply||'':stations.includes(scope)?group?.defaultReply||fallback(scope):undefined,...(scope==='personal'?{autoDefault:group?.autoDefault!==false}:{}),items:group?.items??(scope==='common'?defaults:[]),editable:scope==='personal'||user.role==='owner'};
  });
- return {groups:own,defaultReply:own.find(g=>g.scope===station)?.defaultReply||fallback(station),items:[...new Set(['personal',station,'common'].flatMap(scope=>own.find(g=>g.scope===scope).items))].slice(0,12)};
+ const items=[...new Set(['personal',station,'common'].flatMap(scope=>own.find(g=>g.scope===scope).items))].slice(0,12);
+ const personal=own.find(g=>g.scope==='personal'),mode=own.find(g=>g.scope===station);
+ const configured=personal.defaultReply||mode.defaultReply;
+ const explicitMode=groups.find(g=>g.scope===station)?.defaultReply||'';
+ const base=personal.defaultReply||explicitMode||(items.includes(configured)?configured:items[0]||'');
+ const usage=new Map();
+ for(const row of records(state,now))if(row.to===station&&row.reply?.actor?.id===user.id&&items.includes(row.reply.text)){
+  const previous=usage.get(row.reply.text)||{text:row.reply.text,count:0,last:0};previous.count++;previous.last=Math.max(previous.last,row.reply.at);usage.set(previous.text,previous);
+ }
+ const ranked=[...usage.values()].sort((a,b)=>b.count-a.count||Number(b.text===base)-Number(a.text===base)||b.last-a.last||items.indexOf(a.text)-items.indexOf(b.text));
+ return {groups:own,items,autoDefault:personal.autoDefault,defaultReply:personal.autoDefault&&ranked.length?ranked[0].text:base,usageWindowDays:30,usage:ranked};
 }
 function savePhrases(ops,input,user){
  const {scope,revision}=input;
@@ -27,12 +37,13 @@ function savePhrases(ops,input,user){
  if(items.some(x=>!x||x.length>200||/[\u0000-\u001f\u007f]/.test(x))||new Set(items).size!==items.length)fail(400,'비어 있거나 중복된 문구가 있습니다. 한 줄에 최대 200자입니다.');
  const supplied=Object.hasOwn(input,'defaultReply');
  const defaultReply=typeof input.defaultReply==='string'?input.defaultReply.trim().normalize('NFC'):'';
- if(supplied&&(!stations.includes(scope)||typeof input.defaultReply!=='string'||defaultReply.length>200||/[\u0000-\u001f\u007f]/.test(defaultReply)))fail(400,'기본 답신은 한 줄, 최대 200자입니다.');
+ if(supplied&&(!['personal',...stations].includes(scope)||typeof input.defaultReply!=='string'||defaultReply.length>200||/[\u0000-\u001f\u007f]/.test(defaultReply)))fail(400,'기본 답신은 한 줄, 최대 200자입니다.');
+ if(Object.hasOwn(input,'autoDefault')&&(scope!=='personal'||typeof input.autoDefault!=='boolean'))fail(400,'개인별 기본 답신 방식을 확인하세요.');
  const owner=scope==='personal'?user.id:null;
  const prior=ops.groups.find(g=>g.scope===scope&&g.owner===owner);
  if(revision!==(prior?.revision||0))fail(409,'다른 화면에서 문구를 바꿨습니다. 다시 열어 확인하세요.');
- if(prior){prior.items=items;if(supplied)prior.defaultReply=defaultReply;prior.revision++;}
- else if(ops.groups.length<2000)ops.groups.push({scope,owner,items,revision:1,...(supplied?{defaultReply}:{})});
+ if(prior){prior.items=items;if(scope==='personal'&&Object.hasOwn(input,'autoDefault'))prior.autoDefault=input.autoDefault;if(supplied)prior.defaultReply=defaultReply;prior.revision++;}
+ else if(ops.groups.length<2000)ops.groups.push({scope,owner,items,revision:1,...(scope==='personal'?{autoDefault:input.autoDefault!==false}:{}),...(supplied?{defaultReply}:{})});
  else fail(409,'저장할 수 있는 개인 문구 목록 수에 도달했습니다.');
 }
 

@@ -7,7 +7,7 @@ function recoveryEvents(s,user,station,at=Date.now()){
  if(q.status==='waiting'&&!q.away&&!q.callResponse&&(q.callStation||'therapy')===station)events.push({type:'queue-call',data:{id,queueId:q.id,name:q.lastCallTicket?'대기번호 '+q.lastCallTicket+'번':q.name,...(q.lastCallTicket?{ticket:q.lastCallTicket}:{}),at:q.lastCalledAt,sourceStation:q.lastCallSourceStation||undefined,targetStation:q.callStation||'therapy'}});
  if(q.callResponse&&recent(q.workReply?.at||q.callResponse.at)){const data=responseNotice({...s,queue:[]},s,{queueId:q.id});if(data&&responseDestination(user.id,station,data))events.push({type:'call-response',data});}
  }
- for(const row of s.deskCallStatuses||[]){if(!recent(row.at))continue;if(row.status==='pending'&&row.targetStation===station)events.push({type:'desk-call',data:{id:row.id,at:row.at,text:row.callText||'대기 환자가 있습니다. 확인해 주세요.',name:'대기 환자',sourceStation:row.sourceStation||undefined,targetStation:row.targetStation}});
+ for(const row of s.deskCallStatuses||[]){if(!recent(row.at))continue;if(row.status==='pending'&&row.targetStation===station)events.push({type:'desk-call',data:{id:row.id,at:row.at,text:row.callText||'대기 환자가 있습니다. 확인해 주세요.',name:row.callName||'대기 환자',sourceStation:row.sourceStation||undefined,targetStation:row.targetStation}});
  if(row.responseAt&&recent(row.workReply?.at||row.responseAt)){const data=responseNotice({...s,deskCallStatuses:[]},s,{callId:row.id});if(data&&responseDestination(user.id,station,data))events.push({type:'call-response',data});}
  }
  return events.sort((a,b)=>a.data.at-b.data.at);

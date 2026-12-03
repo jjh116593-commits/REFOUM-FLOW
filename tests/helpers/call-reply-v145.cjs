@@ -1,0 +1,1 @@
+const vm=require('node:vm'),fs=require('node:fs');const context={window:{}};vm.runInNewContext(fs.readFileSync(require.resolve('../../public/call-reply.js'),'utf8'),context);module.exports=context.window;
