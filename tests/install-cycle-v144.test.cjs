@@ -42,7 +42,16 @@ test('actual original START_ALL.ps1 unlocks, starts updated server and launches 
  const proof=spawnSync('powershell.exe',['-NoProfile','-EncodedCommand',Buffer.from(prepare,'utf16le').toString('base64')],{env:{...f.env,REFOUM_TEST_PASS:f.password,REFOUM_TEST_STATE:stateDir},encoding:'utf8'});assert.equal(proof.status,0,proof.stdout+proof.stderr);
  let started;
  try{
-  const result=spawnSync('powershell.exe',['-NoProfile','-STA','-ExecutionPolicy','Bypass','-File',path.join(f.app,'START_ALL.ps1'),'-Tray'],{env:f.env,stdio:'ignore',timeout:30000});assert.equal(result.status,0,'START_ALL process status='+result.status+' error='+result.error);
+  const launch=spawn('powershell.exe',['-NoProfile','-STA','-ExecutionPolicy','Bypass','-File',path.join(f.app,'START_ALL.ps1'),'-Tray'],{env:f.env,stdio:'ignore'});
+  let launchError;launch.once('error',e=>launchError=e);
+  for(let i=0;i<300&&launch.exitCode===null&&!launchError;i++)await new Promise(r=>setTimeout(r,100));
+  if(launch.exitCode===null){
+   const ps="Add-Type -AssemblyName UIAutomationClient;Add-Type -AssemblyName UIAutomationTypes;$id=[int]$env:REFOUM_TEST_LAUNCH_PID;Get-CimInstance Win32_Process|Where-Object {$_.ProcessId -eq $id -or $_.ParentProcessId -eq $id}|Select-Object ProcessId,ParentProcessId,Name,CommandLine|Format-List|Out-String;try{$all=[Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition);foreach($e in $all){try{if($e.Current.ProcessId -eq $id){$e.Current.ControlType.ProgrammaticName+' '+$e.Current.Name}}catch{}}}catch{$_|Out-String}";
+   const diag=spawnSync('powershell.exe',['-NoProfile','-EncodedCommand',Buffer.from(ps,'utf16le').toString('base64')],{env:{...f.env,REFOUM_TEST_LAUNCH_PID:String(launch.pid)},encoding:'utf8',timeout:20000});
+   const out=path.join(root,'reports/v144/oneclick');fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'diagnostics.txt'),diag.stdout+'\n'+diag.stderr+'\n'+JSON.stringify(await controller.inspect(f.server)));
+   console.log('START_ALL WINDOW DIAGNOSTICS: '+diag.stdout+' '+diag.stderr);launch.kill();
+  }
+  assert.equal(launch.exitCode,0,'START_ALL did not complete; '+launchError);
   const actual=await controller.inspect(f.server);started={pid:actual.serverPid};assert(actual.running&&actual.serverPid>0);assert.equal((await (await fetch(actual.origin+'/api/config')).json()).version,'1.9.144');
   const processes=spawnSync('powershell.exe',['-NoProfile','-Command',"@(Get-Process -Name 'REFOUM-Flow-Unified' -ErrorAction Stop).Count"],{encoding:'utf8'});assert.equal(processes.status,0,processes.stderr);assert(Number(processes.stdout.trim())>=1);
   const out=path.join(root,'reports/v144/oneclick');fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'result.json'),JSON.stringify({passed:true,phase:process.env.REFOUM_FINAL_ACCEPTANCE==='1'?'final-zip':'candidate',sourceCommit:JSON.parse(fs.readFileSync(path.join(delivery,'SOURCE_INFO.json'))).sourceCommit,scriptSha256:sha(fs.readFileSync(path.join(f.app,'START_ALL.ps1'))),exeSha256:sha(fs.readFileSync(path.join(f.app,'REFOUM-Flow-Unified.exe'))),serverVersion:'1.9.144',actualExecutableProcess:true},null,2));
