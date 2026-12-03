@@ -5,11 +5,12 @@ $installer=Join-Path $PackageRoot 'STAFF_FIX67_QUICK_WORK.ps1'
 $errors=$null;$tokens=$null
 $ast=[Management.Automation.Language.Parser]::ParseFile($installer,[ref]$tokens,[ref]$errors)
 if($errors.Count){throw ($errors | Out-String)}
-foreach($name in @('Hash','Assert-Hash','Backup-StaffSettings')){
+foreach($name in @('Hash','Assert-Hash','Backup-StaffSettings','Verify-App')){
  $fn=$ast.FindAll({param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst]},$true)|Where-Object Name -eq $name
  if(@($fn).Count -ne 1){throw ('Missing function '+$name)}
  . ([scriptblock]::Create($fn.Extent.Text))
 }
+$source=Join-Path $PackageRoot 'WindowsApp';$exe='REFOUM-Flow-Unified.exe'
 Add-Type -AssemblyName System.Security
 function Run-Installer([string]$Mode){
  $log=Join-Path $CurrentBuild ('staff-'+$Mode+'-'+[Guid]::NewGuid().ToString('N'))
@@ -23,7 +24,15 @@ function Run-Installer([string]$Mode){
   if(!$proc.Start()){throw 'Cannot start installer process'}
   $output=$proc.StandardOutput.ReadToEndAsync()
   $errorOutput=$proc.StandardError.ReadToEndAsync()
-  if(!$proc.WaitForExit(120000)){$proc.Kill();throw ('Installer timed out: '+$Mode)}
+  if(!$proc.WaitForExit(120000)){
+   Add-Type -AssemblyName UIAutomationClient;Add-Type -AssemblyName UIAutomationTypes
+   $names=@();$elements=[Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
+   foreach($element in $elements){try{if($element.Current.ProcessId -eq $proc.Id){$names+=($element.Current.ControlType.ProgrammaticName+' '+$element.Current.Name)}}catch{}}
+   Write-Host ('Installer waiting windows: '+($names -join ' | '));$proc.Kill();[void]$proc.WaitForExit(10000)
+   if($output.IsCompleted){[IO.File]::WriteAllText(($log+'.out.log'),$output.Result);Write-Host $output.Result}
+   if($errorOutput.IsCompleted){[IO.File]::WriteAllText(($log+'.err.log'),$errorOutput.Result);Write-Host $errorOutput.Result}
+   throw ('Installer timed out: '+$Mode+' '+($names -join ' | '))
+  }
   [IO.File]::WriteAllText(($log+'.out.log'),$output.Result)
   [IO.File]::WriteAllText(($log+'.err.log'),$errorOutput.Result)
   $code=$proc.ExitCode
@@ -73,6 +82,11 @@ try{
  New-Item -ItemType Directory -Path $base -Force|Out-Null
  Copy-Item -LiteralPath $PreviousBuild -Destination $app -Recurse
  'staff'|Set-Content -LiteralPath (Join-Path $app 'role.txt') -Encoding UTF8
+ Verify-App $app 'fix67-staff-r10.json' '1.9.142'
+ Check $true 'exact v143 repair runtime with release142 receipt is accepted'
+ $oldStart=Join-Path $app 'START_ALL.ps1';$startBytes=[IO.File]::ReadAllBytes($oldStart);$badStartRejected=$false
+ try{[IO.File]::AppendAllText($oldStart,"`r`n# unknown runtime");try{Verify-App $app 'fix67-staff-r10.json' '1.9.142'}catch{$badStartRejected=$true}}finally{[IO.File]::WriteAllBytes($oldStart,$startBytes)}
+ Check $badStartRejected 'unknown legacy START_ALL checksum is rejected'
  $oldHash=Hash (Join-Path $app 'REFOUM-Flow-Unified.exe')
  Copy-Item -LiteralPath $inputDir -Destination (Join-Path $base 'UserData') -Recurse
  Copy-Item -LiteralPath $inputDir -Destination (Join-Path $env:LOCALAPPDATA 'REFOUM-Receiver') -Recurse

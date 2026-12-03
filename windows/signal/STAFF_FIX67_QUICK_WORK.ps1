@@ -160,7 +160,11 @@ function Verify-App([string]$Folder,[string]$Receipt,[string]$Release) {
  Assert-Hash (Join-Path $Folder 'server-start.cjs') $controller
  if($Release -in @('Fix67-QuickWork','Fix67-Staff-R6','Fix67-Staff-R9','Fix67-Staff-R10','Fix67-Staff-R10-UIFix1','1.9.133','1.9.134','1.9.135','1.9.136','1.9.137','1.9.138','1.9.139','1.9.140','1.9.141','1.9.142','1.9.144')){
   foreach($file in Get-ChildItem -LiteralPath (Join-Path $source 'StaffRuntime') -File){
-   Assert-Hash (Join-Path $Folder $file.Name) (Hash $file.FullName)
+   $expected=Hash $file.FullName
+   # The delivered v143 repair retained a release142 receipt and original START_ALL.
+   # Accept that exact historical hash only for the verified legacy release.
+   if($Release -eq '1.9.142' -and $file.Name -eq 'START_ALL.ps1'){$expected='f0ed14230f93ab167bd90ba4c1e8d259d98912c397ca6318ec5701d6886a46d8'}
+   Assert-Hash (Join-Path $Folder $file.Name) $expected
   }
   return
  }

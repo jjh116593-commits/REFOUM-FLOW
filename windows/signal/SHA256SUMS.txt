@@ -9,129 +9,352 @@ a606ad0e3e8d99272f8822e3b5996b31c297b07aa1fa8e12fdd2ae10dbf7d0b8  INSTALL_STAFF_
 8771a6715dce9fabd51a704000f733e3ece16d2196b360a242ec9f094f371eb6  REPAIR_STARTUP_141.ps1
 bc5bec8bf241b916cae9e828ee700299fcadb66688d01254fd8addb5dbd60f22  REPAIR_STARTUP_142.ps1
 a0f6ee6b2444c6a7474a851728908c1c6e2e5d1b23aabae947f32a8f56b460c9  ROLLBACK_STAFF_FIX67.cmd
-aac2f8b6c0829ed0f601fb5e8197ba9a39952f5ac8a3b56a8f41d0c485b0818f  ROLLBACK_STARTUP_141.cmd
-ae98603f5542645b36a3975c041464fdab4afc71efbbcb86fb64c76def6624d5  SOURCE_COMMIT.json
-ae98603f5542645b36a3975c041464fdab4afc71efbbcb86fb64c76def6624d5  SOURCE_INFO.json
-2f30bb41e146fd365d73bfcbe5091f93e815bbd5ca11ceb2354a7eace1b7e178  STAFF_FIX67_QUICK_WORK.ps1
-b547177d1e4db9e0f742f0b06b2686c86ce8b55ac45544ac1578cf85de52bb59  STARTUP_REPAIR_141_KO.txt
-61bb528ccff34cdefffce2cfd8861ce1343413ccb626975598959cfce9e0c1fa  UPDATE_STAFF_FIX67.cmd
-8877f7b64d4f763f6c4c70ae2f15ecb5b27f02339a88769381dd343d5a2dc8ad  VERIFICATION_REPORT_KO.md
-775a95b9a6d64ecc2c0efee015581014296b4dcdf74a4be0f3a47e9866390f07  VERIFY_INSTALLED_STAFF.cmd
-4161c05b31cf46793cfbeef10b78ce486f1523bec8f2f4eb883106c10047364b  VERIFY_STARTUP_141.cmd
-c27c86aa17c0bc1692b5274b743990c3886974bc288464e20d1bbc6cf6834df7  VERIFY_WINDOWS_BUILD.cmd
-bcc0946b813c2a3626b9bd2ee33d1e023fcccbd79d75692c1b04acecf6038606  WindowsApp/FIX10_CONTROLLER_SHA256.txt
-b67098388a59d952e90a292a2ba195cda5f196d4eec29c04f9bb87f2b085379f  WindowsApp/FIX11_CONTROLLER_SHA256.txt
-981782dcff634ce1b7f274388384cae02271872fd339436a2b0aeef02712c632  WindowsApp/FIX12_CONTROLLER_SHA256.txt
-727b507d9ac3dcae282bad78557d71467243c7c1f080811cd31b5888a3a0d9d0  WindowsApp/FIX13B_CONTROLLER_SHA256.txt
-89fe9be1f6550654f68d8e8a8ccf15cc2301fa3271c566f5546ca7ccab421be2  WindowsApp/FIX13_CONTROLLER_SHA256.txt
-eeaaea60c2bf610a18cc166ec5e020d25d5dad2c75064ce3d3aa4690dbb659a5  WindowsApp/FIX14_CONTROLLER_SHA256.txt
-36657b30f5a542e4cef1881314fb890ef7662d7b753ee423c073fec45ec7ef61  WindowsApp/FIX17_CONTROLLER_SHA256.txt
-f1704a39d45421144e2a7727f18f56268e4f2f0bbdcd77a4aad275b8844ce3e4  WindowsApp/FIX18_CONTROLLER_SHA256.txt
-2a8836b86c0b9dc75df53650fad7c7c1acbe840a4d4b7e37a19bcc6066540eb5  WindowsApp/FIX19_CONTROLLER_SHA256.txt
-63e1cc9ce297d4b56ff5c932b1a031a35cc677675a1246e6be552517514353a9  WindowsApp/FIX20_CONTROLLER_SHA256.txt
-a3d1c7e8a0a57ce9e0c8588ac15bbfa5a9735854eb32f2e1dc1c58abbafaef96  WindowsApp/FIX31_CONTROLLER_SHA256.txt
-c510a2304a10f7efc407932e15166973f9e825ee82fe6f0db5632fad5328029b  WindowsApp/FIX32_CONTROLLER_SHA256.txt
-333857cee3419faa05cb8f128cc9b1d4371f4aecf655606764d4ea201d708a23  WindowsApp/FIX33_CONTROLLER_SHA256.txt
-3a7b196a3d0452df163072e30df4d73679d67cb5a1addae43e3e5f00aa6431ae  WindowsApp/FIX34_CONTROLLER_SHA256.txt
-23c2fc31cb23c0ac4b6ef7d5cf788c02be6462c9aac2c9b2e0d3a0e9d9306aef  WindowsApp/FIX35_CONTROLLER_SHA256.txt
-1e7526eec508c826fccc1de97dec514cfcefa80c229bbb5227a4bc553a7a0682  WindowsApp/FIX36_CONTROLLER_SHA256.txt
-e7a265d19488aef46666df3bf9c164972d8109025eb449249b0ba2b518d0ec07  WindowsApp/FIX37_CONTROLLER_SHA256.txt
-072db91fc37bb811231b692845cd3655f5f1ef5d3f166af3f31a5cfb3104d447  WindowsApp/FIX38_CONTROLLER_SHA256.txt
-44327fb308c2ebbee9282873031ba9ca08dc0020e934887253cbf2a921319da0  WindowsApp/FIX39_CONTROLLER_SHA256.txt
-d108eb7709d2bee8bef015b8ce9a4a4ff6a6fc19ae00b5a84af513c2b14a717c  WindowsApp/FIX40_CONTROLLER_SHA256.txt
-12e9d0de2fce42fa98278f08e65e85880e86059168af05ff552d8b26a142c57b  WindowsApp/FIX41_CONTROLLER_SHA256.txt
-caab3df661262212fdca99dae0c066bb9e65405af63964ba6cb7be6e76e32767  WindowsApp/FIX42_CONTROLLER_SHA256.txt
-57ecefe871e3d3ebd33b40c0b93fc9556bb3a3d178f09f5e17c3b24bdfa0f381  WindowsApp/FIX43_CONTROLLER_SHA256.txt
-85b4dbdc44bd9ebefdf51157c738af9c5ab0012c201ce6068832efd2ce4421ca  WindowsApp/FIX44_CONTROLLER_SHA256.txt
-e776653d991aa2a7080c113511c56f2e3ed8bb54ec6fd1a07628312ef2d6a5f5  WindowsApp/FIX45_CONTROLLER_SHA256.txt
-0ae2f44add93b996a919d7555867259d97fafcef3f5984dd9250ecc9032e8bfd  WindowsApp/FIX46_CONTROLLER_SHA256.txt
-8899d016f9f235d9037c80f2519de1b457a26cfc7bf903f12de16d276ca80afb  WindowsApp/FIX47_CONTROLLER_SHA256.txt
-aa5396ebd2dfa4a2edf2941ca8b2c1f03624f44eb382a67572daa9d353599407  WindowsApp/FIX48_CONTROLLER_SHA256.txt
-62986599ff7a028843b49d10fe5b62c9d24e27dceb439d3ff8ec39160e7d2388  WindowsApp/FIX49_CONTROLLER_SHA256.txt
-5a109d65b81a229a104d3cc3563d4c0c42a93aa3d1dea0a6eed06e1a92b9257d  WindowsApp/FIX50_CONTROLLER_SHA256.txt
-b35291eebfc1a1c23b8e94dbf6ca3910dce0b66f9c2e77a017fd0250c8e9fc24  WindowsApp/FIX51_CONTROLLER_SHA256.txt
-0468645fcef51afc258b2078be65d846be886b2d7021210c46ac9f65f6ead92c  WindowsApp/FIX52_CONTROLLER_SHA256.txt
-1117f9f7efa66a908857b9d80af05972a8df70ed5796e26474eceacc2c72fd8c  WindowsApp/FIX53_CONTROLLER_SHA256.txt
-ede86d3ba302fd2910c20f0ab61ed3cb4ffbe1c42ba8a5a0e2835aa0b5584d34  WindowsApp/FIX54_CONTROLLER_SHA256.txt
-edb20aed3b51c2f6344b4422b2c7ba7879e58a6dbb01b030234da3230de39f53  WindowsApp/FIX55_CONTROLLER_SHA256.txt
-edb20aed3b51c2f6344b4422b2c7ba7879e58a6dbb01b030234da3230de39f53  WindowsApp/FIX56_CONTROLLER_SHA256.txt
-788ddf4c1759076c9b471f0b8b76af752b018c1d0dcc9c3e2cd287795e7d300b  WindowsApp/FIX57_CONTROLLER_SHA256.txt
-9181449a31441769eaf13c265d2d8b44788bcf7971e2af0b09034a4de79cc962  WindowsApp/FIX58_CONTROLLER_SHA256.txt
-d5d11c15111f8239f198da43896f2df481bdea8c106e85b96b7e1dea55915556  WindowsApp/FIX60_CONTROLLER_SHA256.txt
-8292b8fae878df3ef7cc0b6dea7b5c74562d3697d42a845fd7fed1fae508809b  WindowsApp/FIX61_CONTROLLER_SHA256.txt
-b8c17232ad30a7924dbd1137531fac9d48c6a45d5cbf3bfb8b3267fed74ffa02  WindowsApp/FIX62_CONTROLLER_SHA256.txt
-6235c58523deba9793f3693a3a35717f5ed8d50b15fe28b36bf3ba4a185bacb8  WindowsApp/FIX63_CONTROLLER_SHA256.txt
-37a1c5931462acfb42c8279afe3335888fdc2ce3f1f922750a5382488a48feef  WindowsApp/FIX64_CONTROLLER_SHA256.txt
-ea1c995480ec9c35b9c818b4348252302115a2fc426f0f8b9af8d66209445dba  WindowsApp/FIX65_CONTROLLER_SHA256.txt
-ea1c995480ec9c35b9c818b4348252302115a2fc426f0f8b9af8d66209445dba  WindowsApp/FIX66_CONTROLLER_SHA256.txt
-b14383d0d66783beb998b11562630d140bac3d939b0ba752f0b0f6d6f1abc35d  WindowsApp/FIX67_CONTROLLER_SHA256.txt
-0ed28d49240b9c15620307b27fd25993c9c0e80ea5f3fa4fca7d77fc78102ea4  WindowsApp/FIX67_QUICK_CONTROLLER_SHA256.txt
-caa9b6fb6e0e46d4cdae19001cfe3520bdc0f8d1b2555933cd91c4f60bb088be  WindowsApp/FIX7_BASELINE.json
-625b4f3a799ab89af05d5fa5007dddcf445d9be1f87e72d71fa10d1e9060a6be  WindowsApp/FIX8_CONTROLLER_SHA256.txt
-afb3e1206cf4ac67d5fe3c31631dac9d73bd07cbea6b1bb363f22bd5b4d8ef43  WindowsApp/FIX9_CONTROLLER_SHA256.txt
-c1d103ac2065922865ac4a1be64e61773e99f93847a7caa40fcdffbd654fc47b  WindowsApp/REFOUM-RuntimeCheck.exe
-ec1ab7d4c8b1bf4373186d3b257f99fd66ba90e616860d903a96629f75743b10  WindowsApp/RELEASE_CONTROLLER_SHA256.txt
-e6c517412c245c0f0d65fc494d4f7bf883eba3cfd7023c3f66cc1fe774ec0a22  WindowsApp/StaffRuntime/Microsoft.Web.WebView2.Core.dll
-362ede7adc427ff631cd313418d6d331c01eb1f7874a5ca54911130739792145  WindowsApp/StaffRuntime/Microsoft.Web.WebView2.WinForms.dll
-b6ff826d857bb05bbba0ed874a733429c0f78f41ac696cfed128fcbd33c5cd7b  WindowsApp/StaffRuntime/REFOUM-Flow-Unified.exe.config
-085728e494ba1b367ce481196b89ed7b06fb2a4bb4deff651d06d0608aabcf36  WindowsApp/StaffRuntime/START_ALL.ps1
-0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55  WindowsApp/StaffRuntime/WEBVIEW2_LICENSE.txt
-2f965e10aed3b356a408978a0e6d74eb86e3e722dd008fa9ad39f68884479e85  WindowsApp/StaffRuntime/WebView2Loader.dll
-26a55af877919db81cc9a43d762171a72e433d9fbd91a4a98f9ed4e80192cf0d  WindowsApp/V1_9_133_CONTROLLER_SHA256.txt
-20dfda2178f773ad5b8aa21713a72fdb6414f3f62444c58cfd94d4fcd12b6710  WindowsApp/V1_9_134_CONTROLLER_SHA256.txt
-a6618fe235da10d6db1ead5c21067687a197635db5adc48f0215b06c552628a8  WindowsApp/V1_9_135_CONTROLLER_SHA256.txt
-d2f692dad447aea0d1853568e33c4825af364ebc5620a7f7be3e0727f4868909  WindowsApp/V1_9_136_CONTROLLER_SHA256.txt
-41358750d6fabe635bb951368432d83212529f401198c1477f2ac0927a31dc9f  WindowsApp/V1_9_137_CONTROLLER_SHA256.txt
-c508fa34577e20f9b7b38fde6de13c55db804694ca217bb6d5ddd869eb22121a  WindowsApp/V1_9_138_CONTROLLER_SHA256.txt
-36c31be985630789c152ab4078adcf68e47c57a6c8fcc0fa9449370e69d1e02c  WindowsApp/V1_9_139_CONTROLLER_SHA256.txt
-9a5275131c5bd99d9e3b77d475a6f9f651844e6281ddeb8e96ead094370f1b9e  WindowsApp/V1_9_140_CONTROLLER_SHA256.txt
-19c45f526897d465458ed61455841b85bde3f6e2844b9d587b2501bd5ae263e7  WindowsApp/V1_9_141_CONTROLLER_SHA256.txt
-c1d961358d776d60d1e0fd69b476eaafaa06551ee7ede2783c776053d15ba586  WindowsApp/V1_9_144_CONTROLLER_SHA256.txt
-b068610eb329890855fa9af753fc9cd17124dafeceef7fc512912e8cc9c3b375  WindowsApp/brand-icon.png
-485b0cffbd6a6f2d54f56f2aead39a8e70e3e01dabdc13d8766598e13ad02b34  WindowsApp/brand-wordmark.png
-33c3415ffc22764c6eccf1bfb8c5ed6ba41b1695f1db58d316d66fcc15ef392b  WindowsApp/receiver.ico
-d2c80d5aafc0b2af996739f76f81fc2a70765e460abcc6c0906c5e360a1bfa3f  WindowsApp/server-start.cjs
-88859f08c7f26fb51f2f2407637a7b8ef20e1c01ada5a2a767731dc3fee5a8b0  WindowsApp/sounds/call-ding.wav
-810289c9bbcf82b63e68ab811b8b6f2a80a54396a7b2ba45d94895368cc7fdac  WindowsApp/sounds/call-soft.wav
-ae59956b6d0c8f597462e58dd9a0d9fc7330d8d24a46172db792601870f2273e  WindowsApp/sounds/call.wav
-c7c9e976dd8e95144c56faadca548870af55140f97e1d4351abf4074c0bfd415  WindowsApp/sounds/general.wav
-37d1fd58853da1071de3a13e4c6df707b503341913b2b4b94efed6bd35e7d9b8  WindowsApp/sounds/manual.wav
-3e8f23e5f50b286b25fff4ba3aa5b207b68a3e7a45a4fdf2b925d39839552271  WindowsApp/src/AudioOutput.cs
-94c63088a008f1e11ef33cbf8a0a954944e0ee15a6f88009560d3a3f56471ae7  WindowsApp/src/BrandWindow.cs
-1201888ef10a4f6c3f3e8bc8fcef33c9198f5efcb4387bbb86c01da2d1cb68e5  WindowsApp/src/ClinicalDock.cs
-320a78c6e99a5c532f13a1979468c16d8c9de42595f8442ccadc4cd465b91e0e  WindowsApp/src/CompactCaption.cs
-1a9edf3f7edd548ddfc6dc966ae56f4182e58eb2a8c0cccc55bf57662f1c362c  WindowsApp/src/CompactTheme.cs
-e8e2d99ac0bc223e5a25eeb54da9cdddc246796dd0fda3fb6aa32474d860e241  WindowsApp/src/CompatibilityBoard.cs
-f4ddbebfc75a63692a2a9d08e05074d0daf6ae0ef97d126a1d9faaad8ce50a42  WindowsApp/src/CustomSound.cs
-2cd232da7e01d38ad2b8957aabca328c231047693b902260fd65c884d1215c04  WindowsApp/src/DockBedCard.cs
-c32b764f758ecf56db98c39fc85424d26d38cdaa3b3dde3914e3afd98b4dee8e  WindowsApp/src/DockInteraction.cs
-4b3def7510954e4717051b736124b9703bc7c13892deb0eec47f26431c416e8b  WindowsApp/src/DockOverview.cs
-a34e77e97ff57a543d38c548de47f52271c9d82eb598d90cc63812cf5e5d831d  WindowsApp/src/DockPatientWork.cs
-32e1901863326e2e8fcefd88e436f4dae9a6a4c7b756f9ab276b03b87867dfa1  WindowsApp/src/DockPreferences.cs
-923faaf3318d20e21366eafef7388d66dfe79ecc87011b91506d8d56c52d5602  WindowsApp/src/DockPresentation45.cs
-f4caf73228078fdce13219972aecfad83354f021b769f27045984af9d880f9f1  WindowsApp/src/DockShell.cs
-5954cb568be739e3eb13a5b5d85f7d960a8942019235cbd8e122e2cd392001ee  WindowsApp/src/DockSummaries.cs
-48a0e269bc0a72ea3c3029371aab19009e534c525a2e46e428bcf98161aba935  WindowsApp/src/DockWaitingRow.cs
-6641d958ed112785de0963e5aace6edb9f94d778d2aee064d1aa8f4f79f15b65  WindowsApp/src/FinishWindow.cs
-409caa1ff27991dd4d5d70ffbd6c2de41caf516b50759e92dc13fdea00d00081  WindowsApp/src/Fix66Appearance.cs
-a924a2d5a32bf15d0f602e1b395ac5296568cb18e2125db87e96da8abd2c0049  WindowsApp/src/Header142.cs
-6601e1047c57aa5c3eb0915f9edf6e737fa5fc81bd68aa912c0758f1839c5179  WindowsApp/src/LiveBoard.cs
-7f87de5e61249ed58ca2d5ba7d62b393dfbd7c5ab80c6a53c4a194dcfdf90990  WindowsApp/src/MenuLifecycle.cs
-7d927e8d934b9da00415c89df109743df355f56cd2239af0cda79dc1a454700b  WindowsApp/src/PopupView144.cs
-d140330efb2b9c6f3aaf8e5075f1a14412daf753e6c356cdaf57a27e53bf4e8e  WindowsApp/src/QuickWork.cs
-e0782bb11fe3eb760e77753bb3595943b8c2924e7efe5a9cea4419d393b23965  WindowsApp/src/RadiologyTools.cs
-a2efb6096f56674f1c63c73d3441cff9faa321d1520858db8eeed6f26ef6cff5  WindowsApp/src/ReceiverApp.cs
-f25e35775e2534d27419ee1b6365234807a72b827641eee384ccbf035ed32fad  WindowsApp/src/ReceiverCore.cs
-7c59c9f1e6b60c54d3d00a4ddefe61d9f6db379046ee1b4f66454dee44992f53  WindowsApp/src/SharedUse.cs
-951fff942fc0bdcc71f49bd4fc23b523fb9ef1b144c0b7fbeecad1915c04aae3  WindowsApp/src/SignalTools.cs
-7cee40ae3e707dd9b98cae111db84b87a27ad6191e68e24b3bc8fa568fdfedff  WindowsApp/src/StaffChatInput.cs
-8517501253d3e30b0679faf2932507baf322ec4511afe48204ffa24bc7fc2311  WindowsApp/src/StaffChatWindow.cs
-2e6ff769a085e06cd52f04cd63b578273a4dbdfc758abd113a23f222fb12121f  WindowsApp/src/TeamTools.cs
-47dc95f5c334e99d58f07c9dd9d108aab752b3e28cf3f28512b5c90d8616ed8a  WindowsApp/src/UnifiedCore.cs
-c6926bbfd135a5f7ef292d4563c4b9203cbc3db90334d6ba1825045bfe11e8a1  WindowsApp/src/UnifiedWindow.cs
-256a663edc28c78bffadc2af636c30d43bfb13847b10fc4304521f25d6f08c75  WindowsApp/src/WindowHostScript.cs
-47ca04471580f2a843131582154ed418ddc13003e09303e0745f85eba11bb259  WindowsApp/src/Workflow.cs
-573c145fc319769e596586a2fd9dc14a9db85d9c6322ee4cc790e5df55b5baa6  WindowsApp/src/WorkspaceTabs.cs
-0c6d70d2d780b51244ccd474b89c632ce9e333790b815d95a13d7195b4e93d4f  WindowsApp/src/WorkspaceWeb.cs
-e32d9d224622de811334b7b2180c9af85cb46c488af68419124922d7db01510d  WindowsApp/src/app.manifest
-2a0b08dc0dbe5cbdd3c77b92d8d99251e7c0a2a7c9c75e77dea26c1076ab5b46  WindowsApp/src/unified-bridge.js
+aac2f…5673 tokens truncated…ected
+  }
+  return
+ }
+ $rows=Get-Content -LiteralPath (Join-Path $source 'FIX7_BASELINE.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+ foreach($entry in $rows.PSObject.Properties){
+  if($entry.Name -in @($exe,'server-start.cjs')){continue}
+  Assert-Hash (Join-Path $Folder $entry.Name) $entry.Value
+ }
+}
+function Verify-PreviousApp([string]$Folder) {
+ foreach($previous in @(
+  @{file='fix67-staff-r10.json';release='1.9.144'},
+  @{file='fix67-staff-r10.json';release='1.9.142'},
+  @{file='fix67-staff-r10.json';release='1.9.141'},
+  @{file='fix67-staff-r10.json';release='1.9.140'},
+  @{file='fix67-staff-r10.json';release='1.9.139'},
+  @{file='fix67-staff-r10.json';release='1.9.138'},
+  @{file='fix67-staff-r9.json';release='Fix67-Staff-R9'},
+  @{file='fix67-staff-r6.json';release='Fix67-Staff-R6'},
+  @{file='fix67-staff-quick-work.json';release='Fix67-QuickWork'},
+  @{file='cumulative-verified-fix66-r5.json';release='Fix66-R5-Workflow'},
+  @{file='cumulative-verified-fix66-r4.json';release='Fix66-R4-Workflow'},
+  @{file='cumulative-verified-fix66-r3.json';release='Fix66-R3-Workflow'},
+  @{file='cumulative-verified-fix66-r2.json';release='Fix66-R2-Workflow'},
+  @{file='cumulative-verified-fix66.json';release='Fix66-Workflow'},
+  @{file='cumulative-verified-fix65.json';release='Fix65-Workflow'},
+  @{file='cumulative-verified-fix64.json';release='Fix64-Workflow'},
+  @{file='cumulative-verified-fix63.json';release='Fix63-Workflow'},
+  @{file='cumulative-verified-fix62.json';release='Fix62-Workflow'},
+  @{file='cumulative-verified-fix61.json';release='Fix61-Workflow'},
+  @{file='cumulative-verified-fix60.json';release='Fix60-Workflow'},
+  @{file='cumulative-verified-fix58.json';release='Fix58-Workflow'},
+  @{file='cumulative-verified-fix57.json';release='Fix57-Workflow'},
+  @{file='cumulative-verified-fix56.json';release='Fix56-Workflow'},
+  @{file='cumulative-verified-fix55.json';release='Fix55-Workflow'},
+  @{file='cumulative-verified-fix54.json';release='Fix54-Workflow'},
+  @{file='cumulative-verified-fix53.json';release='Fix53-Workflow'},
+  @{file='cumulative-verified-fix52.json';release='Fix52-Workflow'},
+  @{file='cumulative-verified-fix51.json';release='Fix51-Workflow'},
+  @{file='cumulative-verified-fix50.json';release='Fix50-Workflow'},
+  @{file='cumulative-verified-fix49.json';release='Fix49-Workflow'},
+  @{file='cumulative-verified-fix48.json';release='Fix48-Workflow'},
+  @{file='cumulative-verified-fix47.json';release='Fix47-Workflow'},
+  @{file='cumulative-verified-fix46.json';release='Fix46-Workflow'},
+  @{file='cumulative-verified-fix45.json';release='Fix45-Workflow'},
+  @{file='cumulative-verified-fix44.json';release='Fix44-Workflow'},
+  @{file='cumulative-verified-fix43.json';release='Fix43-Workflow'},
+  @{file='cumulative-verified-fix42.json';release='Fix42-Workflow'},
+  @{file='cumulative-verified-fix41.json';release='Fix41-Workflow'},
+  @{file='cumulative-verified-fix40.json';release='Fix40-Workflow'},
+  @{file='cumulative-verified-fix39.json';release='Fix39-Workflow'},
+  @{file='cumulative-verified-fix38.json';release='Fix38-Workflow'},
+  @{file='cumulative-verified-fix37.json';release='Fix37-Workflow'},
+  @{file='cumulative-verified-fix36.json';release='Fix36-Workflow'},
+  @{file='cumulative-verified-fix35.json';release='Fix35-Workflow'},
+  @{file='cumulative-verified-fix34.json';release='Fix34-Workflow'},
+  @{file='cumulative-verified-fix33.json';release='Fix33-Workflow'},
+  @{file='cumulative-verified-fix32.json';release='Fix32-RequestedAudit'},
+  @{file='cumulative-verified-fix31.json';release='Fix31-CumulativeVerified'},
+  @{file='call-games-fix30.json';release='Fix30-CallAndGames'},
+  @{file='staff-chat-fix29.json';release='Fix29-StaffChat'},
+  @{file='bed-finish-fix27.json';release='Fix27-BedFinish'},
+  @{file='workflow-receiver-fix26.json';release='Fix26-WorkflowAndReceiver'},
+  @{file='cumulative-audit-fix24.json';release='Fix24-CumulativeAudit'},
+  @{file='history-calls-finish-fix23.json';release='Fix23-HistoryCallsFinish'},
+  @{file='treatment-removal-fix20.json';release='Fix20-TreatmentRemoval'},
+  @{file='workflow-fix19.json';release='Fix19-Workflow'},
+  @{file='flow-refinement-fix18.json';release='Fix18-FlowRefinement'},
+  @{file='flow-workflow-fix17.json';release='Fix17-FlowWorkflow'},
+  @{file='work-views-fix16.json';release='Fix16-WorkViews'},
+  @{file='compact-call-fix15.json';release='Fix15-CompactCall'},
+  @{file='workspace-fix14.json';release='Fix14-Workspace'},
+  @{file='equipment-save-fix13b.json';release='Fix13b-EquipmentSave'},
+  @{file='bed-journal-fix13.json';release='Fix13-BedJournal'},
+  @{file='navigation-fix12.json';release='Fix12-Navigation'},
+  @{file='call-recovery-fix11.json';release='Fix11-CallRecovery'},
+  @{file='shared-use-fix10.json';release='Fix10-SharedUse'},
+  @{file='shared-work-fix9.json';release='Fix9-SharedWorkspace'},
+  @{file='quick-work-fix8.json';release='Fix8-QuickWork'}
+ )){
+  if(Test-Path -LiteralPath (Join-Path $Folder $previous.file)){
+   $release=$previous.release
+   if($previous.file -eq 'fix67-staff-r10.json'){
+    $existing=Get-Content -LiteralPath (Join-Path $Folder $previous.file) -Raw -Encoding UTF8|ConvertFrom-Json
+    if($existing.release -notin @('Fix67-Staff-R10','Fix67-Staff-R10-UIFix1','1.9.133','1.9.134','1.9.135','1.9.136','1.9.137','1.9.138','1.9.139','1.9.140','1.9.141','1.9.142','1.9.144')){throw '확인되지 않은 직원용 설치 식별자입니다.'}
+    $release=$existing.release
+   }
+   Verify-App $Folder $previous.file $release
+   return
+  }
+ }
+ $original=Get-Content -LiteralPath (Join-Path $source 'FIX7_BASELINE.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+ foreach($entry in $original.PSObject.Properties){Assert-Hash (Join-Path $Folder $entry.Name) $entry.Value}
+}
+# Repair of historical v1.9.141 receipt metadata is not a general bypass.
+# Staff role and absence of a server profile are checked by the caller first.
+function Verify-StaffUpgradeSource([string]$Folder){
+ try{Verify-PreviousApp $Folder;return}catch{$previousProblem=$_.Exception.Message}
+ $controllerFile=Join-Path $Folder 'server-start.cjs'
+ $exeFile=Join-Path $Folder $exe
+ $controller=Hash $controllerFile;$exeHash=Hash $exeFile
+ $known141=@((Get-Content -LiteralPath (Join-Path $source 'V1_9_141_CONTROLLER_SHA256.txt') -Raw -Encoding UTF8).Trim() -split '\s+')
+ if($controller -notin $known141){throw $previousProblem}
+ foreach($file in Get-ChildItem -LiteralPath (Join-Path $source 'StaffRuntime') -File){Assert-Hash (Join-Path $Folder $file.Name) (Hash $file.FullName)}
+ $known=@();foreach($list in Get-ChildItem -LiteralPath $source -Filter '*CONTROLLER_SHA256.txt' -File){$known+=@((Get-Content -LiteralPath $list.FullName -Raw -Encoding UTF8).Trim() -split '\s+')}
+ foreach($name in @('fix67-staff-r10.json','cumulative-verified-fix66-r5.json','fix67-staff-r9.json','fix67-staff-r6.json','fix67-staff-quick-work.json')){
+  $p=Join-Path $Folder $name;if(!(Test-Path -LiteralPath $p -PathType Leaf)){continue}
+  try{$r=Get-Content -LiteralPath $p -Raw|ConvertFrom-Json}catch{continue}
+  if($r.exe -eq $exeHash -and $r.controller -in $known){Write-Host ('v1.9.141 직원용 실행기와 기존 앱 SHA-256 확인. 이전 설치 확인 정보는 새 앱으로 교체할 때 복구합니다: '+$name);return}
+ }
+ # When the old receipt cannot authenticate the old binary, only the known v141
+ # native identity and exact runtime may enter replacement. The old program is
+ # never executed by the updater. Build-App validates a new exe before any move.
+ $item=Get-Item -LiteralPath $exeFile
+ $assembly=[Reflection.AssemblyName]::GetAssemblyName($exeFile)
+ if($item.VersionInfo.FileVersion -ne '1.9.141.0' -or $assembly.Name -notmatch '^REFOUM-Flow-Unified(?:\.new)?$' -or $assembly.Version.ToString() -ne '0.1.2.0'){throw '기존 직원용 설치 확인 정보와 Windows 앱 식별 정보가 모두 일치하지 않습니다. 변경하지 않았습니다.'}
+ Write-Host '확인된 v1.9.141 직원용 실행기·앱 버전·런타임입니다. 이전 앱의 설치 확인 파일 SHA-256 증거가 없어 검증된 새 빌드로 교체합니다.' -ForegroundColor Yellow
+}
+function Get-RefoumAppInventory([string]$Folder){
+ $baseFolder=Get-Item -LiteralPath $Folder -Force
+ if(!$baseFolder.PSIsContainer -or ($baseFolder.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw '앱 폴더 연결은 백업할 수 없습니다.'}
+ $queue=New-Object 'System.Collections.Generic.Queue[object]';$queue.Enqueue(@{Path=$baseFolder.FullName;Relative=''})
+ $items=@()
+ while($queue.Count -gt 0){$entry=$queue.Dequeue();foreach($child in Get-ChildItem -LiteralPath $entry.Path -Force -ErrorAction Stop){
+  if($child.Attributes -band [IO.FileAttributes]::ReparsePoint){throw ('앱 폴더 내 연결 파일은 백업하지 않습니다: '+$child.Name)}
+  $rel=if($entry.Relative){$entry.Relative+'/'+$child.Name}else{$child.Name}
+  if($child.PSIsContainer){$queue.Enqueue(@{Path=$child.FullName;Relative=$rel})}else{$items+=@{path=$rel;sha256=(Hash $child.FullName)}}
+ }}
+ @($items|Sort-Object {$_.path})
+}
+function Assert-RefoumAppInventory([string]$Folder,$Expected){
+ $actual=@(Get-RefoumAppInventory $Folder);$expectedItems=@($Expected)
+ if($actual.Count -ne $expectedItems.Count){throw '앱 백업 파일 목록이 다릅니다.'}
+ for($i=0;$i -lt $actual.Count;$i++){if($actual[$i].path -cne $expectedItems[$i].path -or $actual[$i].sha256 -ne $expectedItems[$i].sha256){throw ('앱 원본/백업 SHA-256이 다릅니다: '+$actual[$i].path)}}
+}
+function Ensure-WebViewRuntime([string]$Runtime) {
+ $prior=$env:PATH;$env:PATH=$Runtime+';'+$prior
+ try{
+  Add-Type -Path (Join-Path $Runtime 'Microsoft.Web.WebView2.Core.dll')
+  try{$version=[Microsoft.Web.WebView2.Core.CoreWebView2Environment]::GetAvailableBrowserVersionString($null);if($version){return}}catch{}
+  Write-Host 'Microsoft WebView2 Runtime을 설치합니다. 병원 자료는 전송하지 않습니다.'
+  $file=Join-Path $env:TEMP ('MicrosoftWebView2-'+[Guid]::NewGuid().ToString('N')+'.exe')
+  try{
+   [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
+   Invoke-WebRequest -UseBasicParsing -Uri 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $file
+   $signature=Get-AuthenticodeSignature -LiteralPath $file
+   if($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation'){throw 'Microsoft 설치 파일의 서명을 확인하지 못했습니다.'}
+   $process=Start-Process -FilePath $file -ArgumentList '/silent','/install' -Wait -PassThru
+   if($process.ExitCode -ne 0){throw ('WebView2 설치 실패: '+$process.ExitCode)}
+   $version=[Microsoft.Web.WebView2.Core.CoreWebView2Environment]::GetAvailableBrowserVersionString($null)
+   if(!$version){throw 'WebView2 Runtime 설치를 확인하지 못했습니다.'}
+  }finally{if(Test-Path -LiteralPath $file){Remove-Item -LiteralPath $file -Force}}
+ }finally{$env:PATH=$prior}
+}
+function Build-App([string]$Target,[switch]$Fixture) {
+ $csc=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+ if(!(Test-Path -LiteralPath $csc -PathType Leaf)){throw 'Windows의 .NET Framework 4.8 x64 C# 컴파일러를 찾지 못했습니다.'}
+ # Build-App only receives a staging/output directory, never the installed App.
+ if([IO.Path]::GetFullPath($Target).TrimEnd('\') -ieq [IO.Path]::GetFullPath($app).TrimEnd('\')){throw '운영 앱 폴더에 직접 빌드하지 않습니다.'}
+ $build=Join-Path $Target $exe
+ $arguments=@('/nologo','/target:winexe','/platform:x64','/optimize+','/langversion:5','/codepage:65001',('/out:'+$build),
+  ('/win32icon:'+(Join-Path $source 'receiver.ico')),('/win32manifest:'+(Join-Path $source 'src\app.manifest')),
+  '/reference:System.dll','/reference:System.Core.dll','/reference:System.Drawing.dll','/reference:System.Windows.Forms.dll','/reference:System.Web.Extensions.dll','/reference:System.Security.dll')
+ if(Test-Path -LiteralPath (Join-Path $Target 'reception-profile.txt') -PathType Leaf){$arguments+='/define:RECEPTION'}
+ foreach($dll in @('Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll')){
+  $arguments+=('/reference:'+(Join-Path $Target $dll))
+ }
+ $arguments+=('/resource:'+(Join-Path $source 'src\unified-bridge.js')+',unified-bridge.js')
+ foreach($name in @('brand-icon.png','brand-wordmark.png')){ $arguments+=('/resource:'+(Join-Path $source $name)+','+$name) }
+ foreach($name in @('call-soft.wav','call-ding.wav','call.wav','general.wav','manual.wav')){
+  $arguments+=('/resource:'+(Join-Path $source ('sounds\'+$name))+',sound-'+$name)
+ }
+ $arguments+=@(Get-ChildItem -LiteralPath (Join-Path $source 'src') -Filter '*.cs' -File | ForEach-Object { $_.FullName })
+ if($Fixture){
+  $arguments+='/main:RefoumReceiver.WindowsLayoutFixture'
+  $arguments+=(Join-Path $root 'Build_Verification\scripts\WindowsLayoutFixture.cs')
+ }
+
+ & $csc @arguments
+ if($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $build)){throw '새 실행 파일을 빌드하지 못했습니다. 기존 앱을 유지합니다.'}
+ & (Join-Path $source 'REFOUM-RuntimeCheck.exe') $build
+ if($LASTEXITCODE -ne 0){throw 'Windows 호환성 검사가 실패했습니다. 기존 앱을 유지합니다.'}
+ if($Fixture){return}
+ # The compiler derives the CLR assembly name from /out. Keep the name
+ # identical to the deployed filename so the separate harness can resolve it.
+ $identity=[Reflection.AssemblyName]::GetAssemblyName($build)
+ if($identity.Name -cne [IO.Path]::GetFileNameWithoutExtension($exe)){throw ('새 앱 어셈블리 이름 불일치: '+$identity.Name)}
+ if((Get-Item -LiteralPath (Join-Path $Target $exe)).VersionInfo.FileVersion -ne '1.9.144.0'){throw '빌드 파일 버전 불일치'}
+ $test=Join-Path $Target 'Popup144Test.exe'
+ $testArgs=@('/nologo','/target:exe','/platform:x64','/langversion:5','/codepage:65001',('/out:'+$test),'/reference:System.dll','/reference:System.Core.dll','/reference:System.Drawing.dll','/reference:System.Windows.Forms.dll','/reference:System.Web.Extensions.dll','/reference:System.Security.dll',('/reference:'+(Join-Path $Target 'Microsoft.Web.WebView2.Core.dll')),('/reference:'+(Join-Path $Target 'Microsoft.Web.WebView2.WinForms.dll')),('/reference:'+(Join-Path $Target $exe)),(Join-Path $root 'Popup144Test.cs'))
+ & $csc @testArgs
+ if($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $test)){throw '호출창 검사 도구 컴파일 실패. 기존 설치를 변경하지 않았습니다.'}
+ $testReport=Join-Path $base ('Popup144-Verification-'+[Guid]::NewGuid().ToString('N'))
+ New-Item -ItemType Directory -Path $testReport -Force|Out-Null
+ try{
+  & $test $testReport
+  if($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath (Join-Path $testReport 'result.txt'))){throw ('호출창 검사 실패: '+$testReport)}
+  Write-Host (Get-Content -LiteralPath (Join-Path $testReport 'result.txt') -Raw -Encoding UTF8)
+ }finally{if(Test-Path -LiteralPath $test){Remove-Item -LiteralPath $test -Force}}
+ Copy-Item -LiteralPath (Join-Path $source 'server-start.cjs') -Destination $Target -Force
+ @{release='1.9.144';nativeRevision='popup-layout-144';nativeFileVersion='1.9.144.0';exe=(Hash (Join-Path $Target $exe));controller=(Hash (Join-Path $Target 'server-start.cjs'))} |
+  ConvertTo-Json | Set-Content -LiteralPath (Join-Path $Target $receipt) -Encoding UTF8
+}
+try{
+ if(![Environment]::Is64BitProcess){throw '64비트 Windows PowerShell에서 실행하세요.'}
+ if($Mode -ne 'BuildIntegrated'){
+  $held=$mutex.WaitOne(0)
+  if(!$held){throw '다른 원클릭 작업이 진행 중입니다.'}
+ }
+ Verify-Payload
+ if($Mode -eq 'VerifyInstalled'){
+  Verify-App $app $receipt '1.9.144'
+  if((Get-Item -LiteralPath (Join-Path $app $exe)).VersionInfo.FileVersion -ne '1.9.144.0'){throw '설치 버전 식별자가 다릅니다.'}
+  Write-Host '설치 실행파일/컨트롤러/의존성 SHA 및 FileVersion 1.9.144.0 확인. 실제 UI 검사는 별도입니다.'
+  exit 0
+ }
+ if($Mode -eq 'BuildIntegrated'){
+  if(!$BuildOutput -or (Test-Path -LiteralPath $BuildOutput)){throw '새 빌드 출력 폴더가 필요합니다.'}
+  Copy-Item -LiteralPath (Join-Path $source 'StaffRuntime') -Destination $BuildOutput -Recurse
+  if($ReceptionBuild){'reception'|Set-Content -LiteralPath (Join-Path $BuildOutput 'reception-profile.txt') -Encoding UTF8}
+  Build-App $BuildOutput
+  Verify-App $BuildOutput $receipt '1.9.144'
+  exit 0
+ }
+ if($Mode -in @('VerifyBuild')){
+  $stage=Join-Path ([IO.Path]::GetTempPath()) ('REFOUM-Fix67-QuickWork-build-'+[Guid]::NewGuid().ToString('N'))
+  Copy-Item -LiteralPath (Join-Path $source 'StaffRuntime') -Destination $stage -Recurse
+  Build-App $stage
+  'reception' | Set-Content -LiteralPath (Join-Path $stage 'reception-profile.txt') -Encoding UTF8
+  Build-App $stage
+  Write-Host 'Windows 컴파일 및 RuntimeCheck 통과 · 일반용과 안내데스크용 · 설치 파일을 변경하지 않았습니다.'
+  exit 0
+ }
+ if(Get-Process -Name 'REFOUM-Flow-Unified','REFOUM-Receiver' -ErrorAction SilentlyContinue){
+  throw '트레이에서 리포움 통합 앱 또는 시그널을 종료한 뒤 다시 실행하세요.'
+ }
+ if($Mode -notin @('VerifyBuild','InstallReception','InstallStaff','StaffUpgrade','Rollback')){throw '직원 PC 전용 설치 패키지입니다. 서버 앱 업데이트는 지원하지 않습니다.'}
+ if($Mode -ne 'VerifyBuild' -and ((Test-Path -LiteralPath (Join-Path $base 'OneClick\server-profile.json')) -or ((Test-Path -LiteralPath (Join-Path $app 'role.txt')) -and (Get-Content -LiteralPath (Join-Path $app 'role.txt') -Raw).Trim() -eq 'server'))){throw '서버 PC에서는 직원용 설치 도구를 실행하지 마세요.'}
+ if($Mode -in @('InstallReception','InstallStaff','StaffUpgrade')){
+  $existing=Test-Path -LiteralPath $app
+  $oldInventory=$null;$archiveExistingBackup=$false
+  if($existing -and $Mode -ne 'StaffUpgrade'){throw '기존 앱이 있습니다. 직원용 업데이트를 실행하세요.'}
+  if($existing){
+   $rolePath=Join-Path $app 'role.txt'
+   if(!(Test-Path -LiteralPath (Join-Path $app $exe))){throw '기존 직원용 실행 파일이 없습니다.'}
+   if(Test-Path -LiteralPath $rolePath){
+    if((Get-Content -LiteralPath $rolePath -Raw).Trim() -ne 'staff'){throw '직원 전용 설치가 아닌 PC는 변경할 수 없습니다.'}
+    Verify-StaffUpgradeSource $app
+   }else{
+    if(!(Test-Path -LiteralPath (Join-Path $app 'reception-profile.txt'))){throw '기존 설치의 역할을 확인할 수 없습니다. 기존 앱을 유지합니다.'}
+    Verify-StaffUpgradeSource $app
+   }
+   if($Mode -eq 'StaffUpgrade' -and (Get-Item -LiteralPath (Join-Path $app $exe)).VersionInfo.FileVersion -eq '1.9.144.0'){
+    $installed=Get-Content -LiteralPath (Join-Path $app $receipt) -Raw -Encoding UTF8|ConvertFrom-Json
+    if($installed.nativeRevision -eq 'popup-layout-144'){Verify-App $app $receipt '1.9.144';Write-Host '직원용 v1.9.144 호출창 개선본이 이미 적용되어 있습니다.';exit 0}
+    throw 'v1.9.144 실행 파일과 설치 확인 정보가 일치하지 않습니다. 기존 백업을 보존하고 중단합니다.'
+   }
+   $oldInventory=@(Get-RefoumAppInventory $app)
+   if(Test-Path -LiteralPath $backup){
+    Assert-RefoumAppInventory $backup $oldInventory
+    if(Test-Path -LiteralPath $backupInventory){$oldProof=Get-Content -LiteralPath $backupInventory -Raw -Encoding UTF8|ConvertFrom-Json;Assert-RefoumAppInventory $backup @($oldProof.files)}
+    $archiveExistingBackup=$true
+   }
+  }
+  $runtime=Join-Path $source 'StaffRuntime'
+  Ensure-WebViewRuntime $runtime
+  New-Item -ItemType Directory -Path $base -Force | Out-Null
+  $stage=Join-Path $base ('Reception-stage-'+[Guid]::NewGuid().ToString('N'))
+  Copy-Item -LiteralPath $runtime -Destination $stage -Recurse
+  'staff' | Set-Content -LiteralPath (Join-Path $stage 'role.txt') -Encoding UTF8
+  if($Mode -eq 'InstallReception' -or ($existing -and (Test-Path -LiteralPath (Join-Path $app 'reception-profile.txt')))){'reception' | Set-Content -LiteralPath (Join-Path $stage 'reception-profile.txt') -Encoding UTF8}
+  Build-App $stage
+  Verify-App $stage $receipt '1.9.144'
+  $settingsBackup=Join-Path $base ('Staff-R10-Settings-'+[Guid]::NewGuid().ToString('N'))
+  New-Item -ItemType Directory -Path $settingsBackup | Out-Null
+  foreach($item in @(@{Path=(Join-Path $base 'UserData');Name='UserData'},@{Path=(Join-Path $env:LOCALAPPDATA 'REFOUM-Receiver');Name='LegacySignal'})){
+   Backup-StaffSettings $item.Path (Join-Path $settingsBackup $item.Name)
+  }
+  Write-Host '계정·설정 백업 확인 완료. WebView 프로필은 원래 위치에 보존합니다.'
+  if($existing){
+   # UserData and legacy settings stay at their original paths.
+   Assert-RefoumAppInventory $app $oldInventory
+   if($archiveExistingBackup){
+    Assert-RefoumAppInventory $backup $oldInventory
+    $archived=$backup+'-restored-'+[Guid]::NewGuid().ToString('N')
+    Move-Item -LiteralPath $backup -Destination $archived
+    if(Test-Path -LiteralPath $backupInventory){Move-Item -LiteralPath $backupInventory -Destination ($archived+'.inventory.json')}
+   }elseif(Test-Path -LiteralPath $backupInventory){Move-Item -LiteralPath $backupInventory -Destination ($backupInventory+'-retained-'+[Guid]::NewGuid().ToString('N'))}
+   Move-Item -LiteralPath $app -Destination $backup
+   try{
+    Assert-RefoumAppInventory $backup $oldInventory
+    @{schema=1;files=@($oldInventory)}|ConvertTo-Json -Depth 6|Set-Content -LiteralPath $backupInventory -Encoding UTF8
+   }catch{Move-Item -LiteralPath $backup -Destination $app;throw}
+  }
+  try{
+   Move-Item -LiteralPath $stage -Destination $app
+   Verify-App $app $receipt '1.9.144'
+  }catch{
+   if(Test-Path -LiteralPath $app){Move-Item -LiteralPath $app -Destination ($stage+'-failed')}
+   if($existing){Move-Item -LiteralPath $backup -Destination $app}
+   throw
+  }
+  # App and receipt have already been verified. A shortcut failure is not an app failure.
+  $shortcutTemp=$null
+  try{
+   $desktop=[Environment]::GetFolderPath('Desktop')
+   if(!$desktop){throw '바탕화면 위치를 확인할 수 없습니다.'}
+   if(!(Test-Path -LiteralPath $desktop -PathType Container)){New-Item -ItemType Directory -Path $desktop -Force | Out-Null}
+   $shortcutTemp=Join-Path $desktop ('REFOUM-'+[Guid]::NewGuid().ToString('N')+'.lnk')
+   $shell=New-Object -ComObject WScript.Shell
+   $link=$shell.CreateShortcut($shortcutTemp)
+   $link.TargetPath=Join-Path $app $exe
+   $link.WorkingDirectory=$app
+   $link.Description='리포움 안내데스크 직원 앱'
+   $link.Save()
+   Move-Item -LiteralPath $shortcutTemp -Destination (Join-Path $desktop 'REFOUM FLOW 통합.lnk') -Force
+  }catch{
+   Write-Host ('앱 설치와 무결성 검사는 완료됐지만 바로가기를 만들지 못했습니다. 실행 경로: '+(Join-Path $app $exe)) -ForegroundColor Yellow
+  }finally{
+   if($shortcutTemp -and (Test-Path -LiteralPath $shortcutTemp)){Remove-Item -LiteralPath $shortcutTemp -Force -ErrorAction SilentlyContinue}
+  }
+  Write-Host '설치 완료. 기존 계정 설정은 사용자 데이터 폴더에서 연결합니다.'
+  Write-Host '서버 v1.9.144 업데이트를 먼저 적용하세요. 직원용 네이티브 제품 버전은 v1.9.144입니다.'
+ }elseif($Mode -eq 'Rollback'){
+  Verify-App $app $receipt '1.9.144'
+  if(!(Test-Path -LiteralPath (Join-Path $backup $exe))){throw '복원할 실행 파일이 없습니다.'}
+  if(Test-Path -LiteralPath $backupInventory){$backupProof=Get-Content -LiteralPath $backupInventory -Raw -Encoding UTF8|ConvertFrom-Json;Assert-RefoumAppInventory $backup @($backupProof.files)}
+  if((Test-Path -LiteralPath (Join-Path $backup 'role.txt')) -and (Get-Content -LiteralPath (Join-Path $backup 'role.txt') -Raw).Trim() -eq 'staff'){if(!(Test-Path -LiteralPath (Join-Path $app 'role.txt')) -or (Get-Content -LiteralPath (Join-Path $app 'role.txt') -Raw).Trim() -ne 'staff'){throw '직원용 백업과 현재 앱 역할이 다릅니다.'}}else{Verify-PreviousApp $backup}
+  $previous=Join-Path $base ('App.Fix67-QuickWork-removed-'+[Guid]::NewGuid().ToString('N'))
+  Move-Item -LiteralPath $app -Destination $previous
+  try{Move-Item -LiteralPath $backup -Destination $app}
+  catch{Move-Item -LiteralPath $previous -Destination $app;throw}
+  if(Test-Path -LiteralPath $backupInventory){Move-Item -LiteralPath $backupInventory -Destination ($previous+'.restored-inventory.json')}
+  Write-Host '직전 앱을 복원했습니다. 기존 바로가기로 시작하세요.'
+ }
+}catch{
+ $problem=$_.Exception.Message
+ Write-Host $problem -ForegroundColor Red
+ if($Mode -notin @('VerifyBuild','BuildIntegrated')){[Windows.Forms.MessageBox]::Show($problem,'REFOUM SIGNAL v1.9.144 직원용','OK','Warning') | Out-Null}
+ exit 1
+}finally{
+ if($stage -and (Test-Path -LiteralPath $stage)){Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue}
+ if($held){$mutex.ReleaseMutex()}
+ $mutex.Dispose()
+}
+
+# All failures exit through catch; successful install and rollback return an explicit status.
+exit 0
