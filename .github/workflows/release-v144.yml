@@ -21,6 +21,23 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node scripts/build.cjs
       - run: node --test tests/*.test.cjs
+      - name: Browser layout and workflow preservation
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          REFOUM_CHROMIUM: /usr/bin/google-chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" playwright@1.58.2
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          python tests/materialize-runtime143.py "$RUNNER_TEMP/runtime143"
+          node tests/browser-calls-v144.cjs "$RUNNER_TEMP/runtime143" reports/v144-browser/before --before
+          node tests/browser-calls-v144.cjs "$GITHUB_WORKSPACE" reports/v144-browser/after
+          node tests/browser-v142.cjs "$GITHUB_WORKSPACE" reports/v144-browser/workflow
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v144-browser-evidence
+          path: reports/v144-browser
   windows:
     runs-on: windows-latest
     timeout-minutes: 40

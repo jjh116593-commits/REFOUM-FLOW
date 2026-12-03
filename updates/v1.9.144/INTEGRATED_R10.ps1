@@ -32,6 +32,10 @@ function Node-Run($operation){
  ($out -join "`n")|ConvertFrom-Json
 }
 function Restore-Native($journal){
+ $after=$null
+ $allowed=@($exe,'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll');$seen=@{}
+ if(@($journal.files).Count -ne 4 -or $journal.receipt -notin @('fix67-staff-r10.json','cumulative-verified-fix66-r5.json') -or ![String]::Equals([IO.Path]::GetFullPath($journal.server),[IO.Path]::GetFullPath($ServerFolder),[StringComparison]::OrdinalIgnoreCase)){throw '네이티브 복구 목록 또는 서버 경로 오류'}
+ foreach($entry in $journal.files){if($entry.name -notin $allowed -or $seen.ContainsKey($entry.name) -or $entry.after -notmatch '^[a-f0-9]{64}$'){throw '네이티브 복구 파일 경로 오류'};$seen[$entry.name]=$true}
  foreach($entry in $journal.files){if($entry.existed -and (Hash (Join-Path $backup ('files\'+$entry.name))) -ne $entry.before){throw ('네이티브 백업 무결성 오류: '+$entry.name)}}
 
  # This exact receipt is the server patch's post-apply value. Restore it before server rollback.
