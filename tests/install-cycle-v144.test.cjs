@@ -36,6 +36,18 @@ test('actual Windows ZIP: v143 receipt142 -> check/install/oneclick/reapply/roll
  for(const [p,b]of f.preserved)assert.deepEqual(fs.readFileSync(p),b,p);
  f.invoke('Rollback');for(const [p,b]of f.preserved)assert.deepEqual(fs.readFileSync(p),b,p);
 });
+test('actual original START_ALL.ps1 unlocks, starts updated server and launches installed executable',{skip:process.platform!=='win32'||!delivery},async t=>{
+ const f=await fixture(t);f.invoke('Apply');const controller=require(path.join(delivery,'controllers/current.cjs')),profile=await controller.inspect(f.server),stateDir=path.join(f.base,'OneClick');fs.writeFileSync(path.join(stateDir,'server-profile.json'),JSON.stringify(profile));fs.writeFileSync(path.join(f.app,'role.txt'),'server');
+ const prepare="$s=ConvertTo-SecureString -String $env:REFOUM_TEST_PASS -AsPlainText -Force;try{($s|ConvertFrom-SecureString)|Set-Content -LiteralPath (Join-Path $env:REFOUM_TEST_STATE 'unlock.dpapi') -Encoding UTF8}finally{$s.Dispose()}";
+ const proof=spawnSync('powershell.exe',['-NoProfile','-EncodedCommand',Buffer.from(prepare,'utf16le').toString('base64')],{env:{...f.env,REFOUM_TEST_PASS:f.password,REFOUM_TEST_STATE:stateDir},encoding:'utf8'});assert.equal(proof.status,0,proof.stdout+proof.stderr);
+ let started;
+ try{
+  const result=spawnSync('powershell.exe',['-NoProfile','-STA','-ExecutionPolicy','Bypass','-File',path.join(f.app,'START_ALL.ps1'),'-Tray'],{env:f.env,encoding:'utf8',timeout:60000});assert.equal(result.status,0,result.stdout+result.stderr);
+  const actual=await controller.inspect(f.server);started={pid:actual.serverPid};assert(actual.running&&actual.serverPid>0);assert.equal((await (await fetch(actual.origin+'/api/config')).json()).version,'1.9.144');
+  const processes=spawnSync('powershell.exe',['-NoProfile','-Command',"@(Get-Process -Name 'REFOUM-Flow-Unified' -ErrorAction Stop).Count"],{encoding:'utf8'});assert.equal(processes.status,0,processes.stderr);assert(Number(processes.stdout.trim())>=1);
+  const out=path.join(root,'reports/v144/oneclick');fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'result.json'),JSON.stringify({passed:true,phase:process.env.REFOUM_FINAL_ACCEPTANCE==='1'?'final-zip':'candidate',sourceCommit:JSON.parse(fs.readFileSync(path.join(delivery,'SOURCE_INFO.json'))).sourceCommit,scriptSha256:sha(fs.readFileSync(path.join(f.app,'START_ALL.ps1'))),exeSha256:sha(fs.readFileSync(path.join(f.app,'REFOUM-Flow-Unified.exe'))),serverVersion:'1.9.144',actualExecutableProcess:true},null,2));
+ }finally{spawnSync('powershell.exe',['-NoProfile','-Command',"Get-Process -Name 'REFOUM-Flow-Unified' -ErrorAction SilentlyContinue | Stop-Process -Force"],{stdio:'ignore'});if(!started){try{const state=await controller.inspect(f.server);started={pid:state.serverPid};}catch{}}await stop(started);}
+});
 for(const phase of ['server-applied','native-first'])test('interrupted install recovers from '+phase+' without losing data',{skip:process.platform!=='win32'||!delivery||process.env.REFOUM_FINAL_ACCEPTANCE==='1'},async t=>{
  const f=await fixture(t),marker=path.join(process.env.REFOUM_ACCEPTANCE_ROOT,'checkpoint-'+process.env.REFOUM_ACCEPTANCE_TOKEN+'.json');fs.rmSync(marker,{force:true});
  const proc=spawn('powershell.exe',['-NoProfile','-STA','-ExecutionPolicy','Bypass','-File',path.join(delivery,'INTEGRATED_R10.ps1'),'-Mode','Apply','-ServerFolder',f.server],{env:{...f.env,REFOUM_ACCEPTANCE_PAUSE:phase},stdio:['ignore','pipe','pipe']});let output='';proc.stdout.on('data',b=>output+=b);proc.stderr.on('data',b=>output+=b);

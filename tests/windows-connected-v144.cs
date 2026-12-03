@@ -8,8 +8,11 @@ class Connected144 {
  static void Check(bool value,string why){if(!value)throw new Exception(why);Console.WriteLine("PASS "+why);}
  static void Capture(Form w,string file){using(var b=new Bitmap(w.Width,w.Height)){w.DrawToBitmap(b,new Rectangle(0,0,b.Width,b.Height));b.Save(file);}}
  [STAThread]static int Main(string[] args){Application.EnableVisualStyles();int result=1;using(var pump=new Form{ShowInTaskbar=false,Opacity=0,Size=new Size(1,1)}){pump.Shown+=(s,e)=>pump.BeginInvoke(new Action(()=>{pump.Hide();SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());result=Run(args);pump.Close();}));Application.Run(pump);}return result;}
- static int Run(string[] args){string dir=args[1];Directory.CreateDirectory(dir);try{using(var main=new MainWindow(true)){
-  main.Show();Pump();var o=(Options)Field(main,"options");o.Remember=false;o.Sound=false;o.Voice=false;o.EndSound=false;o.EndVoice=false;
+ static int Run(string[] args){string dir=args[1];Directory.CreateDirectory(dir);try{
+  // Windows known folders need not follow an overridden LOCALAPPDATA; redirect only this test process's storage root.
+  var storage=Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"),"REFOUM-Flow-Integrated","UserData");Directory.CreateDirectory(storage);typeof(Storage).GetField("Dir",BindingFlags.Public|BindingFlags.Static).SetValue(null,storage);
+  using(var main=new MainWindow(true)){
+  var o=(Options)Field(main,"options");o.Remember=false;((CheckBox)Field(main,"remember")).Checked=false;o.Sound=false;o.Voice=false;o.EndSound=false;o.EndVoice=false;main.Show();Pump();
   ((TextBox)Field(main,"server")).Text=args[0];((TextBox)Field(main,"username")).Text="owner";((TextBox)Field(main,"password")).Text="Synthetic144-Only!";((ComboBox)Field(main,"station")).SelectedIndex=0;
   Wait((Task)Call(main,"Login",true));Check(Field(main,"api")!=null&&!String.IsNullOrEmpty((string)Field(main,"myId")),"actual receiver authenticated to isolated server");
   Wait((Task)Call(main,"ShowUnifiedFlow",false));var unified=(UnifiedWindow)Field(main,"unified");Check(unified!=null&&unified.Visible,"actual integrated workspace started");var web=(WebView2)Field(unified,"web");Until(()=>web.CoreWebView2!=null,"Actual WebView failed to initialize");
