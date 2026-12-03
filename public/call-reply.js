@@ -9,8 +9,10 @@ window.PTCallReply=(()=>{
 
  // Display preferences are device + account scoped, not patient or call data.
  const viewDefaults={size:15,align:'center',density:'compact',columns:'2',expanded:true,direct:true};
- function viewKey(){try{if(typeof currentUser!=='undefined'&&currentUser?.id)return 'refoum-web-call-view-v144:'+currentUser.id;if(typeof IS_TRAINING!=='undefined'&&IS_TRAINING)return 'refoum-web-call-view-v144:training';}catch{}return null;}
- function viewStore(){return typeof deviceStorage!=='undefined'?deviceStorage:window.localStorage;}
+ let viewIdentity=null,viewStorage=null;
+ function configureView(identity,storage){viewIdentity=typeof identity==='function'?identity:null;viewStorage=storage||null;}
+ function viewKey(){try{const id=viewIdentity?.();if(typeof id==='string'&&id)return 'refoum-web-call-view-v144:'+id;if(typeof currentUser!=='undefined'&&currentUser?.id)return 'refoum-web-call-view-v144:'+currentUser.id;if(typeof IS_TRAINING!=='undefined'&&IS_TRAINING)return 'refoum-web-call-view-v144:training';}catch{}return null;}
+ function viewStore(){return viewStorage||(typeof deviceStorage!=='undefined'?deviceStorage:window.localStorage);}
  function normalizeView(v={}){return {size:Math.max(12,Math.min(32,Number(v.size)||15)),align:v.align==='left'?'left':'center',density:['compact','standard','roomy'].includes(v.density)?v.density:'compact',columns:v.columns==='1'?'1':'2',expanded:v.expanded!==false,direct:v.direct!==false};}
  function readView(){try{const key=viewKey();return normalizeView(key?JSON.parse(viewStore().getItem(key)||'{}'):{});}catch{return {...viewDefaults};}}
  const phrasePattern=/(안내 부탁드립니다[.!?。]?|입실 부탁드립니다[.!?。]?|잠시만 기다려\s*주세요[.!?。]?|치료 (?:중입니다|종료 후)[.!?。]?|물리치료실로 이동해 주세요[.!?。]?|\d+번 베드|\d+분 후)/g;
@@ -252,5 +254,5 @@ window.PTCallReply=(()=>{
  function track(api,station,id,action){
   return api('/api/reply-operations?station='+encodeURIComponent(station),{id,action});
  }
- return {mount,header,presets,operations,track,treatment,snapshot,modeDefault,refreshMode:root=>drafts.get(root)?.refreshMode()};
+ return {mount,header,presets,operations,track,treatment,snapshot,modeDefault,configureView,refreshMode:root=>drafts.get(root)?.refreshMode()};
 })();

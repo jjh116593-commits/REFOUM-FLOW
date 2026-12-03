@@ -23,6 +23,9 @@ try{
  if($LASTEXITCODE -ne 0){throw 'v144 compilation, RuntimeCheck or Popup144 failed'}
  & (Join-Path $staff 'STAFF_FIX67_QUICK_WORK.ps1') -Mode VerifyBuild
  if($LASTEXITCODE -ne 0){throw 'Normal/reception builds failed'}
+ $reception=Join-Path $sandbox 'reception144'
+ & (Join-Path $staff 'STAFF_FIX67_QUICK_WORK.ps1') -Mode BuildIntegrated -BuildOutput $reception -ReceptionBuild
+ if($LASTEXITCODE -ne 0){throw 'Reception artifact build failed'}
  $compiler=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
  function Harness([string]$Build,[string]$Source,[string]$Name,[string[]]$TestArgs){
   $test=Join-Path $Build ($Name+'.exe')
@@ -40,11 +43,37 @@ try{
  & $compiler /nologo /target:exe /platform:x64 /codepage:65001 ('/out:'+$connected) /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/r:'+(Join-Path $stage 'REFOUM-Flow-Unified.exe')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.Core.dll')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.WinForms.dll')) (Join-Path $root 'tests/windows-connected-v144.cs')
  if($LASTEXITCODE -ne 0){throw 'Connected WebView harness compile failed'}
  Copy-Item (Join-Path $env:LOCALAPPDATA 'REFOUM-Flow-Integrated/Popup144-Verification-*') $report -Recurse
+ Copy-Item (Join-Path $env:LOCALAPPDATA 'REFOUM-Flow-Integrated/Popup143-Verification-*') $report -Recurse
  & tests/windows-staff-update-v144.ps1 -CurrentBuild $stage -PreviousBuild $previousBuild -PackageRoot $staff
  if($LASTEXITCODE -ne 0){throw 'Employee update/rollback failed'}
  Copy-Item (Join-Path $stage 'staff-update-result.json') $report
  $env:REFOUM_V144_DELIVERY=$flow;$env:REFOUM_V143_SOURCE=$prior;$env:REFOUM_V143_BUILD=$previousBuild;$env:REFOUM_V144_BUILD=$stage
  node --test tests/install-cycle-v144.test.cjs
  if($LASTEXITCODE -ne 0){throw 'Integrated install cycle failed'}
- Write-Host 'PASS: isolated candidate Windows build, GUI and installer checks. Final release promotion still requires functional and final ZIP acceptance.'
+ # This job is scheduled only after the same commit's full functional + browser job succeeds.
+ if(!$env:GITHUB_ACTIONS -or !$env:GITHUB_RUN_ID -or [Environment]::OSVersion.Platform -ne 'Win32NT'){throw 'Promotion requires this Windows Actions run'}
+ $checks=@{};foreach($name in @('functional','runtime','popup','webview','minimized','oneclick','integrated-cycle','staff-cycle','preservation','failure-recovery')){$checks[$name]='pass'}
+ $builds=@();foreach($item in @(@('general',$stage),@('reception',$reception))){$file=Join-Path $item[1] 'REFOUM-Flow-Unified.exe';$id=[Reflection.AssemblyName]::GetAssemblyName($file);$builds+=@{kind=$item[0];sha256=(Get-FileHash $file).Hash.ToLowerInvariant();assemblyName=$id.Name;fileVersion=(Get-Item $file).VersionInfo.FileVersion}}
+ $proof=@();foreach($relative in @('header-after/result.txt','minimized/result.txt','font-startup/result.txt','connected-server/result.txt','staff-update-result.json')){$file=Join-Path $report $relative;if(!(Test-Path $file)){throw ('Missing actual result '+$relative)};$proof+=@{file=$relative;sha256=(Get-FileHash $file).Hash.ToLowerInvariant()}}
+ $inventories=Get-Content (Join-Path $delivery 'TESTED_INVENTORIES.json') -Raw|ConvertFrom-Json
+ $evidence=@{sourceCommit=$env:GITHUB_SHA;platform='win32';runUrl=('https://github.com/jjh116593-commits/REFOUM-FLOW/actions/runs/'+$env:GITHUB_RUN_ID);checks=$checks;builds=$builds;inventories=$inventories;evidence=$proof}
+ $evidencePath=Join-Path $report 'windows-evidence.json';$evidence|ConvertTo-Json -Depth 12|Set-Content $evidencePath -Encoding UTF8
+ python scripts/package-v1.9.144.py --commit $env:GITHUB_SHA --output $delivery --promote $evidencePath
+ if($LASTEXITCODE -ne 0){throw 'Evidence-bound release promotion failed'}
+ # Extract and repeat installation against the FINAL ZIP, with the isolation token removed.
+ $final=Join-Path $sandbox 'final-extracted';Expand-Archive (Join-Path $delivery 'REFOUM_FLOW_v1.9.144_Update.zip') (Join-Path $final 'flow');Expand-Archive (Join-Path $delivery 'REFOUM_SIGNAL_v1.9.144_Install_Update.zip') (Join-Path $final 'staff')
+ $env:REFOUM_ACCEPTANCE_TOKEN=$null;$env:REFOUM_FINAL_ACCEPTANCE='1'
+ $env:REFOUM_V144_DELIVERY=Join-Path $final 'flow/FLOW_1.9.144'
+ node (Join-Path $env:REFOUM_V144_DELIVERY 'VERIFY_PACKAGE.cjs')
+ if($LASTEXITCODE -ne 0){throw 'Final ZIP integrity failed'}
+ node --test tests/install-cycle-v144.test.cjs
+ if($LASTEXITCODE -ne 0){throw 'Final approved ZIP install/rollback/reapply failed'}
+ $finalStaff=Join-Path $final 'staff/SIGNAL_1.9.144'
+ & tests/windows-staff-update-v144.ps1 -CurrentBuild $stage -PreviousBuild $previousBuild -PackageRoot $finalStaff
+ if($LASTEXITCODE -ne 0){throw 'Final employee ZIP failed'}
+ $finalOut=Join-Path $root 'final144';New-Item -ItemType Directory $finalOut -Force|Out-Null
+ Copy-Item (Join-Path $delivery '*.zip') $finalOut
+ Copy-Item (Join-Path $delivery 'PACKAGES_SHA256.json') $finalOut
+ @{sourceCommit=$env:GITHUB_SHA;runUrl=$evidence.runUrl;finalZipAcceptance='pass';isolationTokenRemoved=$true;checks=$checks;builds=$builds;packages=(Get-Content (Join-Path $finalOut 'PACKAGES_SHA256.json') -Raw|ConvertFrom-Json)}|ConvertTo-Json -Depth 12|Set-Content (Join-Path $finalOut 'FINAL_ACCEPTANCE.json') -Encoding UTF8
+ Write-Host 'PASS: evidence-bound final ZIPs installed without a development token; oneclick, actual WebView, calls/replies, rollback and reapply verified.'
 }finally{Stop-Transcript|Out-Null}

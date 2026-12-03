@@ -93,6 +93,7 @@ const alarmPlayer=new PTAlarm.Player(()=>{const AC=window.AudioContext||window.w
 let workPrefs={privacy:false,scope:'all',staffId:null,includeUnassigned:true};
 let sessionEpoch=0;
 let currentUser=null,revealedPatientId=null,revealUntil=0,exportOriginal=false,alarmViewAll=false,closingDate=C.day();
+window.PTCallReply?.configureView?.(()=>IS_TRAINING?'training':currentUser?.id,deviceStorage);
 function displayName(value){return workPrefs.privacy?C.maskName(value):value;}
 function displayChart(value){return workPrefs.privacy?C.maskChart(value):value;}
 function myStaff(){return (state.staff||[]).find(x=>x.active&&(authenticatedMode()?x.userId===currentUser?.id:x.id===workPrefs.staffId));}

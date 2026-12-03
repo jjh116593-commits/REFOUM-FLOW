@@ -22,7 +22,7 @@ def main():
  p=argparse.ArgumentParser();p.add_argument('--commit',required=True);p.add_argument('--output',required=True);p.add_argument('--promote');a=p.parse_args();out=Path(a.output).resolve()
  if not re.fullmatch('[a-f0-9]{40}',a.commit):raise SystemExit('Exact source commit required')
  if a.promote:
-  e=json.loads(Path(a.promote).read_text());required=['functional','runtime','popup','webview','minimized','oneclick','integrated-cycle','staff-cycle','preservation','failure-recovery']
+  e=json.loads(Path(a.promote).read_text(encoding='utf-8-sig'));required=['functional','runtime','popup','webview','minimized','oneclick','integrated-cycle','staff-cycle','preservation','failure-recovery']
   if e['sourceCommit']!=a.commit or e['platform']!='win32' or any(e['checks'].get(k)!='pass' for k in required):raise SystemExit('Windows evidence incomplete or wrong source')
   for label,d in [('staff',out/'SIGNAL_1.9.144'),('flow',out/'FLOW_1.9.144')]:
    if inventory(d)!=e['inventories'][label]:raise SystemExit('Tested payload changed: '+label)
@@ -35,6 +35,7 @@ def main():
  out.mkdir(parents=True)
  subprocess.run(['python',str(root/'scripts/materialize-build-assets.py')],check=True)
  subprocess.run(['node',str(root/'scripts/build.cjs')],cwd=root,check=True)
+ subprocess.run(['python',str(root/'scripts/sync-v144.py')],cwd=root,check=True)
  flow=out/'FLOW_1.9.144';staff=out/'SIGNAL_1.9.144';shutil.copytree(root/'updates/v1.9.144',flow);shutil.copytree(root/'windows/signal',staff)
  m=json.loads((flow/'manifest.json').read_text())
  for f in m['files']:

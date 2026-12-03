@@ -39,6 +39,7 @@ jobs:
           name: v144-browser-evidence
           path: reports/v144-browser
   windows:
+    needs: functional
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -59,5 +60,17 @@ jobs:
         with:
           name: v144-windows-evidence
           path: |
-            reports/v144/**
+            reports/v144/**/*.png
+            reports/v144/**/*.txt
+            reports/v144/**/*.log
+            reports/v144/**/result.json
+            reports/v144/*.json
             native-results/**
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: v144-final-approved-packages
+          if-no-files-found: error
+          path: |
+            final144/*.zip
+            final144/*.json

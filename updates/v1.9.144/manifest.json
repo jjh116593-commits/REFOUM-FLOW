@@ -162,7 +162,7 @@
         "13adf9d83faee01706e02168ae46966b40802f8f097f9015a34794c915f985c4",
         "e599b72705ebd530906f98e7778cb73225f3b4e818d13cfbbcf66c21899c9318"
       ],
-      "after": "9ca3d9361f92d3c23829d780af372fc21e93759810a1d9931021bf6b95300e3f"
+      "after": "baa6d3d45d4ec7c323d9a507d3c87e4540db44c0443e2b54b980256df9c02b9e"
     },
     {
       "path": "public/training-board.html",
@@ -187,7 +187,7 @@
         "baa6246afa328422ad6a4a6bc919c460971dbb921f1de41160e0d5372cb3c67c",
         "81ce7b5e5e734f26b08204a9f41a720e367b5b282f193c479650f19be1bcf3dc"
       ],
-      "after": "257b8dc92e1a5f2dcbaf015c4110f9da4d007d51f43be3b4bbe52d54dc9ca76a"
+      "after": "404c01db5b82a0c572c5c10f6f8cc9326fa3cd11ad20f547d64e81eb9062371f"
     },
     {
       "path": "public/training.html",
@@ -212,7 +212,7 @@
         "60750f0d80861a13aeb584c5ce356058b1755e6c5cd5b24301c7102bfafa4edc",
         "035ca50ca061c2415d8e52e6b9fdddec32f7e0d842e2b79f53b92656921cbb10"
       ],
-      "after": "7c803f8850e99ed30486e7d1e3f34984d89bb27c154df14933230b7076a9b043"
+      "after": "9a4d7ddc003b1c0f643f8c9e0d4ac429761b48e3652417ae76eb12c905834ee9"
     },
     {
       "path": "public/workflow-appearance.js",
@@ -419,7 +419,7 @@
         "b1ca8a7c5878634b134c25c14c43a968d3606553eb82de8123ee71dde6988ed4",
         "dcb049b72dc0e67c51fb34148bc79b962653ad7e83a24d07f9f8acc88e118a00"
       ],
-      "after": "201a445fc5d0fb584294f176140b83d9ff7549a9883618139e40c690586e69ce"
+      "after": "f16f09a0b607917145b3d20c241afb07b52567711e9cd315da29c8a3ae7d2e40"
     },
     {
       "path": "src/appearance-ui.js",
@@ -974,7 +974,21 @@
       "before": [
         "7b54dccb3a7effc8f89904fe4f96a05f649a10b06e70518ed1875f749764ced5"
       ],
-      "after": "addf1eb6cb3987e7996924e76af317040e7e76d5d9206c7cc47b1d053d13d5d7"
+      "after": "1202ebb08b17e7aaef045562eed445aba7d6405098a61452fe1e5f1e4c9d2498"
+    },
+    {
+      "path": "public/radiology.js",
+      "before": [
+        "9db57128cf9b5674cfcfd439e4bcec78029cee96a3d3ef8c6448bfc17b490b69"
+      ],
+      "after": "efdbfcd5cd3486fc0385718fdb9fc08c834efd58272d274496df15c390143973"
+    },
+    {
+      "path": "public/reception.js",
+      "before": [
+        "f78d579f084d0b97fcfa78097bbeee3ccf9b1af1a8aa6b39dc87b85b433f0933"
+      ],
+      "after": "b32523955afe6bff3cb73b59227668d3097472bf83d852e3b42204c6a26bddff"
     }
   ],
   "baselines": [
@@ -1073,196 +1087,198 @@
         "src/care-areas-v1943.js": "64550f31d1593998a98d1ebe43c5afb7f17f0b054c74ddac5b68835d969e4863",
         "src/ui-v142.css": "3f9a280df6ff5fc2ba7d8dcc9c734b7d465fe445a500371aa1bb5d0d4c9319d8",
         "src/appointment-import.js": "c2aab4962d954d37f144e3a93540009016cdcb328ee2a2f2a2fca2e05f3d5656",
-        "public/call-reply.js": "7b54dccb3a7effc8f89904fe4f96a05f649a10b06e70518ed1875f749764ced5"
+        "public/call-reply.js": "7b54dccb3a7effc8f89904fe4f96a05f649a10b06e70518ed1875f749764ced5",
+        "public/radiology.js": "9db57128cf9b5674cfcfd439e4bcec78029cee96a3d3ef8c6448bfc17b490b69",
+        "public/reception.js": "f78d579f084d0b97fcfa78097bbeee3ccf9b1af1a8aa6b39dc87b85b433f0933"
       }
     }
   ],
   "controllers": {
     "d18b2425eb263a901dbaadf0377d0f8a2cc8a6127056a9806f6ee782ec564d4d": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "85b461b582179f0d2e7b11b4f9d1e8d899313af6319c9e8f3325f0b1532405b6": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "b8ee0eeaba1e204899137029ddfb5719ff38d84415f764f324c32e9e5d807fda": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "e696626780b19293e29e092489691eca2a5a2db3312b86460fd9a30038a9e5d4": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "073af81cb9e26319c948a51dd4521089f75e9b39ed921cd42d617b793d184436": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "6a763bc908b686125257821c91a39dc10d1a9cede31155cbc762bd531d400d20": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "acd52362f8c40bbcf62bb9e47e02155441b6688fbb3729245bd2acc3ebe867cf": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "5a21b05388c3ba16643848bd2d5214245b0695966459c80781f0c73e1967e483": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "22f362b107e1e8f5fa9db01d8f5b047870424a9ae97ccc5bb60d9dd4c5d0f947": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "26b992dced8a2420e0ec84c8ab75b086da89e79e4b42af7d5fad2d57d126a8a4": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "97724a338a0b07982f79cac19d64eb258295954b6b591c66a275c7b939547565": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "592da107d94488f81dac7216833758f002e9031b511467e531069c070c573c21": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "29aabecec5fbf748adece1fc6132ad2ba04297160996c974680e87c58483ab52": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "96414861148eced0536402f20fb227e54cf03e84c5df8b095c316766cd1362f7": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "f567db3cd0cd947e6bc587e3647c50dcf506ef41cb9735cd0f7d834d0ef00e5d": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "719b31fe71c9426b9d25ccf52ba7287f08f42f8d5501bc2dbe2a27d55718a42b": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "f7557c8c4b57075d0ae9573b17bd34304dfb960d85179fdccfe4dbda5e0aca56": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "2137de7a177be64ba11614c384ecfa6c88adcc2da44c95d444be233a75badb62": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "834edc13b0e71dbf8ce7aeae98be69d955bc1b96f0ee6ff3617be2362e52df05": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "5653342991f193e4ab8a203da6f87067226df4b153f4eecee459c79c78c6aec1": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "48e858fdd4b266a740fff41ab1caf3540f54a43451694d4aba559dfc4bcb35ee": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "af1da86f5df240d33df89d7727baa7021377b36b609b35f4e48b2728e8c084a3": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "b9a0d8ff195b5977643aa97496f20db305303f7e6efde3c18fdebc1f996b88e3": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "968178a28165e4e64830e7445351153221a3b855f1c4d555b4d508a2158a2514": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "35d795e0120575a03e1fed6d3eb07ea23834e418e0744564df924cd4d4c0fcba": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "fix67-staff-r10.json",
       "release": "1.9.139",
       "afterRelease": "1.9.144"
     },
     "d099d2e6060c4d704d7771992e35b9196cd9e20b04be4dc65e948ead657874ba": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "fix67-staff-r10.json",
       "release": "1.9.139",
       "afterRelease": "1.9.144"
     },
     "81c86a98d86054490457356c83f69f986a8952e89eccb0f907daa0c8addeab31": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "fix67-staff-r10.json",
       "release": "1.9.140",
       "afterRelease": "1.9.144"
@@ -1270,35 +1286,35 @@
     "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15": {
       "before": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
     },
     "108580ac8abcf4ceb77de7ba7fecf9de74903da483782514bc847ff43fe34245": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "fix67-staff-r10.json",
       "release": "1.9.141",
       "afterRelease": "1.9.144"
     },
     "6578656407b8a83ef35a2ec7b48d03f69f3a6eab3bb4de95769cb9f3c8f252c6": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "fix67-staff-r10.json",
       "release": "1.9.141",
       "afterRelease": "1.9.144"
     },
     "e04514ed85c0c7c300c95a31e57eb23b9a2ed95c0c8247a8c09cd60964675e2b": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "fix67-staff-r10.json",
       "release": "1.9.142",
       "afterRelease": "1.9.144"
     },
     "729c0d5763bb7d3a721d05f70d092113fea621e8cd15fe8ac4663240316e83ed": {
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "fix67-staff-r10.json",
       "release": "1.9.142",
       "afterRelease": "1.9.144"
@@ -1312,9 +1328,7 @@
     "public/quick-work.js": "7896a5d8aff09dce83ef101f126df7708bd2d96b9cfc823f565c2f65ddcdf4a3",
     "public/radiology-base.css": "51172f533dd1b7142f8175d31027107222b8a7623765e62293a2453531a83528",
     "public/radiology.html": "603a81f700212f3d319e3f9ec37d28a68108f34c5331c39bf3f5414e67ce6209",
-    "public/radiology.js": "9db57128cf9b5674cfcfd439e4bcec78029cee96a3d3ef8c6448bfc17b490b69",
     "public/reception.html": "80af1e8ca6f3131a224d4bbcbdb4e88b02d8b3a9bab584a16360af5cdf55e0af",
-    "public/reception.js": "f78d579f084d0b97fcfa78097bbeee3ccf9b1af1a8aa6b39dc87b85b433f0933",
     "public/record-export.html": "24d96ea3f3f59054a3a17e6baf36b4f83da4202c87489bc134aaa4a6a92bb894",
     "public/record-export.js": "29c78d6a787725a4aaedd955770d5daa62fa25653af9a4bef5224f28b77cf57a",
     "public/room-workspace.js": "153047bd1b5c8a418ecf29ff4a81d5d15800d013fe3b2460f4b711337960f970",
@@ -1448,7 +1462,7 @@
     {
       "before": "d16428d7aea798fe911441fa696be4fab97cabb28f33a0791f2d34ff037a5d15",
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "fix67-staff-r10.json",
       "release": "1.9.140",
       "afterRelease": "1.9.144"
@@ -1456,7 +1470,7 @@
     {
       "before": "e04514ed85c0c7c300c95a31e57eb23b9a2ed95c0c8247a8c09cd60964675e2b",
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
@@ -1464,7 +1478,7 @@
     {
       "before": "e04514ed85c0c7c300c95a31e57eb23b9a2ed95c0c8247a8c09cd60964675e2b",
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "1.9.142",
       "afterRelease": "1.9.144"
@@ -1472,7 +1486,7 @@
     {
       "before": "e04514ed85c0c7c300c95a31e57eb23b9a2ed95c0c8247a8c09cd60964675e2b",
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "fix67-staff-r10.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
@@ -1480,7 +1494,7 @@
     {
       "before": "729c0d5763bb7d3a721d05f70d092113fea621e8cd15fe8ac4663240316e83ed",
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
@@ -1488,7 +1502,7 @@
     {
       "before": "729c0d5763bb7d3a721d05f70d092113fea621e8cd15fe8ac4663240316e83ed",
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "cumulative-verified-fix66-r5.json",
       "release": "1.9.142",
       "afterRelease": "1.9.144"
@@ -1496,7 +1510,7 @@
     {
       "before": "729c0d5763bb7d3a721d05f70d092113fea621e8cd15fe8ac4663240316e83ed",
       "file": "controllers/current.cjs",
-      "after": "2a0df22c4e24333d1a5887815a2f950ef8b682446f2d836c3d0eabf7c991b4e7",
+      "after": "7e374e8f44acbd24fb9bee14dec08738df1b243d7f23472e15bbafd15f49cf91",
       "receipt": "fix67-staff-r10.json",
       "release": "Fix66-R5-Workflow",
       "afterRelease": "1.9.144"
