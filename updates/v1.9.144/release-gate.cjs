@@ -5,7 +5,8 @@ const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 function inventory(root){
  const rows=fs.readFileSync(path.join(root,'SHA256SUMS.txt'),'utf8').trim().split(/\r?\n/),seen=new Set(),bound=[];
  for(const row of rows){const m=/^([a-f0-9]{64})  ([A-Za-z0-9_./-]+)$/.exec(row);if(!m||m[2].split('/').some(p=>!p||p==='.'||p==='..')||seen.has(m[2]))throw Error('패키지 검사 목록 오류');seen.add(m[2]);let file=root;for(const part of m[2].split('/')){file=path.join(file,part);if(fs.lstatSync(file).isSymbolicLink())throw Error('연결 파일 거부');}if(sha(fs.readFileSync(file))!==m[1])throw Error('패키지 무결성 오류: '+m[2]);if(!['SHA256SUMS.txt','RELEASE_APPROVAL.json'].includes(path.basename(m[2])))bound.push(row);}
- return sha(Buffer.from(bound.sort().join('\n')+'\n'));
+ function walk(dir,rel=''){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=rel?rel+'/'+e.name:e.name;if(e.isSymbolicLink())throw Error('연결 파일 거부: '+p);if(p==='reports'&&e.isDirectory())continue;if(e.isDirectory())walk(path.join(dir,e.name),p);else if(p!=='SHA256SUMS.txt'&&!seen.has(p))throw Error('검사 목록에 없는 파일: '+p);}}
+ walk(root);return sha(Buffer.from(bound.sort().join('\n')+'\n'));
 }
 function isolated(target,commit){try{const root=fs.realpathSync(process.env.REFOUM_ACCEPTANCE_ROOT),dest=fs.realpathSync(target),relative=path.relative(root,dest),marker=JSON.parse(fs.readFileSync(path.join(root,'acceptance-sandbox.json'),'utf8'));return relative&&!relative.startsWith('..')&&!path.isAbsolute(relative)&&marker.sourceCommit===commit&&marker.token===process.env.REFOUM_ACCEPTANCE_TOKEN&&/^[a-f0-9]{64}$/.test(marker.token);}catch{return false;}}
 function check(root,target){

@@ -39,7 +39,16 @@ function Restore-Native($journal){
   elseif(Test-Path -LiteralPath $target){Remove-Item -LiteralPath $target -Force}
  }
  # This exact receipt is the server patch's post-apply value. Restore it before server rollback.
- Copy-Item -LiteralPath (Join-Path $backup 'receipt.after-server.json') -Destination (Join-Path $app $journal.receipt) -Force
+ $serverBackup=Join-Path $ServerFolder 'REFOUM_FLOW_1.9.144_BACKUP'
+ if(Test-Path -LiteralPath (Join-Path $serverBackup 'restore.json')){
+  $serverJournal=Get-Content -LiteralPath (Join-Path $serverBackup 'restore.json') -Raw -Encoding UTF8|ConvertFrom-Json
+  $receiptEntry=@($serverJournal.journal|Where-Object {$_.launcher -and $_.path -eq ('App/'+$journal.receipt)})
+  if($receiptEntry.Count -ne 1){throw '서버 복구 기록에 설치 확인 정보가 없습니다.'}
+  $after=Join-Path $backup 'receipt.after-server.json'
+  if(!(Test-Path -LiteralPath $after)){$after=Join-Path $serverBackup ('oneclick-after/App/'+$journal.receipt)}
+  if((Hash $after) -ne $receiptEntry[0].after){throw '중단된 설치의 복구 정보 검사값 불일치'}
+  Copy-Item -LiteralPath $after -Destination (Join-Path $app $journal.receipt) -Force
+ }
 }
 $applied=$false;$nativeStarted=$false;$journal=$null;$mutex=$null;$held=$false
 try{
@@ -60,10 +69,10 @@ try{
  if(!$held){throw '다른 원클릭 작업이 진행 중입니다.'}
  if($Mode -eq 'Rollback'){
   $journal=Get-Content -LiteralPath (Join-Path $backup 'journal.json') -Raw -Encoding UTF8|ConvertFrom-Json
-  if(!$journal.complete){throw '네이티브 적용 완료 기록이 없습니다. 이전 오류 보고서를 확인하세요.'}
-  foreach($entry in $journal.files){if((Hash (Join-Path $app $entry.name)) -ne $entry.after){throw ('현재 앱 파일이 v1.9.144 적용본과 다릅니다: '+$entry.name)}}
+  if(!$journal.complete){Write-Host '중단된 설치의 파일과 백업을 검사한 뒤 복구합니다.'}
+  foreach($entry in $journal.files){if((Hash (Join-Path $app $entry.name)) -notin @($entry.after,$entry.before)){throw ('현재 앱 파일이 원본 또는 이번 적용본과 다릅니다: '+$entry.name)}}
   Restore-Native $journal
-  Node-Run 'rollback' | ConvertTo-Json -Depth 4 | Write-Host
+  if(Test-Path -LiteralPath (Join-Path $ServerFolder 'REFOUM_FLOW_1.9.144_BACKUP/restore.json')){Node-Run 'rollback' | ConvertTo-Json -Depth 4 | Write-Host}else{$restored=Node-Run 'check';if($restored.alreadyApplied -or $restored.matchedBaseline -ne '1.9.143-startup-integrity-repair'){throw '서버가 원본 상태인지 확인하지 못했습니다.'}}
   $journal.complete=$false;$journal|Add-Member -NotePropertyName rolledBack -NotePropertyValue $true -Force;$journal|ConvertTo-Json -Depth 5|Set-Content -LiteralPath (Join-Path $backup 'journal.json') -Encoding UTF8
   Write-Host '서버와 네이티브 앱을 직전 상태로 복원했습니다. 데이터는 되돌리지 않았습니다.'
   exit 0

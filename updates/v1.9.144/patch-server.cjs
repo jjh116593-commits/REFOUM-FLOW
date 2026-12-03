@@ -140,6 +140,7 @@ function backupFiles(root, files, backup, launcher, info) {
       fs.mkdirSync(path.dirname(target), {recursive: true});
       fs.writeFileSync(target, file.original, {flag: 'wx'});
       if (hash(read(target)) !== file.before) throw Error('백업 검사 실패: ' + file.path);
+      if(file.launcher){const planned=at(staging,'oneclick-after/'+file.path);fs.mkdirSync(path.dirname(planned),{recursive:true});fs.writeFileSync(planned,file.next,{flag:'wx'});if(hash(read(planned))!==file.after)throw Error('실행기 복구 정보 검사 실패: '+file.path);}
     }
     require('./data-snapshot.cjs').snapshot(root, info.dataDir, at(staging,'private-snapshot'));
     const journal = files.map(({path, before, after, launcher}) => ({path, before, after, launcher}));

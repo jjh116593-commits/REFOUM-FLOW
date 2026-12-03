@@ -1,4 +1,4 @@
-function Assert-RefoumRelease([string]$PackageRoot,[string]$TargetRoot){
+﻿function Assert-RefoumRelease([string]$PackageRoot,[string]$TargetRoot){
  $rows=Get-Content -LiteralPath (Join-Path $PackageRoot 'SHA256SUMS.txt') -Encoding UTF8
  $bound=New-Object 'System.Collections.Generic.List[string]';$seen=@{}
  foreach($row in $rows){
@@ -9,6 +9,12 @@ function Assert-RefoumRelease([string]$PackageRoot,[string]$TargetRoot){
   if((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -ne $digest){throw ('패키지 무결성 오류: '+$relative)}
   if([IO.Path]::GetFileName($relative) -notin @('SHA256SUMS.txt','RELEASE_APPROVAL.json')){$bound.Add($row)}
  }
+ $queue=New-Object 'System.Collections.Generic.Queue[object]';$queue.Enqueue(@{Path=$PackageRoot;Relative=''})
+ while($queue.Count -gt 0){$item=$queue.Dequeue();foreach($child in Get-ChildItem -LiteralPath $item.Path -Force){
+  $rel=if($item.Relative){$item.Relative+'/'+$child.Name}else{$child.Name}
+  if($child.Attributes -band [IO.FileAttributes]::ReparsePoint){throw ('연결 파일 거부: '+$rel)}
+  if($child.PSIsContainer){if($rel -ne 'reports'){$queue.Enqueue(@{Path=$child.FullName;Relative=$rel})}}elseif($rel -ne 'SHA256SUMS.txt' -and !$seen.ContainsKey($rel)){throw ('검사 목록에 없는 파일: '+$rel)}
+ }}
  $ordered=$bound.ToArray();[Array]::Sort($ordered,[StringComparer]::Ordinal)
  $hasher=[Security.Cryptography.SHA256]::Create()
  try{$inventory=([BitConverter]::ToString($hasher.ComputeHash([Text.Encoding]::UTF8.GetBytes(($ordered -join "`n")+"`n")))).Replace('-','').ToLowerInvariant()}finally{$hasher.Dispose()}
