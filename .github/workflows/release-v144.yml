@@ -65,6 +65,7 @@ jobs:
             reports/v144/**/*.log
             reports/v144/**/result.json
             reports/v144/*.json
+            reports/v144/candidate-proof/**
             native-results/**
       - uses: actions/upload-artifact@v4
         if: success()

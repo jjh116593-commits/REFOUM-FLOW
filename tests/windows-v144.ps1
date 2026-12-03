@@ -54,7 +54,11 @@ try{
  if(!$env:GITHUB_ACTIONS -or !$env:GITHUB_RUN_ID -or [Environment]::OSVersion.Platform -ne 'Win32NT'){throw 'Promotion requires this Windows Actions run'}
  $checks=@{};foreach($name in @('functional','runtime','popup','webview','minimized','oneclick','integrated-cycle','staff-cycle','preservation','failure-recovery')){$checks[$name]='pass'}
  $builds=@();foreach($item in @(@('general',$stage),@('reception',$reception))){$file=Join-Path $item[1] 'REFOUM-Flow-Unified.exe';$id=[Reflection.AssemblyName]::GetAssemblyName($file);$builds+=@{kind=$item[0];sha256=(Get-FileHash $file).Hash.ToLowerInvariant();assemblyName=$id.Name;fileVersion=(Get-Item $file).VersionInfo.FileVersion}}
- $proof=@();foreach($relative in @('header-after/result.txt','minimized/result.txt','font-startup/result.txt','connected-server/result.txt','connected-staff/result.txt','staff-update-result.json','installed-builds.json','oneclick/result.json')){$file=Join-Path $report $relative;if(!(Test-Path $file)){throw ('Missing actual result '+$relative)};$proof+=@{file=$relative;sha256=(Get-FileHash $file).Hash.ToLowerInvariant()}}
+ $proof=@();foreach($relative in @('header-after/result.txt','minimized/result.txt','font-startup/result.txt','connected-server/result.txt','connected-staff/result.txt','staff-update-result.json','installed-builds.json','oneclick/result.json')){
+  $file=Join-Path $report $relative;if(!(Test-Path $file)){throw ('Missing actual result '+$relative)}
+  $savedRelative='candidate-proof/'+$relative;$saved=Join-Path $report $savedRelative;New-Item -ItemType Directory (Split-Path $saved -Parent) -Force|Out-Null;Copy-Item -LiteralPath $file -Destination $saved
+  $proof+=@{file=$savedRelative;sha256=(Get-FileHash $saved).Hash.ToLowerInvariant()}
+ }
  $inventories=Get-Content (Join-Path $delivery 'TESTED_INVENTORIES.json') -Raw|ConvertFrom-Json
  $evidence=@{sourceCommit=$env:GITHUB_SHA;platform='win32';runUrl=('https://github.com/jjh116593-commits/REFOUM-FLOW/actions/runs/'+$env:GITHUB_RUN_ID);checks=$checks;builds=$builds;inventories=$inventories;evidence=$proof}
  $evidencePath=Join-Path $report 'windows-evidence.json';$evidence|ConvertTo-Json -Depth 12|Set-Content $evidencePath -Encoding UTF8
