@@ -26,6 +26,8 @@ html body .call-notice .call-reply-compose .rf145-toggle-row>button{box-sizing:b
 .call-reply-footer{flex-shrink:0}.call-reply-footer>button{min-height:38px}
 .call-notice-message{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 
+html body .call-reply-presets[data-columns="2"]>button:last-child:nth-child(odd){grid-column:auto}
+
 /* R5: shared radiology design system across therapy, manual therapy and reception.
    Paint only: geometry, hit targets, control order and status meaning stay in existing CSS. */
 :root{--rf-canvas:var(--bg,#eef1f5);--rf-face:var(--surface,#eef1f5);--rf-well:var(--surface-raised,#f5f7fa);--rf-edge:var(--line,#d9e1e9);--rf-light:#fff;--rf-shade:#d0d8e2;--rf-lift:8px 8px 22px var(--rf-shade),-7px -7px 20px var(--rf-light);--rf-button:3px 3px 8px var(--rf-shade),-3px -3px 8px var(--rf-light);--rf-inset:inset 3px 3px 7px var(--rf-shade),inset -3px -3px 7px var(--rf-light)}

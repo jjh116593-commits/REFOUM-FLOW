@@ -396,7 +396,7 @@ namespace RefoumReceiver {
      for(int i=0;i<columns;i++)replyChoices.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100f/columns));
      var picks=replyChoices.Controls.Cast<Control>().ToArray();
      for(int i=0;i<picks.Length;i++){replyChoices.SetColumnSpan(picks[i],1);replyChoices.SetCellPosition(picks[i],new TableLayoutPanelCellPosition(i%columns,i/columns));}
-     if(columns==2&&visibleReplies%2==1)replyChoices.SetColumnSpan(picks[visibleReplies-1],2);
+
      int rows=(visibleReplies+columns-1)/columns;for(int i=0;i<picks.Length;i++)picks[i].Visible=i<visibleReplies;
      for(int i=0;i<12;i++)replyChoices.RowStyles.Add(new RowStyle(SizeType.Absolute,i<rows?Scaled(40):0));
      replyChoices.ResumeLayout();

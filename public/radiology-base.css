@@ -25,3 +25,5 @@ html body .call-notice .call-reply-compose .rf145-toggle-row>button{box-sizing:b
 .call-reply-default{font-size:13px;line-height:1.5;margin:5px 0;overflow-wrap:anywhere}
 .call-reply-footer{flex-shrink:0}.call-reply-footer>button{min-height:38px}
 .call-notice-message{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+
+html body .call-reply-presets[data-columns="2"]>button:last-child:nth-child(odd){grid-column:auto}
