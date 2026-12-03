@@ -1,0 +1,67 @@
+name: v144 exact approved ZIP business acceptance
+on:
+  push:
+    branches: ['verify/v1.9.144-business']
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+jobs:
+  business:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 30b8608498a17e15eea25399da408850b6e1120b
+          path: product
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          ref: verify/v1.9.144-business
+          path: harness
+          sparse-checkout: tests/windows-business-addon-v144.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v144-final-approved-packages
+          run-id: 47050692651
+          github-token: ${{ github.token }}
+          path: approved
+      - name: Same exact final archives and actual installed Windows business cycle
+        working-directory: product
+        shell: powershell
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          python scripts/materialize-build-assets.py
+          $space=Join-Path $env:RUNNER_TEMP 'business144';New-Item -ItemType Directory $space -Force|Out-Null
+          $env:REFOUM_ACCEPTANCE_ROOT=$space;$env:REFOUM_ACCEPTANCE_TOKEN=$null;$env:REFOUM_FINAL_ACCEPTANCE='1'
+          if((Get-FileHash ../approved/REFOUM_FLOW_v1.9.144_Update.zip).Hash.ToLowerInvariant() -ne 'bce7a728430c2a9dc1d18e6a3194867d290cf3b27e3ef1541e62e196b0911f59'){throw 'Wrong final FLOW ZIP'}
+          if((Get-FileHash ../approved/REFOUM_SIGNAL_v1.9.144_Install_Update.zip).Hash.ToLowerInvariant() -ne 'c97039b64e8203b4d42065d9f73af567ca1fd5c60112f7608a9b1c05905c0b5b'){throw 'Wrong final staff ZIP'}
+          Expand-Archive ../approved/REFOUM_FLOW_v1.9.144_Update.zip (Join-Path $space 'delivery')
+          $env:REFOUM_V144_DELIVERY=Join-Path $space 'delivery/FLOW_1.9.144'
+          $env:REFOUM_V143_SOURCE=Join-Path $space 'prior'
+          python tests/materialize-v143.py $env:REFOUM_V143_SOURCE
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          $env:REFOUM_V143_BUILD=Join-Path $space 'old-native'
+          & (Join-Path $env:REFOUM_V143_SOURCE 'staff143/STAFF_FIX67_QUICK_WORK.ps1') -Mode BuildIntegrated -BuildOutput $env:REFOUM_V143_BUILD
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          $original=[IO.File]::ReadAllText((Join-Path $pwd 'tests/install-cycle-v144.test.cjs'))
+          $prefix=$original.Substring(0,$original.IndexOf("test('actual Windows ZIP"))
+          $addon=[IO.File]::ReadAllText((Join-Path $pwd '../harness/tests/windows-business-addon-v144.cjs'))
+          [IO.File]::WriteAllText((Join-Path $pwd 'tests/windows-business-run.cjs'),$prefix+$addon,(New-Object Text.UTF8Encoding($false)))
+          node tests/windows-business-run.cjs
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v144-same-final-zip-Windows-business-evidence
+          path: |
+            product/reports/v144-business
+            product/reports/v144/cycles
+          if-no-files-found: error
