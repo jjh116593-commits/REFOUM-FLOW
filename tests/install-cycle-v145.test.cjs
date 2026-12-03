@@ -91,6 +91,9 @@ test('actual Windows integrated workspace receives server calls minimized and in
   p=await start(f,controller);const out=path.join(root,'reports/v145/connected-server');
   fs.copyFileSync(path.join(process.env.REFOUM_V145_BUILD,'Connected145.exe'),path.join(f.app,'Connected145.exe'));
   const r=spawnSync(path.join(f.app,'Connected145.exe'),[p.profile.origin,out],{env:f.env,encoding:'utf8',timeout:180000});fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'process-log.txt'),r.stdout+'\n'+r.stderr);assert.equal(r.status,0,r.stdout+r.stderr);
+  // Independently exercise the employee client with a fresh server rate window; keep production request limits unchanged.
+  // The same encrypted database remains in place, so this also verifies persistence across the client handoff.
+  await stop(p);p=null;p=await start(f,controller);
   const staffEnv={...f.env,LOCALAPPDATA:path.join(f.dir,'employee-local')},staffPackage=path.join(delivery,'NativeHost'),employee=path.join(staffEnv.LOCALAPPDATA,'REFOUM-Flow-Integrated/App');
   const installed=spawnSync('powershell.exe',['-NoProfile','-STA','-ExecutionPolicy','Bypass','-File',path.join(staffPackage,'STAFF_FIX67_QUICK_WORK.ps1'),'-Mode','InstallStaff'],{env:staffEnv,encoding:'utf8',timeout:120000});assert.equal(installed.status,0,installed.stdout+installed.stderr);assert.equal(fs.readFileSync(path.join(employee,'role.txt'),'utf8').replace(/^\uFEFF/,'').trim(),'staff');
   fs.copyFileSync(path.join(process.env.REFOUM_V145_BUILD,'Connected145.exe'),path.join(employee,'Connected145.exe'));const staffOut=path.join(root,'reports/v145/connected-staff');
