@@ -16,6 +16,7 @@ class Connected144 {
   Until(()=>{var t=web.CoreWebView2.ExecuteScriptAsync("Boolean(document.querySelector('#workNavSurface') && window.PTCallReply)");Wait(t);return t.Result=="true";},"Actual FLOW UI did not render in Windows WebView");
   using(var pixels=new MemoryStream()){Wait(web.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,pixels));File.WriteAllBytes(Path.Combine(dir,"connected-webview.png"),pixels.ToArray());}
   Until(()=>(bool)Field(main,"connected"),"SSE receiver did not connect");var api=(ReceiverApi)Field(main,"api");var popup=(Popup)Field(main,"popup");
+  var settle=Stopwatch.StartNew();while(settle.ElapsedMilliseconds<1200)Pump();var prior=((IEnumerable<Notice>)Field(main,"pending")).ToArray();if(prior.Length>0){Call(main,"DismissLocally",prior,true);Call(main,"SafePresent");}
   foreach(bool hidden in new[]{false,true}){
    if(hidden)unified.Hide();else unified.WindowState=FormWindowState.Minimized;
    var sent=api.Json("/api/desk/announce",new {callKind="general",name=hidden?"가상트레이환자":"가상최소화환자",template="{name}님 물리치료실로 안내 부탁드립니다.",targetStation="therapy"},CancellationToken.None);Wait(sent);string callId=Protocol.Str(sent.Result,"id");
