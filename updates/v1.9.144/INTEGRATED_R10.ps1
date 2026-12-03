@@ -33,11 +33,7 @@ function Node-Run($operation){
 }
 function Restore-Native($journal){
  foreach($entry in $journal.files){if($entry.existed -and (Hash (Join-Path $backup ('files\'+$entry.name))) -ne $entry.before){throw ('네이티브 백업 무결성 오류: '+$entry.name)}}
- foreach($entry in $journal.files){
-  $target=Join-Path $app $entry.name
-  if($entry.existed){Copy-Item -LiteralPath (Join-Path $backup ('files\'+$entry.name)) -Destination $target -Force}
-  elseif(Test-Path -LiteralPath $target){Remove-Item -LiteralPath $target -Force}
- }
+
  # This exact receipt is the server patch's post-apply value. Restore it before server rollback.
  $serverBackup=Join-Path $ServerFolder 'REFOUM_FLOW_1.9.144_BACKUP'
  if(Test-Path -LiteralPath (Join-Path $serverBackup 'restore.json')){
@@ -47,8 +43,13 @@ function Restore-Native($journal){
   $after=Join-Path $backup 'receipt.after-server.json'
   if(!(Test-Path -LiteralPath $after)){$after=Join-Path $serverBackup ('oneclick-after/App/'+$journal.receipt)}
   if((Hash $after) -ne $receiptEntry[0].after){throw '중단된 설치의 복구 정보 검사값 불일치'}
-  Copy-Item -LiteralPath $after -Destination (Join-Path $app $journal.receipt) -Force
  }
+ foreach($entry in $journal.files){
+  $target=Join-Path $app $entry.name
+  if($entry.existed){Copy-Item -LiteralPath (Join-Path $backup ('files\'+$entry.name)) -Destination $target -Force}
+  elseif(Test-Path -LiteralPath $target){Remove-Item -LiteralPath $target -Force}
+ }
+ if($after){Copy-Item -LiteralPath $after -Destination (Join-Path $app $journal.receipt) -Force}
 }
 $applied=$false;$nativeStarted=$false;$journal=$null;$mutex=$null;$held=$false
 try{
@@ -111,6 +112,11 @@ try{
  if($LASTEXITCODE -ne 0){throw 'Windows 빌드 검사 실패. 운영 파일은 변경하지 않았습니다.'}
  $again=Node-Run 'check'
  if($again.alreadyApplied -or $again.launcherState.controllerHash -ne $selection.controllerHash -or $again.launcherState.exeHash -ne $selection.exeHash -or $again.launcherState.receiptHash -ne $selection.receiptHash -or $again.launcherState.receipt -ne $receipt -or $again.launcherState.status -ne $selection.status){throw '빌드 중 설치 기준 파일이 변경되었습니다. 기존 앱을 보존하고 중단합니다.'}
+ # Check exclusive write access before changing the server or archiving any backup.
+ foreach($name in @($exe,'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll','server-start.cjs',$receipt)){
+  $p=Join-Path $app $name
+  if(Test-Path -LiteralPath $p -PathType Leaf){$probe=$null;try{$probe=[IO.File]::Open($p,[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)}catch{throw ('앱 파일이 사용 중이거나 쓰기 권한이 없습니다: '+$name)}finally{if($probe){$probe.Dispose()}}}
+ }
  if($Mode -eq 'Check'){Write-Host '서버 호환성, Windows 컴파일, RuntimeCheck 및 가상 호출창 검사 통과. 운영 파일은 변경하지 않았습니다.';exit 0}
  if(Test-Path -LiteralPath $backup){
   if(!$canReapply -or !(Test-RefoumNativeReapply $backup $app $ServerFolder)){throw '기존 백업의 정상 롤백 상태를 확인할 수 없습니다.'}

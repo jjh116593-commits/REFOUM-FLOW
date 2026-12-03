@@ -32,7 +32,8 @@ function Run-Installer([string]$Mode){
 }
 $checks=New-Object 'System.Collections.Generic.List[string]'
 function Check([bool]$ok,[string]$label){if(!$ok){throw $label};$checks.Add($label);Write-Host ('PASS '+$label)}
-$sandbox=Join-Path $env:RUNNER_TEMP ('staff-update-'+[Guid]::NewGuid().ToString('N'))
+$testParent=if($env:REFOUM_ACCEPTANCE_ROOT){$env:REFOUM_ACCEPTANCE_ROOT}else{$env:RUNNER_TEMP}
+$sandbox=Join-Path $testParent ('staff-update-'+[Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $sandbox | Out-Null
 $priorLocal=$env:LOCALAPPDATA
 $desktop=[Environment]::GetFolderPath('Desktop')
