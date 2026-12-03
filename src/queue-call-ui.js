@@ -423,7 +423,7 @@ function mountFlowCallReply(card,data,ref){
  const presets=savedCallPresets().map(p=>p.template.replace('{name}','환자분'));
  window.PTCallReply.mount(root,{id:data.id,ref,presets,manage:()=>window.PTCallReply.operations({station,api:flowReplyApi,mask:workPrefs.privacy,legacy:presets}),mode,getMode:flowReplyMode,close:closeQueueCallCard,
   mark:Number.isFinite(data.at)?action=>trackFlowReply(data.id,action,station,actor):null,
-  loadPhrases:ref&&window.PTCallReply.track?currentMode=>flowReplyApi('/api/reply-operations?station='+encodeURIComponent(currentMode||station)).then(data=>data):null,
+  loadPhrases:ref&&window.PTCallReply.track?currentMode=>flowReplyApi('/api/reply-operations?station='+encodeURIComponent(station)).then(data=>data):null,
   canSend:()=>currentUser?.id===actor&&queueCallStation===station&&queueCallCanUse()&&userCan('view'),
   send:payload=>api('/api/queue/respond',{method:'POST',body:JSON.stringify({...payload,station})}),result:toast});
 }

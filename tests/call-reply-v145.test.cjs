@@ -71,3 +71,17 @@ for(const kind of ['desk','queue'])test('atomic named '+kind+' response produces
  const unrelated=C.reduce(result.state,{type:'DESK_CALL_RECORD',callId:'other',callName:'다른환자',targetStation:'frontdesk',sourceMode:'therapy',callText:'다른환자님 물리치료실로 들어오세요.'},now+3,'sender');
  assert.equal(T.reliableEvents(unrelated,{id:'sender'},'frontdesk',now+4).filter(x=>x.type==='desk-call').length,2);
 });
+test('web call defaults follow the actual received call station while workspace mode is independent',async()=>{
+ const source=fs.readFileSync(__dirname+'/../src/queue-call-ui.js','utf8'),start=source.indexOf('function flowReplyMode()'),end=source.indexOf('function closeVisibleCalls()',start);let mounted,path;
+ const box={frontdeskMode:true,manualWorkMode:false,queueCallStation:'therapy',currentUser:{id:'receiver'},savedCallPresets:()=>[],window:{PTCallReply:{track(){},mount:(root,options)=>{mounted=options;}}},flowReplyApi:async p=>{path=p;return {items:['확인'],defaultReply:'확인'};},closeQueueCallCard(){},toast(){}};
+ vm.runInNewContext(source.slice(start,end),box);box.mountFlowCallReply({querySelector:()=>({})},{id:'original',at:100},{callId:'original',calledAt:100});await mounted.loadPhrases('frontdesk');assert.equal(path,'/api/reply-operations?station=therapy');
+});
+test('installer inspector accepts encrypted144 and preserves the vault while rejecting unknown future engines',async t=>{
+ const path=require('node:path'),os=require('node:os'),net=require('node:net'),root=path.resolve(__dirname,'..'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'inspect145-')),A=require('../server/local-auth.cjs');
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true,maxRetries:10,retryDelay:100}));fs.cpSync(path.join(root,'server'),path.join(dir,'server'),{recursive:true});
+ fs.writeFileSync(path.join(dir,'package.json'),JSON.stringify({name:'physio-board',version:'1.9.144'}));const data=path.join(dir,'data-secure'),vault=await A.createVault(data,'synthetic','Synthetic145-Inspect!');
+ fs.writeFileSync(path.join(data,'board.enc'),JSON.stringify(A.seal(C.createState(Date.now(),false),vault.key)));vault.key.fill(0);const before=fs.readFileSync(path.join(data,'board.enc'));
+ const socket=net.createServer();await new Promise(r=>socket.listen(0,'127.0.0.1',r));const port=socket.address().port;await new Promise(r=>socket.close(r));fs.writeFileSync(path.join(dir,'.env'),'APP_MODE=local-secure\nHOST=127.0.0.1\nPORT='+port+'\nPUBLIC_ORIGIN=http://127.0.0.1:'+port+'\n');
+ const inspect=require('../updates/v1.9.145/inspect.cjs').inspect;const result=await inspect(dir);assert.equal(result.version,'1.9.144');assert.equal(result.running,false);assert.deepEqual(fs.readFileSync(path.join(data,'board.enc')),before);
+ fs.writeFileSync(path.join(dir,'package.json'),JSON.stringify({name:'physio-board',version:'1.9.999'}));await assert.rejects(inspect(dir),/서버 폴더/);assert.deepEqual(fs.readFileSync(path.join(data,'board.enc')),before);
+});

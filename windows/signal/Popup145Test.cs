@@ -13,7 +13,7 @@ internal static class Popup145Test {
  [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h,int message,IntPtr w,IntPtr l);
  static T Field<T>(object o,string name) where T:class{return (T)o.GetType().GetField(name,BindingFlags.NonPublic|BindingFlags.Instance).GetValue(o);}
  static void Check(bool ok,string why){if(!ok)throw new Exception(why);}
- static void Pump(){for(int i=0;i<5;i++){Application.DoEvents();Thread.Sleep(35);}}
+ static void Pump(){for(int i=0;i<3;i++){Application.DoEvents();Thread.Sleep(10);}}
  static void Capture(Form f,string dir,string name){using(var b=new Bitmap(f.Width,f.Height)){f.DrawToBitmap(b,new Rectangle(0,0,b.Width,b.Height));b.Save(Path.Combine(dir,name+".png"));}}
  static string TextOnly(string s){return Regex.Replace(s??"",@"\s+","");}
  static void ReachEnd(TextBox msg){Check(msg.ClientSize.Width>0&&msg.ClientSize.Height>=msg.Font.Height,"Message not readable");int i=msg.TextLength-1;msg.Select(i,0);msg.ScrollToCaret();Pump();var p=msg.GetPositionFromCharIndex(i);Check(p.Y>=0&&p.Y<msg.ClientSize.Height,"Last message line not reachable");}
@@ -24,6 +24,8 @@ internal static class Popup145Test {
   var v=PopupView144.For(o);v.Width=640;v.Height=560;v.Points=22;v.Mode="fit";
   using(var popup=new Popup()){
    var msg=Field<TextBox>(popup,"message");var replies=Field<TableLayoutPanel>(popup,"replyChoices");var draft=Field<TextBox>(popup,"replyInput");var send=Field<Button>(popup,"replyButton");var replyToggle=Field<SoftButton>(popup,"repliesToggle");var toolsToggle=Field<SoftButton>(popup,"toolsToggle");
+   var paragraph=Protocol.Parse("desk-call",new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new{id="paragraph145",at=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),targetStation="therapy",name="테스트",text="테스트님 입실 전 확인해주세요.\r\n다음 문단입니다."}),"therapy",false);
+   Check(paragraph!=null&&paragraph.Text=="테스트님 입실 전 확인해주세요.\r\n다음 문단입니다.","Protocol dropped authored paragraphs");
    var n=Call("synthetic-compact","테스트님 물리치료실로 들어오세요.");popup.Present(n,1,o,"",true,false);Pump();
    Check(popup.Visible&&msg.Visible&&draft.Visible&&send.Visible&&!replies.Visible&&!popup.NameEntry.Visible,"Compact default must expose message + direct reply only");
    Check(TextOnly(msg.Text)==TextOnly(n.Text),"Display dropped message characters");Check(!msg.Text.Contains("입실 전")&&!msg.Text.Contains("차트 테스트"),"Automatic clinical summary repeated in message");Check(n.ClinicalState=="입실 전"&&n.ClinicalChart=="차트 테스트","Source metadata was deleted");Check(msg.TextAlign==HorizontalAlignment.Center,"Center alignment missing");Capture(popup,dir,"01-compact");
@@ -37,7 +39,7 @@ internal static class Popup145Test {
    var directToggle=Field<SoftButton>(popup,"directToggle144");var hint=Field<Label>(popup,"defaultHint");var management=Field<SoftButton>(popup,"manage144");
    foreach(int pt in new[]{12,22,48})foreach(int width in new[]{340,640})foreach(int height in new[]{450,780})foreach(int bits in Enumerable.Range(0,8)){
     popup.Clear();v.Mode="fixed";v.Width=width;v.Height=height;v.Points=pt;v.Primary=false;o.HasPlacement=false;
-    var sample=Call("matrix-"+pt+"-"+width+"-"+height+"-"+bits,"테스트님 입실 전 확인해주세요.\\r\\n긴 호출 메시지 마지막 문장");sample.PopupReplies145=(bits&1)!=0;sample.PopupDirect145=(bits&2)!=0;sample.PopupTools145=(bits&4)!=0;
+    var sample=Call("matrix-"+pt+"-"+width+"-"+height+"-"+bits,"테스트님 입실 전 확인해주세요.\r\n긴 호출 메시지 마지막 문장");sample.PopupReplies145=(bits&1)!=0;sample.PopupDirect145=(bits&2)!=0;sample.PopupTools145=(bits&4)!=0;
     popup.Present(sample,1,o,"",true,false);Pump();
     Check(replyToggle.Height==directToggle.Height&&directToggle.Height==toolsToggle.Height,"Three toggle heights differ");
     Check(Math.Abs(replyToggle.Width-directToggle.Width)<=1&&Math.Abs(directToggle.Width-toolsToggle.Width)<=1,"Three toggle widths differ");
