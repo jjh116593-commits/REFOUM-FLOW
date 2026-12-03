@@ -19,6 +19,12 @@ try{
  $prior144=Join-Path $sandbox 'source144';python tests/materialize-runtime144.py $prior144;if($LASTEXITCODE -ne 0){throw 'Previous144 reconstruction failed'}
  $build144=Join-Path $sandbox 'native144'; & (Join-Path $prior144 'windows/signal/STAFF_FIX67_QUICK_WORK.ps1') -Mode BuildIntegrated -BuildOutput $build144
  if($LASTEXITCODE -ne 0){throw 'Previous144 actual compile failed'}
+ $prior145=Join-Path $sandbox 'source145';python tests/materialize-runtime145.py $prior145
+ if($LASTEXITCODE -ne 0){throw 'Previous145 reconstruction failed'}
+ $build145=Join-Path $sandbox 'native145-previous'
+ & (Join-Path $prior145 'windows/signal/STAFF_FIX67_QUICK_WORK.ps1') -Mode BuildIntegrated -BuildOutput $build145
+ if($LASTEXITCODE -ne 0){throw 'Previous145 compile failed'}
+ $env:REFOUM_V145_SOURCE=$prior145;$env:REFOUM_V145_BUILD=$build145
  $previousBuild=Join-Path $sandbox 'native143';$stage=Join-Path $sandbox 'native145'
  & (Join-Path $prior 'staff143/STAFF_FIX67_QUICK_WORK.ps1') -Mode BuildIntegrated -BuildOutput $previousBuild
  if($LASTEXITCODE -ne 0){throw 'v143 baseline compilation failed'}

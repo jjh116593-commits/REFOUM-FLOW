@@ -37,6 +37,7 @@ jobs:
           node tests/browser-calls-v145.cjs "$RUNNER_TEMP/runtime144" reports/v146-browser/before --before
           node tests/browser-calls-v145.cjs "$GITHUB_WORKSPACE" reports/v146-browser/after
           node tests/browser-v142.cjs "$GITHUB_WORKSPACE" reports/v146-browser/workflow
+          node tests/browser-workflow-v146.cjs reports/v146-browser/staff-workflow
       - uses: actions/upload-artifact@v4
         if: always()
         with:

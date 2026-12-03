@@ -33,7 +33,7 @@ assert any(x['phase']=='final-zip' for x in installed)
 assert all(x['sourceCommit']==meta['sourceCommit'] for x in installed)
 for n in ['connected-server','connected-staff']:
  assert (win/n/'result.txt').read_text().startswith('PASS:')
-assert read(browser/'after/result.json')['passed'] and read(browser/'workflow/result.json')['passed']
+assert all(read(browser/p/'result.json')['passed'] for p in ['after','workflow','staff-workflow'])
 checksums=''.join(p['sha256']+'  '+p['file']+'\n' for p in packages)
 (out/'REFOUM_v1.9.146_SHA256.txt').write_text(checksums)
 (out/'REFOUM_v1.9.146_Apply_Guide_KO.md').write_text((root/'updates/v1.9.146/README_KO.md').read_text()+'\n소스: '+meta['sourceCommit']+'\n검사: '+meta['runUrl']+'\n\n'+checksums,encoding='utf-8')
@@ -46,9 +46,10 @@ screens='<h2>Windows 호출창 전후</h2>'+image(win/'call-before/call-before.p
 screens+=image(win/'connected-staff/one-named-call.png','중복 알림 회귀: 이름과 메시지 한 건만 표시')
 screens+='<h2>실제 연결 · Windows</h2>'+image(win/'connected-server/connected-webview.png','실제 FLOW WebView')+image(win/'connected-server/minimized-call.png','최소화 상태 수신')+image(win/'connected-staff/tray-call.png','직원 앱 숨김 상태 수신')
 screens+='<h2>웹 호출·답신 전후</h2>'+image(browser/'before/calls-1440.png','v1.9.144 웹 호출')+image(browser/'after/calls-1440.png','v1.9.146 웹 호출')+image(browser/'after/actual-call-reply.png','실제 HTTP 호출·답신 및 원본 연결')+image(browser/'after/actual-lost-reply.png','응답 유실 후 같은 요청으로 재시도')
+screens+=image(browser/'staff-workflow/admission-conflict.png','동시 배정 충돌 후 입력 보존')+image(browser/'staff-workflow/booking-wait.png','예약대기 후보와 연락 상태')
 body="""<h1>RE:FOUM FLOW / SIGNAL v1.9.146 검증 보고서</h1>
 <p>v1.9.144 승인 소스 30b8608498a17e15eea25399da408850b6e1120b를 계승한 호출·답신 누적 업데이트입니다. 병원 운영 서버와 기본 브랜치에는 적용하지 않았습니다.</p>
-<h2>중복 알림 추가 수정</h2><p>상태 변경과 이름 포함 안내를 함께 보내는 경로에서, 복구 조회가 원래 상태의 자동 응답과 이름 포함 안내를 각각 복원할 수 있었습니다. 원래 호출과 안내의 참조를 저장해 이름 포함 안내 한 건만 전달합니다. Windows 앱의 구버전 호환 조회도 같은 상태를 별도 알림으로 합성하고 있었습니다. 최신 서버가 확정 이벤트를 제공한다고 알리면 이 중복 합성 경로를 사용하지 않으며, 실제 구버전 서버의 호환 조회는 유지합니다. 서버와 직원 앱을 모두 업데이트해야 합니다. 상태와 원본 기록은 보존하고 서로 다른 환자·호출은 합치지 않습니다. 실제 Windows 직원 수신에서 실시간 수신 후 복구 조회를 반복해 대기 알림이 한 건인지 확인합니다.</p><h2>원인과 수정</h2><ul><li>Windows 팝업이 실제 호출 본문 뒤에 실시간 입실 상태와 환자·차트 요약을 자동 합성하여 중복 표시했습니다. 합성 표시 경로만 제거하고 원본 데이터는 유지했습니다. 원문에 있는 ‘입실 전 확인해주세요’는 보존합니다.</li>
+<h2>이번 직원 업무 변경</h2><p>동시 베드 배정의 입력 보존, 치료 약어 확대, 예약대기와 예약표 연동, SIGNAL 문제 기록을 포함합니다.</p><h2>누적 호출 개선</h2><p>상태 변경과 이름 포함 안내를 함께 보내는 경로에서, 복구 조회가 원래 상태의 자동 응답과 이름 포함 안내를 각각 복원할 수 있었습니다. 원래 호출과 안내의 참조를 저장해 이름 포함 안내 한 건만 전달합니다. Windows 앱의 구버전 호환 조회도 같은 상태를 별도 알림으로 합성하고 있었습니다. 최신 서버가 확정 이벤트를 제공한다고 알리면 이 중복 합성 경로를 사용하지 않으며, 실제 구버전 서버의 호환 조회는 유지합니다. 서버와 직원 앱을 모두 업데이트해야 합니다. 상태와 원본 기록은 보존하고 서로 다른 환자·호출은 합치지 않습니다. 실제 Windows 직원 수신에서 실시간 수신 후 복구 조회를 반복해 대기 알림이 한 건인지 확인합니다.</p><h2>원인과 수정</h2><ul><li>Windows 팝업이 실제 호출 본문 뒤에 실시간 입실 상태와 환자·차트 요약을 자동 합성하여 중복 표시했습니다. 합성 표시 경로만 제거하고 원본 데이터는 유지했습니다. 원문에 있는 ‘입실 전 확인해주세요’는 보존합니다.</li>
 <li>세 접기 메뉴의 개별 글꼴·여백·높이 및 전송 버튼의 이동 배치가 불균형을 만들었습니다. 공통 규격, 균등 너비, 독립 접기와 고정 하단 전송 영역으로 정리했습니다. 메시지 글자 크기를 바꿔도 메뉴 글꼴은 유지됩니다.</li>
 <li>직접 입력, 선택 문구, 서버에서 계산한 개인별 최근 30일 최다 사용 성공 답신 순서로 전송합니다. 동률은 고정 기본 문구, 최근 사용, 목록 순서로 판정합니다. 서버의 기존 성공 기록을 호출 ID별로 한 번 집계합니다. 실패·재시도는 추가 사용으로 집계하지 않습니다.</li>
 <li>미확인 전송 요청은 호출 ID·문구·요청 ID를 고정합니다. 다른 호출이나 화면 갱신으로 바뀌지 않으며, 명확한 서버 거부 시 초안을 보존하고 수정할 수 있습니다.</li>
