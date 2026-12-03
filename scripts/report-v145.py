@@ -42,7 +42,7 @@ def image(p,label):
  return '<figure><img alt="'+html.escape(label)+'" src="data:image/png;base64,'+base64.b64encode(p.read_bytes()).decode()+'"><figcaption>'+html.escape(label)+'</figcaption></figure>'
 native=next(iter(sorted(win.glob('Popup145-Verification-*'))))
 prior=next(iter(sorted(win.glob('Popup144-Verification-*'))))
-screens='<h2>Windows 호출창 전후</h2>'+image(prior/'01-compact.png','v1.9.144 원본')+image(native/'01-compact.png','v1.9.145 호출 본문')+image(native/'08-all-sections.png','동일 규격 메뉴와 전체 펼침')+image(native/'09-frozen-retry.png','불확실 결과 재시도 문구 고정')
+screens='<h2>Windows 호출창 전후</h2>'+image(win/'call-before/call-before.png','v1.9.144 동일 호출·메타데이터 실제 화면')+image(native/'01-compact.png','v1.9.145 호출 본문')+image(native/'08-all-sections.png','동일 규격 메뉴와 전체 펼침')+image(native/'09-frozen-retry.png','불확실 결과 재시도 문구 고정')
 screens+=image(win/'connected-staff/one-named-call.png','중복 알림 회귀: 이름과 메시지 한 건만 표시')
 screens+='<h2>실제 연결 · Windows</h2>'+image(win/'connected-server/connected-webview.png','실제 FLOW WebView')+image(win/'connected-server/minimized-call.png','최소화 상태 수신')+image(win/'connected-staff/tray-call.png','직원 앱 숨김 상태 수신')
 screens+='<h2>웹 호출·답신 전후</h2>'+image(browser/'before/calls-1440.png','v1.9.144 웹 호출')+image(browser/'after/calls-1440.png','v1.9.145 웹 호출')+image(browser/'after/actual-call-reply.png','실제 HTTP 호출·답신 및 원본 연결')+image(browser/'after/actual-lost-reply.png','응답 유실 후 같은 요청으로 재시도')

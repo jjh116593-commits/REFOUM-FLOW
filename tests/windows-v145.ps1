@@ -37,6 +37,7 @@ try{
   & $test @TestArgs
   if($LASTEXITCODE -ne 0){throw ('Actual GUI harness failed: '+$Source)}
  }
+ Harness $build144 'windows-popup-before-v145.cs' 'PopupBefore145' @((Join-Path $report 'call-before'))
  Harness $previousBuild 'windows-header-v142.cs' 'HeaderBefore' @((Join-Path $report 'header-before'),'before')
  Harness $stage 'windows-header-v142.cs' 'Header145' @((Join-Path $report 'header-after'))
  Harness $stage 'minimized-call-popup.cs' 'MinimizedCall145' @((Join-Path $report 'minimized'))

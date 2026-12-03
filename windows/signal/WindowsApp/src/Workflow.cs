@@ -192,7 +192,7 @@ namespace RefoumReceiver {
   public readonly NameCallBar NameEntry=new NameCallBar();
   readonly Label heading=new Label(),state=new Label(),detail=new Label();
   readonly TextBox message=new TextBox{Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,BorderStyle=BorderStyle.None,BackColor=Theme.Background,TabStop=true,AccessibleName="전체 호출 메시지"};
-  readonly TableLayoutPanel grid=new TableLayoutPanel(),responses=new TableLayoutPanel(),replyLine144=new TableLayoutPanel(),toggles144=new TableLayoutPanel();
+  readonly TableLayoutPanel grid=new TableLayoutPanel(),responses=new TableLayoutPanel(),replyLine144=new TableLayoutPanel();readonly Panel toggles144=new Panel();
   readonly SoftButton directToggle144=new SoftButton{Text="직접 답신 ▾",FitLabel=true},manage144=new SoftButton{Text="답신 관리·기록",FitLabel=true};
   readonly FlowLayoutPanel footer=new FlowLayoutPanel(),tools=new FlowLayoutPanel();
   readonly SoftButton toolsToggle=new SoftButton(),repliesToggle=new SoftButton();
@@ -245,6 +245,7 @@ namespace RefoumReceiver {
   public Notice CurrentNotice {get{return displayedNotice;}}
   readonly Font sectionFont145=new Font("Malgun Gothic",10,FontStyle.Regular);
   readonly ToolTip replyPreview145=new ToolTip();
+  void LayoutMenus145(){var controls=actionable?new[]{repliesToggle,directToggle144,toolsToggle}:new[]{toolsToggle};int slot=toggles144.ClientSize.Width/controls.Length,gap=Scaled(2),left=(toggles144.ClientSize.Width-slot*controls.Length)/2;for(int i=0;i<controls.Length;i++)controls[i].SetBounds(left+i*slot+gap,gap,Math.Max(0,slot-gap*2),Math.Max(0,toggles144.ClientSize.Height-gap*2));}
   void RememberSections145(){if(displayedNotice!=null){displayedNotice.PopupReplies145=repliesExpanded;displayedNotice.PopupDirect145=directExpanded;displayedNotice.PopupTools145=popupOptions.PopupToolsExpanded;}}
   public event Action Register,Dismiss,Next,ReadTreatment,DismissTreatments,ForceDismiss,ForceDismissAll;
   public Popup(){
@@ -318,16 +319,16 @@ namespace RefoumReceiver {
     repliesExpanded=!repliesExpanded;RememberSections145();
     ArrangePopup();SizePopup(Screen.FromControl(this).WorkingArea,false);
    };
-   toggles144.Dock=DockStyle.Fill;toggles144.ColumnCount=3;toggles144.RowCount=1;toggles144.Margin=Padding.Empty;for(int k=0;k<3;k++)toggles144.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100f/3));toggles144.Controls.Add(repliesToggle,0,0);Theme.Button(directToggle144);directToggle144.Dock=DockStyle.Fill;directToggle144.Click+=(s,e)=>{directExpanded=!directExpanded;RememberSections145();ArrangePopup();SizePopup(Screen.FromControl(this).WorkingArea,false);};toggles144.Controls.Add(directToggle144,1,0);
+   toggles144.Dock=DockStyle.Fill;toggles144.Margin=Padding.Empty;toggles144.Controls.Add(repliesToggle);Theme.Button(directToggle144);directToggle144.Dock=DockStyle.Fill;directToggle144.Click+=(s,e)=>{directExpanded=!directExpanded;RememberSections145();ArrangePopup();SizePopup(Screen.FromControl(this).WorkingArea,false);};toggles144.Controls.Add(directToggle144);
    Theme.Button(toolsToggle);toolsToggle.FitLabel=true;toolsToggle.Dock=DockStyle.Fill;toolsToggle.Margin=new Padding(0);
    toolsToggle.Click+=(s,e)=>{
     if(popupOptions==null)return;
     popupOptions.PopupToolsExpanded=!popupOptions.PopupToolsExpanded;RememberSections145();
     ArrangePopup();SizePopup(Screen.FromControl(this).WorkingArea,false);
    };
-   toggles144.Controls.Add(toolsToggle,2,0);grid.Controls.Add(toggles144,0,3);
-   toggles144.Padding=Padding.Empty;toggles144.RowStyles.Add(new RowStyle(SizeType.Percent,100));
-   foreach(var toggle in new[]{repliesToggle,directToggle144,toolsToggle}){toggle.CompactChrome=true;toggle.Font=sectionFont145;toggle.AutoSize=false;toggle.FitLabel=false;toggle.WrapLabel=false;toggle.Margin=new Padding(Scaled(2));toggle.Padding=new Padding(Scaled(4),0,Scaled(4),0);toggle.TextAlign=ContentAlignment.MiddleCenter;}
+   toggles144.Controls.Add(toolsToggle);grid.Controls.Add(toggles144,0,3);
+   toggles144.Padding=Padding.Empty;toggles144.Resize+=(s,e)=>LayoutMenus145();
+   foreach(var toggle in new[]{repliesToggle,directToggle144,toolsToggle}){toggle.Dock=DockStyle.None;toggle.Anchor=AnchorStyles.Top|AnchorStyles.Left;toggle.CompactChrome=true;toggle.Font=sectionFont145;toggle.AutoSize=false;toggle.FitLabel=false;toggle.WrapLabel=false;toggle.Margin=new Padding(Scaled(2));toggle.Padding=new Padding(Scaled(4),0,Scaled(4),0);toggle.TextAlign=ContentAlignment.MiddleCenter;}
    responses.Controls.Remove(defaultHint);grid.Controls.Add(defaultHint,0,6);defaultHint.Margin=new Padding(Scaled(4),0,Scaled(4),0);
    foreach(var row in new[]{tools,footer}){row.Dock=DockStyle.Fill;row.Margin=new Padding(0);}
    optionsLayout.Controls.Add(tools,0,2);optionsLayout.Controls.Add(footer,0,3);
@@ -462,7 +463,7 @@ namespace RefoumReceiver {
     int targetOptions=optionContent;
     desiredClientHeight=Math.Min(screenClient,view144.Mode=="fit"?Math.Max(fixedHeight+minimumMessage,Math.Min(Scaled(view144.Height),Math.Max(Scaled(205),fixedHeight+desiredMessage+targetOptions))):Scaled(view144.Height));
     var required=SizeFromClientSize(new Size(Scaled(304),Math.Min(screenClient,Math.Max(Scaled(205),fixedHeight+message.Font.Height+Scaled(24)+(optionContent>0?Scaled(60):0)))));
-    MinimumSize=new Size(Math.Min(screen.Width,required.Width),Math.Min(screen.Height,required.Height));
+    MinimumSize=new Size(Math.Min(screen.Width,required.Width),Math.Min(screen.Height,required.Height));LayoutMenus145();
    }finally{responses.ResumeLayout();optionsLayout.ResumeLayout();grid.ResumeLayout();popupLayout.ResumeLayout();layoutActive=false;}
   }
   int SizeButtons(FlowLayoutPanel row,int columns,int count){

@@ -62,6 +62,7 @@ function choose(current,exe,baseline,active,historical){
  return {kind:'replacement-candidate',item,target,proof:null};
 }
 function startupAllowed(kind,baseline,actual,current){
+ if(kind==='verified'&&baseline==='1.9.144-approved')return validHex(current)&&actual===current;
  if(kind==='applied')return validHex(current)&&actual===current;
  if(kind==='verified'&&baseline==='1.9.143-startup-integrity-repair')return actual==='f0ed14230f93ab167bd90ba4c1e8d259d98912c397ca6318ec5701d6886a46d8';
  return null;
