@@ -96,3 +96,5 @@
  .sheet-work form#sheetAnalyze{grid-template-columns:minmax(0,1fr)}
  .sheet-work #sheetAnalyze button{justify-self:end}
 }
+
+.calendar-drop-target{outline:2px solid #08796f;outline-offset:-2px}

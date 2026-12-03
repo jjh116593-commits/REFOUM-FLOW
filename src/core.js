@@ -138,6 +138,7 @@ function reduce(input,c,now=Date.now(),actor='local'){
  case 'SET_CHECK_ESTIMATE':case 'SET_FLOW_SETTINGS':case 'SET_AI_BETA':case 'APPEND_FLOW_NOTE':assert(c.expectedRevision===input.revision,'최신 화면에서 다시 확인하세요.');changed=FLOW.apply(s,c,now,actor);break;
  case 'DESK_CALL_RECORD':case 'DESK_CALL_RESPOND':case 'QUEUE_RESPOND':case 'ACK_VISIBLE_CALLS':changed=FLOW.apply(s,c,now,actor);break;
  case 'SET_EQUIPMENT_COUNTS':case 'MOVE_EQUIPMENT':case 'SET_TODAY_TAGS':case 'SET_PATIENT_TAGS':case 'UNDO_LAST':assert(c.expectedRevision===input.revision,'최신 화면에서 다시 확인하세요.');changed=NEXT.apply(s,c,now,actor,{uuid,validate});break;
+ case 'BOOKING_WAIT_SAVE':case 'BOOKING_WAIT_END':case 'BOOKING_WAIT_CLAIM':case 'BOOKING_WAIT_RELEASE':case 'BOOKING_WAIT_CONFIRM':
  case 'RESCHEDULE_APPOINTMENT':case 'ADD_HANDOVER':case 'ACK_HANDOVER':case 'CLOSE_HANDOVER':assert(c.expectedRevision===input.revision,'최신 화면에서 다시 확인하세요.');changed=OPS.apply(s,c,now,actor);break;
  case 'TICK':changed=BOOK.autoQueue(s,now,actor)||changed;break;
  case 'SET_AUTO_APPOINTMENT_QUEUE':case 'IMPORT_PASTED_APPOINTMENTS':case 'RESOLVE_APPOINTMENT_IDENTITY':case 'CANCEL_PENDING_APPOINTMENT':changed=BOOK.apply(s,c,now,actor);break;

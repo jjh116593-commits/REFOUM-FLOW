@@ -13,7 +13,7 @@ namespace RefoumReceiver {
   readonly Panel content=new Panel();readonly Label connectionLabel=new Label();readonly FlowLayoutPanel commands=new FlowLayoutPanel();WebView2 web;Uri origin;string identity="";bool shutdown,initializing;int epoch;CoreWebView2Environment environment;string bridgeScript;readonly List<Form> auxiliary=new List<Form>();
   public event Action<string> Command;public event Action<int> AuthenticationRequired;
   public bool IsRadiology {get{return web!=null&&web.Source!=null&&web.Source.AbsolutePath.StartsWith("/radiology",StringComparison.Ordinal);}}
-  public UnifiedWindow(){WorkspaceFrame=true;Padding=new Padding(5);Text="RE:FOUM FLOW · 통합 업무 · v1.9.145";Size=new Size(1420,940);MinimumSize=new Size(640,480);StartPosition=FormStartPosition.CenterScreen;BackColor=Theme.Background;Font=new Font("Malgun Gothic",9);var layout=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3};layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));layout.RowStyles.Add(new RowStyle(SizeType.Absolute,18));layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));Controls.Add(layout);commands.Dock=DockStyle.Top;commands.AutoSize=true;commands.AutoSizeMode=AutoSizeMode.GrowAndShrink;commands.Margin=new Padding(0);commands.Padding=new Padding(4,1,4,1);commands.WrapContents=true;BuildHeader142(layout);
+  public UnifiedWindow(){WorkspaceFrame=true;Padding=new Padding(5);Text="RE:FOUM FLOW · 통합 업무 · v1.9.146";Size=new Size(1420,940);MinimumSize=new Size(640,480);StartPosition=FormStartPosition.CenterScreen;BackColor=Theme.Background;Font=new Font("Malgun Gothic",9);var layout=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3};layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));layout.RowStyles.Add(new RowStyle(SizeType.Absolute,18));layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));Controls.Add(layout);commands.Dock=DockStyle.Top;commands.AutoSize=true;commands.AutoSizeMode=AutoSizeMode.GrowAndShrink;commands.Margin=new Padding(0);commands.Padding=new Padding(4,1,4,1);commands.WrapContents=true;BuildHeader142(layout);
    foreach(string key in new[]{"flow","mini","chat","settings","logout"}){string action=key;var b=new SoftButton{Text=key=="flow"?"전체 현황":key=="mini"?"간편 업무":key=="radiology"?"방사선실":key=="chat"?"업무 채팅":key=="settings"?"통합 설정":"로그아웃",Width=key=="settings"?106:key=="logout"?82:94,Height=32};Theme.Button(b,key=="flow");b.CompactChrome=true;b.Height=32;b.Margin=new Padding(2);b.AccessibleName=b.Text;b.Accent=Color.Empty;commands.Controls.Add(b);b.Click+=(s,e)=>{if(Command!=null)Command(action);};}
    var modeChoice=new SoftButton{Text="업무 모드 ▾",Width=112,AccessibleName="업무 모드"};Theme.Button(modeChoice);modeChoice.CompactChrome=true;modeChoice.Height=32;modeChoice.Margin=new Padding(2);commands.Controls.Add(modeChoice);
    modeChoice.Click+=(s,e)=>{var menu=new DeferredContextMenu();string[] labels={"물리치료실","안내데스크","방사선실"},modes={"board","frontdesk","radiology"};for(int i=0;i<labels.Length;i++){string mode=modes[i];menu.Items.Add(labels[i],null,async(sender,args)=>{try{await NavigateTarget(new Dictionary<string,object>{{"mode",mode}});}catch(Exception ex){MessageBox.Show(this,ex.Message,"모드 전환 확인");}});}menu.Show(modeChoice,new Point(0,modeChoice.Height));};
@@ -88,6 +88,15 @@ namespace RefoumReceiver {
    }
    if(!WorkspaceAlive(active,generation))return false;
    MessageBox.Show(this,d!=null&&Protocol.Str(d,"reason")=="dirty"?"전체 화면에 작성 중인 내용이 있습니다. 저장하거나 닫은 뒤 다시 이동하세요.":"대상 화면을 아직 열 수 없습니다. 전체 화면의 연결과 환자 상태를 확인하세요.","업무 화면 이동");return false;
+  }
+  public async Task<string> ReadProblemVersion(){
+   var active=web;
+   if(!WorkspaceAlive(active,epoch))return "";
+   try{
+    var read=active.CoreWebView2.ExecuteScriptAsync("document.querySelector('meta[name=refoum-release]')?.content || ''");
+    if(await Task.WhenAny(read,Task.Delay(1200))!=read)return "";
+    return new JavaScriptSerializer().Deserialize<string>(await read);
+   }catch(Exception){return "";}
   }
   public async void UpdatePrivacy(bool value){if(web==null||web.CoreWebView2==null)return;try{await web.CoreWebView2.ExecuteScriptAsync("window.refoumUnifiedPrivacy&&window.refoumUnifiedPrivacy("+(value?"true":"false")+")");}catch{}}
   public void HideSensitive(){Hide();foreach(var child in auxiliary)child.Hide();}

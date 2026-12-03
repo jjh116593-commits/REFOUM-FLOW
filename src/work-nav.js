@@ -374,7 +374,7 @@ function mountWorkStatus(){let el=$('#workStatusSurface');if(el)return el;el=doc
  placeWorkStatusMessages();if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>queueFitEightSizing()).observe(el);return el;
 }
 function workReleaseLabel(serverPatch,mode){
- const client='1.9.145';
+ const client='1.9.146';
  if(IS_TRAINING||mode==='training')return '화면 '+client+' · 교육 화면 · 운영 서버 미연결';
  if(mode==='local')return '화면 '+client+' · 로컬 데모';
  const safe=/^(?:[0-9]+\.[0-9]+\.[0-9]+|Fix[0-9]{1,4}(?:-R[0-9]{1,2})?)$/.test(serverPatch||'')?serverPatch:'확인 불가';
@@ -545,6 +545,18 @@ function receptionRoutineShortcut(q){
  const kind=ROUTINE_TREATMENT_SUFFIXES.find(([name])=>receptionSearchPrefix(name,tail));
  return kind?{name:'표심재이 · '+kind[0],ids:[...ROUTINE_TREATMENT_IDS,kind[1]]}:null;
 }
+const therapySearchAliases={
+ heat:['표열'],deep:['심열'],laser:['저레','저출력레이저','재활레이저','LLLT'],ion:['이온','이온도입'],
+ traction:['traction','트랙션'],ifc:['간섭','간섭파'],paraffin:['파라핀욕','paraffin'],
+ shockwave:['체충','충격파','ESWT'],manual:['도수','manual therapy'],spray:['신분','신장분사']
+};
+const therapySearchNames=t=>[t.name,...(t.aliases||[]),...(therapySearchAliases[t.id]||[])];
+const therapyExactMatches=(rows,key)=>rows.filter(t=>therapySearchNames(t).some(n=>receptionSearchNormalize(n)===key));
+function therapyBookingCode(key){
+ if(!/^체충(?:8|10|15|20)$/.test(key))return null;
+ const value=globalThis.PTAppointments?.treatment(key);
+ return value?.therapyId==='shockwave'?value:null;
+}
 function findReceptionTherapies(therapies,query,templates=[]){
  const rows=therapies.filter(t=>t.active),q=receptionSearchNormalize(query);
  if(!q)return rows.map(t=>t.id);
@@ -555,10 +567,13 @@ function findReceptionTherapies(therapies,query,templates=[]){
  if(shortcut)return onlyActive(shortcut.ids);
  const bundles=receptionBundleMatches(templates,q);
  if(bundles.length)return bundles.length===1?onlyActive([...new Set(bundles[0].items.map(item=>item.therapyId))]):[];
+ const exact=therapyExactMatches(rows,q);
+ if(exact.length)return exact.map(t=>t.id);
+ if(therapyBookingCode(q))return onlyActive(['shockwave']);
  const tokens=String(query).trim().split(/[\s,;+]+/).filter(Boolean);
  if(tokens.length>1){const sets=tokens.map(token=>findReceptionTherapies(rows,token,templates));return sets.every(x=>x.length)?[...new Set(sets.flat())]:[];}
  if(routine)return [];
- const direct=rows.filter(t=>[t.name,...(t.aliases||[])].some(label=>matchesReceptionText(label,q)));
+ const direct=rows.filter(t=>therapySearchNames(t).some(label=>matchesReceptionText(label,q)));
  if(direct.length)return direct.map(t=>t.id);
  if(!/^[가-힣ㄱ-ㅎ]{2,12}$/.test(q))return [];
  const sets=parts.map(token=>rows.filter(t=>matchesReceptionText(Array.from(receptionSearchNormalize(t.name))[0],token)).map(t=>t.id));
@@ -582,7 +597,16 @@ function updateReceptionTherapySearch(box=$('#receptionTherapies')){
   const omitted=[...new Set(expected)].filter(id=>!ids.has(id)).map(id=>state.therapies.find(t=>t.id===id)?.name||id);
   result.textContent=(shortcut?.name||bundle.name)+' · 포함 치료 '+ids.size+'개'+(omitted.length?' · 사용 중지 또는 미등록: '+omitted.join(', '):'');
  }else result.textContent=query?(ids.size?`검색 결과 ${ids.size}개`:(bundleMatches.length>1?'같은 이름의 치료 프리셋이 있습니다. 묶음 이름을 구분해 주세요.':'검색 결과 없음 · 치료명, 초성 또는 묶음 이름을 확인하세요.')):'치료를 선택하세요. 타이머는 자동 시작하지 않습니다.';
- box.querySelector('[data-action="reception-therapy-add"]').disabled=!query||!ids.size;
+ const ambiguous=!shortcut&&!bundle&&therapyExactMatches(state.therapies.filter(t=>t.active),key).length>1;
+ const code=therapyBookingCode(key);
+ if(ambiguous)result.textContent+=' · 같은 약어가 있는 치료를 직접 선택하세요.';
+ if(code&&ids.has('shockwave'))result.textContent+=' · 예약 코드: '+code.label+' · 타수는 자동 입력하지 않습니다.';
+ box.querySelector('[data-action="reception-therapy-add"]').disabled=!query||!ids.size||ambiguous||Boolean(code);
+ for(const label of box.querySelectorAll('.therapy-choice')){
+  const t=state.therapies.find(row=>row.id===label.querySelector('input').value);
+  const matched=query&&t&&therapySearchNames(t).find(n=>n!==t.name&&receptionSearchNormalize(n)===key);
+  label.querySelector('[data-therapy-name]').title=matched?'일치한 이름: '+matched:'';
+ }
  const preview=box.querySelector('[data-therapy-selected]');
  preview.textContent=selected.length?`최종 선택 ${selected.length}개 · ${selected.join(' · ')}`:'최종 선택 · 치료 없음';
  preview.title=preview.textContent;
@@ -602,7 +626,7 @@ async function integrationSevenAction(a,el){
  if(a==='reception-therapy-add'||a==='reception-therapy-clear'){
   const box=el.closest('.fix13-picker');if(!box)return true;
   const search=box.querySelector('[data-therapy-search]');
-  if(a==='reception-therapy-add'&&!search.value.trim())return true;
+  if(a==='reception-therapy-add'&&(!search.value.trim()||el.disabled))return true;
   const ids=new Set(findReceptionTherapies(state.therapies,search.value,state.templates||[]));
   for(const check of box.querySelectorAll('.therapy-choice input')){
    if(a==='reception-therapy-clear')check.checked=false;

@@ -37,7 +37,9 @@ namespace RefoumReceiver {
    string value;
    return options!=null&&!String.IsNullOrEmpty(QuickAccount)&&options.DockClickByUser!=null&&options.DockClickByUser.TryGetValue(QuickAccount,out value)&&quickDefaults.Contains(value)?value:"detail";
   }
+  public Func<System.Threading.Tasks.Task> ProblemReport;
   void AddQuickTools(ContextMenuStrip menu){
+   if(ProblemReport!=null)menu.Items.Add("문제 기록",null,async(s,e)=>await ProblemReport());
    AddFocusOptions(menu.Items);
    menu.Items.Add("집중 해제",null,(s,e)=>SetFocus(""));
    AddPatientWorkTools(menu);
