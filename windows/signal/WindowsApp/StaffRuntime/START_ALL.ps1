@@ -61,7 +61,7 @@ try{
  $secure=$null;$plain=$null;$pointer=[IntPtr]::Zero
  try{
   if(!$profile.running){
-   if(Test-Path -LiteralPath $secretFile){try{$secure=Get-Content -LiteralPath $secretFile -Raw -Encoding UTF8|ConvertTo-SecureString}catch{$secure=$null}}
+   if(Test-Path -LiteralPath $secretFile){try{$encoded=(Get-Content -LiteralPath $secretFile -Raw -Encoding UTF8).Trim();$secure=ConvertTo-SecureString -String $encoded}catch{$secure=$null}}
    if(!$secure){$secure=Ask-Unlock}
    $pointer=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure);$plain=[Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer)
   }

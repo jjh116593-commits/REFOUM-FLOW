@@ -20,7 +20,11 @@ jobs:
       - run: python scripts/materialize-build-assets.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node scripts/build.cjs
-      - run: node --test tests/*.test.cjs
+      - name: Full functional regression
+        run: |
+          set -o pipefail
+          mkdir -p reports/v144-browser
+          node --test tests/*.test.cjs | tee reports/v144-browser/functional.txt
       - name: Browser layout and workflow preservation
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
@@ -55,6 +59,16 @@ jobs:
         run: |
           & tests/windows-v144.ps1
           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+      - name: Collect same-run browser evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: v144-browser-evidence
+          path: reports/v144-browser
+      - name: Validate final archives and write report
+        shell: powershell
+        run: |
+          python scripts/report-v144.py
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -75,3 +89,29 @@ jobs:
           path: |
             final144/*.zip
             final144/*.json
+            final144/*.html
+            final144/*.md
+            final144/*.txt
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: REFOUM_FLOW_v1.9.144_Server_Update
+          path: final144/REFOUM_FLOW_v1.9.144_Update.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: REFOUM_SIGNAL_v1.9.144_Staff_Update
+          path: final144/REFOUM_SIGNAL_v1.9.144_Install_Update.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: REFOUM_v1.9.144_Verification_Report
+          path: |
+            final144/REFOUM_v1.9.144_Verification.zip
+            final144/*.html
+            final144/*.md
+            final144/*.txt
+            final144/*.json
+          if-no-files-found: error

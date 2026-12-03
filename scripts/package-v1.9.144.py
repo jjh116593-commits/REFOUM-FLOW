@@ -43,6 +43,8 @@ def main():
   if sha(source)!=f['after']:raise SystemExit('Source differs from manifest: '+f['path'])
   dest=flow/'files'/f['path'];dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,dest)
  provenance=dict(sourceCommit=a.commit,productVersion='1.9.144',nativeFileVersion='1.9.144.0',baseCommit='032c788fee68927cfbc87cf8cbe0f1dc1d420746',supportedBaseline='1.9.143-startup-integrity-repair',installerBuild='1.9.144-stabilization',approval='See RELEASE_APPROVAL.json; absence means candidate')
+ changes=subprocess.check_output(['git','diff','--name-only',provenance['baseCommit'],'HEAD'],cwd=root,text=True).splitlines()
+ (flow/'CHANGED_FILES.txt').write_text('Source changes from Git baseline '+provenance['baseCommit']+'; includes imported v143 repair and actual v144 package changes.\n'+'\n'.join(changes)+'\n',encoding='utf-8')
  for d in [staff,flow]:
   for name in ['SOURCE_INFO.json','SOURCE_COMMIT.json']:(d/name).write_text(json.dumps(provenance,indent=2)+'\n')
  sums(staff);shutil.copytree(staff,flow/'NativeHost');sums(flow)
