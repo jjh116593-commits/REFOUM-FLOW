@@ -7,11 +7,27 @@ permissions:
 env:
   PYTHONUTF8: '1'
 jobs:
+  functional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python scripts/materialize-build-assets.py
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/build.cjs
+      - run: node --test tests/*.test.cjs
   windows:
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '24'

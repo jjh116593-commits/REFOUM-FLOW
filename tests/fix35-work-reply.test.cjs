@@ -41,10 +41,10 @@ for(const kind of ['queue','desk'])test(kind+' work reply is persisted once and 
 });
 
 function element(tag){
- return {tag,children:[],classList:{add(){}},append(...items){this.children.push(...items);},replaceChildren(){this.children=[];},setAttribute(){},focus(){},addEventListener(){}};
+ return {tag,dataset:{},style:{},querySelector(){return null;},children:[],classList:{add(){}},append(...items){this.children.push(...items);},replaceChildren(){this.children=[];},setAttribute(){},focus(){},addEventListener(){}};
 }
 test('shared composer closes locally, prevents an in-flight second send, and renders reply-only events with close only',async()=>{
- const box={window:{},document:{createElement:element}};
+ const box={window:{},document:{createElement:element,createTextNode:text=>({tag:'#text',textContent:text})}};
  vm.runInNewContext(fs.readFileSync(__dirname+'/../public/call-reply.js','utf8'),box);
  const {mount,header}=box.window.PTCallReply;
  const card=element('article');header(card,{sourceStation:'frontdesk',at:1800000000000,title:'호출',message:'시험 알림'});
