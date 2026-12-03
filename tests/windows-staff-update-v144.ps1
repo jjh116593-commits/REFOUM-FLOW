@@ -104,7 +104,7 @@ try{
  Check ((Hash $settings) -eq $settingsHash -and (Hash $credential) -eq $credentialHash) 'rollback leaves user settings and credential unchanged'
  Run-Installer 'StaffUpgrade'
  Check $true 'upgrade succeeds again after rollback without overwriting backup'
- @{passed=$true;checks=@($checks.ToArray());baseline='real compiled v1.9.141; user Fix34 original executable unavailable';nativeVersion='1.9.144.0';manualWindowsPCVerified=$false}|
+ @{passed=$true;checks=@($checks.ToArray());baseline='delivered v1.9.143 StartupIntegrityRepair sources compiled on Windows; legacy release 1.9.142 receipt retained';nativeVersion='1.9.144.0';manualWindowsPCVerified=$false}|
   ConvertTo-Json -Depth 6|Set-Content -LiteralPath (Join-Path $CurrentBuild 'staff-update-result.json') -Encoding UTF8
 }finally{
  $env:LOCALAPPDATA=$priorLocal

@@ -61,7 +61,7 @@ test('mixed runtime and damaged backup rejected with original files preserved',{
  f.invoke('Apply');f.invoke('Rollback');const backup=path.join(f.base,'Native.before-1.9.144/files/REFOUM-Flow-Unified.exe');fs.appendFileSync(backup,'tamper');f.invoke('Apply',1);assert.deepEqual(fs.readFileSync(path.join(f.server,'package.json')),pkg);
 });
 test('actual Windows integrated workspace receives server calls minimized and in tray, persists native replies',{skip:process.platform!=='win32'||!delivery},async t=>{
- const f=await fixture(t);f.invoke('Apply');const controller=require(path.join(delivery,'controllers/current.cjs'));let p;
+ const f=await fixture(t);f.invoke('Apply');for(const [file,b]of f.preserved)assert.deepEqual(fs.readFileSync(file),b,file);const controller=require(path.join(delivery,'controllers/current.cjs'));let p;
  try{
   p=await start(f,controller);const out=path.join(root,'reports/v144/connected-server');
   fs.copyFileSync(path.join(process.env.REFOUM_V144_BUILD,'Connected144.exe'),path.join(f.app,'Connected144.exe'));
@@ -73,6 +73,7 @@ test('actual Windows integrated workspace receives server calls minimized and in
   await stop(p);p=null;
   p=await start(f,controller);const login=await fetch(p.profile.origin+'/api/auth/login',{method:'POST',headers:{Origin:p.profile.origin,'Content-Type':'application/json','X-Care-Version':'1.9.144'},body:JSON.stringify({email:'owner',password:f.password})});assert.equal(login.status,200);const cookie=login.headers.getSetCookie().map(x=>x.split(';')[0]).join('; ');
   const state=await (await fetch(p.profile.origin+'/api/reply-operations?station=therapy&view=history&mask=off',{headers:{Cookie:cookie}})).json();assert(state.rows.some(r=>r.reply?.text==='가상 트레이 답신'));assert(state.rows.some(r=>r.reply?.text==='가상 최소화 답신'));
-  for(const [file,b]of f.preserved.filter(([file])=>!file.endsWith('board.enc')))assert.deepEqual(fs.readFileSync(file),b,file);
+  // Login deliberately changes connection preferences; installation preservation was checked before the GUI action above.
+  for(const [file,b]of f.preserved.filter(([file])=>!file.endsWith('board.enc')&&!file.endsWith('settings.json')))assert.deepEqual(fs.readFileSync(file),b,file);
  }finally{await stop(p);}
 });
