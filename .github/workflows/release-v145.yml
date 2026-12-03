@@ -87,31 +87,31 @@ jobs:
           name: v145-final-approved-packages
           if-no-files-found: error
           path: |
-            final144/*.zip
-            final144/*.json
-            final144/*.html
-            final144/*.md
-            final144/*.txt
+            final145/*.zip
+            final145/*.json
+            final145/*.html
+            final145/*.md
+            final145/*.txt
       - uses: actions/upload-artifact@v4
         if: success()
         with:
           name: REFOUM_FLOW_v1.9.145_Server_Update
-          path: final144/REFOUM_FLOW_v1.9.145_Update.zip
+          path: final145/REFOUM_FLOW_v1.9.145_Update.zip
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: success()
         with:
           name: REFOUM_SIGNAL_v1.9.145_Staff_Update
-          path: final144/REFOUM_SIGNAL_v1.9.145_Install_Update.zip
+          path: final145/REFOUM_SIGNAL_v1.9.145_Install_Update.zip
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: success()
         with:
           name: REFOUM_v1.9.145_Verification_Report
           path: |
-            final144/REFOUM_v1.9.145_Verification.zip
-            final144/*.html
-            final144/*.md
-            final144/*.txt
-            final144/*.json
+            final145/REFOUM_v1.9.145_Verification.zip
+            final145/*.html
+            final145/*.md
+            final145/*.txt
+            final145/*.json
           if-no-files-found: error
