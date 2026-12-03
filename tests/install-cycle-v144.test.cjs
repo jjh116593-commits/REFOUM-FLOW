@@ -1,5 +1,5 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),net=require('node:net'),{spawnSync}=require('node:child_process');
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),net=require('node:net'),{spawnSync,spawn}=require('node:child_process');
 const root=path.resolve(__dirname,'..'),sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const delivery=process.env.REFOUM_V144_DELIVERY;
 async function fixture(t){
@@ -35,6 +35,25 @@ test('actual Windows ZIP: v143 receipt142 -> check/install/oneclick/reapply/roll
  p=await start(f,after);await stop(p);
  for(const [p,b]of f.preserved)assert.deepEqual(fs.readFileSync(p),b,p);
  f.invoke('Rollback');for(const [p,b]of f.preserved)assert.deepEqual(fs.readFileSync(p),b,p);
+});
+for(const phase of ['server-applied','native-first'])test('interrupted install recovers from '+phase+' without losing data',{skip:process.platform!=='win32'||!delivery||process.env.REFOUM_FINAL_ACCEPTANCE==='1'},async t=>{
+ const f=await fixture(t),marker=path.join(process.env.REFOUM_ACCEPTANCE_ROOT,'checkpoint-'+process.env.REFOUM_ACCEPTANCE_TOKEN+'.json');fs.rmSync(marker,{force:true});
+ const proc=spawn('powershell.exe',['-NoProfile','-STA','-ExecutionPolicy','Bypass','-File',path.join(delivery,'INTEGRATED_R10.ps1'),'-Mode','Apply','-ServerFolder',f.server],{env:{...f.env,REFOUM_ACCEPTANCE_PAUSE:phase},stdio:['ignore','pipe','pipe']});let output='';proc.stdout.on('data',b=>output+=b);proc.stderr.on('data',b=>output+=b);
+ try{for(let i=0;i<900&&!fs.existsSync(marker)&&proc.exitCode===null;i++)await new Promise(r=>setTimeout(r,100));assert(fs.existsSync(marker),'Checkpoint not reached: '+output);assert.equal(proc.exitCode,null);const exited=new Promise(r=>proc.once('exit',r));proc.kill();await exited;f.invoke('Rollback');for(const [file,b]of f.preserved)assert.deepEqual(fs.readFileSync(file),b,file);f.invoke('Apply');f.invoke('Rollback');}
+ finally{if(proc.exitCode===null)proc.kill();fs.rmSync(marker,{force:true});}
+});
+test('locked app, failed compilation and missing dependency never change existing files',{skip:process.platform!=='win32'||!delivery},async t=>{
+ const f=await fixture(t),exe=path.join(f.app,'REFOUM-Flow-Unified.exe'),before=sha(fs.readFileSync(exe)),ready=path.join(f.dir,'lock-ready');
+ const ps="$h=[IO.File]::Open($env:REFOUM_TEST_EXE,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read);try{[IO.File]::WriteAllText($env:REFOUM_TEST_READY,'ready');Start-Sleep -Seconds 60}finally{$h.Dispose()}";
+ const lock=spawn('powershell.exe',['-NoProfile','-EncodedCommand',Buffer.from(ps,'utf16le').toString('base64')],{env:{...f.env,REFOUM_TEST_EXE:exe,REFOUM_TEST_READY:ready},stdio:'ignore'});
+ try{for(let i=0;i<100&&!fs.existsSync(ready);i++)await new Promise(r=>setTimeout(r,50));assert(fs.existsSync(ready));f.invoke('Apply',1);}finally{if(lock.exitCode===null){const done=new Promise(r=>lock.once('exit',r));lock.kill();await done;}}
+ assert.equal(sha(fs.readFileSync(exe)),before);for(const [file,b]of f.preserved)assert.deepEqual(fs.readFileSync(file),b,file);
+ // Package tampering is blocked even before a compiler or dependency loader runs.
+ const broken=path.join(f.dir,'broken-package');fs.cpSync(delivery,broken,{recursive:true});fs.appendFileSync(path.join(broken,'NativeHost/WindowsApp/src/ReceiverApp.cs'),'\ninvalid C# syntax');
+ const r=spawnSync('powershell.exe',['-NoProfile','-STA','-ExecutionPolicy','Bypass','-File',path.join(broken,'INTEGRATED_R10.ps1'),'-Mode','Apply','-ServerFolder',f.server],{env:f.env,encoding:'utf8',timeout:60000});assert.notEqual(r.status,0);assert.equal(sha(fs.readFileSync(exe)),before);
+ const native=path.join(broken,'NativeHost'),rows=[];function sum(dir,rel=''){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=rel?rel+'/'+e.name:e.name;if(e.isDirectory())sum(path.join(dir,e.name),p);else if(p!=='SHA256SUMS.txt')rows.push(sha(fs.readFileSync(path.join(dir,e.name)))+'  '+p);}}sum(native);fs.writeFileSync(path.join(native,'SHA256SUMS.txt'),rows.sort((a,b)=>a.slice(66).localeCompare(b.slice(66))).join('\n')+'\n');
+ const compilation=spawnSync('powershell.exe',['-NoProfile','-STA','-ExecutionPolicy','Bypass','-File',path.join(native,'STAFF_FIX67_QUICK_WORK.ps1'),'-Mode','BuildIntegrated','-BuildOutput',path.join(f.dir,'failed-build')],{env:f.env,encoding:'utf8',timeout:60000});assert.notEqual(compilation.status,0);assert.match(compilation.stdout+compilation.stderr,/error CS\d+/);assert.equal(sha(fs.readFileSync(exe)),before);
+ fs.rmSync(path.join(broken,'NativeHost/WindowsApp/StaffRuntime/WebView2Loader.dll'));const dll=spawnSync('powershell.exe',['-NoProfile','-STA','-ExecutionPolicy','Bypass','-File',path.join(broken,'INTEGRATED_R10.ps1'),'-Mode','Apply','-ServerFolder',f.server],{env:f.env,encoding:'utf8',timeout:60000});assert.notEqual(dll.status,0);assert.equal(sha(fs.readFileSync(exe)),before);
 });
 test('mixed runtime and damaged backup rejected with original files preserved',{skip:process.platform!=='win32'||!delivery},async t=>{
  const f=await fixture(t),p=path.join(f.server,'server/fix67-quick.cjs'),original=fs.readFileSync(p),pkg=fs.readFileSync(path.join(f.server,'package.json'));

@@ -1,4 +1,4 @@
-﻿using System;using System.IO;using System.Drawing;using System.Reflection;using System.Diagnostics;using System.Threading;using System.Threading.Tasks;using System.Windows.Forms;using System.Collections.Generic;using System.Web.Script.Serialization;using Microsoft.Web.WebView2.Core;using Microsoft.Web.WebView2.WinForms;using RefoumReceiver;
+﻿using System;using System.Linq;using System.IO;using System.Drawing;using System.Reflection;using System.Diagnostics;using System.Threading;using System.Threading.Tasks;using System.Windows.Forms;using System.Collections.Generic;using System.Web.Script.Serialization;using Microsoft.Web.WebView2.Core;using Microsoft.Web.WebView2.WinForms;using RefoumReceiver;
 class Connected144 {
  static object Field(object o,string n){return o.GetType().GetField(n,BindingFlags.Instance|BindingFlags.NonPublic).GetValue(o);}
  static object Call(object o,string n,params object[] a){return o.GetType().GetMethod(n,BindingFlags.Instance|BindingFlags.NonPublic).Invoke(o,a);}
@@ -18,10 +18,11 @@ class Connected144 {
   Until(()=>(bool)Field(main,"connected"),"SSE receiver did not connect");var api=(ReceiverApi)Field(main,"api");var popup=(Popup)Field(main,"popup");
   foreach(bool hidden in new[]{false,true}){
    if(hidden)unified.Hide();else unified.WindowState=FormWindowState.Minimized;
-   var sent=api.Json("/api/desk/announce",new {callKind="general",name=hidden?"가상트레이환자":"가상최소화환자",template="{name}님 물리치료실로 안내 부탁드립니다.",targetStation="therapy"},CancellationToken.None);Wait(sent);
+   var sent=api.Json("/api/desk/announce",new {callKind="general",name=hidden?"가상트레이환자":"가상최소화환자",template="{name}님 물리치료실로 안내 부탁드립니다.",targetStation="therapy"},CancellationToken.None);Wait(sent);string callId=Protocol.Str(sent.Result,"id");
    Until(()=>popup.Visible&&popup.WindowState==FormWindowState.Normal,"Real call popup did not restore");var msg=(TextBox)Field(popup,"message");Check(msg.Text.Contains(hidden?"가상트레이환자":"가상최소화환자"),"actual SSE call message displayed");Capture(popup,Path.Combine(dir,hidden?"tray-call.png":"minimized-call.png"));
-   var input=(TextBox)Field(popup,"replyInput");string expected=hidden?"가상 트레이 답신":"가상 최소화 답신";input.Text=expected;((Button)Field(popup,"replyButton")).PerformClick();Until(()=>!(bool)Field(main,"responding")&&((System.Collections.IList)Field(main,"pending")).Count==0,"Reply was not accepted");
+   var input=(TextBox)Field(popup,"replyInput");string expected=hidden?"가상 트레이 답신":"가상 최소화 답신";input.Text=expected;((Button)Field(popup,"replyButton")).PerformClick();Until(()=>!(bool)Field(main,"responding")&&!((IEnumerable<Notice>)Field(main,"pending")).Any(n=>n.Id==callId),"Original call was not completed");
    var board=api.Json("/api/state",null,CancellationToken.None);Wait(board);string json=new JavaScriptSerializer{MaxJsonLength=16777216}.Serialize(board.Result);Check(json.Contains(expected),"native reply persisted on actual server");
+   var responses=((IEnumerable<Notice>)Field(main,"pending")).Where(n=>n.ResponseOnly).ToArray();if(responses.Length>0){Call(main,"DismissLocally",responses,true);Call(main,"SafePresent");}
    var delay=Stopwatch.StartNew();while(delay.ElapsedMilliseconds<1600)Pump();
   }
   Call(main,"CloseApp");

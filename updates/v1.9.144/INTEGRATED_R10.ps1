@@ -11,6 +11,14 @@ $backup=Join-Path $base 'Native.before-1.9.144'
 $stage=Join-Path $base ('R10-native-stage-'+[Guid]::NewGuid().ToString('N'))
 $exe='REFOUM-Flow-Unified.exe'
 function Hash($p){(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()}
+function Acceptance-Checkpoint([string]$Name){
+ # Fault injection can pause ONLY a source/token/target-verified acceptance sandbox.
+ if($env:REFOUM_ACCEPTANCE_PAUSE -ne $Name -or $check.deployment.status -ne 'isolated-acceptance'){return}
+ $marker=Join-Path $env:REFOUM_ACCEPTANCE_ROOT ('checkpoint-'+$env:REFOUM_ACCEPTANCE_TOKEN+'.json')
+ @{stage=$Name;pid=$PID;server=$ServerFolder}|ConvertTo-Json|Set-Content -LiteralPath $marker -Encoding UTF8
+ $waiter=New-Object Threading.ManualResetEvent($false)
+ try{if(!$waiter.WaitOne(60000)){throw '격리된 중단 복구 검사 대기시간 초과'}}finally{$waiter.Dispose()}
+}
 function Node-Run($operation){
  $args9=@((Join-Path $root 'patch-server.cjs'),$operation,$ServerFolder,$base)
  if($operation -eq 'apply' -or ($operation -eq 'check' -and (Test-Path -LiteralPath (Join-Path $stage $exe) -PathType Leaf))){$args9+=@($stage)}
@@ -134,10 +142,11 @@ try{
  $journal|ConvertTo-Json -Depth 5|Set-Content -LiteralPath (Join-Path $backup 'journal.json') -Encoding UTF8
  Write-Host '단계 3: 서버 백업 및 적용'
  Node-Run 'apply'|ConvertTo-Json -Depth 4|Write-Host;$applied=$true
+ Acceptance-Checkpoint 'server-applied'
  Copy-Item -LiteralPath (Join-Path $app $receipt) -Destination (Join-Path $backup 'receipt.after-server.json')
  Write-Host '단계 4: Windows 앱 교체 및 검사'
  $nativeStarted=$true
- foreach($name in $names){Copy-Item -LiteralPath (Join-Path $stage $name) -Destination (Join-Path $app $name) -Force}
+ foreach($name in $names){Copy-Item -LiteralPath (Join-Path $stage $name) -Destination (Join-Path $app $name) -Force;if($name -eq $exe){Acceptance-Checkpoint 'native-first'}}
  $saved=Get-Content -LiteralPath (Join-Path $app $receipt) -Raw -Encoding UTF8|ConvertFrom-Json;$saved.exe=Hash (Join-Path $app $exe);$saved|Add-Member -NotePropertyName nativeRevision -NotePropertyValue 'popup-layout-144' -Force;$saved|Add-Member -NotePropertyName nativeFileVersion -NotePropertyValue '1.9.144.0' -Force;$saved|ConvertTo-Json -Depth 8|Set-Content -LiteralPath (Join-Path $app $receipt) -Encoding UTF8
  if($saved.exe -ne $journal.newExe){throw '실행 파일 교체 검사 실패'}
  foreach($entry in $journal.files){if((Hash (Join-Path $app $entry.name)) -ne $entry.after){throw ('네이티브 파일 교체 검사 실패: '+$entry.name)}}
