@@ -85,3 +85,8 @@ test('installer inspector accepts encrypted144 and preserves the vault while rej
  const inspect=require('../updates/v1.9.145/inspect.cjs').inspect;const result=await inspect(dir);assert.equal(result.version,'1.9.144');assert.equal(result.running,false);assert.deepEqual(fs.readFileSync(path.join(data,'board.enc')),before);
  fs.writeFileSync(path.join(dir,'package.json'),JSON.stringify({name:'physio-board',version:'1.9.999'}));await assert.rejects(inspect(dir),/서버 폴더/);assert.deepEqual(fs.readFileSync(path.join(data,'board.enc')),before);
 });
+test('authoritative reply delivery remains explicit in full and unchanged team snapshots',()=>{
+ const T=require('../server/signal-team.cjs'),state=C.createState(now);
+ assert.equal(T.sync(state,user,now,null,'therapy').replyEventsAuthoritative,true);
+ assert.equal(T.sync(state,user,now,state.revision,'therapy').replyEventsAuthoritative,true);
+});

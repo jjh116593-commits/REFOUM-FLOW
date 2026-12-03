@@ -29,11 +29,11 @@ namespace RefoumReceiver {
 
  }
  public sealed partial class MainWindow {
-  bool legacyBoard;long legacyPoll;string liveProblem="";
+  bool authoritativeReplyEvents145;bool legacyBoard;long legacyPoll;string liveProblem="";
   async Task SyncLegacyBoard(ReceiverApi active,int epoch,CancellationToken token){long stamp=Stopwatch.GetTimestamp();if(legacyPoll>0&&(stamp-legacyPoll)/(double)Stopwatch.Frequency<5)return;legacyPoll=stamp;try{var reply=await active.Json("/api/state?revision="+liveRevision,null,token);var view=LegacyBoard.Project(reply,options.Station,myId);Ui(()=>{if(epoch!=generation)return;legacyBoard=true;liveProblem="";connected=true;ApplyLiveData(view);ReceiveSnapshotReplies(view);teamState.Text="기존 서버 호환 조회 · 서버 확장 없이 대기/베드 조회와 기본 호출 응답 사용 가능. 대기 편집 등은 Flow 웹 화면에서 사용하세요.";});}catch(Exception ex){Ui(()=>{if(epoch!=generation)return;var apiError=ex as ApiException;liveProblem=apiError==null?"현황 조회 실패 · 주소·인증서를 확인하세요.":"현황 조회 HTTP "+apiError.Status+" · "+apiError.Message;PaintLiveDock();});throw;}}
   long replyRevision=-1,replyPoll;
-  void ReceiveSnapshotReplies(Dictionary<string,object> view){object raw;if(!view.TryGetValue("events",out raw))return;foreach(var e in DictRows(raw)){object data;if(!e.TryGetValue("data",out data))continue;var n=Protocol.Parse(Protocol.Str(e,"type"),new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(data),options.Station,options.Privacy);if(n!=null)AddNotice(n);}}
-  async Task PollReplyEvents(ReceiverApi active,int epoch,CancellationToken token){long stamp=Stopwatch.GetTimestamp();if(replyPoll>0&&(stamp-replyPoll)/(double)Stopwatch.Frequency<5)return;replyPoll=stamp;try{var raw=await active.Json("/api/state?revision="+replyRevision,null,token);var view=LegacyBoard.Project(raw,options.Station,myId);Ui(()=>{if(epoch!=generation)return;replyRevision=Number(view,"revision");ReceiveSnapshotReplies(view);});}catch(Exception ex){Program.Record("REPLY_RECOVERY_FAILED",ex);}}
+  void ReceiveSnapshotReplies(Dictionary<string,object> view){if(authoritativeReplyEvents145)return;object raw;if(!view.TryGetValue("events",out raw))return;foreach(var e in DictRows(raw)){object data;if(!e.TryGetValue("data",out data))continue;var n=Protocol.Parse(Protocol.Str(e,"type"),new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(data),options.Station,options.Privacy);if(n!=null)AddNotice(n);}}
+  async Task PollReplyEvents(ReceiverApi active,int epoch,CancellationToken token){if(authoritativeReplyEvents145)return;long stamp=Stopwatch.GetTimestamp();if(replyPoll>0&&(stamp-replyPoll)/(double)Stopwatch.Frequency<5)return;replyPoll=stamp;try{var raw=await active.Json("/api/state?revision="+replyRevision,null,token);var view=LegacyBoard.Project(raw,options.Station,myId);Ui(()=>{if(epoch!=generation)return;replyRevision=Number(view,"revision");ReceiveSnapshotReplies(view);});}catch(Exception ex){Program.Record("REPLY_RECOVERY_FAILED",ex);}}
 
  }
 }

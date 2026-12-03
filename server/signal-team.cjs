@@ -55,10 +55,10 @@ function prepare(s,b,user,C,at=Date.now()){
  const result={change,payload,registration};remember(next,b,user,fingerprint,result,at);C.validate(next);return {state:next,...result,replayed:false};
 }
 function sync(s,user,at=Date.now(),revision=null,station=null){
- if(revision!==null&&Number(revision)===s.revision)return {unchanged:true,revision:s.revision,serverAt:at};
+ if(revision!==null&&Number(revision)===s.revision)return {unchanged:true,replyEventsAuthoritative:true,revision:s.revision,serverAt:at};
  const sent=[];for(const row of s.deskCallStatuses||[])if(at-row.at<86400000&&(row.actor===user.id||user.role==='owner'))sent.push({callId:row.id,calledAt:row.at,name:row.callName||'',text:row.callText||'',targetStation:row.targetStation});
  for(const q of s.queue||[])if(q.lastCalledAt&&at-q.lastCalledAt<86400000&&(q.lastCalledBy===user.id||user.role==='owner'))sent.push({queueId:q.id,calledAt:q.lastCalledAt,name:q.name,text:q.name+'님 대기 호출',targetStation:q.callStation||'therapy'});
- return {revision:s.revision,serverAt:at,...snapshot(s,at),events:station?reliableEvents(s,user,station,at):[],changes:(s.signalTeam||[]).filter(x=>at-x.at<86400000).slice(-500),sent:sent.slice(-200),information:(s.deskCallStatuses||[]).filter(x=>x.signalInformation).map(x=>x.id)};
+ return {replyEventsAuthoritative:true,revision:s.revision,serverAt:at,...snapshot(s,at),events:station?reliableEvents(s,user,station,at):[],changes:(s.signalTeam||[]).filter(x=>at-x.at<86400000).slice(-500),sent:sent.slice(-200),information:(s.deskCallStatuses||[]).filter(x=>x.signalInformation).map(x=>x.id)};
 }
 function recovery(s,events){
  const closed=(s.signalTeam||[]).filter(x=>x.closed).map(x=>({prefix:'response:'+x.key.slice(0,x.key.lastIndexOf(':'))+':',at:x.at}));

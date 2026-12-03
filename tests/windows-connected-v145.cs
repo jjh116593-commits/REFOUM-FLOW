@@ -47,7 +47,12 @@ class Connected145 {
    var atomic=api.Json("/api/signal/action",new{callId=originalId,calledAt=originalAt,status="ready",template="{name}님 물리치료실로 들어오세요.",targetStation="frontdesk",requestId=Guid.NewGuid().ToString()},CancellationToken.None);Wait(atomic);
    var fp=(Popup)Field(front,"popup");Until(()=>fp.Visible&&((TextBox)Field(fp,"message")).Text.Contains("중복검사환자"),"Named canonical alert not received");
    var recover=Stopwatch.StartNew();while(recover.ElapsedMilliseconds<6500)Pump();
-   var notices=((IEnumerable<Notice>)Field(front,"pending")).ToArray();Check(notices.Length==1,"Atomic call must create only ONE pending native popup after live event and recovery");Check(notices[0].Text.Replace("\\r","").Replace("\\n","").Contains("중복검사환자님 물리치료실로 들어오세요."),"One canonical popup must retain patient and message");
+   var notices=((IEnumerable<Notice>)Field(front,"pending")).ToArray();
+   var serverRecovery=api.Json("/api/calls/pending?station=frontdesk&client="+Guid.NewGuid().ToString(),null,CancellationToken.None);Wait(serverRecovery);
+   File.WriteAllText(Path.Combine(dir,"result.json"),new JavaScriptSerializer().Serialize(new{phase="atomic-live-recovery",authoritative=(bool)Field(front,"authoritativeReplyEvents145"),nativePending=notices.Select(n=>new{n.Id,n.Text,n.Name,n.ResponseOnly,n.At}).ToArray(),serverPending=serverRecovery.Result}));
+   Capture(fp,Path.Combine(dir,"one-named-call.png"));
+   Check((bool)Field(front,"authoritativeReplyEvents145"),"Authoritative server event contract was not applied");
+   Check(notices.Length==1,"Atomic call must create only ONE pending native popup after live event and recovery");Check(notices[0].Text.Replace("\\r","").Replace("\\n","").Contains("중복검사환자님 물리치료실로 들어오세요."),"One canonical popup must retain patient and message");
    Capture(fp,Path.Combine(dir,"one-named-call.png"));File.WriteAllText(Path.Combine(dir,"duplicate-call-result.json"),new JavaScriptSerializer().Serialize(new{passed=true,pending=notices.Length,text=notices[0].Text,originalCallId=originalId}));
    Call(front,"CloseApp");
   }
