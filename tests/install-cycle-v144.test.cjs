@@ -41,3 +41,14 @@ test('mixed runtime and damaged backup rejected with original files preserved',{
  fs.appendFileSync(p,'\n// unknown');f.invoke('Apply',1);assert.deepEqual(fs.readFileSync(path.join(f.server,'package.json')),pkg);fs.writeFileSync(p,original);
  f.invoke('Apply');f.invoke('Rollback');const backup=path.join(f.base,'Native.before-1.9.144/files/REFOUM-Flow-Unified.exe');fs.appendFileSync(backup,'tamper');f.invoke('Apply',1);assert.deepEqual(fs.readFileSync(path.join(f.server,'package.json')),pkg);
 });
+test('actual Windows integrated workspace receives server calls minimized and in tray, persists native replies',{skip:process.platform!=='win32'||!delivery},async t=>{
+ const f=await fixture(t);f.invoke('Apply');const controller=require(path.join(delivery,'controllers/current.cjs'));let p;
+ try{
+  p=await start(f,controller);const out=path.join(root,'reports/v144/connected');
+  const r=spawnSync(path.join(process.env.REFOUM_V144_BUILD,'Connected144.exe'),[p.profile.origin,out],{env:f.env,encoding:'utf8',timeout:180000});fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'process-log.txt'),r.stdout+'\n'+r.stderr);assert.equal(r.status,0,r.stdout+r.stderr);
+  await stop(p);p=null;
+  p=await start(f,controller);const login=await fetch(p.profile.origin+'/api/auth/login',{method:'POST',headers:{Origin:p.profile.origin,'Content-Type':'application/json','X-Care-Version':'1.9.144'},body:JSON.stringify({email:'owner',password:f.password})});assert.equal(login.status,200);const cookie=login.headers.getSetCookie().map(x=>x.split(';')[0]).join('; ');
+  const state=await (await fetch(p.profile.origin+'/api/state',{headers:{Cookie:cookie}})).json();assert(JSON.stringify(state).includes('가상 트레이 답신'));assert(JSON.stringify(state).includes('가상 최소화 답신'));
+  for(const [file,b]of f.preserved.filter(([file])=>!file.endsWith('board.enc')))assert.deepEqual(fs.readFileSync(file),b,file);
+ }finally{await stop(p);}
+});

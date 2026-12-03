@@ -30,5 +30,9 @@ try{
   const pins=JSON.parse(match[1]);
   if(Object.keys(pins).length!==Object.keys(expected).length||Object.entries(expected).some(([name,sha])=>pins[name]!==sha))throw Error('Startup integrity inventory differs from package: '+file);
  }
+ const nativeHash=createHash('sha256').update(fs.readFileSync(path.join(root,'NativeHost/WindowsApp/server-start.cjs'))).digest('hex');
+ if(!fs.readFileSync(path.join(root,'NativeHost/WindowsApp/V1_9_144_CONTROLLER_SHA256.txt'),'utf8').split(/\s+/).includes(nativeHash))throw Error('Employee controller receipt pin differs from actual employee launcher');
+ const serverHash=createHash('sha256').update(fs.readFileSync(path.join(root,'controllers/current.cjs'))).digest('hex');
+ if(Object.values(manifest.controllers).some(c=>c.after!==serverHash)||manifest.controllerVariants.some(c=>c.after!==serverHash))throw Error('Server controller receipt pin differs from actual server launcher');
  console.log(JSON.stringify({ok:true,checked,payloads:manifest.files.length,uiRevision:manifest.design_revision,installerRevision:manifest.installerRevision,installerBuild:manifest.installerBuild}));
 }catch(e){console.error(e.message);process.exitCode=1;}
