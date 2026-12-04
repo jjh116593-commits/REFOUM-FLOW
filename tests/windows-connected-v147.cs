@@ -15,8 +15,8 @@ class Connected147 {
   var o=(Options)Field(main,"options");o.Remember=false;((CheckBox)Field(main,"remember")).Checked=false;o.Sound=false;o.Voice=false;o.EndSound=false;o.EndVoice=false;main.Show();Pump();
   ((TextBox)Field(main,"server")).Text=args[0];((TextBox)Field(main,"username")).Text="owner";((TextBox)Field(main,"password")).Text="Synthetic144-Only!";((ComboBox)Field(main,"station")).SelectedIndex=0;
   Wait((Task)Call(main,"Login",true));Check(Field(main,"api")!=null&&!String.IsNullOrEmpty((string)Field(main,"myId")),"actual receiver authenticated to isolated server");
-  Until(()=>Field(main,"fix67Quick") is StaffChatWindow && ((StaffChatWindow)Field(main,"fix67Quick")).Visible,"quick-work window did not open automatically on sign-in");
-  var quick=(StaffChatWindow)Field(main,"fix67Quick");var quickWeb=(WebView2)Field(quick,"web");
+  Until(()=>Field(main,"fix67Quick") is Form && ((Form)Field(main,"fix67Quick")).Visible,"quick-work window did not open automatically on sign-in");
+  var quick=(Form)Field(main,"fix67Quick");var quickWeb=(WebView2)Field(quick,"web");
   Until(()=>quickWeb.CoreWebView2!=null&&quickWeb.Visible,"Actual quick-work WebView failed to load");
   Until(()=>{var probe=quickWeb.CoreWebView2.ExecuteScriptAsync("(()=>{const b=document.querySelector('[data-open-flow]');if(!b||b.disabled)return false;const r=b.getBoundingClientRect();return r.width>0&&r.height>0&&r.right<=innerWidth;})()");Wait(probe);return probe.Result=="true";},"permanent FLOW button visible in quick work");
   var clicks=quickWeb.CoreWebView2.ExecuteScriptAsync("(()=>{const b=document.querySelector('[data-open-flow]');for(let i=0;i<4;i++)b.click();return b.disabled;})()");Wait(clicks);Check(clicks.Result=="true","FLOW button indicates connection progress");
