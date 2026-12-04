@@ -125,6 +125,10 @@ namespace RefoumReceiver {
    chat.Dock=DockStyle.None;chat.Text="채팅";chat.FitLabel=true;chat.Margin=new Padding(2,0,0,0);dockHeaderTools.Controls.Add(chat);dock66Chat=chat;
    var pin=new SoftButton{Text="고정",FitLabel=true,Margin=new Padding(2,0,0,0),AccessibleName="항상 위에 표시"};Theme.Button(pin);pin.Margin=new Padding(2,0,0,0);pin.Click+=(s,e)=>{if(options==null)return;TopMost=!TopMost;options.DockTopMost=TopMost;Storage.Save(options);RefreshDockHeader();};dockHeaderTools.Controls.Add(pin);dock66Pin=pin;
    selector.Dock=DockStyle.None;selector.Size=new Size(30,27);selector.Margin=new Padding(2,0,0,0);dockHeaderTools.Controls.Add(selector);dock66Mode=selector;
+   dockFlowOpen=new SoftButton{Name="flow",Text="FLOW 전체 화면 ↗",FitLabel=true,AccessibleName="FLOW 전체 화면 열기"};
+   Theme.Button(dockFlowOpen);dockFlowOpen.Margin=new Padding(2,0,0,0);
+   dockFlowOpen.Click+=(s,e)=>{if(ActionRequested!=null)ActionRequested("flow",null);};
+   dockHeaderTools.Controls.Add(dockFlowOpen);
    settings.Text="⚙";chat.Text="";chat.IconKey="message";pin.Text="";pin.IconKey="pin";
    menu.Items.Add("오늘 예약",null,(s,e)=>{if(ActionRequested!=null)ActionRequested("today-bookings",null);});
    callHeader.Controls.Add(row);

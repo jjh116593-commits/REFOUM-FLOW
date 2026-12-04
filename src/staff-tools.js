@@ -53,7 +53,7 @@ async function staffSubmit(form){
   await api('/api/accounts',{method:'POST',body:JSON.stringify(data)});closeModal();clearSessionView();showLogin();toast('계정이 저장됐습니다. 새 권한으로 다시 로그인하세요.');return true;
  }return false;
 }
-function receiveStaffMessage(e){try{const msg=JSON.parse(e.data);if(!msg||typeof msg.message!=='string')return;rememberStaffMessage(msg);if(config.mode==='local-secure'&&msg.target!=='station:frontdesk'){inboxPollAt=0;if(staffChatWindow?.tab==='notes'&&!staffChatWindow.el.hidden)void staffChatNotes(staffChatWindow);toast('새 쪽지가 도착했습니다.');return;}const wrapper=document.createElement('div');wrapper.className='staff-message-popup';wrapper.setAttribute('role','status');const name=document.createElement('strong');name.textContent='직원 메시지 · '+String(msg.sender||'직원');const p=document.createElement('p');p.textContent=workPrefs.privacy?'직원 메시지 도착 · 본문 가림':msg.message;const close=document.createElement('button');close.type='button';close.className='btn small';close.textContent='읽음 확인';close.addEventListener('click',async()=>{try{await api('/api/staff/message/read',{method:'POST',body:JSON.stringify({id:msg.id})});inboxPollAt=0;wrapper.remove();}catch(e){fail(e);}});wrapper.append(name,p,close);document.body.append(wrapper);toast('직원 메시지가 도착했습니다.');}catch{}}
+function receiveStaffMessage(e){try{const msg=JSON.parse(e.data);if(!msg||typeof msg.message!=='string')return;rememberStaffMessage(msg);if(config.mode==='local-secure'&&msg.target!=='station:frontdesk'){inboxPollAt=0;if(staffChatWindow?.tab==='notes'&&!staffChatWindow.el.hidden&&(!staffChatWindow.el.dataset.embedded||flowToolsTab==='chat'))void staffChatNotes(staffChatWindow);toast('새 쪽지가 도착했습니다.');return;}const wrapper=document.createElement('div');wrapper.className='staff-message-popup';wrapper.setAttribute('role','status');const name=document.createElement('strong');name.textContent='직원 메시지 · '+String(msg.sender||'직원');const p=document.createElement('p');p.textContent=workPrefs.privacy?'직원 메시지 도착 · 본문 가림':msg.message;const close=document.createElement('button');close.type='button';close.className='btn small';close.textContent='읽음 확인';close.addEventListener('click',async()=>{try{await api('/api/staff/message/read',{method:'POST',body:JSON.stringify({id:msg.id})});inboxPollAt=0;wrapper.remove();}catch(e){fail(e);}});wrapper.append(name,p,close);document.body.append(wrapper);toast('직원 메시지가 도착했습니다.');}catch{}}
 
 // The chat and persistent notes share one window, but retain their separate storage and permissions.
 let staffChatWindow=null;
@@ -210,7 +210,7 @@ function staffChatSizeInput(field){
  field.style.height=(field.scrollHeight+border)+'px';
 }
 function staffChatFit(el){
- if(el.hidden||el.dataset.host==='window'||el.dataset.layout!=='popup')return;
+ if(el.hidden||el.dataset.embedded||el.dataset.host==='window'||el.dataset.layout!=='popup')return;
  const rect=el.getBoundingClientRect();
  if(el.style.left||rect.left<0||rect.right>innerWidth){
   const left=Math.max(0,Math.min(rect.left,innerWidth-rect.width))+'px';
@@ -394,6 +394,9 @@ function makeStaffChat(){
 function openStaffChat(tab='chat',opener=null){
  if(!staffChatAllowed()){toast('병원 내부망의 직원 메시지 권한이 필요합니다.',true);return;}
  const w=staffChatWindow||(staffChatWindow=makeStaffChat());
+ if(w.el.dataset.embedded&&document.body.dataset.staffChatHost!=='window'){
+  showFlowTools('chat',opener);staffChatTab(w,staffChatCanTalk()?tab:'notes');return;
+ }
  w.el.hidden=false;staffChatFit(w.el);
  w.el.querySelector('[data-chat-tab="chat"]').hidden=!staffChatCanTalk();
  staffChatTab(w,staffChatCanTalk()?tab:'notes');
@@ -415,6 +418,7 @@ function receiveLiveStaffChat(e){
 
 function closeStaffChat(w){
  if(w.el.dataset.host==='window'){window.chrome?.webview?.postMessage('chat-close');return;}
+ if(w.el.dataset.embedded){showFlowTools('');return;}
  w.el.hidden=true;w.opener?.focus();
 }
 async function staffChatSaveNickname(w,form){
@@ -467,4 +471,107 @@ async function initStaffChatHost(){
  events.addEventListener('open',()=>window.refoumStaffChatOpen(false,false));
  events.addEventListener('error',()=>{if(staffChatWindow)staffChatWindow.status.textContent='실시간 연결을 다시 확인 중입니다.';});
  window.addEventListener('pagehide',()=>events.close(),{once:true});
+}
+
+// Keep one chat instance across popup and split views.
+let flowToolsTab='',flowToolsOpener=null,flowToolsKey='',flowToolsWidth=360;
+const flowToolsLayout=typeof document!=='undefined'?document.getElementById?.('flowToolLayout'):null;
+let flowToolsMainScroll=0;
+function flowToolsPreferenceKey(){
+ return authenticatedMode()&&!currentUser?'':'refoum-flow-tools:'+(currentUser?.id||'local');
+}
+function saveFlowTools(){
+ if(!flowToolsKey)return;
+ try{deviceStorage.setItem(flowToolsKey,JSON.stringify({tab:flowToolsTab,width:flowToolsWidth}));}catch{}
+}
+function sizeFlowTools(width){
+ const bounds=$('#flowToolLayout');
+ if(!bounds)return;
+ flowToolsWidth=Math.round(Math.max(300,Math.min(480,width)));
+ fitFlowTools();
+}
+function fitFlowTools(){
+ const main=$('#flowToolMain');if(!flowToolsLayout||!main)return;
+ const usable=flowToolsLayout.clientWidth;
+ const compact=usable<950;
+ if(compact&&flowToolsTab&&!main.inert)flowToolsMainScroll=main.scrollTop;
+ const maxWidth=compact?480:Math.min(480,usable-650);
+ flowToolsLayout.dataset.toolsCompact=String(compact);
+ const grip=$('#flowToolGrip'),actual=Math.min(maxWidth,flowToolsWidth);
+ flowToolsLayout.style.setProperty('--flow-tool-width',actual+'px');
+ grip.setAttribute('aria-valuemax',String(maxWidth));grip.setAttribute('aria-valuenow',String(actual));
+ const wasInert=main.inert;
+ main.inert=Boolean(compact&&flowToolsTab);
+ if(!main.inert&&wasInert&&flowToolsTab)main.scrollTop=flowToolsMainScroll;
+}
+function paintFlowQuick(){
+ const panel=$('#flowQuickResults');if(!panel||flowToolsTab!=='quick')return;
+ const query=$('#flowQuickSearch').value.trim().normalize('NFC').toLocaleLowerCase();
+ const matches=(...labels)=>labels.join(' ').normalize('NFC').toLocaleLowerCase().includes(query);
+ const waiting=state.queue.filter(q=>q.status==='waiting'&&matches(displayName(q.name)));
+ const beds=state.beds.map(b=>({bed:b,name:displayName(state.patients.find(p=>p.id===b.patientId)?.name||'')}));
+ const activeBeds=beds.filter(({bed,name})=>bed.visitId&&matches(bedTitle(bed),name));
+ const markup=`<details open><summary>입실 대기 ${waiting.length}명</summary><ul>${waiting.map(q=>`<li><span>${esc(displayName(q.name))}</span>${userCan('edit')&&!q.away?`<button class="btn small" data-action="flow-admit" data-id="${esc(q.id)}">베드 배정</button>`:''}</li>`).join('')}</ul><button class="btn small" data-action="queue">대기 목록</button></details>
+ <details open><summary>사용 중 베드 ${activeBeds.length}개</summary><ul>${activeBeds.map(({bed,name})=>`<li><button class="btn small" data-action="flow-open-bed" data-id="${esc(bed.id)}">${esc(bedTitle(bed))}</button><span>${esc(name)}</span></li>`).join('')}</ul></details>
+ <div class="flow-tool-shortcuts"><button class="btn small" data-action="appointments">예약표</button>${userCan('call')?'<button class="btn small" data-action="desk-call-open">맞춤 호출</button>':''}</div>`;
+ if(panel.dataset.markup===markup)return;
+ const expanded=[...panel.querySelectorAll('details')].map(d=>d.open);
+ const active=document.activeElement,focus=panel.contains(active)?[active.dataset.action,active.dataset.id]:null;
+ panel.innerHTML=markup;panel.dataset.markup=markup;
+ panel.querySelectorAll('details').forEach((d,i)=>{if(expanded[i]!==undefined)d.open=expanded[i];});
+ if(focus)[...panel.querySelectorAll('button')].find(b=>b.dataset.action===focus[0]&&b.dataset.id===focus[1])?.focus({preventScroll:true});
+}
+function showFlowTools(tab,opener,save=true){
+ const side=$('#flowToolsSide'),layout=$('#flowToolLayout');if(!side||!layout)return;
+ if(tab==='chat'&&!staffChatAllowed()||tab==='quick'&&!userCan('view'))return;
+ const old=flowToolsTab;if(!old&&tab)flowToolsMainScroll=$('#flowToolMain').scrollTop;
+ flowToolsTab=tab;if(opener)flowToolsOpener=opener;
+ layout.dataset.tools=tab;
+ side.hidden=!tab;$('#flowToolGrip').hidden=!tab;
+ $('#flowQuickSide').hidden=tab!=='quick';$('#flowChatSide').hidden=tab!=='chat';
+ $('#flowToolTitle').textContent=tab==='chat'?'직원 채팅':'간편업무';
+ fitFlowTools();
+ for(const name of ['quick','chat'])$(`[data-action="split-tools-${name}"]`).setAttribute('aria-pressed',String(name===tab));
+ if(tab==='chat'&&old!=='chat'){
+  const w=staffChatWindow||(staffChatWindow=makeStaffChat());
+  $('#flowChatSide').append(w.el);w.el.dataset.embedded='true';w.el.hidden=false;
+  w.el.querySelector('[data-chat-tab="chat"]').hidden=!staffChatCanTalk();
+  staffChatTab(w,staffChatCanTalk()?w.tab:'notes');
+ }
+ if(tab==='quick')paintFlowQuick();
+ if(!tab&&save)flowToolsOpener?.focus({preventScroll:true});
+ else if(opener&&$('#flowToolMain').inert)$('#flowToolsSide [data-action=split-tools-close]').focus({preventScroll:true});
+ if(save)saveFlowTools();
+}
+function refreshFlowTools(){
+ const quick=$('[data-action="split-tools-quick"]'),chat=$('[data-action="split-tools-chat"]');
+ if(!quick||!chat)return;
+ quick.hidden=!userCan('view');chat.hidden=!staffChatAllowed()||document.body.dataset.staffChatHost==='window';
+ const key=flowToolsPreferenceKey();
+ if(key!==flowToolsKey){
+  flowToolsKey=key;let saved=null;
+  $('#flowQuickSearch').value='';
+  const quickResults=$('#flowQuickResults');quickResults.replaceChildren();delete quickResults.dataset.markup;
+  try{saved=key?JSON.parse(deviceStorage.getItem(key)||'null'):null;}catch{}
+  sizeFlowTools(Number.isFinite(saved?.width)?saved.width:360);
+  showFlowTools(!quick.hidden&&saved?.tab==='quick'?'quick':!chat.hidden&&saved?.tab==='chat'?'chat':'',null,false);
+ }
+ if(flowToolsTab==='quick'&&quick.hidden||flowToolsTab==='chat'&&chat.hidden)showFlowTools('',null,false);
+ paintFlowQuick();
+}
+function flowToolsAction(a,el){
+ const tab={'split-tools-quick':'quick','split-tools-chat':'chat','split-tools-close':''}[a];
+ if(tab===undefined)return false;
+ showFlowTools(tab,tab?el:null);return true;
+}
+flowToolsLayout?.querySelector('#flowQuickSearch')?.addEventListener('input',paintFlowQuick);
+if(flowToolsLayout&&typeof ResizeObserver!=='undefined')new ResizeObserver(fitFlowTools).observe(flowToolsLayout);
+const flowToolGrip=flowToolsLayout?.querySelector('#flowToolGrip');
+if(flowToolGrip){
+ flowToolGrip.addEventListener('pointerdown',e=>{if(e.button===0)flowToolGrip.setPointerCapture(e.pointerId);});
+ flowToolGrip.addEventListener('pointermove',e=>{if(flowToolGrip.hasPointerCapture(e.pointerId))sizeFlowTools($('#flowToolLayout').getBoundingClientRect().right-e.clientX);});
+ flowToolGrip.addEventListener('lostpointercapture',saveFlowTools);
+ flowToolGrip.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();
+  const current=Number(flowToolGrip.getAttribute('aria-valuenow'));
+  sizeFlowTools(e.key==='Home'?300:e.key==='End'?Number(flowToolGrip.getAttribute('aria-valuemax')):current+(e.key==='ArrowLeft'?16:-16));saveFlowTools();});
 }

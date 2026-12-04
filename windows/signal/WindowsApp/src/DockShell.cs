@@ -7,7 +7,7 @@ namespace RefoumReceiver {
   readonly Panel workStack=new Panel{Dock=DockStyle.Fill,Margin=Padding.Empty};
   readonly Label dockStation=new Label{TextAlign=ContentAlignment.MiddleRight,AutoEllipsis=true,ForeColor=Theme.WorkspaceMuted,Margin=Padding.Empty};
   FlowLayoutPanel dockHeaderTools;
-  SoftButton dock66Chat,dock66Pin,dock66Mode;
+  SoftButton dock66Chat,dock66Pin,dock66Mode,dockFlowOpen;
   ColumnStyle workMenuColumn;
   static readonly string[] fullViewLabels={"대기 환자","베드 현황 · 간편 보기","사용 중인 베드 · 상세 보기","최근 호출"};
 
@@ -38,6 +38,12 @@ namespace RefoumReceiver {
    if(workMenuColumn.Width!=width)workMenuColumn.Width=width;
   }
 
+  public void SetFlowOpening(bool opening){
+   if(dockFlowOpen==null)return;
+   dockFlowOpen.Text=opening?"FLOW 연결 중":"FLOW 전체 화면 ↗";
+   dockFlowOpen.Enabled=!opening;
+  }
+
   void RefreshDockHeader(){
    if(dockHeaderTools==null||options==null)return;
    string station=MainWindow.StationName(options.Station);
@@ -47,7 +53,8 @@ namespace RefoumReceiver {
    if(settings.Width!=width||dockStation.Width!=label||settings.Height!=height){
     dockStation.Size=new Size(label,height);
     settings.Size=new Size(width,height);
-    dockHeaderTools.Width=label+4*(width+settings.Margin.Horizontal);
+    dockFlowOpen.Size=new Size(DockScale(110),height);
+    dockHeaderTools.Width=label+4*(width+settings.Margin.Horizontal)+dockFlowOpen.Width+dockFlowOpen.Margin.Horizontal;
     if(dock66Chat!=null)dock66Chat.Size=new Size(width,height);if(dock66Pin!=null)dock66Pin.Size=new Size(width,height);if(dock66Mode!=null)dock66Mode.Size=new Size(width,height);
    }
    if(dock66Chat!=null&&dock66Chat.BadgeCount!=staffNoteUnread){dock66Chat.BadgeCount=staffNoteUnread;dock66Chat.Invalidate();}if(dock66Pin!=null){dock66Pin.Accent=TopMost?Theme.Teal:Color.Empty;dock66Pin.Invalidate();}

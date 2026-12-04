@@ -58,10 +58,6 @@ namespace RefoumReceiver {
    actions.SizeChanged+=(s,e)=>{if(actions.ClientSize.Width>0)SizeActionButtons();};
    foreach(string key in new[]{"finish","new","rename","cancel","message"}){if(StationPackage.Reception&&key!="finish"&&key!="cancel"&&key!="message")continue;string action=key;var b=new SoftButton{Name=key,Text=key=="finish"?"치료 종료 예정":key=="new"?"새 대기·호출":key=="rename"?"이름 수정":key=="cancel"?"대기 취소":key=="message"?"맞춤 멘트":"큰 호출창",Width=155,Height=46,Margin=new Padding(6)};Theme.Button(b,key=="new");b.Accent=key=="new"?Theme.Blue:key=="message"?Theme.Indigo:Color.Empty;b.Height=30;b.Margin=new Padding(3,2,3,2);b.FitLabel=true;actions.Controls.Add(b);if(key=="cancel")cancelWaiting=b;b.Click+=(s,e)=>{if(ActionRequested!=null)ActionRequested(action,Selected());};}
    SizeActionButtons();
-   var openFlow=new SoftButton{Name="flow",Text="FLOW 전체 화면",FitLabel=true,Height=30,Margin=new Padding(3,2,3,2)};
-   Theme.Button(openFlow);openFlow.Height=30;
-   openFlow.Click+=(sender,args)=>{if(ActionRequested!=null)ActionRequested("flow",null);};
-   actions.Controls.Add(openFlow);SizeActionButtons();
    root.Controls.Add(BuildTaskStrip(),0,2);
    rowSpacing=new ImageList{ImageSize=new Size(1,27)};rows.SmallImageList=rowSpacing;Disposed+=(s,e)=>{rowSpacing.Dispose();rowTips.Dispose();};rows.OwnerDraw=true;
    rows.DrawColumnHeader+=(s,e)=>{using(var brush=new SolidBrush(Theme.WorkspacePaper))e.Graphics.FillRectangle(brush,e.Bounds);var box=e.Bounds;box.Inflate(-8,0);TextRenderer.DrawText(e.Graphics,e.Header.Text,rows.Font,box,Theme.WorkspaceMuted,TextFormatFlags.Left|TextFormatFlags.VerticalCenter);};
@@ -377,7 +373,7 @@ namespace RefoumReceiver {
     if(unified!=null&&!unified.IsDisposed)await unified.NavigateTarget(new Dictionary<string,object>{{"recordReview",true}});
     return;
    }
-   if(action=="flow"){await ShowUnifiedFlow();return;}if(action=="bed-open"){
+   if(action=="flow"){liveDock.SetFlowOpening(true);try{await ShowUnifiedFlow();}finally{if(liveDock!=null&&!liveDock.IsDisposed)liveDock.SetFlowOpening(false);}return;}if(action=="bed-open"){
    if(row==null||!connected||!LiveFresh||!liveBeds.Any(b=>Protocol.Str(b,"id")==Protocol.Str(row,"id")&&Protocol.Str(b,"visitId")==Protocol.Str(row,"visitId")))return;
    string id=Protocol.Str(row,"id");if(id.Length==0)return;
    await ShowUnifiedFlow();

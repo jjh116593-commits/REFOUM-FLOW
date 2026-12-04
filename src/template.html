@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta name="refoum-release" content="1.9.146">
-<meta name="refoum-ui-revision" content="v1.9.146">
+<meta name="refoum-release" content="1.9.147">
+<meta name="refoum-ui-revision" content="v1.9.147">
 <meta name="pt-server-mode" content="standalone">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#152e50"><meta name="description" content="리포움 플로우 — 베드별 독립 타이머와 일일 치료 기록">
@@ -28,6 +28,8 @@
    <button class="btn icon-only" data-action="alarm-settings" title="알람음 · 볼륨 설정" aria-label="알람음 · 볼륨 설정"><span data-icon="settings"></span><span class="label">알람 설정</span></button>
    <button class="btn icon-only alert-badge" data-action="alerts" aria-label="종료 알림 확인" title="종료 알림 확인"><span data-icon="bell"></span><span id="alertCount" class="counter-dot hidden">0</span></button>
    <button class="btn" data-action="storage"><span data-icon="cloud"></span><span class="label" id="modeLabel">저장 · 연결</span></button>
+   <button class="btn" type="button" data-action="split-tools-quick" aria-controls="flowToolsSide" aria-pressed="false">간편업무</button>
+   <button class="btn" type="button" data-action="split-tools-chat" aria-controls="flowToolsSide" aria-pressed="false" hidden>직원 채팅</button>
    <button class="btn mobile-display-shortcut" data-action="mobile-menu" aria-label="모바일 메뉴 및 화면 설정"><span data-icon="settings"></span>메뉴</button>
   </div>
  </header>
@@ -51,6 +53,7 @@
  <button class="mobile-storage" id="mobileStorageSummary" data-action="storage" type="button" aria-label="저장 방식 및 연결 상태 확인"></button><div class="mobile-stats" id="mobileStats"></div>
  <div class="save-strip"><span id="lastSavedAt">저장 상태 확인 중</span><span>타이머 숫자 = 남은 시간 · 종료 시 환자와 장비 확인</span></div>
  <div class="mobile-controls"><label><span class="hidden">베드 바로가기</span><select id="mobileBedJump" aria-label="베드 바로가기"><option value="">베드 바로가기</option></select></label><button class="btn" data-action="display-settings">글자 · 화면</button></div>
+ <div id="flowToolLayout"><div id="flowToolMain">
  <div class="workspace">
   <main class="board-area" id="boardArea">
    <section class="beds-region" aria-label="베드 현황 영역">
@@ -69,7 +72,10 @@
    </div>
   </main>
  </div>
- <footer class="app-footer"><span><span data-icon="shield"></span>RE:FOUM · 리포움 플로우 · v1.9.146 · 메뉴 · 채팅 배치 · 완료 UI · 예약표 가져오기 · 보험·횟수 관리 · 현장 검증 필요 · 실제 환자정보 입력 전 보안 검토 필요</span><span>타이머는 치료 장비를 제어하지 않습니다. 장비의 종료 여부를 직접 확인하세요.</span></footer>
+ </div><div id="flowToolGrip" role="separator" aria-label="FLOW 업무 패널 너비" aria-orientation="vertical" aria-valuemin="300" aria-valuemax="480" aria-valuenow="360" tabindex="0" hidden></div>
+ <aside id="flowToolsSide" aria-label="FLOW 업무 패널" hidden><header><strong id="flowToolTitle">간편업무</strong><button class="btn small" type="button" data-action="split-tools-close">FLOW로 돌아가기</button></header>
+ <section id="flowQuickSide"><label for="flowQuickSearch">베드·대기 검색</label><input type="search" id="flowQuickSearch" autocomplete="off"><div id="flowQuickResults"></div></section><section id="flowChatSide" hidden></section></aside></div>
+ <footer class="app-footer"><span><span data-icon="shield"></span>RE:FOUM · 리포움 플로우 · v1.9.147 · 메뉴 · 채팅 배치 · 완료 UI · 예약표 가져오기 · 보험·횟수 관리 · 현장 검증 필요 · 실제 환자정보 입력 전 보안 검토 필요</span><span>타이머는 치료 장비를 제어하지 않습니다. 장비의 종료 여부를 직접 확인하세요.</span></footer>
 </div>
 <nav class="mobile-nav" id="mobileNav" aria-label="모바일 주 메뉴">
  <button data-action="mobile-home" aria-current="page"><span data-icon="grid"></span><span>현황</span></button>

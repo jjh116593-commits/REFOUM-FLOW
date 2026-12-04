@@ -368,13 +368,17 @@ function mountWorkStatus(){let el=$('#workStatusSurface');if(el)return el;el=doc
  for(const id of ['deviceRouteLabel','unassignedLabel','privacyHint','lastSavedAt']){const node=$('#'+id);if(node)$('#workRouteLine').append(node);}
  const route=$('#workRouteLine');if(route)$('#workConnectionDetails').append(route);
  const signals=$('#workTreatmentSignals');for(const selector of ['#soundButton','.top-actions .alert-badge']){const node=$(selector);if(node&&signals)signals.append(node);}
- for(const node of $$('.top-actions>.btn:not(#largeViewExit):not(#practiceEntry)'))legacy.append(node);
+ for(const node of $$('.top-actions>.btn:not(#largeViewExit):not(#practiceEntry):not([data-action^=split-tools-])'))legacy.append(node);
  const practice=$('#practiceEntry'),statusTop=$('#workStatusSurface .work-status-top');if(practice&&statusTop)statusTop.append(practice);
+ if(statusTop){
+  const tools=document.createElement('div');tools.className='flow-tool-launchers';
+  tools.append(...$$('.top-actions [data-action^="split-tools-"]'));statusTop.append(tools);
+ }
  const shade=document.createElement('button');shade.id='workSidebarBackdrop';shade.type='button';shade.dataset.action='work-sidebar-close';shade.setAttribute('aria-label','좌측 메뉴 닫기');document.body.append(shade);
  placeWorkStatusMessages();if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>queueFitEightSizing()).observe(el);return el;
 }
 function workReleaseLabel(serverPatch,mode){
- const client='1.9.146';
+ const client='1.9.147';
  if(IS_TRAINING||mode==='training')return '화면 '+client+' · 교육 화면 · 운영 서버 미연결';
  if(mode==='local')return '화면 '+client+' · 로컬 데모';
  const safe=/^(?:[0-9]+\.[0-9]+\.[0-9]+|Fix[0-9]{1,4}(?:-R[0-9]{1,2})?)$/.test(serverPatch||'')?serverPatch:'확인 불가';

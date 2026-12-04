@@ -1,0 +1,119 @@
+name: Release 1.9.147 Windows acceptance
+on:
+  push:
+    branches: ['update/v1.9.147-workspace']
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: '1'
+jobs:
+  functional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python scripts/materialize-build-assets.py
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/build.cjs
+      - name: Full functional regression
+        run: |
+          set -o pipefail
+          mkdir -p reports/v147-browser
+          node --test tests/*.test.cjs | tee reports/v147-browser/functional.txt
+      - name: Browser layout and workflow preservation
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          REFOUM_CHROMIUM: /usr/bin/google-chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" playwright@1.58.2
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          python tests/materialize-runtime144.py "$RUNNER_TEMP/runtime144"
+          node tests/browser-calls-v145.cjs "$RUNNER_TEMP/runtime144" reports/v147-browser/before --before
+          node tests/browser-calls-v145.cjs "$GITHUB_WORKSPACE" reports/v147-browser/after
+          node tests/browser-v142.cjs "$GITHUB_WORKSPACE" reports/v147-browser/workflow
+          node tests/browser-workflow-v146.cjs reports/v147-browser/staff-workflow
+          node tests/browser-workspace-v147.cjs reports/v147-browser/workspace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v147-browser-evidence
+          path: reports/v147-browser
+  windows:
+    needs: functional
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Exact source packages and isolated GUI acceptance
+        shell: powershell
+        run: |
+          & tests/windows-v147.ps1
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+      - name: Collect same-run browser evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: v147-browser-evidence
+          path: reports/v147-browser
+      - name: Validate final archives and write report
+        shell: powershell
+        run: |
+          python scripts/report-v147.py
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v147-windows-evidence
+          path: |
+            reports/v147/**/*.png
+            reports/v147/**/*.txt
+            reports/v147/**/*.log
+            reports/v147/**/result.json
+            reports/v147/*.json
+            reports/v147/candidate-proof/**
+            native-results/**
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: v147-final-approved-packages
+          if-no-files-found: error
+          path: |
+            final147/*.zip
+            final147/*.json
+            final147/*.html
+            final147/*.md
+            final147/*.txt
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: REFOUM_FLOW_v1.9.147_Server_Update
+          path: final147/REFOUM_FLOW_v1.9.147_Update.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: REFOUM_SIGNAL_v1.9.147_Staff_Update
+          path: final147/REFOUM_SIGNAL_v1.9.147_Install_Update.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: REFOUM_v1.9.147_Verification_Report
+          path: |
+            final147/REFOUM_v1.9.147_Verification.zip
+            final147/*.html
+            final147/*.md
+            final147/*.txt
+            final147/*.json
+          if-no-files-found: error

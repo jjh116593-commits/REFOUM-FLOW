@@ -98,3 +98,7 @@
 }
 
 .calendar-drop-target{outline:2px solid #08796f;outline-offset:-2px}
+
+#modalBody.calendar-drag-active{overflow:hidden;cursor:grabbing;user-select:none}
+.calendar-card[data-calendar-editable=true]{cursor:grab}
+.calendar-card.calendar-drag-source{opacity:.55}

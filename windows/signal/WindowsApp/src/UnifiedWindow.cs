@@ -13,7 +13,7 @@ namespace RefoumReceiver {
   readonly Panel content=new Panel();readonly Label connectionLabel=new Label();readonly FlowLayoutPanel commands=new FlowLayoutPanel();WebView2 web;Uri origin;string identity="";bool shutdown,initializing;int epoch;CoreWebView2Environment environment;string bridgeScript;readonly List<Form> auxiliary=new List<Form>();
   public event Action<string> Command;public event Action<int> AuthenticationRequired;
   public bool IsRadiology {get{return web!=null&&web.Source!=null&&web.Source.AbsolutePath.StartsWith("/radiology",StringComparison.Ordinal);}}
-  public UnifiedWindow(){WorkspaceFrame=true;Padding=new Padding(5);Text="RE:FOUM FLOW · 통합 업무 · v1.9.146";Size=new Size(1420,940);MinimumSize=new Size(640,480);StartPosition=FormStartPosition.CenterScreen;BackColor=Theme.Background;Font=new Font("Malgun Gothic",9);var layout=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3};layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));layout.RowStyles.Add(new RowStyle(SizeType.Absolute,18));layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));Controls.Add(layout);commands.Dock=DockStyle.Top;commands.AutoSize=true;commands.AutoSizeMode=AutoSizeMode.GrowAndShrink;commands.Margin=new Padding(0);commands.Padding=new Padding(4,1,4,1);commands.WrapContents=true;BuildHeader142(layout);
+  public UnifiedWindow(){WorkspaceFrame=true;Padding=new Padding(5);Text="RE:FOUM FLOW · 통합 업무 · v1.9.147";Size=new Size(1420,940);MinimumSize=new Size(640,480);StartPosition=FormStartPosition.CenterScreen;BackColor=Theme.Background;Font=new Font("Malgun Gothic",9);var layout=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3};layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));layout.RowStyles.Add(new RowStyle(SizeType.Absolute,18));layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));Controls.Add(layout);commands.Dock=DockStyle.Top;commands.AutoSize=true;commands.AutoSizeMode=AutoSizeMode.GrowAndShrink;commands.Margin=new Padding(0);commands.Padding=new Padding(4,1,4,1);commands.WrapContents=true;BuildHeader142(layout);
    foreach(string key in new[]{"flow","mini","chat","settings","logout"}){string action=key;var b=new SoftButton{Text=key=="flow"?"전체 현황":key=="mini"?"간편 업무":key=="radiology"?"방사선실":key=="chat"?"업무 채팅":key=="settings"?"통합 설정":"로그아웃",Width=key=="settings"?106:key=="logout"?82:94,Height=32};Theme.Button(b,key=="flow");b.CompactChrome=true;b.Height=32;b.Margin=new Padding(2);b.AccessibleName=b.Text;b.Accent=Color.Empty;commands.Controls.Add(b);b.Click+=(s,e)=>{if(Command!=null)Command(action);};}
    var modeChoice=new SoftButton{Text="업무 모드 ▾",Width=112,AccessibleName="업무 모드"};Theme.Button(modeChoice);modeChoice.CompactChrome=true;modeChoice.Height=32;modeChoice.Margin=new Padding(2);commands.Controls.Add(modeChoice);
    modeChoice.Click+=(s,e)=>{var menu=new DeferredContextMenu();string[] labels={"물리치료실","안내데스크","방사선실"},modes={"board","frontdesk","radiology"};for(int i=0;i<labels.Length;i++){string mode=modes[i];menu.Items.Add(labels[i],null,async(sender,args)=>{try{await NavigateTarget(new Dictionary<string,object>{{"mode",mode}});}catch(Exception ex){MessageBox.Show(this,ex.Message,"모드 전환 확인");}});}menu.Show(modeChoice,new Point(0,modeChoice.Height));};
@@ -25,7 +25,7 @@ namespace RefoumReceiver {
   void SafeCommand(string action){if(UnifiedCore.AllowedMessage(action)&&Command!=null)Command(action);}
   public async Task OpenWorkspace(ReceiverApi api,string user,string device,string route,bool privacy){
    if(initializing)return;if(api==null||String.IsNullOrEmpty(user))throw new InvalidOperationException("직원 계정으로 먼저 로그인하세요.");
-   if(web!=null&&web.CoreWebView2!=null&&identity==user&&UnifiedCore.SameOrigin(api.Server,origin.AbsoluteUri)){UpdatePrivacy(privacy);Show();WindowState=FormWindowState.Normal;Activate();return;}
+   if(web!=null&&web.CoreWebView2!=null&&identity==user&&UnifiedCore.SameOrigin(api.Server,origin.AbsoluteUri)){UpdatePrivacy(privacy);Show();if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;Activate();return;}
    initializing=true;int current=++epoch;origin=api.Server;identity=user;
    try{
     if(web!=null){ClearR10Workspace();web.Dispose();web=null;content.Controls.Clear();}
@@ -58,7 +58,7 @@ namespace RefoumReceiver {
     await core.AddScriptToExecuteOnDocumentCreatedAsync(bridgeScript);if(current!=epoch)return;
     core.CookieManager.DeleteAllCookies();int count=0;foreach(Cookie cookie in api.Cookies.GetCookies(origin)){if(cookie.Name!="pt_access"||cookie.Expired)continue;var shared=core.CookieManager.CreateCookie(cookie.Name,cookie.Value,origin.Host,"/");shared.IsHttpOnly=true;shared.IsSecure=origin.Scheme=="https";shared.SameSite=CoreWebView2CookieSameSiteKind.Strict;if(cookie.Expires!=DateTime.MinValue)shared.Expires=cookie.Expires.ToUniversalTime();core.CookieManager.AddOrUpdateCookie(shared);count++;}
     if(count==0)throw new InvalidOperationException("유효한 직원 로그인 세션이 없습니다. 연결 설정에서 다시 로그인하세요.");
-    web.Source=new Uri(origin,UnifiedCore.EntryPath(route));Show();WindowState=FormWindowState.Normal;Activate();
+    web.Source=new Uri(origin,UnifiedCore.EntryPath(route));Show();if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;Activate();
    }catch{SuspendSession();throw;}finally{initializing=false;}
   }
   public async Task<bool> OpenStaffChatPanel(){
@@ -83,7 +83,7 @@ namespace RefoumReceiver {
     string result=await active.CoreWebView2.ExecuteScriptAsync("typeof window.refoumUnifiedNavigate==='function'?window.refoumUnifiedNavigate("+new JavaScriptSerializer().Serialize(target)+"):{ok:false,reason:'loading'}");
     if(!WorkspaceAlive(active,generation))return false;
     d=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(result);
-    if(d!=null&&d.ContainsKey("ok")&&Convert.ToBoolean(d["ok"])){Show();WindowState=FormWindowState.Normal;Activate();return true;}
+    if(d!=null&&d.ContainsKey("ok")&&Convert.ToBoolean(d["ok"])){Show();if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;Activate();return true;}
     if(d!=null&&Protocol.Str(d,"reason")=="dirty")break;await Task.Delay(250);
    }
    if(!WorkspaceAlive(active,generation))return false;
