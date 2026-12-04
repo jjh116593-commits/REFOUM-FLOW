@@ -129,6 +129,7 @@ namespace RefoumReceiver {
    Theme.Button(dockFlowOpen);dockFlowOpen.Margin=new Padding(2,0,0,0);
    dockFlowOpen.Click+=(s,e)=>{if(ActionRequested!=null)ActionRequested("flow",null);};
    dockHeaderTools.Controls.Add(dockFlowOpen);
+   QuickTip(dockFlowOpen,"플로우 전체 화면 열기");
    settings.Text="⚙";chat.Text="";chat.IconKey="message";pin.Text="";pin.IconKey="pin";
    menu.Items.Add("오늘 예약",null,(s,e)=>{if(ActionRequested!=null)ActionRequested("today-bookings",null);});
    callHeader.Controls.Add(row);

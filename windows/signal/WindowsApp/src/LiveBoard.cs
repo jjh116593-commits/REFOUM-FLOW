@@ -85,7 +85,6 @@ namespace RefoumReceiver {
     var box=e.Bounds;box.Inflate(-8,-1);TextRenderer.DrawText(e.Graphics,e.SubItem.Text,rows.Font,box,SystemInformation.HighContrast?(e.Item.Selected?SystemColors.HighlightText:SystemColors.WindowText):Theme.Ink,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix);
    };
    BuildQuickInteractions();
-   QuickTip(openFlow,"플로우 전체 화면 열기");
    foreach(Control button in actions.Controls)QuickTip(button,button.Text);
    BuildDockSummaries();
    BuildPatientWork();
