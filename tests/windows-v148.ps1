@@ -67,7 +67,7 @@ try{
  if($LASTEXITCODE -ne 0){throw 'v143 employee update/rollback failed'}
  Copy-Item (Join-Path $stage 'staff-update-result.json') (Join-Path $report 'staff-v143-update-result.json')
  $env:REFOUM_V144_SOURCE=$prior144;$env:REFOUM_V144_BUILD=$build144
- $env:REFOUM_V144_SOURCE=$prior144;$env:REFOUM_V148_DELIVERY=$flow;$env:REFOUM_V143_SOURCE=$prior;$env:REFOUM_V143_BUILD=$previousBuild;$env:REFOUM_V148_BUILD=$stage
+ $env:REFOUM_V148_DELIVERY=$flow;$env:REFOUM_V143_SOURCE=$prior;$env:REFOUM_V143_BUILD=$previousBuild;$env:REFOUM_V148_BUILD=$stage
  node --test tests/install-cycle-v148.test.cjs
  if($LASTEXITCODE -ne 0){throw 'Integrated install cycle failed'}
  # This job is scheduled only after the same commit's full functional + browser job succeeds.

@@ -143,6 +143,16 @@ namespace RefoumReceiver {
    catch{opening=null;throw;}
    await WakePage();
   }
+  async void OpenQuickFlow(CoreWebView2 core){
+   if(openingFlow)return;
+   openingFlow=true;
+   try{if(OpenFlow!=null)await OpenFlow();}
+   catch(Exception error){Program.Record("QUICK_OPEN_FLOW",error);}
+   finally{openingFlow=false;}
+   if(closing||IsDisposed||web.CoreWebView2!=core)return;
+   try{await core.ExecuteScriptAsync("window.refoumFix67FlowOpening?.(false)");}
+   catch(InvalidOperationException){}catch(System.Runtime.InteropServices.COMException){}
+  }
   async Task Initialize(ReceiverApi api,string user){
    try{
     origin=api.Server;
@@ -157,7 +167,7 @@ namespace RefoumReceiver {
     core.Settings.IsPasswordAutosaveEnabled=false;core.Settings.IsGeneralAutofillEnabled=false;
     core.NavigationStarting+=(s,e)=>{if(!UnifiedCore.SameOrigin(origin,e.Uri)||new Uri(e.Uri).PathAndQuery!=PagePath)e.Cancel=true;};
     core.NewWindowRequested+=(s,e)=>{e.Handled=true;if(quick&&UnifiedCore.SameOrigin(origin,e.Uri)&&new Uri(e.Uri).AbsolutePath=="/fix67/chat-shell.html"&&e.IsUserInitiated)OpenR9Popup(e);};
-    core.WebMessageReceived+=async(s,e)=>{
+    core.WebMessageReceived+=(s,e)=>{
      if(!UnifiedCore.SameOrigin(origin,e.Source)||new Uri(e.Source).PathAndQuery!=PagePath)return;
      try{
       string action=e.TryGetWebMessageAsString();
@@ -171,17 +181,7 @@ namespace RefoumReceiver {
       }else if(action=="chat-minimize")WindowState=FormWindowState.Minimized;
       else if(action=="chat-drag")BeginCaptionDrag();
       else if(quick&&action=="quick-chat"){if(OpenChat!=null)OpenChat();}
-      else if(quick&&action=="quick-open-flow"&&!openingFlow){
-       openingFlow=true;
-       try{if(OpenFlow!=null)await OpenFlow();}
-       finally{
-        openingFlow=false;
-        if(!closing&&!IsDisposed&&web.CoreWebView2==core){
-         try{await core.ExecuteScriptAsync("window.refoumFix67FlowOpening?.(false)");}
-         catch(InvalidOperationException){}catch(System.Runtime.InteropServices.COMException){}
-        }
-       }
-      }
+      else if(quick&&action=="quick-open-flow"){OpenQuickFlow(core);}
       else if(quick&&action=="quick-original"){if(OpenExistingWork!=null)OpenExistingWork();}
       else if(quick&&action=="quick-layout"){ScheduleContent();}
       else if(quick&&action=="quick-auto-fit"){manualSize=false;ScheduleContent();}
