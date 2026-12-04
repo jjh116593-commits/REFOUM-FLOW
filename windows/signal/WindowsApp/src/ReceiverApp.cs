@@ -191,7 +191,7 @@ namespace RefoumReceiver {
    if(locked)return;
    if(api==null||String.IsNullOrEmpty(myId)){OpenSettings();return;}
    if(dockPermissionUser==null||!Protocol.Can(dockPermissionUser,"view")||!Protocol.Can(dockPermissionUser,"call"))return;
-   if(fix67Quick==null||fix67Quick.IsDisposed){fix67Quick=new StaffChatWindow(options,true);fix67Quick.OpenChat+=()=>OpenLiveChat();fix67Quick.OpenExistingWork+=OpenLiveDock;}
+   if(fix67Quick==null||fix67Quick.IsDisposed){fix67Quick=new StaffChatWindow(options,true);fix67Quick.OpenChat+=()=>OpenLiveChat();fix67Quick.OpenExistingWork+=OpenLiveDock;fix67Quick.OpenFlow+=()=>ShowUnifiedFlow();}
    try{await fix67Quick.Open(api,myId,false,false);}
    catch(Exception ex){if(!locked)Problem(ex);}
   }

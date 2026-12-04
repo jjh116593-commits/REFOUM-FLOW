@@ -20,6 +20,8 @@ namespace RefoumReceiver {
   bool fitting,syncingViewport,userSizing,manualSize;
   Size resizeStart;
   public event Action OpenChat,OpenExistingWork;
+  public event Func<Task> OpenFlow;
+  bool openingFlow;
   string PagePath {get{return quick?"/fix67/index.html?view=quick":"/fix67/index.html?view=chat";}}
   [DllImport("user32.dll")] static extern bool ReleaseCapture();
   [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
@@ -155,7 +157,7 @@ namespace RefoumReceiver {
     core.Settings.IsPasswordAutosaveEnabled=false;core.Settings.IsGeneralAutofillEnabled=false;
     core.NavigationStarting+=(s,e)=>{if(!UnifiedCore.SameOrigin(origin,e.Uri)||new Uri(e.Uri).PathAndQuery!=PagePath)e.Cancel=true;};
     core.NewWindowRequested+=(s,e)=>{e.Handled=true;if(quick&&UnifiedCore.SameOrigin(origin,e.Uri)&&new Uri(e.Uri).AbsolutePath=="/fix67/chat-shell.html"&&e.IsUserInitiated)OpenR9Popup(e);};
-    core.WebMessageReceived+=(s,e)=>{
+    core.WebMessageReceived+=async(s,e)=>{
      if(!UnifiedCore.SameOrigin(origin,e.Source)||new Uri(e.Source).PathAndQuery!=PagePath)return;
      try{
       string action=e.TryGetWebMessageAsString();
@@ -169,6 +171,17 @@ namespace RefoumReceiver {
       }else if(action=="chat-minimize")WindowState=FormWindowState.Minimized;
       else if(action=="chat-drag")BeginCaptionDrag();
       else if(quick&&action=="quick-chat"){if(OpenChat!=null)OpenChat();}
+      else if(quick&&action=="quick-open-flow"&&!openingFlow){
+       openingFlow=true;
+       try{if(OpenFlow!=null)await OpenFlow();}
+       finally{
+        openingFlow=false;
+        if(!closing&&!IsDisposed&&web.CoreWebView2==core){
+         try{await core.ExecuteScriptAsync("window.refoumFix67FlowOpening?.(false)");}
+         catch(InvalidOperationException){}catch(System.Runtime.InteropServices.COMException){}
+        }
+       }
+      }
       else if(quick&&action=="quick-original"){if(OpenExistingWork!=null)OpenExistingWork();}
       else if(quick&&action=="quick-layout"){ScheduleContent();}
       else if(quick&&action=="quick-auto-fit"){manualSize=false;ScheduleContent();}

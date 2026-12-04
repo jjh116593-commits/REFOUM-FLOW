@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const root=path.resolve(__dirname,'..'),sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const delivery=process.env.REFOUM_V148_DELIVERY;
 async function fixture(t,legacy=false){
- const runtime=process.env.REFOUM_V146_SOURCE;
+ const runtime=legacy?process.env.REFOUM_V144_SOURCE:process.env.REFOUM_V146_SOURCE;
  const dir=fs.mkdtempSync(path.join(process.env.REFOUM_ACCEPTANCE_ROOT,'cycle-')),server=path.join(dir,'가상 서버'),local=path.join(dir,'local'),base=path.join(local,'REFOUM-Flow-Integrated'),app=path.join(base,'App');fs.mkdirSync(server);
  for(const name of ['src','server','public','scripts','node_modules'])fs.cpSync(path.join(name==='node_modules'?root:runtime,name),path.join(server,name),{recursive:true});
  if(legacy){

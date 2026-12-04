@@ -150,6 +150,13 @@ export async function mountQuick(root, api, me, params) {
   chat.hidden = me.role!=='owner' && Array.isArray(me.permissions) && !me.permissions.includes('message');
   toolbar.append(chat,tool('환경설정','gear',()=>openSettings('screen')));
   if (api.host) {
+    const flow = button('FLOW 전체 화면 ↗',()=>{window.refoumFix67FlowOpening(true);native('quick-open-flow');},'open-flow');
+    flow.dataset.openFlow='';
+    window.refoumFix67FlowOpening = opening=>{
+      flow.disabled=opening;
+      flow.textContent=opening?'FLOW 연결 중…':'FLOW 전체 화면 ↗';
+    };
+    toolbar.prepend(flow);
     const pin = tool('항상 위에 표시','pin',()=>native('chat-pin'));
     window.refoumFix67Pin = value=>pin.setAttribute('aria-pressed',String(value));
     window.refoumFix67Pin(Boolean(api.host.topMost));
