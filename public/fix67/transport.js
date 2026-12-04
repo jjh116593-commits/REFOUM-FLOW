@@ -63,6 +63,7 @@ export function connect() {
       if (!versionValid || !compatible) throw Error('간편업무 API 호환성을 확인할 수 없습니다. 서버와 앱 업데이트 상태를 확인하세요.');
       release = config.version;
       mode = config.mode;
+      this.lunch = config.lunch===true&&mode==='local-secure';
       if (mode === 'shared-demo') throw Error('교육용 독립 미리보기를 사용하세요.');
       return json('/api/me');
     },

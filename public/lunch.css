@@ -1,0 +1,20 @@
+.refoum-lunch{box-sizing:border-box;width:min(680px,calc(100vw - 20px));max-height:calc(100dvh - 18px);margin:auto;padding:0;border:1px solid #b8c9d1;border-radius:17px;background:#edf2f5;color:#213944;box-shadow:0 12px 35px #1b283552;font:14px/1.42 system-ui,sans-serif;overscroll-behavior:contain;color-scheme:light}
+.refoum-lunch::backdrop{background:#21303d45}
+.refoum-lunch header{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;background:inherit;padding:12px 16px;border-bottom:1px solid #8596a040;z-index:1}
+.refoum-lunch :is(h2,h3,p){margin:0 0 5px}.refoum-lunch h2{font-size:19px}.refoum-lunch h3{font-size:15px}
+.refoum-lunch form{display:grid;gap:10px;padding:12px 16px}
+.refoum-lunch :is(section,details){padding:10px;border-radius:11px;background:#f8fafb;border:1px solid #8596a040}
+.refoum-lunch section details{margin-top:7px}.refoum-lunch summary{font-weight:700;cursor:pointer}
+.refoum-lunch .lunch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:6px 9px;margin:6px 0}
+.refoum-lunch .lunch-actions{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0}
+.refoum-lunch label{min-width:0;display:grid;gap:2px}.refoum-lunch .lunch-check{display:flex;align-items:center;min-height:28px}
+.refoum-lunch :is(button,a,input,select){max-width:100%;box-sizing:border-box;background:#f1f6f8;color:inherit;border:1px solid #8596a068;border-radius:7px;padding:5px 8px;font:inherit;min-height:30px}
+.refoum-lunch :is(button,a){cursor:pointer}.refoum-lunch button:disabled{opacity:.55;cursor:default}
+.refoum-lunch :is(input,select){min-width:0}.refoum-lunch [data-share]{background:#176258;color:#fff}
+.refoum-lunch pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;font:inherit}
+[data-lunch-emphasis]{outline:2px solid #279d85;outline-offset:-2px}
+@media(prefers-color-scheme:dark){
+ .refoum-lunch{color-scheme:dark;background:#263640;color:#ecf4f5;border-color:#526573}
+ .refoum-lunch :is(section,details){background:#2e404a}
+ .refoum-lunch :is(button,a,input,select){background:#354b55}
+}

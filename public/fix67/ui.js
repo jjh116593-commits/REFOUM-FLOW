@@ -292,21 +292,38 @@ export function chat(root, api, me, preferences, params) {
     pending[kind] ||= {signature, id:nonce()};
     sending=true;adjust();status(feedback,'전송 중…');
     try {
-      const data=await api.send(kind==='game'?'chat':kind,{...body,requestId:pending[kind].id});
+      const data=await api.send(['game','lunch'].includes(kind)?'chat':kind,{...body,requestId:pending[kind].id});
       if(kind==='notes'?!data.stored:!data.ok)throw Error('서버 저장을 확인하지 못했습니다.');
       delete pending[kind];
       if(kind==='game')game.open=false;
-      else {
+      else if(kind!=='lunch') {
         if(tab===kind && field.value.trim()===(body.text || body.message))field.value='';
         if(drafts[kind].trim()===(body.text || body.message))drafts[kind]='';
       }
-      if(data.message){merge('chat',[data.message]);if(tab==='chat')paint('bottom');}
+      if(data.message){merge('chat',[data.message]);if(tab==='chat')paint(kind==='lunch'?'keep':'bottom');}
       else await load('notes');
       status(feedback,api.preview?'교육용 전송 · 발송 없음':'서버에 전송했습니다.');
+      return true;
     } catch(error) {
       if(error.status>=400 && error.status<500 && ![408,429].includes(error.status))delete pending[kind];
       status(feedback,error.message || '전송 결과를 확인하지 못했습니다.',true);
     } finally {sending=false;adjust();}
+  }
+  if(api.lunch&&(me.role==='owner'||me.permissions?.every&&['view','call','message'].every(scope=>me.permissions.includes(scope)))){
+    const lunch=button('오늘 뭐 먹지?',async()=>{
+      if(lunch.disabled)return;
+      lunch.disabled=true;
+      try{
+        const module=await import('/lunch.js');
+        module.openLunch({anchor:lunch,userId:me.id,active:()=>lunch.isConnected,share:async text=>{
+          if(!await send('lunch',{text}))throw Error(feedback.textContent||'채팅 전송을 다시 시도하세요.');
+        }});
+      }catch{status(feedback,'점심 추천을 열지 못했습니다. 다시 시도하세요.',true);}
+      finally{lunch.disabled=false;}
+    },'lunch-entry');
+    lunch.dataset.lunchUser=me.id;
+    tabs.after(lunch);
+    lunch.addEventListener('focus',()=>{void import('/lunch.js').then(module=>module.markLunchButton(lunch,me.id)).catch(()=>{});},{once:true});
   }
   form.addEventListener('submit',event=>{
     event.preventDefault();

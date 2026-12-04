@@ -31,6 +31,12 @@ class Connected147 {
   Until(()=>{var t=web.CoreWebView2.ExecuteScriptAsync("Boolean(document.querySelector('[data-action=split-tools-chat]:not([hidden])'))");Wait(t);return t.Result=="true";},"session did not expose permitted staff chat");
   var panel=web.CoreWebView2.ExecuteScriptAsync("(()=>{window.__workspaceMarker=1;document.querySelector('[data-action=split-tools-quick]').click();return document.querySelector('#flowToolLayout').dataset.tools;})()");Wait(panel);Check(panel.Result=="\"quick\"","actual quick-work split panel opens in WebView");
   var chat=web.CoreWebView2.ExecuteScriptAsync("(()=>{document.querySelector('[data-action=split-tools-chat]').click();return window.__workspaceMarker===1&&document.querySelectorAll('#staffChatWindow').length===1&&document.querySelector('#flowToolLayout').dataset.tools==='chat';})()");Wait(chat);Check(chat.Result=="true","WebView reused and one chat tree mounted");
+  if(args.Length>2&&args[2]=="lunch"){
+   Wait(web.CoreWebView2.ExecuteScriptAsync("Array.from(document.querySelectorAll('#staffChatWindow button')).find(b=>b.textContent==='오늘 뭐 먹지?').click()"));
+   Until(()=>{var t=web.CoreWebView2.ExecuteScriptAsync("Boolean(document.querySelector('dialog.refoum-lunch[open]'))");Wait(t);return t.Result=="true";},"Lunch did not open in the installed Windows WebView");
+   Wait(web.CoreWebView2.ExecuteScriptAsync("document.querySelector('dialog.refoum-lunch [data-close]').click()"));
+   Check(quick.Visible&&Object.ReferenceEquals(web,Field(unified,"web")),"Lunch closes without replacing quick-work or FLOW WebViews");
+  }
   File.WriteAllText(Path.Combine(dir,"workspace-result.json"),"{\"passed\":true,\"quickButton\":true,\"windowReused\":true,\"webViewPanel\":true}");
   using(var pixels=new MemoryStream()){Wait(web.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,pixels));File.WriteAllBytes(Path.Combine(dir,"connected-webview.png"),pixels.ToArray());}
   Until(()=>(bool)Field(main,"connected"),"SSE receiver did not connect");var api=(ReceiverApi)Field(main,"api");var popup=(Popup)Field(main,"popup");

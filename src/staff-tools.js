@@ -173,11 +173,11 @@ function staffChatTab(w,tab){
  if(input?.offsetWidth)staffChatSizeInput(input);
  if(tab==='notes')void staffChatNotes(w);else void staffChatLoad(w);
 }
-async function staffChatSend(w,form){
+async function staffChatSend(w,form,lunchText){
  if(!staffChatCurrent(w)||w.sending)return;
- const fd=new FormData(form),kind=form.dataset.chatForm;
+ const fd=new FormData(form),kind=lunchText?'lunch':form.dataset.chatForm;
  const lines=k=>String(fd.get(k)||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
- const text=String(fd.get('message')||'').trim();
+ const text=String(lunchText||fd.get('message')||'').trim();
  const body=kind==='game'?{game:{kind:fd.get('kind'),entries:lines('entries'),...(fd.get('kind')==='ladder'?{prizes:lines('prizes')}:{})}}:
   kind==='notes'?{target:fd.get('target'),message:text}:{text};
  if(kind!=='game'&&!text){w.status.textContent='내용을 입력하세요.';return;}
@@ -185,7 +185,7 @@ async function staffChatSend(w,form){
  if(previous&&previous.key!==key&&!confirm('이전 전송 결과를 확인하지 못했습니다. 새 내용으로 보낼까요?'))return;
  const requestId=previous?.key===key?previous.requestId:requestNonce();
  w.pending[kind]={key,requestId};w.sending=true;
- const controls=[...form.elements].filter(el=>!el.disabled);
+ const controls=kind==='lunch'?[]:[...form.elements].filter(el=>!el.disabled);
  controls.forEach(el=>el.disabled=true);
  w.status.textContent='전송 중…';
  try{
@@ -194,9 +194,10 @@ async function staffChatSend(w,form){
   if(kind==='notes'?!data.stored:!data.ok)throw Error('서버 저장 응답을 확인하지 못했습니다.');
   delete w.pending[kind];
   if(kind==='notes'){form.elements.message.value='';void staffChatNotes(w);}
-  else{staffChatRemember(w,data.message);staffChatPaint(w);if(kind==='chat')form.elements.message.value='';else form.closest('details').open=false;}
-  for(const field of form.querySelectorAll('textarea[name=message]'))staffChatSizeInput(field);
+  else{staffChatRemember(w,data.message);staffChatPaint(w);if(kind==='chat')form.elements.message.value='';else if(kind==='game')form.closest('details').open=false;}
+  if(kind!=='lunch')for(const field of form.querySelectorAll('textarea[name=message]'))staffChatSizeInput(field);
   w.status.textContent=kind==='notes'?'쪽지를 저장했습니다.':'공용 채팅에 전송했습니다.';
+  return true;
  }catch(error){
   if(staffChatCurrent(w)){
    if(error.status>=400&&error.status<500&&error.status!==429)delete w.pending[kind];
@@ -319,6 +320,24 @@ function makeStaffChat(){
  });
  const endMove=()=>{move=null;};handle.addEventListener('pointerup',endMove);handle.addEventListener('pointercancel',endMove);
  const w={el,status:el.querySelector('[role="status"]'),lines:new Map(),notes:new Map(),pending:{},tab:'chat'};
+ if(config.lunch===true&&staffChatCanTalk()){
+  const lunch=document.createElement('button'), userId=currentUser.id;
+  lunch.type='button';lunch.textContent='오늘 뭐 먹지?';lunch.className='btn small lunch-entry';
+  lunch.addEventListener('click',async()=>{
+   if(lunch.disabled)return;
+   lunch.disabled=true;
+   try{
+    const module=await import('/lunch.js');
+    module.openLunch({anchor:lunch,userId,active:()=>staffChatCurrent(w)&&currentUser.id===userId,share:async text=>{
+     if(!await staffChatSend(w,el.querySelector('[data-chat-form="chat"]'),text))throw Error(w.status.textContent||'채팅 전송을 다시 시도하세요.');
+    }});
+   }catch{w.status.textContent='점심 추천을 열지 못했습니다. 다시 시도하세요.';}
+   finally{lunch.disabled=false;}
+  });
+  el.querySelector('nav').append(lunch);
+  lunch.addEventListener('focus',()=>{void import('/lunch.js').then(module=>module.markLunchButton(lunch,userId)).catch(()=>{});},{once:true});
+ }
+
  const layout=el.querySelector('[aria-label="채팅 표시 방식"]');try{layout.value=deviceStorage.getItem('refoum-chat-layout')==='sidebar'?'sidebar':'popup';}catch{}
  const notes=el.querySelector('[data-chat-form="notes"]');
  notes.elements.notePhrase.addEventListener('change',e=>{

@@ -166,7 +166,7 @@ namespace RefoumReceiver {
     core.Settings.AreDevToolsEnabled=false;core.Settings.IsStatusBarEnabled=false;
     core.Settings.IsPasswordAutosaveEnabled=false;core.Settings.IsGeneralAutofillEnabled=false;
     core.NavigationStarting+=(s,e)=>{if(!UnifiedCore.SameOrigin(origin,e.Uri)||new Uri(e.Uri).PathAndQuery!=PagePath)e.Cancel=true;};
-    core.NewWindowRequested+=(s,e)=>{e.Handled=true;if(quick&&UnifiedCore.SameOrigin(origin,e.Uri)&&new Uri(e.Uri).AbsolutePath=="/fix67/chat-shell.html"&&e.IsUserInitiated)OpenR9Popup(e);};
+    core.NewWindowRequested+=(s,e)=>{e.Handled=true;if(quick&&UnifiedCore.SameOrigin(origin,e.Uri)&&new Uri(e.Uri).AbsolutePath=="/fix67/chat-shell.html"&&e.IsUserInitiated)OpenR9Popup(e);else if(e.IsUserInitiated&&LunchLink(e.Uri))WorkspaceWebPane.OpenExternal(e.Uri);};
     core.WebMessageReceived+=(s,e)=>{
      if(!UnifiedCore.SameOrigin(origin,e.Source)||new Uri(e.Source).PathAndQuery!=PagePath)return;
      try{
@@ -239,6 +239,12 @@ namespace RefoumReceiver {
     if(result=="true")requestedTab=false;
    }catch(InvalidOperationException){}catch(System.Runtime.InteropServices.COMException){}
   }
+  internal static bool LunchLink(string value){
+   Uri uri;
+   if(!WorkspaceWebPane.SafeUrl(value,out uri)||uri.Scheme!="https"||!uri.IsDefaultPort||uri.Query.Length>0||uri.Fragment.Length>0)return false;
+   return uri.Host=="map.naver.com"&&uri.AbsolutePath.StartsWith("/p/search/",StringComparison.Ordinal)
+    ||uri.Host=="www.baemin.com"&&uri.AbsolutePath=="/";
+  }
   async void OpenR9Popup(CoreWebView2NewWindowRequestedEventArgs request){
    var deferred=request.GetDeferral();Form child=null;
    try{
@@ -252,7 +258,7 @@ namespace RefoumReceiver {
     if(closing){child.Dispose();return;}
     browser.CoreWebView2.Settings.AreDevToolsEnabled=false;browser.CoreWebView2.Settings.IsStatusBarEnabled=false;
     browser.CoreWebView2.NavigationStarting+=(sender,args)=>{if(args.Uri!="about:blank"&&(!UnifiedCore.SameOrigin(origin,args.Uri)||new Uri(args.Uri).AbsolutePath!="/fix67/chat-shell.html"))args.Cancel=true;};
-    browser.CoreWebView2.NewWindowRequested+=(sender,args)=>{args.Handled=true;};
+    browser.CoreWebView2.NewWindowRequested+=(sender,args)=>{args.Handled=true;if(args.IsUserInitiated&&LunchLink(args.Uri))WorkspaceWebPane.OpenExternal(args.Uri);};
     browser.CoreWebView2.PermissionRequested+=(sender,args)=>{args.State=CoreWebView2PermissionState.Deny;};
     request.NewWindow=browser.CoreWebView2;child.Show(this);
    }catch(Exception error){if(child!=null){r9Children.Remove(child);child.Dispose();}Program.Record("R9_CHAT_POPUP",error);}
