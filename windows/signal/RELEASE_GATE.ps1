@@ -22,9 +22,9 @@
  $approved=$false;$approval=Join-Path $PackageRoot 'RELEASE_APPROVAL.json'
  if(Test-Path -LiteralPath $approval){
   $a=Get-Content -LiteralPath $approval -Raw -Encoding UTF8|ConvertFrom-Json
-  $approved=$a.schema -eq 1 -and $a.version -eq '1.9.147' -and $a.sourceCommit -ceq $source.sourceCommit -and $a.sourceCommit -cmatch '^[a-f0-9]{40}$' -and $a.inventorySha256 -ceq $inventory -and $a.platform -ceq 'win32' -and $a.runUrl.StartsWith('https://github.com/jjh116593-commits/REFOUM-FLOW/actions/runs/')
+  $approved=$a.schema -eq 1 -and $a.version -eq '1.9.148' -and $a.sourceCommit -ceq $source.sourceCommit -and $a.sourceCommit -cmatch '^[a-f0-9]{40}$' -and $a.inventorySha256 -ceq $inventory -and $a.platform -ceq 'win32' -and $a.runUrl.StartsWith('https://github.com/jjh116593-commits/REFOUM-FLOW/actions/runs/')
   foreach($key in @('functional','runtime','popup','webview','minimized','oneclick','integrated-cycle','staff-cycle','preservation','failure-recovery')){if($a.checks.$key -cne 'pass'){$approved=$false}}
-  if(@($a.builds).Count -lt 2){$approved=$false};foreach($b in $a.builds){if($b.sha256 -cnotmatch '^[a-f0-9]{64}$' -or $b.assemblyName -cne 'REFOUM-Flow-Unified' -or $b.fileVersion -cne '1.9.147.0'){$approved=$false}}
+  if(@($a.builds).Count -lt 2){$approved=$false};foreach($b in $a.builds){if($b.sha256 -cnotmatch '^[a-f0-9]{64}$' -or $b.assemblyName -cne 'REFOUM-Flow-Unified' -or $b.fileVersion -cne '1.9.148.0'){$approved=$false}}
  }
  if($approved){Write-Host ('배포 승인 확인 · 소스 '+$source.sourceCommit);return}
  if($env:REFOUM_ACCEPTANCE_ROOT -and $env:REFOUM_ACCEPTANCE_TOKEN){

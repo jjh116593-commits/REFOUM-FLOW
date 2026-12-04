@@ -10,6 +10,7 @@ namespace RefoumReceiver {
   Panel compactCaption;
   public bool UseCompactTheme {get;set;}
   protected bool CompactViewportManaged {get;set;}
+  protected bool InlineWindowClose {get;set;}
   protected int CompactCaptionHeight {get{return compactCaption==null?0:compactCaption.Height;}}
   public bool UseCompactHeader {get{return compactCaption!=null;}set{if(value)EnableCompactCaption();}}
   public void EnableCompactCaption(){
@@ -44,7 +45,7 @@ namespace RefoumReceiver {
    };
    Load+=(s,e)=>{
     bool toolWindow=FormBorderStyle==FormBorderStyle.SizableToolWindow||FormBorderStyle==FormBorderStyle.FixedToolWindow;
-    maximize.Visible=!toolWindow&&MaximizeBox;minimize.Visible=MinimizeBox;
+    maximize.Visible=!toolWindow&&MaximizeBox;minimize.Visible=MinimizeBox;close.Visible=!InlineWindowClose;
     compactCaption.SendToBack();
    };
    if(IsHandleCreated)RecreateHandle();

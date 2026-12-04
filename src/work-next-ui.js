@@ -59,20 +59,23 @@ function paintEquipment(force=false){
  const units=state.equipmentUnits||[],stopped=units.filter(u=>NEXT.blocked(state,u));
  const idle=units.filter(u=>!u.bedId&&!NEXT.blocked(state,u));
  const canUndo=NEXT.undoStatus(state,nextActor(),now()).ok;
- const signature=JSON.stringify([units,stopped,canManageStaff(),userCan('edit'),canUndo]);
+ const signature=JSON.stringify([units,stopped,canManageStaff(),userCan('edit'),canUndo,workPrefs.equipmentCollapsed===true]);
  let dock=$('#equipmentDock');
  if(!dock){dock=document.createElement('section');dock.id='equipmentDock';dock.className='equipment-dock';waiting.after(dock);force=true;}
  placeEquipmentDock();
  if(force||equipmentPaintKey!==signature){
   equipmentPaintKey=signature;
-  dock.innerHTML=`<div class="equipment-heading"><strong>치료기기 대기공간</strong><small>대기 ${idle.length} / 전체 ${units.length}</small>
+  const expanded=workPrefs.equipmentCollapsed!==true;
+  const focused=document.activeElement?.dataset.action==='equipment-toggle';
+  dock.innerHTML=`<div class="equipment-heading"><button type="button" class="equipment-toggle" data-action="equipment-toggle" aria-controls="equipmentDockDetails" aria-expanded="${expanded}"><strong>치료기기 대기공간</strong><span aria-hidden="true">${expanded?'▴':'▾'}</span><small>대기 ${idle.length} / 전체 ${units.length}</small></button>
    ${canManageStaff()?'<button class="btn small" data-action="equipment-settings">기기 대수 설정</button>':''}
    <button class="btn small" data-action="next-undo" ${canUndo?'':'disabled'}>실행 취소</button></div>
-   <div class="equipment-content"><div class="equipment-idle" data-equipment-dock="true">
+   <div id="equipmentDockDetails" ${expanded?'':'hidden'}><div class="equipment-content"><div class="equipment-idle" data-equipment-dock="true">
     ${idle.map(equipmentBadge).join('')||'<span class="small">'+(units.length?'배치 가능한 대기 기기가 없습니다.':'기기 대수를 설정하면 이곳에 표시됩니다.')+'</span>'}</div>
     <aside class="equipment-utilities" aria-label="사용 중지 기기와 점검"><div class="care-stopped"><small>사용 중지 ${stopped.length}</small> ${stopped.map(equipmentBadge).join('')}</div>
     <button type="button" class="btn small" data-action="care-hub">기기 대기 · 점검 · 오늘 치료</button></aside></div>
-   <p class="small">베드로 드래그 · 기기 우클릭으로 반환 · 모바일은 기기를 눌러 이동</p>`;
+   <p class="small">베드로 드래그 · 기기 우클릭으로 반환 · 모바일은 기기를 눌러 이동</p></div>`;
+  if(focused)dock.querySelector('[data-action="equipment-toggle"]').focus({preventScroll:true});
  }
  for(const card of $$('#board > :is(.bed-card,.rb-card)')){
   const rows=units.filter(u=>u.bedId===card.dataset.bed),key=JSON.stringify([rows,userCan('edit')]);
@@ -85,6 +88,10 @@ function paintEquipment(force=false){
 }
 async function moveEquipment(id,bedId,fromBedId,revision){await dispatch({type:'MOVE_EQUIPMENT',equipmentId:id,bedId,fromBedId,expectedRevision:revision});paintEquipment(true);}
 async function equipmentAction(a,el){
+ if(a==='equipment-toggle'){
+  workPrefs.equipmentCollapsed=!workPrefs.equipmentCollapsed;
+  persistWorkPrefs();paintEquipment();return true;
+ }
  if(a==='equipment-settings'){if(!canManageStaff())throw Error('관리자만 기기 대수를 변경할 수 있습니다.');openModal('치료기기 대수 설정',`<form id="equipmentCountsForm" data-revision="${state.revision}"><p>기기 한 대가 배지 하나입니다. 같은 배지를 여러 베드에서 동시에 사용할 수 없습니다.</p>${Object.entries(NEXT.EQUIPMENT).map(([k,n])=>`<div class="field"><label>${esc(n)}<input name="${k}" type="number" min="0" max="30" step="1" required value="${(state.equipmentUnits||[]).filter(u=>u.kind===k).length}"></label></div>`).join('')}<p class="small">0대: 사용 안 함. 사용 중인 기기는 반환 후 대수를 줄이세요. 배지는 물리적 위치를 표시하며 치료 체크·타이머를 자동 변경하지 않습니다.</p><button class="btn primary full">저장</button></form>`,'equipment-settings');return true;}
  if(a==='equipment-place'){if(!userCan('edit'))throw Error('수정 권한이 필요합니다.');const u=(state.equipmentUnits||[]).find(u=>u.id===el.dataset.equipment);if(!u)return true;openModal(NEXT.EQUIPMENT[u.kind]+' '+u.number+' · 이동',`<p>현재: ${u.bedId?esc(bedTitle(state.beds.find(b=>b.id===u.bedId))):'대기공간'}</p><div class="equipment-targets">${[{id:'',label:'대기공간'},...sortedMenuBeds(state.beds).filter(b=>b.visitId).map(b=>({id:b.id,label:bedTitle(b)}))].map(b=>`<button class="btn" data-action="equipment-move" data-equipment="${esc(u.id)}" data-bed="${esc(b.id)}" data-from="${esc(u.bedId||'')}" data-revision="${state.revision}" ${(u.bedId||'')===b.id?'disabled':''}>${esc(b.label)}</button>`).join('')}</div>`,'equipment-place');return true;}
  if(a==='equipment-move'){await moveEquipment(el.dataset.equipment,el.dataset.bed||null,el.dataset.from||null,Number(el.dataset.revision));closeModal();return true;}

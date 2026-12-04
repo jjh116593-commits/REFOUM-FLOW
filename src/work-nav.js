@@ -378,7 +378,7 @@ function mountWorkStatus(){let el=$('#workStatusSurface');if(el)return el;el=doc
  placeWorkStatusMessages();if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>queueFitEightSizing()).observe(el);return el;
 }
 function workReleaseLabel(serverPatch,mode){
- const client='1.9.147';
+ const client='1.9.148';
  if(IS_TRAINING||mode==='training')return '화면 '+client+' · 교육 화면 · 운영 서버 미연결';
  if(mode==='local')return '화면 '+client+' · 로컬 데모';
  const safe=/^(?:[0-9]+\.[0-9]+\.[0-9]+|Fix[0-9]{1,4}(?:-R[0-9]{1,2})?)$/.test(serverPatch||'')?serverPatch:'확인 불가';
@@ -586,7 +586,13 @@ function findReceptionTherapies(therapies,query,templates=[]){
 function therapyPicker(id,title,name='',flow=false){
  return `<fieldset id="${id}" class="therapy-selection fix13-picker"><legend>${title} · 여러 개 선택</legend><div class="therapy-search-row"><input id="${id==='receptionTherapies'?'receptionTherapySearch':id+'Search'}" data-therapy-search type="search" aria-label="치료 검색" placeholder="치료명·초성·묶음 이름 검색" autocomplete="off"><button type="button" class="btn small" data-action="reception-therapy-add" disabled>검색 결과 모두 선택</button><button type="button" class="text-btn" data-action="reception-therapy-clear">선택 초기화</button></div><p data-therapy-results class="small" aria-live="polite">치료를 선택하세요. 타이머는 자동 시작하지 않습니다.</p><div class="therapy-choice-grid">${state.therapies.filter(t=>t.active).map(t=>`<label class="therapy-choice" style="--therapy-choice-color:${/^#[0-9a-f]{6}$/i.test(t.color)?t.color:'#2877b2'}"><input type="checkbox" ${name?'name="'+name+'"':''} value="${esc(t.id)}" ${flow?'data-seconds="'+t.seconds+'" data-mode="'+C.catalogMode(t)+'"':''}><span class="therapy-choice-icon" aria-hidden="true">${icon(t.icon||'cross')}</span><span><span data-therapy-name>${esc(t.name)}</span>${flow?` <small data-flow-item="${esc(t.id)}">${C.catalogMode(t)==='check'?'체크':t.seconds/60+'분'}</small>`:''}</span></label>`).join('')}</div><p data-therapy-selected class="small" aria-live="polite" tabindex="0">최종 선택 · 치료 없음</p></fieldset>`;
 }
-function receptionTherapyPicker(){return therapyPicker('receptionTherapies','오늘 접수 치료');}
+function receptionTherapyPicker(showPresets=false){
+ const picker=therapyPicker('receptionTherapies','오늘 접수 치료');
+ const presets=(state.templates||[]).filter(t=>t.active);
+ if(!showPresets||!userCan('edit')||!presets.length)return picker;
+ const buttons=presets.map(t=>`<button class="btn" type="button" data-action="queue-therapy-preset" data-id="${esc(t.id)}" aria-pressed="false">${esc(t.name)}</button>`).join('');
+ return picker.replace('</legend>',`</legend><section class="queue-therapy-presets" aria-label="치료 프리셋"><strong>치료 프리셋</strong><div class="queue-preset-buttons">${buttons}</div><p class="small" data-queue-preset-items aria-live="polite">기존 선택에 묶음을 더합니다.</p></section>`);
+}
 function updateReceptionTherapySearch(box=$('#receptionTherapies')){
  if(!box)return;
  const query=box.querySelector('[data-therapy-search]').value.trim();
@@ -627,6 +633,19 @@ async function integrationSevenAction(a,el){
   return true;
  }
  if(a==='room-display-tab'){showDisplaySettings(el.dataset.room);return true;}
+ if(a==='queue-therapy-preset'){
+  const box=el.closest('#receptionTherapies'),bundle=(state.templates||[]).find(t=>t.id===el.dataset.id&&t.active);
+  if(!box||!bundle||!userCan('edit'))throw Error('사용할 치료 프리셋을 다시 확인하세요.');
+  const ids=new Set(bundle.items.map(item=>item.therapyId)),added=[];
+  for(const item of box.querySelectorAll('.therapy-choice input')){
+   if(!ids.has(item.value))continue;
+   item.checked=true;added.push(state.therapies.find(t=>t.id===item.value).name);
+  }
+  box.querySelector('[data-therapy-search]').value='';
+  for(const button of box.querySelectorAll('[data-action="queue-therapy-preset"]'))button.setAttribute('aria-pressed',String(button===el));
+  box.querySelector('[data-queue-preset-items]').textContent=bundle.name+' · '+(added.join(' · ')||'선택 가능한 치료 없음')+(ids.size>added.length?' · 사용 중지 항목 제외':'');
+  updateReceptionTherapySearch(box);return true;
+ }
  if(a==='reception-therapy-add'||a==='reception-therapy-clear'){
   const box=el.closest('.fix13-picker');if(!box)return true;
   const search=box.querySelector('[data-therapy-search]');
@@ -636,7 +655,11 @@ async function integrationSevenAction(a,el){
    if(a==='reception-therapy-clear')check.checked=false;
    else if(ids.has(check.value))check.checked=true;
   }
-  if(a==='reception-therapy-clear')search.value='';
+  if(a==='reception-therapy-clear'){
+   search.value='';
+   for(const button of box.querySelectorAll('[data-action="queue-therapy-preset"]'))button.setAttribute('aria-pressed','false');
+   const hint=box.querySelector('[data-queue-preset-items]');if(hint)hint.textContent='기존 선택에 묶음을 더합니다.';
+  }
   updateReceptionTherapySearch(box);return true;
  }
 

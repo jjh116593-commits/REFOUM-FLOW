@@ -740,7 +740,7 @@ function reduce(input,c,now=Date.now(),actor='local'){
  case 'QUEUE_ADD_BATCH':{
   assert(c.expectedRevision===input.revision,'미리보기 이후 현황이 변경되었습니다. 다시 검토하세요.');
   assert(Array.isArray(c.rows)&&c.rows.length>0&&c.rows.length<=50,'한 번에 1~50명까지 등록하세요.');
-  let draft=s;for(const row of c.rows){assert(row&&typeof row.chart==='string'&&row.chart.trim().length<=40&&typeof row.name==='string'&&row.name.trim().length<=50,'차트번호·이름 길이를 확인하세요.');const previous=row.copyVisitId?recentTreatment(draft,row.chart,row.name):null;if(row.copyVisitId)assert(previous&&previous.visitId===row.copyVisitId&&previous.items.length,'이전 치료 기록이 변경되었습니다. 다시 검토하세요.');draft=reduce(draft,{type:'QUEUE_ADD',chart:row.chart,name:row.name,body:previous?.body||''},now,actor);if(previous){const q=draft.queue[draft.queue.length-1];q.previousTreatment={visitId:previous.visitId,at:previous.at,items:copy(previous.items)};}}
+  let draft=s;for(const row of c.rows){assert(row&&typeof row.chart==='string'&&row.chart.trim().length<=40&&typeof row.name==='string'&&row.name.trim().length<=50,'차트번호·이름 길이를 확인하세요.');const previous=row.copyVisitId?recentTreatment(draft,row.chart,row.name):null;if(row.copyVisitId)assert(previous&&previous.visitId===row.copyVisitId&&previous.items.length,'이전 치료 기록이 변경되었습니다. 다시 검토하세요.');draft=reduce(draft,{type:'QUEUE_ADD',expectedPatientId:row.expectedPatientId,chart:row.chart,name:row.name,body:previous?.body||''},now,actor);if(previous){const q=draft.queue[draft.queue.length-1];q.previousTreatment={visitId:previous.visitId,at:previous.at,items:copy(previous.items)};}}
   s.queue=draft.queue;auditDetail={count:c.rows.length,queueIds:s.queue.slice(-c.rows.length).map(q=>q.id)};changed=true;break;
  }
 

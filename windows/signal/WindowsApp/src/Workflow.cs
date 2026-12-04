@@ -239,6 +239,8 @@ namespace RefoumReceiver {
    WorkReply(System.Text.RegularExpressions.Regex.Replace(text,@"[\r\n\t]+"," "));
   }
   string[] managedPhrases;
+  static readonly Color NoticePaper=Color.FromArgb(235,240,243),NoticeWell=Color.FromArgb(221,233,233),NoticeEdge=Color.FromArgb(205,217,221);
+  readonly SoftButton noticeClose=new SoftButton{Text="×",AccessibleName="이 PC에서 알림 닫기",Dock=DockStyle.Fill,FitLabel=true};
   readonly SoftButton readNotice=new SoftButton{Text="읽음 표시",Dock=DockStyle.Fill,FitLabel=true};
   public event Action ReadNotice,ManageReplies;
   Notice displayedNotice;
@@ -249,8 +251,8 @@ namespace RefoumReceiver {
   void RememberSections145(){if(displayedNotice!=null){displayedNotice.PopupReplies145=repliesExpanded;displayedNotice.PopupDirect145=directExpanded;displayedNotice.PopupTools145=popupOptions.PopupToolsExpanded;}}
   public event Action Register,Dismiss,Next,ReadTreatment,DismissTreatments,ForceDismiss,ForceDismissAll;
   public Popup(){
-   CompactViewportManaged=true;
-   WorkspaceFrame=true;Text="리포움 시그널 · 알림";TopMost=true;ShowInTaskbar=false;StartPosition=FormStartPosition.Manual;FormBorderStyle=FormBorderStyle.SizableToolWindow;MinimumSize=new Size(410,290);MaximizeBox=false;MinimizeBox=false;BackColor=Theme.Background;ForeColor=Theme.Ink;Font=new Font("Malgun Gothic",10);AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
+   CompactViewportManaged=true;InlineWindowClose=true;
+   WorkspaceFrame=true;Text="리포움 시그널 · 알림";TopMost=true;ShowInTaskbar=false;StartPosition=FormStartPosition.Manual;FormBorderStyle=FormBorderStyle.SizableToolWindow;MinimumSize=new Size(410,290);MaximizeBox=false;MinimizeBox=false;BackColor=SystemInformation.HighContrast?SystemColors.Window:NoticePaper;ForeColor=Theme.Ink;Font=new Font("Malgun Gothic",10);AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
    grid.Dock=DockStyle.Fill;grid.ColumnCount=1;grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));grid.RowCount=8;grid.AutoScroll=false;grid.Margin=Padding.Empty;
    popupLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
    popupLayout.RowStyles.Add(new RowStyle(SizeType.Absolute,0));
@@ -265,17 +267,25 @@ namespace RefoumReceiver {
    popupLayout.Controls.Add(acknowledge,0,2);
    Controls.Add(popupLayout);
    for(int i=0;i<grid.RowCount;i++)grid.RowStyles.Add(new RowStyle(i==1?SizeType.Percent:SizeType.Absolute,i==1?100:0));
-   var top=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=3,RowCount=1,Margin=new Padding(0),Padding=new Padding(5,0,5,0)};
-   top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));top.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,82));
+   var top=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=4,RowCount=1,Margin=new Padding(0),Padding=new Padding(5,0,5,0)};
+   top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));top.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,82));top.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,35));
    heading.Dock=DockStyle.Fill;heading.Font=new Font("Malgun Gothic",12,FontStyle.Bold);heading.AutoEllipsis=true;heading.TextAlign=ContentAlignment.MiddleLeft;
    detail.Dock=DockStyle.Fill;detail.AutoSize=true;detail.ForeColor=Theme.WorkspaceMuted;detail.Font=new Font("Malgun Gothic",9);detail.TextAlign=ContentAlignment.MiddleRight;
    top.Controls.Add(heading,0,0);top.Controls.Add(detail,1,0);
    Theme.Button(readNotice);readNotice.Margin=new Padding(0);
    readNotice.Click+=(sender,args)=>{if(ReadNotice!=null)ReadNotice();};
-   top.Controls.Add(readNotice,2,0);grid.Controls.Add(top,0,0);
+   Theme.Button(noticeClose);noticeClose.CompactChrome=true;noticeClose.Margin=new Padding(2,0,0,0);
+   noticeClose.Click+=(sender,args)=>{if(Dismiss!=null)Dismiss();else Hide();};
+   top.Controls.Add(readNotice,2,0);top.Controls.Add(noticeClose,3,0);grid.Controls.Add(top,0,0);
    var card=new Panel{Dock=DockStyle.Fill,Margin=new Padding(0,2,0,4)};
-   Theme.WorkspaceCard(card,Theme.WorkspaceWell);
-   message.WordWrap=true;message.BackColor=Theme.WorkspaceWell;message.Dock=DockStyle.Fill;message.Font=new Font("Malgun Gothic",11,FontStyle.Regular);card.Controls.Add(message);grid.Controls.Add(card,0,1);
+   card.BackColor=BackColor;
+   card.Paint+=(sender,args)=>{
+    if(SystemInformation.HighContrast)return;
+    float scale=args.Graphics.DpiX/96f;
+    var surface=new RectangleF(scale,scale,Math.Max(1,card.ClientSize.Width-2*scale),Math.Max(1,card.ClientSize.Height-2*scale));
+    CompactTheme.Surface(args.Graphics,surface,NoticeWell,NoticeEdge,12,false);
+   };
+   message.WordWrap=true;message.BackColor=SystemInformation.HighContrast?SystemColors.Window:NoticeWell;message.BorderStyle=BorderStyle.None;message.Dock=DockStyle.Fill;message.Font=new Font("Malgun Gothic",11,FontStyle.Regular);card.Controls.Add(message);grid.Controls.Add(card,0,1);
    responses.Dock=DockStyle.Fill;responses.Margin=new Padding(0);responses.ColumnCount=1;responses.RowCount=4;
    responses.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
    for(int i=0;i<4;i++)responses.RowStyles.Add(new RowStyle(SizeType.Absolute,0));
@@ -304,13 +314,13 @@ namespace RefoumReceiver {
     };
     replyChoices.Controls.Add(pick,i%2,i/2);
    }
-   replyInput.BackColor=Theme.WorkspacePaper;replyInput.Margin=new Padding(0,4,0,0);
+   replyInput.BackColor=SystemInformation.HighContrast?SystemColors.Window:CompactTheme.Paper;replyInput.Margin=new Padding(0,4,0,0);
    replyInput.TextChanged+=(sender,args)=>{
     if(displayedNotice!=null)displayedNotice.WorkReplyDraft=replyInput.Text;
     ArrangePopup();
    };
    responses.Controls.Add(replyChoices,0,0);Theme.Button(manage144);manage144.CompactChrome=true;manage144.Margin=new Padding(2);manage144.Dock=DockStyle.Fill;manage144.Click+=(s,e)=>{if(ManageReplies!=null)ManageReplies();};responses.Controls.Add(manage144,0,1);responses.Controls.Add(defaultHint,0,3);
-   replyLine144.Dock=DockStyle.Fill;replyLine144.ColumnCount=2;replyLine144.RowCount=1;replyLine144.Margin=Padding.Empty;replyLine144.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));replyLine144.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,105));replyLine144.Controls.Add(replyInput,0,0);grid.Controls.Add(replyLine144,0,2);
+   replyLine144.Dock=DockStyle.Fill;replyLine144.ColumnCount=2;replyLine144.RowCount=1;replyLine144.Margin=Padding.Empty;replyLine144.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));replyLine144.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,105));replyLine144.Controls.Add(replyInput,0,0);grid.Controls.Add(replyLine144,0,5);
    replyInput.SubmitRequested+=()=>SendReply(null);
    optionsLayout.Controls.Add(responses,0,0);
    Theme.Button(repliesToggle);repliesToggle.FitLabel=true;repliesToggle.Dock=DockStyle.Fill;repliesToggle.Margin=Padding.Empty;
@@ -328,7 +338,7 @@ namespace RefoumReceiver {
    };
    toggles144.Controls.Add(toolsToggle);grid.Controls.Add(toggles144,0,3);
    toggles144.Padding=Padding.Empty;toggles144.Resize+=(s,e)=>LayoutMenus145();
-   foreach(var toggle in new[]{repliesToggle,directToggle144,toolsToggle}){toggle.Dock=DockStyle.None;toggle.Anchor=AnchorStyles.Top|AnchorStyles.Left;toggle.CompactChrome=true;toggle.Font=sectionFont145;toggle.AutoSize=false;toggle.FitLabel=false;toggle.WrapLabel=false;toggle.Margin=new Padding(Scaled(2));toggle.Padding=new Padding(Scaled(4),0,Scaled(4),0);toggle.TextAlign=ContentAlignment.MiddleCenter;}
+   foreach(var toggle in new[]{repliesToggle,directToggle144,toolsToggle}){toggle.CustomEdge=NoticeEdge;toggle.Dock=DockStyle.None;toggle.Anchor=AnchorStyles.Top|AnchorStyles.Left;toggle.CompactChrome=true;toggle.Font=sectionFont145;toggle.AutoSize=false;toggle.FitLabel=false;toggle.WrapLabel=false;toggle.Margin=new Padding(Scaled(2));toggle.Padding=new Padding(Scaled(4),0,Scaled(4),0);toggle.TextAlign=ContentAlignment.MiddleCenter;}
    responses.Controls.Remove(defaultHint);grid.Controls.Add(defaultHint,0,6);defaultHint.Margin=new Padding(Scaled(4),0,Scaled(4),0);
    foreach(var row in new[]{tools,footer}){row.Dock=DockStyle.Fill;row.Margin=new Padding(0);}
    optionsLayout.Controls.Add(tools,0,2);optionsLayout.Controls.Add(footer,0,3);
@@ -343,7 +353,7 @@ namespace RefoumReceiver {
    var flow=Make("플로우 열기",false);flow.Click+=(s,e)=>{if(OpenFlow!=null)OpenFlow();};
    foreach(var b in new[]{claim,flow})tools.Controls.Add(b);
    close.Dock=DockStyle.Fill;Theme.Button(close);((SoftButton)close).FitLabel=true;
-   replyButton.Text="답신 보내기";Theme.Button(replyButton,true);((SoftButton)replyButton).CompactChrome=true;((SoftButton)close).CompactChrome=true;((SoftButton)replyButton).FitLabel=true;
+   replyButton.Text="답신 보내기";Theme.Button(replyButton,true);((SoftButton)replyButton).Accent=Color.FromArgb(32,107,93);((SoftButton)replyButton).CompactChrome=true;((SoftButton)close).CompactChrome=true;((SoftButton)replyButton).FitLabel=true;
    replyButton.Click+=(s,e)=>SendReply(null);
    Theme.Button(treatmentRead,true);treatmentRead.Click+=(s,e)=>{if(ReadTreatment!=null)ReadTreatment();};
    common.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,55));common.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,45));
@@ -363,7 +373,7 @@ namespace RefoumReceiver {
     SavePlacement(new Rectangle(Location.X,Location.Y,(int)Math.Round(ClientSize.Width/scale),(int)Math.Round(ClientSize.Height/scale)),Screen.FromControl(this).DeviceName);
    };
    FormClosing+=(s,e)=>{if(e.CloseReason==CloseReason.UserClosing){e.Cancel=true;if(Dismiss!=null)Dismiss();else Hide();}};
-   EnableCompactCaption();
+   EnableCompactCaption();ApplyCompactCaptionColor(NoticePaper);
    Disposed+=(s,e)=>{sectionFont145.Dispose();replyPreview145.Dispose();if(replyButton.Parent==null)replyButton.Dispose();if(treatmentRead.Parent==null)treatmentRead.Dispose();};
   }
   static Button Make(string label,bool primary){
@@ -382,14 +392,14 @@ namespace RefoumReceiver {
     if(view144.Mode=="zoom"){int width=Math.Max(1,ClientSize.Width-grid.Padding.Horizontal-SystemInformation.VerticalScrollBarWidth-Scaled(14));int budget=Math.Max(Scaled(40),ClientSize.Height-Scaled(170)-CompactCaptionHeight);for(int p=view144.MaxPoints;p>=view144.Points;p--){using(var f=new Font("Malgun Gothic",p,FontStyle.Bold)){string wrapped=KoreanWrap144.Wrap(rawMessage144,f,width);if(wrapped.Split('\n').Length*f.Height<=budget){points=p;break;}}}}
     if(message.Font.SizeInPoints!=points){var previous=message.Font;message.Font=new Font("Malgun Gothic",points,FontStyle.Bold);previous.Dispose();}
     heading.Height=Scaled(27);detail.Height=Scaled(20);
-    message.Parent.Padding=new Padding(Scaled(4),Scaled(4),Scaled(4),Scaled(4));
+    message.Parent.Padding=new Padding(Scaled(10),Scaled(8),Scaled(10),Scaled(8));
     int visibleReplies=actionable?(repliesExpanded?replyCount:view144.Primary?Math.Min(replyCount,view144.PrimaryCount):0):0;
     bool showReply=visibleReplies>0||actionable&&repliesExpanded;
     bool showInput=actionable&&directExpanded;
     int available=Math.Max(1,ClientSize.Width-grid.Padding.Horizontal-SystemInformation.VerticalScrollBarWidth);
     int columns=view144.Columns==1?1:available>=Scaled(260)?2:1;
     HorizontalAlignment align144=view144.Align=="left"?HorizontalAlignment.Left:HorizontalAlignment.Center;if(message.TextAlign!=align144)message.TextAlign=align144;
-    int wrapWidth=Math.Max(1,available-Scaled(18));if(wrapWidth!=wrappedWidth144||points!=wrappedPoints144||lastWrapped144!=rawMessage144){int oldSelection=message.SelectionStart,oldLength=message.SelectionLength,oldLine=message.IsHandleCreated?(int)SendMessage(message.Handle,0xCE,IntPtr.Zero,IntPtr.Zero):0;bool same=lastWrapped144==rawMessage144;message.Text=KoreanWrap144.Wrap(rawMessage144,message.Font,wrapWidth);message.Select(same?Math.Min(oldSelection,message.TextLength):0,same?Math.Min(oldLength,Math.Max(0,message.TextLength-oldSelection)):0);if(same&&message.IsHandleCreated){int currentLine=(int)SendMessage(message.Handle,0xCE,IntPtr.Zero,IntPtr.Zero);SendMessage(message.Handle,0xB6,IntPtr.Zero,new IntPtr(oldLine-currentLine));}else message.ScrollToCaret();wrappedWidth144=wrapWidth;wrappedPoints144=points;lastWrapped144=rawMessage144;}
+    int wrapWidth=Math.Max(1,available-Scaled(24));if(wrapWidth!=wrappedWidth144||points!=wrappedPoints144||lastWrapped144!=rawMessage144){int oldSelection=message.SelectionStart,oldLength=message.SelectionLength,oldLine=message.IsHandleCreated?(int)SendMessage(message.Handle,0xCE,IntPtr.Zero,IntPtr.Zero):0;bool same=lastWrapped144==rawMessage144;message.Text=KoreanWrap144.Wrap(rawMessage144,message.Font,wrapWidth);message.Select(same?Math.Min(oldSelection,message.TextLength):0,same?Math.Min(oldLength,Math.Max(0,message.TextLength-oldSelection)):0);if(same&&message.IsHandleCreated){int currentLine=(int)SendMessage(message.Handle,0xCE,IntPtr.Zero,IntPtr.Zero);SendMessage(message.Handle,0xB6,IntPtr.Zero,new IntPtr(oldLine-currentLine));}else message.ScrollToCaret();wrappedWidth144=wrapWidth;wrappedPoints144=points;lastWrapped144=rawMessage144;}
     if(replyColumns!=columns||replyDpi!=DeviceDpi||replyVisible144!=visibleReplies){
      replyColumns=columns;replyDpi=DeviceDpi;replyVisible144=visibleReplies;replyChoices.SuspendLayout();
      replyChoices.RowCount=12;replyChoices.ColumnCount=columns;replyChoices.ColumnStyles.Clear();replyChoices.RowStyles.Clear();
@@ -402,7 +412,7 @@ namespace RefoumReceiver {
      replyChoices.ResumeLayout();
     }
     // The message owns the flexible row. Optional controls have their own scroll viewport.
-    int measured=TextRenderer.MeasureText(message.Text,message.Font,new Size(Math.Max(1,available-Scaled(18)),32767),TextFormatFlags.WordBreak|TextFormatFlags.TextBoxControl|TextFormatFlags.NoPrefix).Height;
+    int measured=TextRenderer.MeasureText(message.Text,message.Font,new Size(Math.Max(1,available-Scaled(24)),32767),TextFormatFlags.WordBreak|TextFormatFlags.TextBoxControl|TextFormatFlags.NoPrefix).Height;
     int desiredMessage=Math.Max(Scaled(44),measured+Scaled(12));
     if(message.IsHandleCreated&&message.ClientSize.Width>Scaled(100)&&message.TextLength>0){
      int actualLines=message.GetLineFromCharIndex(message.TextLength-1)+1;
@@ -430,10 +440,10 @@ namespace RefoumReceiver {
     footer.Visible=expanded;
     register.Visible=!treatment&&showRegister;next.Visible=showNext;all.Visible=showAll;forceOne.Visible=forceAll.Visible=!treatment;
     grid.RowStyles[0].Height=Scaled(32);
-    repliesToggle.Visible=actionable;directToggle144.Visible=actionable;grid.RowStyles[2].Height=replyHeight;
+    repliesToggle.Visible=actionable;directToggle144.Visible=actionable;grid.RowStyles[2].Height=0;
     bool hasTools=!treatment||showNext||showAll;
     toolsToggle.Visible=hasTools;grid.RowStyles[3].Height=hasTools||actionable?Scaled(44):0;
-    grid.RowStyles[5].Height=0;grid.RowStyles[6].Height=actionable?Scaled(30):0;
+    grid.RowStyles[5].Height=replyHeight;grid.RowStyles[6].Height=actionable?Scaled(30):0;
     grid.RowStyles[7].Height=state.Text.Length>0?Scaled(24):0;
     bool showSend=actionable;
     replyButton.Visible=showSend;replyButton.Enabled=responses.Enabled&&pendingText145.Length>0;
@@ -449,7 +459,7 @@ namespace RefoumReceiver {
     optionsLayout.RowStyles[2].Height=expanded&&!treatment&&showTools?SizeButtons(tools,2,2):0;
     optionsLayout.RowStyles[3].Height=expanded?SizeButtons(footer,narrow?2:3,treatment?(showNext?1:0)+(showAll?1:0):footerCount):0;
     int optionContent=(int)optionsLayout.RowStyles.Cast<RowStyle>().Sum(row=>row.Height);
-    int fixedHeight=CompactCaptionHeight+grid.Padding.Vertical+actionHeight+Padding.Vertical+Scaled(12)+(int)(grid.RowStyles[0].Height+grid.RowStyles[2].Height+grid.RowStyles[3].Height+grid.RowStyles[6].Height+grid.RowStyles[7].Height);
+    int fixedHeight=CompactCaptionHeight+grid.Padding.Vertical+actionHeight+Padding.Vertical+Scaled(12)+(int)(grid.RowStyles[0].Height+grid.RowStyles[2].Height+grid.RowStyles[3].Height+grid.RowStyles[5].Height+grid.RowStyles[6].Height+grid.RowStyles[7].Height);
     int remaining=Math.Max(0,ClientSize.Height-fixedHeight);
     // Leave room for the message even when both sections are open; scroll optional controls independently.
     int minimumMessage=Math.Max(Scaled(36),message.Font.Height+Scaled(16));int reserveOptions=Math.Min(optionContent,Math.Min(Scaled(100),Math.Max(0,remaining-minimumMessage)/3));
