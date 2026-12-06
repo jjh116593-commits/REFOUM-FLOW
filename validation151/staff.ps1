@@ -5,7 +5,7 @@ $installer=Join-Path $PackageRoot 'STAFF_FIX67_QUICK_WORK.ps1'
 $errors=$null;$tokens=$null
 $ast=[Management.Automation.Language.Parser]::ParseFile($installer,[ref]$tokens,[ref]$errors)
 if($errors.Count){throw ($errors | Out-String)}
-foreach($name in @('Hash','Assert-Hash','Backup-StaffSettings','Verify-App')){
+foreach($name in @('Hash','Assert-Hash','Backup-StaffSettings','Assert-HistoricalStaffLauncher','Verify-App')){
  $fn=$ast.FindAll({param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst]},$true)|Where-Object Name -eq $name
  if(@($fn).Count -ne 1){throw ('Missing function '+$name)}
  . ([scriptblock]::Create($fn.Extent.Text))
