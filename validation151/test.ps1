@@ -96,8 +96,10 @@ try{
  & validation151/legacy.ps1 $staff $sandbox (Join-Path $report 'standalone-result.json')
  if($LASTEXITCODE -ne 0){throw 'Standalone migration cycle failed'}
  Copy-Item validation151/cycle.cjs tests/install-cycle-v151.test.cjs
- node --test tests/install-cycle-v151.test.cjs
+ $cycleLog=Join-Path $report 'candidate-cycles.txt'
+ node --test tests/install-cycle-v151.test.cjs | Tee-Object -FilePath $cycleLog
  if($LASTEXITCODE -ne 0){throw 'Integrated install cycle failed'}
+ @{exitCode=0;commit=$env:GITHUB_SHA;sha256=(Get-FileHash $cycleLog).Hash.ToLowerInvariant()}|ConvertTo-Json|Set-Content (Join-Path $report 'candidate-cycles.json') -Encoding UTF8
  $builds=foreach($dir in @($stage,$reception)){
   $exe=Join-Path $dir 'REFOUM-Flow-Unified.exe'
   @{assemblyName=[Reflection.AssemblyName]::GetAssemblyName($exe).Name;fileVersion=(Get-Item $exe).VersionInfo.FileVersion;sha256=(Get-FileHash $exe).Hash.ToLowerInvariant()}
@@ -107,5 +109,27 @@ try{
   node -e "const g=require(process.argv[1]+'/release-gate.cjs');process.stdout.write(g.inventory(process.argv[1]))" $package | Set-Content (Join-Path $report ((Split-Path $package -Leaf)+'.inventory')) -Encoding ASCII
   if($LASTEXITCODE -ne 0){throw 'Candidate inventory failed'}
  }
- Write-Host 'PASS: Windows candidate integration cycles completed.'
+ $staging=Join-Path $sandbox 'approved-archives'
+ python validation151/promote.py $extract $report $staging
+ if($LASTEXITCODE -ne 0){throw 'Could not create evidence-bound release'}
+ $final=Join-Path $sandbox 'approved-files'
+ foreach($zip in Get-ChildItem $staging -Filter '*.zip'){Expand-Archive $zip.FullName $final -Force}
+ Remove-Item Env:REFOUM_ACCEPTANCE_TOKEN
+ $env:REFOUM_FINAL_ACCEPTANCE='1'
+ $env:REFOUM_V149_DELIVERY=Join-Path $final 'FLOW_1.9.151'
+ $finalStaff=Join-Path $final 'SIGNAL_1.9.151'
+ node (Join-Path $env:REFOUM_V149_DELIVERY 'VERIFY_PACKAGE.cjs')
+ if($LASTEXITCODE -ne 0){throw 'Final server archive verification failed'}
+ node --test tests/install-cycle-v151.test.cjs
+ if($LASTEXITCODE -ne 0){throw 'Final ZIP Windows cycle failed'}
+ foreach($build in @($previousBuild,$build144,$build145,$build146,$build148,$build149)){
+   & validation151/staff.ps1 -CurrentBuild $stage -PreviousBuild $build -PackageRoot $finalStaff
+   if($LASTEXITCODE -ne 0){throw 'Final integrated employee ZIP upgrade/rollback failed'}
+ }
+ & validation151/legacy.ps1 $finalStaff $sandbox (Join-Path $report 'final-standalone-result.json')
+ if($LASTEXITCODE -ne 0){throw 'Final standalone migration cycle failed'}
+ $out=Join-Path $root 'final151'
+ Move-Item $staging $out
+ Write-Host 'Final FLOW and SIGNAL archives passed production-gated installation with the sandbox token removed.'
+
 }finally{Stop-Transcript|Out-Null}
