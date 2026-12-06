@@ -5,7 +5,7 @@ Start-Transcript (Join-Path $report 'windows-transcript.txt') -Force|Out-Null
 try{
  $sandbox=Join-Path $env:RUNNER_TEMP ('refoum144-'+[Guid]::NewGuid().ToString('N'));New-Item -ItemType Directory $sandbox|Out-Null
  $env:REFOUM_ACCEPTANCE_ROOT=$sandbox;$env:REFOUM_ACCEPTANCE_TOKEN=[Guid]::NewGuid().ToString('N')+[Guid]::NewGuid().ToString('N')
- @{sourceCommit='c25d74212c56e9ea73090b257c775af1a1beb5dd';token=$env:REFOUM_ACCEPTANCE_TOKEN}|ConvertTo-Json|Set-Content (Join-Path $sandbox 'acceptance-sandbox.json') -Encoding UTF8
+ @{sourceCommit=$env:GITHUB_SHA;token=$env:REFOUM_ACCEPTANCE_TOKEN}|ConvertTo-Json|Set-Content (Join-Path $sandbox 'acceptance-sandbox.json') -Encoding UTF8
  $env:LOCALAPPDATA=Join-Path $sandbox 'local';New-Item -ItemType Directory $env:LOCALAPPDATA|Out-Null
  $extract=Join-Path $sandbox 'extracted'
  foreach($name in @('FLOW','SIGNAL')){
@@ -15,6 +15,10 @@ try{
   Expand-Archive $zip $extract -Force
  }
  $flow=Join-Path $extract 'FLOW_1.9.151';$staff=Join-Path $extract 'SIGNAL_1.9.151'
+ python validation151/prepare.py $extract $env:GITHUB_SHA
+ if($LASTEXITCODE -ne 0){throw 'Failed to prepare repaired candidate'}
+ node --test (Join-Path $flow 'release-v151-candidate.test.cjs')
+ if($LASTEXITCODE -ne 0){throw 'Candidate functional checks failed'}
  node (Join-Path $flow 'VERIFY_PACKAGE.cjs')
  if($LASTEXITCODE -ne 0){throw 'Package verification failed'}
  foreach($script in Get-ChildItem $flow,$staff -Recurse -Filter '*.ps1'){$errors=$null;$tokens=$null;[Management.Automation.Language.Parser]::ParseFile($script.FullName,[ref]$tokens,[ref]$errors)|Out-Null;if($errors.Count){throw ($script.FullName+"`n"+($errors|Out-String))}}
@@ -39,6 +43,12 @@ try{
  $build148=Join-Path $sandbox 'native148-previous'
  & (Join-Path $prior148 'windows/signal/STAFF_FIX67_QUICK_WORK.ps1') -Mode BuildIntegrated -BuildOutput $build148
  if($LASTEXITCODE -ne 0){throw 'Previous148 compile failed'}
+ $prior149=Join-Path $sandbox 'source149';python validation151/materialize149.py $prior149
+ if($LASTEXITCODE -ne 0){throw 'Previous 149 restoration failed'}
+ $build149=Join-Path $sandbox 'native149-old'
+ & (Join-Path $prior149 'windows/signal/STAFF_FIX67_QUICK_WORK.ps1') -Mode BuildIntegrated -BuildOutput $build149
+ if($LASTEXITCODE -ne 0){throw 'Previous 149 build failed'}
+ $env:REFOUM_V149_SOURCE=$prior149;$env:REFOUM_V149_BUILD=$build149
  $env:REFOUM_V148_SOURCE=$prior148;$env:REFOUM_V148_BUILD=$build148
  $env:REFOUM_V145_SOURCE=$prior145;$env:REFOUM_V145_BUILD=$build145
  $env:REFOUM_V146_SOURCE=$prior146;$env:REFOUM_V146_BUILD=$build146
@@ -72,19 +82,30 @@ try{
  Copy-Item (Join-Path $env:LOCALAPPDATA 'REFOUM-Flow-Integrated/Popup145-Verification-*') $report -Recurse
  Copy-Item (Join-Path $env:LOCALAPPDATA 'REFOUM-Flow-Integrated/Popup144-Verification-*') $report -Recurse
  Copy-Item (Join-Path $env:LOCALAPPDATA 'REFOUM-Flow-Integrated/Popup143-Verification-*') $report -Recurse
- foreach($item in @(@('143',$previousBuild),@('144',$build144),@('145',$build145),@('146',$build146),@('148',$build148))){
+ foreach($item in @(@('143',$previousBuild),@('144',$build144),@('145',$build145),@('146',$build146),@('148',$build148),@('149',$build149))){
   & validation151/staff.ps1 -CurrentBuild $stage -PreviousBuild $item[1] -PackageRoot $staff
   if($LASTEXITCODE -ne 0){throw ('Employee update/rollback failed: '+$item[0])}
   Copy-Item (Join-Path $stage 'staff-update-result.json') (Join-Path $report ('staff-v'+$item[0]+'-update-result.json'))
  }
- foreach($build in @($previousBuild,$build144,$build145,$build146,$build148,$stage)){
+ foreach($build in @($previousBuild,$build144,$build145,$build146,$build148,$build149,$stage)){
   & $compiler /nologo /target:exe /platform:x64 ('/out:'+(Join-Path $build 'Mixed149.exe')) /r:System.dll /r:System.Core.dll ('/r:'+(Join-Path $build 'REFOUM-Flow-Unified.exe')) (Join-Path $root 'tests/windows-mixed-v149.cs')
   if($LASTEXITCODE -ne 0){throw ('Mixed-version client compile failed: '+$build)}
  }
  $env:REFOUM_V144_SOURCE=$prior144;$env:REFOUM_V144_BUILD=$build144
- $env:REFOUM_V149_DELIVERY=$flow;$env:REFOUM_V143_SOURCE=$prior;$env:REFOUM_V143_BUILD=$previousBuild;$env:REFOUM_V149_BUILD=$stage
+ $env:REFOUM_V149_DELIVERY=$flow;$env:REFOUM_V143_SOURCE=$prior;$env:REFOUM_V143_BUILD=$previousBuild;$env:REFOUM_CURRENT_BUILD=$stage
+ & validation151/legacy.ps1 $staff $sandbox (Join-Path $report 'standalone-result.json')
+ if($LASTEXITCODE -ne 0){throw 'Standalone migration cycle failed'}
  Copy-Item validation151/cycle.cjs tests/install-cycle-v151.test.cjs
  node --test tests/install-cycle-v151.test.cjs
  if($LASTEXITCODE -ne 0){throw 'Integrated install cycle failed'}
+ $builds=foreach($dir in @($stage,$reception)){
+  $exe=Join-Path $dir 'REFOUM-Flow-Unified.exe'
+  @{assemblyName=[Reflection.AssemblyName]::GetAssemblyName($exe).Name;fileVersion=(Get-Item $exe).VersionInfo.FileVersion;sha256=(Get-FileHash $exe).Hash.ToLowerInvariant()}
+ }
+ $builds|ConvertTo-Json|Set-Content (Join-Path $report 'native-builds.json') -Encoding UTF8
+ foreach($package in @($flow,$staff)){
+  node -e "const g=require(process.argv[1]+'/release-gate.cjs');process.stdout.write(g.inventory(process.argv[1]))" $package | Set-Content (Join-Path $report ((Split-Path $package -Leaf)+'.inventory')) -Encoding ASCII
+  if($LASTEXITCODE -ne 0){throw 'Candidate inventory failed'}
+ }
  Write-Host 'PASS: Windows candidate integration cycles completed.'
 }finally{Stop-Transcript|Out-Null}

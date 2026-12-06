@@ -34,6 +34,9 @@ class Connected147 {
   if(args.Length>2&&args[2]=="lunch"){
    Wait(web.CoreWebView2.ExecuteScriptAsync("Array.from(document.querySelectorAll('#staffChatWindow button')).find(b=>b.textContent==='오늘 뭐 먹지?').click()"));
    Until(()=>{var t=web.CoreWebView2.ExecuteScriptAsync("Boolean(document.querySelector('dialog.refoum-lunch[open]'))");Wait(t);return t.Result=="true";},"Lunch did not open in the installed Windows WebView");
+   Until(()=>{var ready=web.CoreWebView2.ExecuteScriptAsync("Boolean(document.querySelector('[data-wheel]')?.children.length || document.querySelector('[data-count]')?.textContent.trim())");Wait(ready);return ready.Result=="true";},"Lunch candidates did not load");
+   Wait(web.CoreWebView2.ExecuteScriptAsync("document.querySelector('dialog.refoum-lunch [data-draw]').click()"));
+   Until(()=>{var result=web.CoreWebView2.ExecuteScriptAsync("Boolean(document.querySelector('[data-result]:not([hidden]) [data-winner]')?.textContent.trim() && document.querySelector('[data-map-panel]:not([hidden]) [data-map]')?.href.startsWith('https://map.naver.com/p/search/'))");Wait(result);return result.Result=="true";},"Lunch roulette did not reveal a menu and Naver map search");
    Wait(web.CoreWebView2.ExecuteScriptAsync("document.querySelector('dialog.refoum-lunch [data-close]').click()"));
    Check(quick.Visible&&Object.ReferenceEquals(web,Field(unified,"web")),"Lunch closes without replacing quick-work or FLOW WebViews");
   }

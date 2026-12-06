@@ -34,7 +34,7 @@ function mixedClient(f, build, server, version){
 }
 test('actual Windows ZIP: v146 approved -> check/install/oneclick/reapply/rollback/reinstall, preserving data and profile',{skip:process.platform!=='win32'||!delivery},async t=>{
  const f=await fixture(t);const before=require(path.join(process.env.REFOUM_V146_SOURCE,'updates/v1.9.146/controllers/current.cjs')),after=require(path.join(delivery,'controllers/current.cjs'));
- let p=await start(f,before);try{mixedClient(f,process.env.REFOUM_V149_BUILD,p,'1.9.146');}finally{await stop(p);}
+ let p=await start(f,before);try{mixedClient(f,process.env.REFOUM_CURRENT_BUILD,p,'1.9.146');}finally{await stop(p);}
  for(const mode of ['Check','Apply','Apply'])f.invoke(mode);
  assert.equal(JSON.parse(fs.readFileSync(path.join(f.server,'package.json'))).version,'1.9.151');
  p=await start(f,after);try{mixedClient(f,process.env.REFOUM_V146_BUILD,p,'1.9.151');}finally{await stop(p);}
@@ -99,14 +99,14 @@ test('actual Windows integrated workspace receives server calls minimized and in
  const f=await fixture(t);f.invoke('Apply');for(const [file,b]of f.preserved)assert.deepEqual(fs.readFileSync(file),b,file);const controller=require(path.join(delivery,'controllers/current.cjs'));let p;
  try{
   p=await start(f,controller);const out=path.join(root,'reports/v151/connected-server');
-  fs.copyFileSync(path.join(process.env.REFOUM_V149_BUILD,'Connected149.exe'),path.join(f.app,'Connected149.exe'));
+  fs.copyFileSync(path.join(process.env.REFOUM_CURRENT_BUILD,'Connected149.exe'),path.join(f.app,'Connected149.exe'));
   const r=spawnSync(path.join(f.app,'Connected149.exe'),[p.profile.origin,out,'lunch'],{env:f.env,encoding:'utf8',timeout:180000});fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'process-log.txt'),r.stdout+'\n'+r.stderr);assert.equal(r.status,0,r.stdout+r.stderr);
   // Independently exercise the employee client with a fresh server rate window; keep production request limits unchanged.
   // The same encrypted database remains in place, so this also verifies persistence across the client handoff.
   await stop(p);p=null;p=await start(f,controller);
   const staffEnv={...f.env,LOCALAPPDATA:path.join(f.dir,'employee-local')},staffPackage=path.join(delivery,'NativeHost'),employee=path.join(staffEnv.LOCALAPPDATA,'REFOUM-Flow-Integrated/App');
   const installed=spawnSync('powershell.exe',['-NoProfile','-STA','-ExecutionPolicy','Bypass','-File',path.join(staffPackage,'STAFF_FIX67_QUICK_WORK.ps1'),'-Mode','InstallStaff'],{env:staffEnv,encoding:'utf8',timeout:120000});assert.equal(installed.status,0,installed.stdout+installed.stderr);assert.equal(fs.readFileSync(path.join(employee,'role.txt'),'utf8').replace(/^\uFEFF/,'').trim(),'staff');
-  fs.copyFileSync(path.join(process.env.REFOUM_V149_BUILD,'Connected149.exe'),path.join(employee,'Connected149.exe'));const staffOut=path.join(root,'reports/v151/connected-staff');
+  fs.copyFileSync(path.join(process.env.REFOUM_CURRENT_BUILD,'Connected149.exe'),path.join(employee,'Connected149.exe'));const staffOut=path.join(root,'reports/v151/connected-staff');
   const employeeRun=spawnSync(path.join(employee,'Connected149.exe'),[p.profile.origin,staffOut,'lunch'],{env:staffEnv,encoding:'utf8',timeout:180000});fs.mkdirSync(staffOut,{recursive:true});fs.writeFileSync(path.join(staffOut,'process-log.txt'),employeeRun.stdout+'\n'+employeeRun.stderr);assert.equal(employeeRun.status,0,employeeRun.stdout+employeeRun.stderr);
   await stop(p);p=null;
   p=await start(f,controller);const login=await fetch(p.profile.origin+'/api/auth/login',{method:'POST',headers:{Origin:p.profile.origin,'Content-Type':'application/json','X-Care-Version':'1.9.151'},body:JSON.stringify({email:'owner',password:f.password})});assert.equal(login.status,200);const cookie=login.headers.getSetCookie().map(x=>x.split(';')[0]).join('; ');
@@ -116,7 +116,7 @@ test('actual Windows integrated workspace receives server calls minimized and in
  }finally{await stop(p);}
 });
 
-for(const baseline of [143,144,145,148])test('Windows direct update, launch and rollback from v1.9.'+baseline,{skip:process.platform!=='win32'||!delivery},async t=>{
+for(const baseline of [143,144,145,148,149])test('Windows direct update, launch and rollback from v1.9.'+baseline,{skip:process.platform!=='win32'||!delivery},async t=>{
  const f=await fixture(t,baseline);
  const old=require(f.old),after=require(path.join(delivery,'controllers/current.cjs'));
  let child;
@@ -128,12 +128,37 @@ for(const baseline of [143,144,145,148])test('Windows direct update, launch and 
   f.invoke('Rollback');
   assert.equal(JSON.parse(fs.readFileSync(path.join(f.server,'package.json'))).version,'1.9.'+(baseline===143?142:baseline));
   assert.deepEqual(fs.readFileSync(path.join(f.app,'START_ALL.ps1')),f.startupOriginal);
-  assert(!fs.existsSync(path.join(f.server,'public/lunch.js')));
-  child=await start(f,old);mixedClient(f,process.env.REFOUM_V149_BUILD,child,'1.9.'+(baseline===143?142:baseline));await stop(child);child=null;
+  assert.equal(fs.existsSync(path.join(f.server,'public/lunch.js')),baseline===149);
+  child=await start(f,old);mixedClient(f,process.env.REFOUM_CURRENT_BUILD,child,'1.9.'+(baseline===143?142:baseline));await stop(child);child=null;
   f.invoke('Apply');child=await start(f,after);await stop(child);child=null;
   for(const [file,bytes] of f.preserved)assert.deepEqual(fs.readFileSync(file),bytes,file);
   f.invoke('Rollback');
   const report=path.join(root,'reports/v151','baseline-'+baseline+'-result.json');
   fs.writeFileSync(report,JSON.stringify({baseline,mixedVersions:true,rollback:true,checked:true,final:process.env.REFOUM_FINAL_ACCEPTANCE==='1'}));
  }finally{await stop(child);}
+});
+
+test('managed stop and reboot lock recovery preserve an unrelated live process', {skip:process.platform!=='win32'||!delivery}, async t=>{
+ const f=await fixture(t);
+ f.invoke('Apply');
+ const controller=require(path.join(delivery,'controllers/current.cjs'));
+ const file=path.join(f.server,'data-secure','server.lock');
+ const other=spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command','Start-Sleep -Seconds 240'],{stdio:'ignore'});
+ let child;
+ try {
+  const original=String(other.pid);
+  fs.writeFileSync(file,original);
+  const previousDay=new Date(Date.now()-86400000);
+  fs.utimesSync(file,previousDay,previousDay);
+  assert.equal((await controller.inspect(f.server)).staleServerLock.pid,other.pid);
+  child=await start(f,controller);
+  const backups=fs.readdirSync(path.dirname(file)).filter(n=>n.startsWith('server.lock.stale-'));
+  assert.equal(backups.length,1);
+  assert.equal(fs.readFileSync(path.join(path.dirname(file),backups[0]),'utf8'),original);
+  const stopped=await controller.stop({folder:f.server,stateDir:path.join(f.base,'OneClick'),expected:child.profile});
+  assert.equal(stopped.ok,true);
+  assert.equal(fs.existsSync(file),false);
+  assert.equal(other.exitCode,null);
+  child=null;
+ } finally {await stop(child);other.kill();}
 });
