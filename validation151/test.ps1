@@ -97,8 +97,8 @@ try{
  if($LASTEXITCODE -ne 0){throw 'Standalone migration cycle failed'}
  Copy-Item validation151/cycle.cjs tests/install-cycle-v151.test.cjs
  $cycleLog=Join-Path $report 'candidate-cycles.txt'
- node --test tests/install-cycle-v151.test.cjs | Tee-Object -FilePath $cycleLog
- if($LASTEXITCODE -ne 0){throw 'Integrated install cycle failed'}
+ node --test --test-reporter=spec "--test-reporter-destination=$cycleLog" tests/install-cycle-v151.test.cjs
+ if($LASTEXITCODE -ne 0){Get-Content -LiteralPath $cycleLog -Encoding UTF8 -Tail 120;throw 'Integrated install cycle failed'}
  @{exitCode=0;commit=$env:GITHUB_SHA;sha256=(Get-FileHash $cycleLog).Hash.ToLowerInvariant()}|ConvertTo-Json|Set-Content (Join-Path $report 'candidate-cycles.json') -Encoding UTF8
  $builds=foreach($dir in @($stage,$reception)){
   $exe=Join-Path $dir 'REFOUM-Flow-Unified.exe'
