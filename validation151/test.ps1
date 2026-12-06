@@ -67,7 +67,7 @@ try{
  Harness $stage 'native-startup-v141.cs' 'Startup145' @('after',(Join-Path $report 'font-startup'))
  # Compile the harness here; the install-cycle test starts its actual server first.
  $connected=Join-Path $stage 'Connected149.exe'
- & $compiler /nologo /target:exe /platform:x64 /codepage:65001 ('/out:'+$connected) /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/r:'+(Join-Path $stage 'REFOUM-Flow-Unified.exe')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.Core.dll')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.WinForms.dll')) (Join-Path $root 'tests/windows-connected-v147.cs')
+ & $compiler /nologo /target:exe /platform:x64 /codepage:65001 ('/out:'+$connected) /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/r:'+(Join-Path $stage 'REFOUM-Flow-Unified.exe')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.Core.dll')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.WinForms.dll')) (Join-Path $root 'validation151/connected.cs')
  if($LASTEXITCODE -ne 0){throw 'Connected WebView harness compile failed'}
  Copy-Item (Join-Path $env:LOCALAPPDATA 'REFOUM-Flow-Integrated/Popup145-Verification-*') $report -Recurse
  Copy-Item (Join-Path $env:LOCALAPPDATA 'REFOUM-Flow-Integrated/Popup144-Verification-*') $report -Recurse
