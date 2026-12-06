@@ -18,6 +18,8 @@ try{
  node (Join-Path $flow 'VERIFY_PACKAGE.cjs')
  if($LASTEXITCODE -ne 0){throw 'Package verification failed'}
  foreach($script in Get-ChildItem $flow,$staff -Recurse -Filter '*.ps1'){$errors=$null;$tokens=$null;[Management.Automation.Language.Parser]::ParseFile($script.FullName,[ref]$tokens,[ref]$errors)|Out-Null;if($errors.Count){throw ($script.FullName+"`n"+($errors|Out-String))}}
+ python scripts/materialize-build-assets.py
+ if($LASTEXITCODE -ne 0){throw 'Pinned native dependencies could not be restored'}
  $prior=Join-Path $sandbox 'previous';python tests/materialize-v143.py $prior;if($LASTEXITCODE -ne 0){throw 'Prior source materialization failed'}
  $prior144=Join-Path $sandbox 'source144';python tests/materialize-runtime144.py $prior144;if($LASTEXITCODE -ne 0){throw 'Previous144 reconstruction failed'}
  $build144=Join-Path $sandbox 'native144'; & (Join-Path $prior144 'windows/signal/STAFF_FIX67_QUICK_WORK.ps1') -Mode BuildIntegrated -BuildOutput $build144
