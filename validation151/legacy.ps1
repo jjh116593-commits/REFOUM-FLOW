@@ -24,9 +24,23 @@ try {
  $script=Join-Path $PackageRoot 'STAFF_FIX67_QUICK_WORK.ps1'
  function RunLegacyMode($mode,$extra){
   $quoted='-NoProfile -STA -ExecutionPolicy Bypass -File "'+$script+'" -Mode '+$mode+' '+$extra
-  $proc=Start-Process powershell.exe -PassThru -ArgumentList $quoted -RedirectStandardOutput (Join-Path $source ($mode+'.log')) -RedirectStandardError (Join-Path $source ($mode+'.err'))
-  if(!$proc.WaitForExit(90000)){$proc.Kill();Get-Content (Join-Path $source ($mode+'.log'));throw ('Legacy installer timed out: '+$mode)}
-  if($proc.ExitCode -ne 0){Get-Content (Join-Path $source ($mode+'.log'));throw ('Legacy installer failed: '+$mode)}
+  $proc=New-Object Diagnostics.Process
+  try{
+   $proc.StartInfo.FileName=Join-Path $PSHOME 'powershell.exe'
+   $proc.StartInfo.Arguments=$quoted
+   $proc.StartInfo.UseShellExecute=$false
+   $proc.StartInfo.RedirectStandardOutput=$true
+   $proc.StartInfo.RedirectStandardError=$true
+   if(!$proc.Start()){throw ('Could not start '+$mode)}
+   $stdout=$proc.StandardOutput.ReadToEndAsync()
+   $stderr=$proc.StandardError.ReadToEndAsync()
+   if(!$proc.WaitForExit(90000)){
+    $proc.Kill();$proc.WaitForExit()
+    throw ('Legacy installer timeout: '+$mode+' '+$stdout.Result+' '+$stderr.Result)
+   }
+   $proc.WaitForExit()
+   if($proc.ExitCode -ne 0){throw ('Legacy installer failed: '+$mode+' exit='+$proc.ExitCode+' '+$stdout.Result+' '+$stderr.Result)}
+  }finally{$proc.Dispose()}
  }
  RunLegacyMode 'StaffUpgrade' '-LegacyStandalone'
  RunLegacyMode 'VerifyInstalled' ''
