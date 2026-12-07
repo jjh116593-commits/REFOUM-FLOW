@@ -105,3 +105,12 @@ for folder in ['SIGNAL_1.9.152/WindowsApp/src','FLOW_1.9.152/NativeHost/WindowsA
   void MeasureHeader144()''')
  p.write_bytes(s.encode('utf-8-sig'))
  p=Path(folder)/'UnifiedWindow.cs';s=p.read_text(encoding='utf-8-sig').replace('core.DocumentTitleChanged+=','core.NavigationCompleted+=(s,e)=>SyncHeader152();\n    core.DocumentTitleChanged+=');p.write_bytes(s.encode('utf-8-sig'))
+edit('src/staff-tools.js',lambda s:s.replace("lunchPage.hidden=true;el.append(lunchPage);","lunchPage.hidden=true;el.insertBefore(lunchPage,w.status);").replace("""choice('팝업으로 열기',()=>window.open('/fix67/index.html?view=quick&mode=all'+(workPrefs.privacy?'&privacy=1':''),'_blank','popup,noopener,width=460,height=640'));""","""choice('팝업으로 열기',()=>{
+   if(window.__REFOUM_UNIFIED_CONTEXT__&&window.chrome?.webview)window.chrome.webview.postMessage('mini');
+   else window.open('/fix67/index.html?view=quick&mode=all'+(workPrefs.privacy?'&privacy=1':''),'_blank','popup,noopener,width=460,height=640');
+  });"""))
+edit('src/ui-v142.css',lambda s:s+'''
+html body #flowChatSide #staffChatWindow[data-embedded]:not([hidden]){display:flex!important;flex-direction:column}
+#flowChatSide [data-chat-page]:not([hidden]){flex:1;min-height:0}
+#staffChatWindow [data-chat-page=lunch]:not([hidden]){display:block;overflow:auto}
+''')
