@@ -152,4 +152,4 @@ edit('public/fix67/quick.css','.quick-embedded{background:', '''.quick-green dia
 import json
 shell=(files/'src/training-shell.html').read_text()
 board=(files/'public/training-board.html').read_text()
-(files/'public/training.html').write_text(shell.replace('/*__TRAINING_DOCUMENT__*/',json.dumps(board,ensure_ascii=False).replace('<','\\u003c')))
+(files/'public/training.html').write_bytes(shell.replace('/*__TRAINING_DOCUMENT__*/',json.dumps(board,ensure_ascii=False).replace('<','\\u003c')).encode('utf-8'))
