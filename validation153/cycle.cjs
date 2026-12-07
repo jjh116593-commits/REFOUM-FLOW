@@ -111,6 +111,9 @@ test('actual Windows integrated workspace receives server calls minimized and in
   await stop(p);p=null;
   p=await start(f,controller);const login=await fetch(p.profile.origin+'/api/auth/login',{method:'POST',headers:{Origin:p.profile.origin,'Content-Type':'application/json','X-Care-Version':'1.9.153'},body:JSON.stringify({email:'owner',password:f.password})});assert.equal(login.status,200);const cookie=login.headers.getSetCookie().map(x=>x.split(';')[0]).join('; ');
   const state=await (await fetch(p.profile.origin+'/api/reply-operations?station=therapy&view=history&mask=off',{headers:{Cookie:cookie}})).json();assert(state.rows.some(r=>r.reply?.text==='가상 트레이 답신'));assert(state.rows.some(r=>r.reply?.text==='가상 최소화 답신'));
+  // Login deliberately changes connection preferences; installation preservation was checked before the GUI action above.
+  for(const [file,b]of f.preserved.filter(([file])=>!file.endsWith('board.enc')&&!file.endsWith('settings.json')))assert.deepEqual(fs.readFileSync(file),b,file);
+  // The following explicit account creation changes accounts.json after preservation has been checked.
   const origin=p.profile.origin;
   async function post(route,body,cookie=''){
    return fetch(origin+route,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','X-Care-Version':'1.9.153',Cookie:cookie},body:JSON.stringify(body)});
@@ -126,8 +129,6 @@ test('actual Windows integrated workspace receives server calls minimized and in
   assert.equal((await post('/api/signal/team',cancellation,staffCookie)).status,200);
   assert.equal((await post('/api/signal/team',cancellation,staffCookie)).status,200);
   assert((await sync()).changes.some(r=>r.id===sent.callId&&r.closed==='cancel'));
-  // Login deliberately changes connection preferences; installation preservation was checked before the GUI action above.
-  for(const [file,b]of f.preserved.filter(([file])=>!file.endsWith('board.enc')&&!file.endsWith('settings.json')))assert.deepEqual(fs.readFileSync(file),b,file);
  }finally{await stop(p);}
 });
 
