@@ -3,7 +3,7 @@ import re
 root=Path('FLOW_1.9.152/files')
 def edit(path, transform):
  p=root/path
- s=p.read_text(); t=transform(s);assert t!=s,path;p.write_text(t)
+ s=p.read_text(); t=transform(s);assert t!=s,path;p.write_bytes(t.encode())
 def nav(s):
  s=re.sub('<a id="fix67QuickEntry".*?</a>','',s)
  s=re.sub('<button type="button" class="btn small work-chat-launch".*?</button>','<div id="flowToolButtons"></div><div id="flowOpenChoices" hidden></div>',s)
@@ -11,10 +11,10 @@ def nav(s):
  start=s.index(" const practice=$('#practiceEntry')")
  end=s.index(" const shade=",start)
  return s[:start]+''' const tools=$('#flowToolButtons');
- for(const kind of ['chat','quick'])tools.append($('.top-actions [data-action="split-tools-'+kind+'"]'));
+ for(const kind of ['chat','quick']){const button=$('.top-actions [data-action="split-tools-'+kind+'"]');if(button&&tools)tools.append(button);}
  const footer=document.createElement('div');footer.id='flowNavFooter';
  footer.innerHTML='<button class="btn small" data-action="service-links">리포움 서비스</button>';
- footer.append($('#practiceEntry'));$('#workNavSurface').append(footer);
+ const practice=$('#practiceEntry');if(practice)footer.append(practice);$('#workNavSurface').append(footer);
 '''+s[end:]
 edit('src/work-nav.js',nav)
 def staff(s):
@@ -67,10 +67,10 @@ edit('public/fix67/quick.css',lambda s:s+'''
 ''')
 edit('public/lunch.js',lambda s:s.replace('{anchor, userId, active, share}','{anchor, userId, active, share, container, onClose}').replace('doc.body.append(dialog);','(container||doc.body).append(dialog);').replace('dialog.showModal();','if(container)dialog.show();else dialog.showModal();').replace('dialog.remove();if(anchor','dialog.remove();if(onClose&&anchor.isConnected)onClose();if(anchor'))
 edit('public/lunch.css',lambda s:s+'\n[data-chat-page=lunch]{overflow:auto;min-height:0}[data-chat-page=lunch] .refoum-lunch{position:static;width:100%;max-width:none;max-height:none;margin:0;box-shadow:none;border:0}[data-chat-page=lunch] .lunch-grid{grid-template-columns:1fr 1fr}\n')
-edit('public/fix67/transport.js',lambda s:s.replace("dialog.style.maxWidth", "dialog.className='chart-choice';\n    dialog.style.maxWidth").replace("form.append(title, actions);","const heading=document.createElement('strong'); heading.className='chart-choice-heading';heading.textContent=charts.length>1?'동명이인 선택':'차트번호 확인';\n    form.append(heading,title, actions);").replace("name + '님과 이름이 같은 환자가 있습니다. 차트번호를 선택해 주세요.'","name + '님의 차트번호를 선택해 주세요.'").replace("for (const chart of charts) button(chart, () => finish(chart));","for (const chart of charts) button(chart, () => finish(chart)).classList.add('chart-number');"))
+edit('public/fix67/transport.js',lambda s:s.replace("dialog.style.maxWidth", "dialog.className='chart-choice';\n    dialog.style.maxWidth").replace("form.append(title, actions);","const heading=document.createElement('strong'); heading.className='chart-choice-heading';heading.innerHTML='<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><circle cx=\"9\" cy=\"7\" r=\"3\"/><circle cx=\"17\" cy=\"8\" r=\"2.5\"/><path d=\"M2 20v-2a7 7 0 0 1 14 0v2zm15 0v-2a9 9 0 0 0-2-5 5 5 0 0 1 7 5v2z\"/></svg>';heading.append(charts.length>1?'동명이인 선택':'차트번호 확인');\n    form.append(heading,title, actions);").replace("name + '님과 이름이 같은 환자가 있습니다. 차트번호를 선택해 주세요.'","name + '님의 차트번호를 선택해 주세요.'").replace("for (const chart of charts) button(chart, () => finish(chart));","for (const chart of charts) button(chart, () => finish(chart)).classList.add('chart-number');"))
 edit('public/fix67/ui.css',lambda s:s+'''
 dialog.chart-choice{width:min(340px,90vw);box-sizing:border-box;padding:16px;border-radius:14px;border:1px solid #bccfc6;background:#f8fbfa;color:#243b35;box-shadow:0 8px 28px #213f3730}
-.chart-choice::backdrop{background:#253b3538}.chart-choice-heading{font-size:17px}.chart-choice-heading::before{content:'♧';margin-right:6px;color:#387565}
+.chart-choice::backdrop{background:#253b3538}.chart-choice-heading{font-size:17px}.chart-choice-heading{display:flex;align-items:center;gap:6px}.chart-choice-heading svg{color:#387565}
 .chart-choice h3{font:500 14px/1.45 system-ui;margin:6px 0}.chart-choice h3:focus{outline:0}
 .chart-choice form>div{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px!important}
 .chart-choice .btn{min-width:0;border:1px solid #c6d6cf;border-radius:9px;background:#f7faf8;color:#304d43;padding:5px;box-shadow:2px 2px 4px #b6c6be66,-2px -2px 4px #fff}
@@ -90,8 +90,8 @@ html body #flowChatSide #staffChatWindow[data-embedded]:not([hidden]){height:cla
 #flowQuickResults li{padding:6px;border-radius:8px;background:var(--surface)}
 ''')
 for folder in ['SIGNAL_1.9.152/WindowsApp/src','FLOW_1.9.152/NativeHost/WindowsApp/src']:
- p=Path(folder)/'Header142.cs';s=p.read_text().replace('상단 접기 ▴','⌃').replace('상단 펼치기 ▾','⌄').replace('Width=114','Width=36').replace('headerToggle.Height=32;','headerToggle.Height=26;').replace('36*DeviceDpi','(headerCollapsed?23:36)*DeviceDpi').replace('int status=String.IsNullOrEmpty','int status=headerCollapsed||String.IsNullOrEmpty').replace('compactHeader.Visible=folded;','compactHeader.Visible=folded;headerMenu.Visible=false;compactHeader.ColumnStyles[1].Width=0;headerToggle.AccessibleName=folded?"상단 펼치기":"상단 접기";').replace('+title;}','+title+(headerCollapsed?" · "+connectionLabel.Text:"");}');p.write_text(s,encoding='utf-8-sig')
- p=Path(folder)/'UnifiedWindow.cs';s=p.read_text().replace('connectionLabel.Text=text;MeasureHeader144();','connectionLabel.Text=text;UpdateHeader142Title();MeasureHeader144();').replace('new[]{"flow","mini","chat","settings","logout"}','new[]{"flow","settings","logout"}',1);p.write_text(s,encoding='utf-8-sig')
+ p=Path(folder)/'Header142.cs';s=p.read_text().replace('상단 접기 ▴','⌃').replace('상단 펼치기 ▾','⌄').replace('Width=114','Width=36').replace('headerToggle.Height=32;','headerToggle.Height=26;').replace('36*DeviceDpi','(headerCollapsed?23:36)*DeviceDpi').replace('int status=String.IsNullOrEmpty','int status=headerCollapsed||String.IsNullOrEmpty').replace('compactHeader.Visible=folded;','compactHeader.Visible=folded;headerMenu.Visible=false;compactHeader.ColumnStyles[1].Width=0;headerToggle.AccessibleName=folded?"상단 펼치기":"상단 접기";').replace('+title;}','+title+(headerCollapsed?" · "+connectionLabel.Text:"");}');p.write_bytes(s.encode('utf-8-sig'))
+ p=Path(folder)/'UnifiedWindow.cs';s=p.read_text().replace('connectionLabel.Text=text;MeasureHeader144();','connectionLabel.Text=text;UpdateHeader142Title();MeasureHeader144();').replace('new[]{"flow","mini","chat","settings","logout"}','new[]{"flow","settings","logout"}',1);p.write_bytes(s.encode('utf-8-sig'))
 edit('src/ui-v142.css',lambda s:s+'''
 html.flow-header-folded #workStatusSurface .work-status-top>:not(.work-status-line),html.flow-header-folded #workStatusSurface .work-status-line>:not(#workSidebarToggle):not(#workConnectionState):not(#mobileInboxShortcut){display:none!important}
 html.flow-header-folded #workStatusSurface,html.flow-header-folded #workStatusSurface .work-status-top{min-height:0;padding-block:1px}
@@ -103,5 +103,5 @@ for folder in ['SIGNAL_1.9.152/WindowsApp/src','FLOW_1.9.152/NativeHost/WindowsA
    catch(Exception ex){Program.Record("HEADER152_SYNC",ex);}
   }
   void MeasureHeader144()''')
- p.write_text(s,encoding='utf-8-sig')
- p=Path(folder)/'UnifiedWindow.cs';s=p.read_text(encoding='utf-8-sig').replace('core.DocumentTitleChanged+=','core.NavigationCompleted+=(s,e)=>SyncHeader152();\n    core.DocumentTitleChanged+=');p.write_text(s,encoding='utf-8-sig')
+ p.write_bytes(s.encode('utf-8-sig'))
+ p=Path(folder)/'UnifiedWindow.cs';s=p.read_text(encoding='utf-8-sig').replace('core.DocumentTitleChanged+=','core.NavigationCompleted+=(s,e)=>SyncHeader152();\n    core.DocumentTitleChanged+=');p.write_bytes(s.encode('utf-8-sig'))

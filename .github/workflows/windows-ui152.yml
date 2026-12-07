@@ -3,6 +3,8 @@ on:
   push:
     branches: ['verify/v1.9.152-ui']
     paths: ['validation152/**', '.github/workflows/windows-ui152.yml']
+env:
+  PYTHONUTF8: 1
 permissions:
   contents: read
 jobs:
@@ -35,3 +37,20 @@ jobs:
         with: {name: windows-results152, path: reports/v152}
       - uses: actions/upload-artifact@v4
         with: {name: REFOUM-1.9.152-verified-packages, path: final152}
+
+  publish:
+    needs: install
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: REFOUM-1.9.152-verified-packages, path: releases/v1.9.152}
+      - run: |
+          cd releases/v1.9.152
+          sha256sum -c SHA256SUMS.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f REFOUM_*.zip SHA256SUMS.txt
+          git commit -m 'Publish Windows-tested FLOW and SIGNAL 1.9.152 packages'
+          git push origin HEAD:refs/heads/verify/v1.9.152-ui
