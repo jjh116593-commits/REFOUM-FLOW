@@ -15,6 +15,12 @@ def edit(name,a,b):
         for page in (files/'public').glob('*.html'):
             if a.encode() in page.read_bytes():change(page,a,b)
 def staff(a,b):edit('src/staff-tools.js',a,b)
+quick_path=files/'public/fix67/quick.js'
+
+def preset_editor(source):
+    return source.split('  function openSettings(initial) {',1)[1].split('  function openPanels() {',1)[0]
+
+original_preset_editor=preset_editor(quick_path.read_text(encoding='utf-8'))
 staff("let flowToolsTab='',","""function panelOpen(kind,state=flowToolsTab){return state==='both'||state===kind;}
 function addPanel(kind){return flowToolsTab && !panelOpen(kind)?'both':flowToolsTab||kind;}
 function closeFlowPanel(kind){showFlowTools(flowToolsTab==='both'?(kind==='quick'?'chat':'quick'):'',null);}
@@ -106,7 +112,8 @@ edit('public/fix67/transport.js',"return json('/api/signal/sync');","return json
 edit('public/fix67/quick.js',"button('호출 취소', async ()", "button('보낸 호출', async ()")
 edit('public/fix67/quick.js','const data = await api.board();','const data = await api.board(true);')
 edit('public/fix67/quick.js',"const heading = el('h2','','보낸 호출 취소');","const heading = el('h2','','보낸 호출 · PC별 수신');")
-edit('public/fix67/quick.js','list.append(item);',"""const id=row.callId||('queue:'+row.queueId+':'+row.calledAt);
+edit('public/fix67/quick.js',"},'row-call');\n          list.append(item);","""},'row-call');
+          const id=row.callId||('queue:'+row.queueId+':'+row.calledAt);
           const receipts=(data.delivery||[]).filter(r=>r.id===id);
           const record=el('section','delivery-row');
           record.append(el('strong','',label));
@@ -150,6 +157,11 @@ edit('public/fix67/quick.css','.quick-embedded{background:', '''.quick-green dia
 .delivery-sheet .delivery-meta,.delivery-sheet .delivery-pc small{color:#567064}.delivery-pc{display:grid;gap:3px}.delivery-status{color:#236045;font-weight:600}
 .delivery-sheet .delivery-row button{justify-self:end;color:#924b46;padding:4px 9px}.delivery-sheet>button{display:block;width:100%;margin-top:13px;padding:7px;background:#456e60;color:white;border-radius:9px}
 .quick-embedded{background:''')
+# The sent-call redesign must not rewrite the unrelated preset editor.
+quick_checks=quick_path.read_text(encoding='utf-8')
+assert preset_editor(quick_checks)==original_preset_editor
+assert quick_checks.count('const receipts=(data.delivery||[])')==1
+
 import json
 shell=(files/'src/training-shell.html').read_text()
 board=(files/'public/training-board.html').read_text()
