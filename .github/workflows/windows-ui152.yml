@@ -1,0 +1,37 @@
+name: FLOW and SIGNAL 1.9.152 Windows acceptance
+on:
+  push:
+    branches: ['verify/v1.9.152-ui']
+    paths: ['validation152/**', '.github/workflows/windows-ui152.yml']
+permissions:
+  contents: read
+jobs:
+  functional:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: python validation152/functional.py "$RUNNER_TEMP/runtime152" reports/functional
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: functional152, path: reports/functional}
+  install:
+    needs: functional
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with: {name: functional152, path: reports/v152}
+      - shell: powershell
+        run: ./validation152/test.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: windows-results152, path: reports/v152}
+      - uses: actions/upload-artifact@v4
+        with: {name: REFOUM-1.9.152-verified-packages, path: final152}
