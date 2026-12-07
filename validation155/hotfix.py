@@ -120,8 +120,8 @@ for package in [flow/'NativeHost',Path('SIGNAL_1.9.155')]:
     change(src/'ReceiverApp.cs','if(popup.OnDesktop && popup.CurrentNotice==notice)Program.Record("CALL_POPUP_VISIBLE");','if(popup.OnDesktop && popup.CurrentNotice==notice){notice.PopupShown=true;Program.Record("CALL_POPUP_VISIBLE");}')
     change(src/'ReceiverApp.cs','Text="환자 호출 테스트",Width=210','Text="이 PC 수신 자가점검",Width=210')
     change(src/'ReceiverApp.cs','test.Click+=(s,e)=>{try{SaveOptions();AddNotice(new Notice{Id=Guid.NewGuid().ToString(),Text="테스트 환자 대기 알림입니다.",Name="테스트",TargetStation=options.Station,At=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),Demo=true});}', '''test.Click+=async(s,e)=>{try{
-     SaveOptions();var status="수신 구역 "+StationName(options.Station)+" · 서버 "+(connected?"연결":"미연결")+" · 큰 팝업 "+(options.LargePopup?"켜짐":"꺼짐")+" · 소리 "+(options.Sound?options.Volume+"%":"꺼짐");
-     if(MessageBox.Show(status+"\\n설정 창을 최소화한 뒤 이 PC에 시험 호출을 표시할까요?","이 PC 수신 자가점검",MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
+     SaveOptions();var diagnosticSummary="수신 구역 "+StationName(options.Station)+" · 서버 "+(connected?"연결":"미연결")+" · 큰 팝업 "+(options.LargePopup?"켜짐":"꺼짐")+" · 소리 "+(options.Sound?options.Volume+"%":"꺼짐");
+     if(MessageBox.Show(diagnosticSummary+"\\n설정 창을 최소화한 뒤 이 PC에 시험 호출을 표시할까요?","이 PC 수신 자가점검",MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
      WindowState=FormWindowState.Minimized;await Task.Delay(700);if(IsDisposed)return;
      AddNotice(new Notice{Id=Guid.NewGuid().ToString(),Text="자가점검 환자 호출입니다.",AnnouncedName="자가점검",Name="자가점검",TargetStation=options.Station,At=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),Demo=true});}''')
 
