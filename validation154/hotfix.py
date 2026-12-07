@@ -21,6 +21,18 @@ edit(web,"    const revision=board.revision;\n    const head=el('header','bed-me
 edit(web,"closeQueueMenu();openCancelQueue(row,revision);","closeQueueMenu();openCancelQueue(row,board.revision);")
 edit(web,"if(!current||board.revision!==revision)", "if(!current||current.name!==row.name||current.chart!==row.chart||board.revision!==revision)")
 edit(web,"    closeQueueMenu();\n    const waiting=board.queues", "    if(queueMenuRow&&!board.queues.some(q=>q.id===queueMenuRow&&q.status==='waiting'&&q.cancellable))closeQueueMenu();\n    const waiting=board.queues")
+edit(web,"        li.addEventListener('contextmenu',event=>{event.preventDefault();openQueueMenu(row,pick,event.clientX,event.clientY);});","""        const showWaitingActions=event=>{
+          event.preventDefault();
+          if(queueMenuRow!==row.id||queueMenu.hidden)openQueueMenu(row,pick,event.clientX,event.clientY);
+        };
+        li.addEventListener('pointerup',event=>{if(event.button===2)showWaitingActions(event);});
+        li.addEventListener('contextmenu',showWaitingActions);""")
+edit(web,"  addEventListener('resize',()=>closeQueueMenu());","""  addEventListener('resize',()=>{
+    if(queueMenu.hidden)return;
+    const bounds=queueMenu.getBoundingClientRect();
+    queueMenu.style.left=Math.max(6,Math.min(bounds.left,innerWidth-bounds.width-6))+'px';
+    queueMenu.style.top=Math.max(6,Math.min(bounds.top,innerHeight-bounds.height-6))+'px';
+  });""")
 quick=flow/'files/server/fix67-quick.cjs'
 edit(quick,'row.cancellable = editable && row.status', "row.cancellable = (editable || (user.id && saved?.createdBy===user.id && has(user,'view') && has(user,'call'))) && row.status")
 edit(quick,"  if (!has(user, 'edit')) throw fail(403, '베드 및 치료 정보 수정 권한이 필요합니다.');\n  if (input.op", "  if (input.op")

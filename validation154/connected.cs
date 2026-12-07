@@ -30,12 +30,22 @@ class Connected147 {
   Wait(web.CoreWebView2.ExecuteScriptAsync("document.querySelector('button[data-panel=queue][aria-expanded=false]')?.click()"));
   string row="[...document.querySelectorAll('.queue li')].find(x=>x.textContent.includes('첫표시검증환자'))";
   Until(()=>Js(web,"Boolean("+row+")"),"Auto-registered patient visible in staff quick work");
-  var point=web.CoreWebView2.ExecuteScriptAsync("(()=>{const b=("+row+").querySelector('.person');b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");Wait(point);
+  var meta=service.Json("/api/fix67/quick-board",null,CancellationToken.None);Wait(meta);
+  var testRow=((System.Collections.IEnumerable)meta.Result["queues"]).Cast<Dictionary<string,object>>().First(q=>Protocol.Str(q,"name")==who);
+  Check(Object.Equals(testRow["cancellable"],true),"Server grants own waiting cancellation to view/call employee");
+  quick.Size=new Size(540,650);web.Focus();Pump();
+  string preparePoint="(()=>{const b=("+row+").querySelector('.person');b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();const x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:b.contains(document.elementFromPoint(x,y)),width:r.width,available:b.getAttribute('aria-description'),screen:[innerWidth,innerHeight]}})()";
+  var log=web.CoreWebView2.ExecuteScriptAsync(preparePoint);Wait(log);Console.WriteLine("Right-click geometry: "+log.Result);
+  Until(()=>Js(web,"("+preparePoint+").hit"),"Employee waiting button can receive pointer");
+  var point=web.CoreWebView2.ExecuteScriptAsync(preparePoint);Wait(point);
   var coords=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(point.Result);
+  Wait(web.CoreWebView2.ExecuteScriptAsync("window.__waitingTrace=[];for(const kind of ['pointerup','contextmenu','click','error'])window.addEventListener(kind,e=>{const t=e.target;window.__waitingTrace.push([kind,e.button,t?.tagName,t?.className,e.message||'']);},true)"));
+  foreach(var key in new[]{"hit","width","available","screen"})coords.Remove(key);
   foreach(var action in new[]{"mousePressed","mouseReleased"}){
    coords["type"]=action;coords["button"]="right";coords["buttons"]=action=="mousePressed"?2:0;coords["clickCount"]=1;
    Wait(web.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchMouseEvent",new JavaScriptSerializer().Serialize(coords)));
   }
+  var trace=web.CoreWebView2.ExecuteScriptAsync("JSON.stringify({events:window.__waitingTrace,hidden:document.querySelector('.queue-context-menu').hidden,active:document.activeElement.className})");Wait(trace);Console.WriteLine("Right-click trace: "+trace.Result);
   Until(()=>Js(web,"!document.querySelector('.queue-context-menu').hidden"),"Employee right click opens queue context menu");
   Wait(web.CoreWebView2.ExecuteScriptAsync("document.querySelector('.queue-context-menu .row-call').click()"));
   Check(Js(web,"document.querySelector('dialog[open]').textContent.includes('첫표시검증환자')"),"Cancellation confirms original patient");
