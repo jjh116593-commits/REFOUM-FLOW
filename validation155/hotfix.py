@@ -115,6 +115,7 @@ edit('public/fix67/quick.js','list.append(item);',"""const id=row.callId||('queu
           item.textContent='호출 취소';record.append(item);list.append(record);""")
 for package in [flow/'NativeHost',Path('SIGNAL_1.9.155')]:
     src=package/'WindowsApp/src'
+    change(src/'ReceiverCore.cs','!=read){req.Abort();throw new IOException("호출 연결 응답이 지연됩니다.");','!=read){req.Abort();token.ThrowIfCancellationRequested();throw new IOException("호출 연결 응답이 지연됩니다.");')
     change(src/'ReceiverCore.cs','public bool AwaitingPresentation;', 'public bool PopupShown; public bool AwaitingPresentation;')
     change(src/'ReceiverApp.cs','receiverDevice=options.Device,audioOk=played','receiverDevice=options.Device,popupShown=n.PopupShown,audioOk=played')
     change(src/'ReceiverApp.cs','if(popup.OnDesktop && popup.CurrentNotice==notice)Program.Record("CALL_POPUP_VISIBLE");','if(popup.OnDesktop && popup.CurrentNotice==notice){notice.PopupShown=true;Program.Record("CALL_POPUP_VISIBLE");}')

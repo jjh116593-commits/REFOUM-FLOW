@@ -19,3 +19,11 @@ for name in ['functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
   insert='  Wait(web.CoreWebView2.ExecuteScriptAsync("document.querySelector(\'.queue-more\').click()"));\n  Until(()=>Js(web,"!document.querySelector(\'.queue-context-menu\').hidden"),"Ellipsis menu stays open");\n  Wait(web.CoreWebView2.ExecuteScriptAsync("document.querySelector(\'.queue-context-menu header button\').click()"));\n'
   s=s.replace('  string preparePoint=',insert+'  string preparePoint=')
  (out/name).write_bytes(s.encode('utf-8'))
+
+# Old released receivers can report their watchdog error when the test explicitly
+# cancels an already-connected stream. Keep all connection and timeout assertions.
+mixed=Path('tests/windows-mixed-v149.cs')
+source=mixed.read_text(encoding='utf-8-sig')
+anchor='catch(OperationCanceledException){}'
+assert source.count(anchor)==1
+mixed.write_bytes(source.replace(anchor,anchor+' catch(System.IO.IOException ex){if(!stream.IsCancellationRequested||ex.Message!="호출 연결 응답이 지연됩니다.")throw;}').encode('utf-8-sig'))
