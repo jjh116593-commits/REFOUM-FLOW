@@ -66,7 +66,7 @@ edit('public/fix67/quick.js',"pick.setAttribute('aria-description'", """const mo
         pick.setAttribute('aria-description'""")
 edit('public/fix67/quick.js','if(row.assignable){',"if(row.cancellable && row.chart){")
 edit('public/fix67/quick.js','if(privacy||actionBusy||!canEdit())return;', 'if(privacy||actionBusy)return;')
-edit('src/core.js',"q.status='cancelled';q.endedAt=now;q.reason=text(c.reason,200);","q.status='cancelled';q.endedAt=now;q.cancelledBy=actor;q.reason=text(c.reason,200);")
+edit('server/server.cjs',"const next=C.reduce(current,command,Date.now(),user.id);if(requestId", "const next=C.reduce(current,command,Date.now(),user.id);if(command.type==='QUEUE_CANCEL')next.queue.find(q=>q.id===command.queueId).cancelledBy=user.id;if(requestId")
 edit('server/server.cjs',"ownWaitingCancellation&&command?.type==='QUEUE_CANCEL'","ownWaitingCancellation&&['QUEUE_CANCEL','RESTORE_CANCELLED_QUEUE'].includes(command?.type)")
 edit('server/server.cjs',"q.createdBy===user.id)))","q.createdBy===user.id&&(command.type==='QUEUE_CANCEL'||(q.cancelledBy===user.id&&Date.now()-q.endedAt<=15000)))))")
 edit('server/server.cjs',"if(b.op!=='cancel-queue'&&!hasPermission","if(!['cancel-queue','restore-queue'].includes(b.op)&&!hasPermission")
@@ -127,8 +127,6 @@ for package in [flow/'NativeHost',Path('SIGNAL_1.9.155')]:
 
 edit('src/ui-v142.css','#flowToolsSide .pair-heading{display:none}', '''#flowToolLayout[data-tools=both] #staffChatWindow .chat-quick-call{display:none!important}
 #flowToolsSide .pair-heading{display:none}''')
-edit('public/fix67/quick.js',"shell.classList.toggle('quick-embedded',params.get('embedded')==='1');","shell.classList.toggle('quick-embedded',params.get('embedded')==='1');")
-edit('public/fix67/quick.js',"const routes = await api.quickRoutes();","const routes = await api.quickRoutes();")
 edit('public/fix67/quick.js','<header class="titlebar">','''<header class="titlebar" ${params.get('embedded')==='1'?'hidden':''}>''')
 edit('public/fix67/quick.css','.quick-embedded.quick-green .titlebar{display:none}', '.quick-green header.titlebar[hidden]{display:none!important}')
 edit('public/fix67/quick.js',"!queueMenu.contains(event.target))closeQueueMenu();","!queueMenu.contains(event.target)&&!event.target.closest('.queue-more'))closeQueueMenu();")
