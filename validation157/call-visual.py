@@ -25,7 +25,13 @@ with tempfile.TemporaryDirectory() as data:
         with sync_playwright() as p:
             browser=p.chromium.connect_over_cdp(os.environ['REFOUM_CDP']) if os.environ.get('REFOUM_CDP') else p.chromium.launch(executable_path=os.environ.get('REFOUM_CHROME') or shutil.which('google-chrome'),args=['--no-sandbox','--disable-dev-shm-usage'])
             ctx=browser.new_context(viewport={'width':1680,'height':980},locale='ko-KR',timezone_id='Asia/Seoul')
-            response=ctx.request.post(origin+'/api/auth/login',headers={'Origin':origin,'X-Care-Version':'1.9.157'},data={'email':'owner','password':'Synthetic157-Only!'})
+            admin=browser.new_context()
+            headers={'Origin':origin,'X-Care-Version':'1.9.157'}
+            login=lambda context,user:context.request.post(origin+'/api/auth/login',headers=headers,data={'email':user,'password':'Synthetic157-Only!'})
+            for account in ('test.reception','test.therapy'):
+                assert login(admin,'owner').ok
+                assert admin.request.post(origin+'/api/accounts',headers=headers,data={'action':'create','username':account,'password':'Synthetic157-Only!','role':'staff','permissions':['view','call']}).ok
+            response=login(ctx,'test.therapy')
             assert response.ok,response.status
             ctx.add_init_script("try{if(!localStorage.getItem('pt-board-work-v3'))localStorage.setItem('pt-board-work-v3',JSON.stringify({privacy:false}));}catch{}")
             page=ctx.new_page();page.set_default_timeout(15000);expect.set_options(timeout=15000)
@@ -42,7 +48,9 @@ with tempfile.TemporaryDirectory() as data:
                 name.fill(label);name.press('Enter')
             # Use independent front-desk and therapy browser contexts, keeping their receiver routes distinct.
             desk=browser.new_context(viewport={'width':1440,'height':900},locale='ko-KR',timezone_id='Asia/Seoul')
-            assert desk.request.post(origin+'/api/auth/login',headers={'Origin':origin,'X-Care-Version':'1.9.157'},data={'email':'owner','password':'Synthetic157-Only!'}).ok
+            assert login(desk,'test.reception').ok
+            assert ctx.request.get(origin+'/api/me').json()['role']=='staff'
+            assert desk.request.get(origin+'/api/me').json()['role']=='staff'
             rp=desk.new_page()
             rp.goto(origin+'/reception.html',wait_until='domcontentloaded')
             expect(rp.locator('#send')).to_be_enabled()

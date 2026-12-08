@@ -1,5 +1,5 @@
 """Exercise the patched web client with an isolated, synthetic encrypted local server."""
-import json, os, shutil, socket, subprocess, sys, tempfile, time, urllib.request
+import json, os, re, shutil, socket, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 runtime=Path(sys.argv[1]).resolve()
@@ -93,6 +93,57 @@ with tempfile.TemporaryDirectory() as data:
             expect(frame.locator('.query input')).to_be_visible()
             assert frame.locator('.workbar').evaluate('e=>parseFloat(getComputedStyle(e).paddingLeft)')>=2
             sidebar.screenshot(path=out/'07-quick-only.png')
+            preset_frame=page.frame_locator('#flowQuickFrame')
+            shelf=preset_frame.locator('.preset-items')
+            edit=shelf.get_by_role('button',name='빠른 호출 설정',exact=True)
+            expect(shelf).to_have_attribute('data-rows','2',timeout=3000)
+            expect(edit).to_be_visible()
+            open_editor=lambda: edit.press('Enter')
+            open_editor()
+            settings=preset_frame.get_by_role('dialog',name='환경설정')
+            rows=settings.get_by_label('빠른 호출 표시 줄 수')
+            expect(rows).to_have_value('2')
+            for i in range(6):
+                settings.get_by_role('button',name='빠른 호출 추가',exact=True).click()
+                settings.get_by_label('버튼 제목').last.fill('가상 맞춤 안내 문구 '+str(i+1))
+                settings.get_by_label('발송 문구').last.fill('{name}님 가상 안내 전체 문장을 확인합니다. 테스트 문구 '+str(i+1)+'입니다.')
+            settings.get_by_role('button',name='저장',exact=True).click()
+            expect(settings).not_to_be_visible()
+            def check_shelf(max_rows):
+                assert shelf.evaluate('''(e,max)=>{
+                    const visible=[...e.querySelectorAll('button:not([hidden])')];
+                    const edit=e.querySelector('.preset-edit-trigger'),prev=visible[visible.indexOf(edit)-1];
+                    const activePresets=visible.filter(b=>b.matches('.preset'));
+                    const levels=new Set(visible.map(n=>Math.round(n.getBoundingClientRect().top)));
+                    const inside=visible.every(n=>n.getBoundingClientRect().right<=e.getBoundingClientRect().right+1);
+                    const r=edit.getBoundingClientRect(),p=prev?.getBoundingClientRect();
+                    return activePresets.length>0&&levels.size<=max&&inside&&p&&Math.abs(r.top-p.top)<1&&r.left>=p.right&&r.left-p.right<=10;
+                }''',max_rows), 'Preset list must fit the chosen rows and keep the pencil next to the last visible preset'
+            width=shelf.evaluate("e=>e.getBoundingClientRect().width")
+            assert preset_frame.locator('.workbar').evaluate("e=>parseFloat(getComputedStyle(e).paddingLeft)")>=10
+            check_shelf(2)
+            shelf.screenshot(path=out/'11-presets-two-rows.png')
+            open_editor();rows.select_option('1');settings.get_by_role('button',name='저장',exact=True).click()
+            expect(shelf).to_have_attribute('data-rows','1');check_shelf(1)
+            shelf.screenshot(path=out/'12-presets-one-row.png')
+            page.reload(wait_until='domcontentloaded')
+            expect(shelf).to_have_attribute('data-rows','1');check_shelf(1)
+            more=shelf.get_by_role('button',name=re.compile(r'^빠른 호출 문구 더보기'))
+            original='가상 맞춤 안내 문구 6'
+            more.press('Enter');overflow=preset_frame.get_by_role('dialog',name='빠른 호출 문구 더보기')
+            expect(overflow.get_by_text('예시 환자님 가상 안내 전체 문장을 확인합니다. 테스트 문구 6입니다.')).to_be_visible()
+            overflow.get_by_role('button',name='닫기',exact=True).click();expect(more).to_be_focused()
+            field=preset_frame.get_by_role('textbox',name='환자명 또는 차트번호')
+            field.fill('가상단일')
+            more.press('Enter')
+            with page.expect_request(lambda r:r.url.endswith('/api/desk/chat-call') and r.method=='POST') as sent:
+                overflow.get_by_role('button',name=original,exact=True).click()
+                chooser=preset_frame.locator('dialog.chart-choice')
+                expect(chooser).to_be_visible()
+                chooser.get_by_role('button',name='네, 맞습니다',exact=True).click()
+            assert '가상 안내 전체 문장을 확인합니다. 테스트 문구 6입니다.' in sent.value.post_data_json['template']
+            expect(field).to_have_value('')
+            open_editor();rows.select_option('2');settings.get_by_role('button',name='저장',exact=True).click()
             action('chat').click();pop.get_by_role('button',name='사이드바로 열기').click()
             expect(page.locator('#flowToolLayout')).to_have_attribute('data-tools','both')
             expect(chat).to_have_attribute('aria-pressed','true')
@@ -147,6 +198,8 @@ with tempfile.TemporaryDirectory() as data:
             expect(page.locator('#flowToolMain')).to_be_visible();assert not page.locator('#flowToolMain').evaluate('e=>e.inert')
             page.set_viewport_size({'width':360,'height':820})
             expect(quick).to_be_visible();expect(chat).to_be_visible()
+            check_shelf(2)
+            shelf.screenshot(path=out/'13-presets-compact.png')
             assert nav.evaluate('''e=>[...e.querySelectorAll('button')].every(b=>{
                const r=b.getBoundingClientRect(),w=document.documentElement.clientWidth;
                return r.height>=36&&r.left>=0&&r.right<=w;

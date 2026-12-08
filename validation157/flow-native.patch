@@ -68,3 +68,14 @@
 -  }catch(Exception ex){if(IsDisposed)return;var api=ex as ApiException;if(api!=null&&api.Status>=400&&api.Status<500&&api.Status!=429){request=null;matchedName="";matches=null;Inputs(true);info.Text=ex.Message+" 차트를 다시 조회합니다.";debounce.Stop();debounce.Start();send.Enabled=false;}else if(request==null||ex is ArgumentException){request=null;Inputs(true);info.Text=ex.Message;UpdateSend();}else{info.Text=ex.Message+" 같은 요청으로 재확인하세요.";send.Text="이전 전송 결과 재확인";send.Enabled=true;}}finally{sending=false;}}
 +  }catch(Exception ex){if(IsDisposed)return;var api=ex as ApiException;if(api!=null&&api.Status>=400&&api.Status<500&&api.Status!=408&&api.Status!=429){request=null;matchedName="";matches=null;Inputs(true);info.Text=ex.Message+" 차트를 다시 조회합니다.";debounce.Stop();debounce.Start();send.Enabled=false;}else if(request==null||ex is ArgumentException){request=null;Inputs(true);info.Text=ex.Message;UpdateSend();}else{info.Text=ex.Message+" 같은 요청으로 재확인하세요.";send.Text="이전 전송 결과 재확인";send.Enabled=true;}}finally{sending=false;}}
    protected override void Dispose(bool disposing){if(disposing){lookupEpoch++;debounce.Stop();debounce.Dispose();}base.Dispose(disposing);}
+--- a/UnifiedWindow.cs
++++ b/UnifiedWindow.cs
+@@ -98,4 +98,8 @@
+     core.CookieManager.DeleteAllCookies();int count=0;foreach(Cookie cookie in api.Cookies.GetCookies(origin)){if(cookie.Name!="pt_access"||cookie.Expired)continue;var shared=core.CookieManager.CreateCookie(cookie.Name,cookie.Value,origin.Host,"/");shared.IsHttpOnly=true;shared.IsSecure=origin.Scheme=="https";shared.SameSite=CoreWebView2CookieSameSiteKind.Strict;if(cookie.Expires!=DateTime.MinValue)shared.Expires=cookie.Expires.ToUniversalTime();core.CookieManager.AddOrUpdateCookie(shared);count++;}
+     if(count==0)throw new InvalidOperationException("유효한 직원 로그인 세션이 없습니다. 연결 설정에서 다시 로그인하세요.");
++    // Verify the authenticated cookie has reached the browser profile before navigation.
++    var stagedCookies=await core.CookieManager.GetCookiesAsync(origin.AbsoluteUri);
++    if(!WorkspaceAlive(opening,current))return;
++    if(!System.Linq.Enumerable.Any(stagedCookies,c=>c.Name=="pt_access"&&!String.IsNullOrEmpty(c.Value)))throw new InvalidOperationException("전체 화면의 직원 세션을 확인하지 못했습니다. 다시 연결하세요.");
+     web.Source=new Uri(origin,UnifiedCore.EntryPath(route));Show();if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;Activate();
+    }catch{SuspendSession();throw;}finally{initializing=false;}

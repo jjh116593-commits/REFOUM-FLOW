@@ -1,18 +1,167 @@
 --- a/public/fix67/quick.css
 +++ b/public/fix67/quick.css
-@@ -201,6 +201,8 @@
+@@ -19,7 +19,7 @@
+ .quick-green .chat-icon { display: block; width: 12px; height: 9px; border: 1.5px solid currentColor; border-radius: 3px; position: relative; }
+ .quick-green .chat-icon::after { content: ""; position: absolute; left: 1px; bottom: -3px; width: 5px; height: 4px; border-left: 1.5px solid currentColor; transform: skewY(-30deg); }
+ .quick-green .workbar { padding: 11px 12px 10px; border-bottom: 1px solid var(--line); }
+-.quick-green .query { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
++.quick-green .query { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+ .quick-green .input-frame { position: relative; display: flex; }
+ .quick-green .search-icon { position: absolute; left: 11px; top: 12px; width: 11px; height: 11px; border: 1.5px solid var(--muted); border-radius: 50%; }
+ .quick-green .search-icon::after { content: ""; position: absolute; background: var(--muted); width: 5px; height: 1.5px; left: 7px; top: 8px; transform: rotate(45deg); }
+@@ -158,7 +158,7 @@
+   .quick-green .workspace[data-count="2"] {grid-template-columns:minmax(0,.92fr) minmax(0,1.2fr);}
+ }
+ @container quick (min-width:740px) {
+-  .quick-green .workbar {display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,auto);gap:10px;align-items:center;}
++  .quick-green .workbar {display:grid;grid-template-columns:minmax(210px,.8fr) minmax(0,1.2fr);gap:12px;align-items:center;}
+   .quick-green .presets {padding-top:0;}
+   .quick-green .candidates {grid-column:1 / -1;}
+ }
+@@ -201,6 +201,28 @@
  .quick-green.quick-embedded :is(.workbar,.panel-actions,.workspace,.card,.statusbar) {
   background:transparent;box-shadow:none;border-radius:0;
  }
 -.quick-green.quick-embedded :is(.workbar,.workspace,.panel-actions,.statusbar) {padding-inline:0}
-+.quick-green.quick-embedded :is(.workbar,.workspace,.panel-actions,.statusbar) {padding-inline:2px}
-+.quick-green.quick-embedded .workbar{padding-block:2px 8px}
-+.quick-green.quick-embedded .feedback{padding-inline:2px;line-height:1.5;word-break:keep-all}
++.quick-green.quick-embedded :is(.workbar,.workspace,.panel-actions,.statusbar) {padding-inline:12px}
++.quick-green.quick-embedded .workbar{padding-block:8px 12px}
++.quick-green.quick-embedded .feedback{padding-inline:12px;line-height:1.5;word-break:keep-all}
  .quick-green.quick-embedded .card {border:0;border-top:1px solid var(--line)}
  .quick-green.quick-embedded .card-head {background:transparent;padding-inline:0}
++
++
++/* Give the shared shell a stable inset; wrap only the message buttons, not the label. */
++.quick-green .presets{display:grid;min-width:0;gap:6px;padding-top:10px}
++.quick-green .preset-shelf{width:100%;display:flex;align-items:center;align-content:start;flex-wrap:wrap;gap:8px;min-width:0;min-height:34px}
++.quick-green .preset-shelf>button{box-sizing:border-box;flex:none;height:34px;min-height:34px;margin:0;white-space:nowrap}
++.quick-green .preset-shelf>.preset{
++ max-width:min(100%,max(2rem,calc(var(--preset-shelf-width,16rem) - 7.5rem)));
++ padding-inline:10px;overflow:hidden;text-overflow:ellipsis
++}
++.quick-green .preset-shelf>.preset-edit-trigger{width:34px;min-width:34px;border-radius:7px}
++.quick-green .preset-shelf>.preset-more{
++ padding-inline:7px;color:var(--brand);border:1px solid var(--line);border-radius:7px;background:transparent;font-size:11px
++}
++.quick-green .preset-shelf>.preset-edit-trigger:hover,.quick-green .preset-shelf>.preset-more:hover{background:#e4f0e8}
++.quick-green .preset-overflow-list{display:grid;gap:8px;padding:10px 12px 14px}
++.quick-green .preset-overflow-row{display:grid;gap:6px;text-align:start;padding:8px 0;border-bottom:1px solid var(--line)}
++.quick-green .preset-overflow-row>button{justify-self:start}
++.quick-green .preset-overflow-row>p{color:var(--muted);white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
++@container quick (min-width: 660px){.quick-green .presets{padding-top:0}}
 --- a/public/fix67/quick.js
 +++ b/public/fix67/quick.js
-@@ -245,12 +245,13 @@
+@@ -77,6 +77,7 @@
+       style:['soft','outline','solid'].includes(saved?.style) ? saved.style : 'soft',
+       font:['small','standard','large'].includes(saved?.font) ? saved.font : 'standard',
+       density:saved?.density==='tight' ? 'tight' : 'standard',
++      presetRows:String(saved?.presetRows)==='1'?'1':'2',
+       bedView:saved?.bedView==='detail' ? 'detail' : 'simple'
+     }
+   };
+@@ -99,7 +100,7 @@
+     <header class="titlebar" ${params.get('embedded')==='1'?'hidden':''}><span class="identity"><img class="brand-mark" alt="" src="/brand-static/symbol.svg">간편업무</span><div class="title-tools"></div></header>
+     <div class="workbar">
+       <form class="query"><label class="input-frame"><i class="search-icon" aria-hidden="true"></i><input aria-label="환자명 또는 차트번호" placeholder="환자명 또는 차트번호" autocomplete="off" maxlength="40"></label><button class="call" type="submit">호출</button></form>
+-      <div class="presets"><strong>빠른 호출</strong><div class="preset-items"></div></div>
++      <div class="presets"><strong id="quick-preset-title">빠른 호출</strong><div class="preset-items preset-shelf" role="group" aria-labelledby="quick-preset-title"></div></div>
+       <div class="candidates" hidden></div>
+     </div>
+     <nav class="panel-actions" aria-label="현황 보기">
+@@ -184,15 +185,87 @@
+     shell.dataset.font = value.font;
+     shell.dataset.density = value.density;
+   }
++  const shelf=$('.preset-shelf');
++  const editor=tool('빠른 호출 설정','edit',()=>openSettings('presets'));
++  editor.classList.add('preset-edit-trigger');
++  const more=button('',()=>openPresetOverflow(),'preset-more');
++  more.setAttribute('aria-haspopup','dialog');
++  let presetNodes=[],visibleCount=0,presetFrame=0;
+   function drawPresets() {
+-    $('.preset-items').replaceChildren(...settings.presets.map(row=>button(row.label,()=>void send(row),'preset')));
+-    $('.presets').querySelector('.icon-btn')?.remove();
+-    $('.presets').append(tool('빠른 호출 설정','edit',()=>openSettings('presets')));
+-    $('.statusbar [data-source]').textContent = labels[settings.source];
++    const focused=shelf.contains(document.activeElement)?document.activeElement:null;
++    presetNodes=settings.presets.map(row=>{
++      const node=button(row.label,()=>void send(row),'preset');
++      node.title=row.label;return node;
++    });
++    shelf.dataset.rows=settings.presetRows;
++    shelf.replaceChildren(...presetNodes,editor,more);
++    fitPresets();
++    $('.statusbar [data-source]').textContent=labels[settings.source];
+     drawCallState();
+-  }
++    if(focused===editor)editor.focus();
++    else if(focused===more&&!more.hidden)more.focus();
++  }
++  function fitPresets() {
++    const width=shelf.clientWidth;
++    if(!width)return;
++    const active=document.activeElement;
++    const maxRows=Number(settings.presetRows);
++    shelf.style.setProperty('--preset-shelf-width',width+'px');
++    for(const node of [...presetNodes,editor,more])node.hidden=false;
++    more.textContent='더보기';
++    const gap=parseFloat(getComputedStyle(shelf).columnGap)||0;
++    const editWidth=editor.getBoundingClientRect().width;
++    const moreWidth=more.getBoundingClientRect().width;
++    const widths=presetNodes.map(b=>b.getBoundingClientRect().width);
++    const fits=(count,overflow)=>{
++      let line=1,used=0;
++      const tail=(overflow?moreWidth+gap:0)+editWidth+(count?gap:0);
++      for(let i=0;i<count;i++){
++        const w=widths[i]+(i===count-1?tail:0);
++        if(used&&used+gap+w>width+.25){line++;used=0;}
++        used+=(used?gap:0)+w;
++        if(line>maxRows||used>width+.25)return false;
++      }
++      return count>0||tail<=width+.25;
++    };
++    const count=presetNodes.length;
++    visibleCount=count;
++    while(visibleCount>0&&!fits(visibleCount,visibleCount<count))visibleCount--;
++    presetNodes.forEach((b,i)=>{b.hidden=i>=visibleCount;});
++    more.hidden=visibleCount===count;
++    more.setAttribute('aria-label','빠른 호출 문구 더보기 · '+(count-visibleCount)+'개');
++    if(shelf.contains(active)&&active.hidden)(more.hidden?editor:more).focus({preventScroll:true});
++  }
++  function openPresetOverflow(){
++    if(dialog.open||visibleCount===presetNodes.length)return;
++    const title=el('h2','','빠른 호출 문구 더보기');
++    title.id='quick-settings-title';
++    const head=el('header','dialog-head');
++    head.append(title,button('닫기',()=>dialog.close(),'row-call'));
++    const list=el('div','preset-overflow-list');
++    const canSend=!callBusy&&Boolean(field.value.trim());
++    if(!canSend)list.append(el('p','setting-note','환자 이름 또는 차트번호를 입력하면 바로 호출할 수 있습니다.'));
++    for(const row of settings.presets.slice(visibleCount)){
++      const item=el('div','preset-overflow-row');
++      const full=el('p','',row.template.replace('{name}',field.value.trim()||'예시 환자'));
++      const trigger=button(row.label,()=>{dialog.close('send');queueMicrotask(()=>void send(row));},'preset');
++      trigger.disabled=!canSend;
++      item.append(trigger,full);list.append(item);
++    }
++    dialog.replaceChildren(head,list);dialog.returnValue='';
++    dialog.addEventListener('close',()=>{if(dialog.returnValue!=='send')(more.hidden?editor:more).focus({preventScroll:true});if(api.host)native('quick-layout');},{once:true});
++    dialog.showModal();
++    if(api.host)native('quick-layout');
++  }
++  const presetObserver=new ResizeObserver(()=>{
++    cancelAnimationFrame(presetFrame);presetFrame=requestAnimationFrame(fitPresets);
++  });
++  presetObserver.observe(shelf);
++  void document.fonts?.ready.then(()=>{if(shelf.isConnected)fitPresets();});
++  addEventListener('pagehide',()=>{presetObserver.disconnect();cancelAnimationFrame(presetFrame);});
++  addEventListener('pageshow',event=>{if(event.persisted){presetObserver.observe(shelf);fitPresets();}});
+   function drawCallState() {
+-    for (const btn of [mainCall,...shell.querySelectorAll('.preset-items button')]) btn.disabled=callBusy||!field.value.trim();
++    for (const btn of [mainCall,...presetNodes]) btn.disabled=callBusy||!field.value.trim();
+     field.readOnly = callBusy;
+   }
+   const receiptButton=button('전송 결과 확인',async()=>{
+@@ -245,12 +318,13 @@
        if (pendingCall && pendingCall.key!==key) throw Error('이전 호출 결과를 확인하려면 같은 환자와 문구로 다시 호출하세요.');
        pendingCall ||= {key,id:nonce(),intent,person};
        pendingCall.sent=true;
@@ -28,6 +177,15 @@
        void refresh();
      } catch (error) {
        if (error.status>=400 && error.status<500 && ![408,429].includes(error.status)) pendingCall=null;
+@@ -410,7 +484,7 @@
+         }
+         const add = button('빠른 호출 추가',()=>{draft.presets.push({id:nonce(),label:'',template:'',targetStation:''});paint();},'row-call');
+         add.disabled=draft.presets.length>=20;
+-        body.append(list,add);
++        body.append(bind('빠른 호출 표시 줄 수',[['1','최대 1줄'],['2','최대 2줄']],'presetRows'),list,add);
+       } else if (tab==='screen') {
+         const controls=el('div','appearance-controls');
+         controls.append(
 --- a/public/fix67/transport.js
 +++ b/public/fix67/transport.js
 @@ -26,6 +26,36 @@

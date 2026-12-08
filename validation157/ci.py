@@ -17,6 +17,11 @@ for name in ['functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
         block=s[a:b].replace('155','156').replace('$prior154 $prior156','$prior155 $prior156')
         s=s[:b]+block+s[b:]
         s=s.replace("@('155',$build155)","@('155',$build155),@('156',$build156)").replace('$build155,$stage','$build155,$build156,$stage').replace('$build154,$build155))','$build154,$build155,$build156))')
+    if name=='connected.cs':
+        at=s.index('  Until(',s.index('same form and WebView after repeated FLOW opening'))
+        stop=s.index('  var panel=',at)
+        assert 'session did not expose permitted staff chat' in s[at:stop]
+        s=s[:at]+(out/'workspace-check.csfrag').read_text(encoding='utf8')+s[stop:]
     if name=='functional.py':
         s=s.replace("b'1.9.151',b'1.9.157'","b'1.9.151',b'1.9.157'")
         s=s.replace("for command in (", "shutil.copyfile(root/'validation157/call-recovery-v157.test.cjs', target/'tests/call-recovery-v157.test.cjs')\nfixture=target/'tests/quick-retry-v141.test.cjs'\na=fixture.read_text(encoding='utf8');fixture.write_text(a.replace('calls.push(structuredClone(args))','assert.equal(typeof args[4],String.fromCharCode(102,117,110,99,116,105,111,110));calls.push(structuredClone(args.slice(0,4)))'),encoding='utf8')\nfor command in (")
