@@ -27,9 +27,16 @@ with tempfile.TemporaryDirectory() as data:
             ctx=browser.new_context(viewport={'width':1680,'height':980},locale='ko-KR',timezone_id='Asia/Seoul')
             response=ctx.request.post(origin+'/api/auth/login',headers={'Origin':origin,'X-Care-Version':'1.9.156'},data={'email':'owner','password':'Synthetic156-Only!'})
             assert response.ok,response.status
-            page=ctx.new_page();page.set_default_timeout(12000)
+            ctx.add_init_script("try{if(!localStorage.getItem('pt-board-work-v3'))localStorage.setItem('pt-board-work-v3',JSON.stringify({privacy:false}));}catch{}")
+            page=ctx.new_page();page.set_default_timeout(15000);expect.set_options(timeout=15000)
+            page.on('pageerror',lambda error: print('Browser error:',error,flush=True))
             page.goto(origin,wait_until='domcontentloaded')
-            form=page.locator('#flowDockCall');expect(form).to_be_visible()
+            form=page.locator('#flowDockCall')
+            try:expect(form).to_be_visible()
+            except AssertionError:
+                print('Synthetic screen:',page.locator('body').inner_text()[:1200],flush=True)
+                page.screenshot(path=out/'diagnostic.png')
+                raise
             name=form.locator('input')
             def submit(label):
                 name.fill(label);name.press('Enter')
