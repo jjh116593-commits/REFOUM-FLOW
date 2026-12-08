@@ -38,3 +38,34 @@ html body #flowDockCall[hidden] {display:none!important}
 /* A full intake queue must never compress the adjacent device dock. */
 html body #sidePanelList>#equipmentDock {flex:0 0 auto;min-height:max-content}
 html body #sidePanelList>#waitingDock.waiting-dock {flex-shrink:0;max-height:min(36vh,360px);overflow-y:auto!important}
+
+/* Keep the full delivery receipt on one line at normal phone and desktop widths. */
+html body #flowDockCall {width:max-content;min-width:min(248px,calc(100vw - 16px));box-sizing:border-box;padding:4px 8px}
+html body #flowDockCall :is(input,button) {font-family:inherit;font-size:calc(12px * var(--font-scale,1))!important;line-height:1.4}
+html body #flowDockCall input::placeholder {font-size:inherit;font-weight:400;color:var(--muted)}
+html body #flowDockCall output {font-size:12px;line-height:1.5;word-break:keep-all}
+html body #flowDockCall output[data-receipt] {white-space:nowrap}
+
+/* Equipment occupies a full row. The footer contains handling and inspection only. */
+html body #equipmentDock .equipment-content {grid-template-columns:minmax(0,1fr);gap:4px}
+html body #equipmentDock .equipment-utilities {display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;max-width:none;padding:4px 0 0;border-top:1px solid var(--line)}
+html body #equipmentDock .equipment-utilities p {margin:0;font-size:11px!important;color:var(--muted);line-height:1.5;word-break:keep-all}
+html body #equipmentDock .equipment-utilities .care-stopped {justify-content:flex-start;font-variant-numeric:tabular-nums}
+html body #equipmentDock .equipment-utilities .care-stopped[hidden] {display:none!important}
+html[data-theme] body #equipmentDock .equipment-utilities button.btn[data-action=care-hub] {margin-left:auto;flex:none;color:var(--accent-text,var(--text));background:transparent!important;border:1px solid var(--line)!important;box-shadow:none!important}
+html body #equipmentDock .equipment-count {font-variant-numeric:tabular-nums}
+
+/* Both sections belong to a single sheet with the same inset and a single divider. */
+html body #flowToolLayout[data-tools=both] #flowToolsSide {padding:4px 12px 8px!important}
+html body #flowToolLayout[data-tools=both] .pair-heading {padding:4px 0;min-height:32px;color:var(--text);font-size:14px}
+html body #flowToolLayout[data-tools=both] .pair-heading .btn {border:0!important;background:transparent!important;box-shadow:none!important;color:var(--muted);font-size:16px!important;min-width:32px;min-height:32px}
+html body #flowToolLayout[data-tools=both] #flowChatSide {margin-top:8px;padding-top:4px;border-top:1px solid var(--line)}
+html body #flowToolLayout[data-tools=both] #flowQuickFrame {border:0!important;border-radius:0!important;background:transparent;box-shadow:none!important}
+html body #flowToolLayout[data-tools=both] #staffChatWindow[data-embedded] {background:transparent!important;color:var(--text);padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html body #flowToolLayout[data-tools=both] #staffChatWindow nav {gap:4px;padding:0;border-bottom:1px solid var(--line);background:transparent;border-radius:0}
+html body #flowToolLayout[data-tools=both] #staffChatWindow [data-chat-tab] {background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;box-shadow:none!important;border-radius:0!important;color:var(--muted)}
+html body #flowToolLayout[data-tools=both] #staffChatWindow [data-chat-tab][aria-pressed=true] {border-bottom-color:var(--accent-text,#246759)!important;color:var(--accent-text,#246759)}
+html body #flowToolLayout[data-tools=both] #staffChatWindow .staff-chat-history {background:transparent;border:0;box-shadow:none;padding-inline:0}
+
+#equipmentDock .touch-help {display:none}
+@media(pointer:coarse){#equipmentDock .pointer-help {display:none}#equipmentDock .touch-help {display:inline}}

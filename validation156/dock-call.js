@@ -25,7 +25,7 @@ function syncDockCall(access){
    e.preventDefault();e.stopPropagation();const query=input.value.trim().normalize('NFC');
    if(!query||sending||composing||!current())return;
    if(pending&&pending.query!==query){status.textContent='이전 이름으로 호출 결과를 먼저 확인하세요.';return;}
-   sending=true;update();status.textContent='환자 확인 중…';
+   sending=true;update();delete status.dataset.receipt;status.textContent='환자 확인 중…';
    try{
     if(!pending){
      const helpers=await import('/fix67/transport.js');
@@ -47,7 +47,7 @@ function syncDockCall(access){
     const result=await api('/api/desk/chat-call',{method:'POST',body:JSON.stringify(pending.body)});
     if(!current())return;
     if(!result.ok)throw Error('전송 결과를 확인해 주세요.');
-    pending=null;input.value='';status.textContent=result.replayed?'이미 처리된 호출입니다.':result.delivered?'호출을 보냈습니다.':'호출을 저장했습니다. 수신 PC 연결을 확인하세요.';
+    pending=null;input.value='';status.dataset.receipt='true';status.textContent=result.replayed?'이미 처리된 호출입니다.':result.delivered?'호출을 보냈습니다.':'호출을 저장했습니다. 수신 PC 연결을 확인하세요.';
    }catch(error){
     if(!current())return;
     if(error.status>=400&&error.status<500&&![408,429].includes(error.status))pending=null;

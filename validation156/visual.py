@@ -46,6 +46,20 @@ with tempfile.TemporaryDirectory() as data:
             dialog.get_by_role('button',name='T1003').click();expect(name).to_have_value('')
             submit('가상신규');expect(dialog.locator('input')).to_be_visible()
             dialog.locator('input').fill('T1004');dialog.get_by_role('button',name='확인',exact=True).click();expect(name).to_have_value('')
+            receipt=form.locator('output')
+            expect(receipt).to_have_text('호출을 저장했습니다. 수신 PC 연결을 확인하세요.')
+            def check_receipt():
+                assert receipt.evaluate('''o=>{
+                  const range=document.createRange();range.selectNodeContents(o);
+                  const lines=[...range.getClientRects()],box=o.getBoundingClientRect();
+                  return lines.length===1 && lines[0].left>=box.left-1 && lines[0].right<=box.right+1 && box.right<=document.documentElement.clientWidth+1;
+                }'''), 'Full delivery receipt must fit in one line'
+                assert form.evaluate('''f=>getComputedStyle(f.querySelector('input'),'::placeholder').fontSize===getComputedStyle(f.querySelector('button')).fontSize''')
+            check_receipt()
+            page.set_viewport_size({'width':360,'height':820})
+            page.wait_for_timeout(250)
+            if form.is_visible():check_receipt()
+            page.set_viewport_size({'width':1680,'height':980})
             def action(k):
                 return page.locator('#flowToolButtons [data-action="split-tools-'+k+'"]')
             if not action('quick').is_visible():
@@ -63,6 +77,7 @@ with tempfile.TemporaryDirectory() as data:
             expect(page.locator('#sidePanelList #waitingDock')).to_be_visible()
             expect(page.locator('#sidePanelList #equipmentDock')).to_be_visible()
             dock=page.locator('#equipmentDock')
+            expect(dock.locator('.care-stopped')).to_be_hidden()
             dock.scroll_into_view_if_needed()
             assert dock.evaluate('''el=>{
               const bounds=el.getBoundingClientRect();
@@ -78,7 +93,10 @@ with tempfile.TemporaryDirectory() as data:
               });
               return lines.length===2 && lines[1]>lines[0]
             }'''), 'Device inspection shortcut must use exactly two lines'
+            page.locator('#sidePanelList').evaluate('e=>e.scrollTop=0')
             page.screenshot(path=out/'01-workspace.png')
+            form.screenshot(path=out/'05-call.png')
+            page.locator('#flowToolsSide').screenshot(path=out/'06-staff-tools.png')
             action('chat').click();page.screenshot(path=out/'02-open-options.png');page.keyboard.press('Escape');expect(pop).to_be_hidden()
             badges=page.locator('#equipmentDock .equipment-idle .equipment-badge')
             expect(badges).to_have_count(4)

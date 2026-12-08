@@ -1,0 +1,11 @@
+
+/* The surrounding FLOW sheet owns the outer card and its margins. */
+html:has(.quick-embedded),body:has(.quick-embedded),.quick-green.quick-embedded {
+ background:transparent;
+}
+.quick-green.quick-embedded :is(.workbar,.panel-actions,.workspace,.card,.statusbar) {
+ background:transparent;box-shadow:none;border-radius:0;
+}
+.quick-green.quick-embedded :is(.workbar,.workspace,.panel-actions,.statusbar) {padding-inline:0}
+.quick-green.quick-embedded .card {border:0;border-top:1px solid var(--line)}
+.quick-green.quick-embedded .card-head {background:transparent;padding-inline:0}

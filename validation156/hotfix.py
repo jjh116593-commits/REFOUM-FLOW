@@ -44,6 +44,11 @@ edit('interaction-r9.js'," document.body.style.setProperty('--r91-access-reserve
 edit('app.js','function clearSessionView(){','function clearSessionView(){dockCallForm?.remove();dockCallForm=null;dismissFlowChoice();')
 edit('app.js','function tick(){',read('lesson.js')+'\nfunction tick(){')
 edit('app.js','renderTrainingGuide();','renderTrainingGuide();paintTherapistLesson();')
+edit('work-next-ui.js','<div class="care-stopped"><small>사용 중지 ${stopped.length}</small>', '<p class="equipment-help"><span class="pointer-help">드래그로 배치 · 우클릭으로 반환</span><span class="touch-help">기기를 눌러 이동</span></p><div class="care-stopped" ${stopped.length?"":"hidden"}><small>사용 중지 ${stopped.length}대</small>')
+edit('work-next-ui.js','<p class="small">베드로 드래그 · 기기 우클릭으로 반환 · 모바일은 기기를 눌러 이동</p>', '')
+quick=files/'public/fix67/quick.css'
+with quick.open('ab') as css:
+    css.write(read('embedded.css').encode())
 shell=(files/'src/training-shell.html').read_text()
 board=pages[1].read_text()
 (files/'public/training.html').write_bytes(shell.replace('/*__TRAINING_DOCUMENT__*/',json.dumps(board,ensure_ascii=False).replace('<','\\u003c')).encode())
