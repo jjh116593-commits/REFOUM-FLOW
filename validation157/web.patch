@@ -1,0 +1,496 @@
+--- a/public/fix67/quick.css
++++ b/public/fix67/quick.css
+@@ -201,6 +201,8 @@
+ .quick-green.quick-embedded :is(.workbar,.panel-actions,.workspace,.card,.statusbar) {
+  background:transparent;box-shadow:none;border-radius:0;
+ }
+-.quick-green.quick-embedded :is(.workbar,.workspace,.panel-actions,.statusbar) {padding-inline:0}
++.quick-green.quick-embedded :is(.workbar,.workspace,.panel-actions,.statusbar) {padding-inline:2px}
++.quick-green.quick-embedded .workbar{padding-block:2px 8px}
++.quick-green.quick-embedded .feedback{padding-inline:2px;line-height:1.5;word-break:keep-all}
+ .quick-green.quick-embedded .card {border:0;border-top:1px solid var(--line)}
+ .quick-green.quick-embedded .card-head {background:transparent;padding-inline:0}
+--- a/public/fix67/quick.js
++++ b/public/fix67/quick.js
+@@ -245,12 +245,13 @@
+       if (pendingCall && pendingCall.key!==key) throw Error('이전 호출 결과를 확인하려면 같은 환자와 문구로 다시 호출하세요.');
+       pendingCall ||= {key,id:nonce(),intent,person};
+       pendingCall.sent=true;
+-      const response=await api.quickCall(person,preset,source,pendingCall.id);
++      const sent=pendingCall;
++      const response=await api.quickCall(person,preset,source,sent.id,()=>pendingCall===sent&&settings.source===source&&field.isConnected);
+       if (!response.ok) throw Error('호출 결과를 확인하지 못했습니다.');
+       pendingCall=null;
+       field.value='';
+       field.dispatchEvent(new Event('input'));
+-      message(api.preview?'교육용 호출 확인 · 발송 없음':response.delivered?new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' · '+labels[preset.targetStation]+'로 보냄':'호출을 저장했습니다. 수신 PC 연결을 확인하세요.');
++      message(api.preview?'교육용 호출 확인 · 발송 없음':response.replayed?'호출 저장을 확인했습니다.':response.delivered?new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' · '+labels[preset.targetStation]+'로 보냄':'호출을 저장했습니다. 수신 PC 연결을 확인하세요.');
+       void refresh();
+     } catch (error) {
+       if (error.status>=400 && error.status<500 && ![408,429].includes(error.status)) pendingCall=null;
+--- a/public/fix67/transport.js
++++ b/public/fix67/transport.js
+@@ -26,6 +26,36 @@
+       {queueId:row.id, queueChart:row.chart || ''} :
+       row.unresolved ? {identityStatus:'unresolved',chart:row.chart} :
+       {identityStatus:'confirmed', patientId:row.id, chart:row.chart})};
++}
++
++// Retry only known receipt-backed patient calls, with the original frozen body.
++export async function sendPatientCall(send,readReceipt,body,current=()=>true) {
++  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(body?.requestId||'') || body.callKind!=='patient') return send(body);
++  const check=()=>{if(!current())throw Object.assign(Error('호출 화면이나 로그인 상태가 바뀌었습니다.'),{staleSession:true});};
++  const possible=error=>!error.staleSession&&(!error.status||[408,500,502,503,504].includes(error.status));
++  const receipt=async()=>{
++    check();
++    let r;
++    try { r=await readReceipt(body.requestId); } catch(error) { check();throw error; }
++    check();
++    if(r?.found===true)return {ok:true,replayed:true,stored:true,at:r.at,delivered:0};
++    return null;
++  };
++  check();
++  try {return await send(body);} catch(error) {
++    if(!possible(error))throw error;
++    // If the receipt service is unreachable, don't post again blindly.
++    let stored;
++    try { stored=await receipt(); } catch(e) { if(e.staleSession)throw e;throw error; }
++    if(stored)return stored;
++    check();
++    try {return await send(body);} catch(retryError) {
++      if(!possible(retryError))throw retryError;
++      try { stored=await receipt(); } catch(e) { if(e.staleSession)throw e; }
++      if(stored)return stored;
++      throw retryError;
++    }
++  }
+ }
+ 
+ export function connect() {
+@@ -91,7 +121,9 @@
+     quickRoutes: () => json('/api/fix67/quick-routes'),
+     quickBoard: () => json('/api/fix67/quick-board'),
+     quickAction: input => json('/api/fix67/quick-action', input),
+-    quickCall: (row, preset, source, requestId) => json('/api/desk/chat-call', {...callBody(row,preset,source,requestId),fix67Quick:true}),
++    quickCall: (row, preset, source, requestId, current) => sendPatientCall(body=>json('/api/desk/chat-call',body),
++      id=>json('/api/desk/call-receipt?id='+encodeURIComponent(id)),
++      {...callBody(row,preset,source,requestId),fix67Quick:true},current),
+     match: query => json('/api/desk/patient-match', {name:query,chat:true,quick:true}).then(result => exactMatches(result,query)),
+     call: (row,preset,requestId) => json('/api/desk/chat-call',callBody(row,preset,station,requestId)),
+     board(delivery=false) {
+--- a/public/radiology.js
++++ b/public/radiology.js
+@@ -8,7 +8,7 @@
+ function el(tag,text){const n=document.createElement(tag);n.textContent=text;return n;}
+ function masked(s){return privacy?String(s).replace(/[\p{L}\p{N}]/gu,'○'):String(s);}
+ function message(e){return e.type==='treatment-end'?window.PTCallReply.treatment(e.data,privacy):window.PTCallReply.noticeMessage(e.data,privacy,e.type);}
+-async function api(path,body){const r=await fetch(path,{cache:'no-store',method:body?'POST':'GET',headers:body?{'Content-Type':'application/json','X-Care-Version':configVersion}:{},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw Object.assign(Error(d.error||'요청을 처리하지 못했습니다.'),{status:r.status});return d;}
++async function api(path,body){const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(12000),method:body?'POST':'GET',headers:body?{'Content-Type':'application/json','X-Care-Version':configVersion}:{},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw Object.assign(Error(d.error||'요청을 처리하지 못했습니다.'),{status:r.status});return d;}
+ function canCall(){return !!last?.capabilities?.call&&Date.now()-lastSuccess<15000;}
+ function updateControls(){$('send').disabled=sending||!canCall();$('presence').disabled=!last?.capabilities?.presence||Date.now()-lastSuccess>=15000;for(const b of $('inbox').querySelectorAll('[data-response]'))b.disabled=!canCall();$('privacy').textContent='환자명 가림 '+(privacy?'ON':'OFF');$('privacy').setAttribute('aria-pressed',String(privacy));}
+ async function refresh(){if(busy)return;busy=true;try{const d=await api('/api/radiology/board');last=d;PTRoomWorkspace.update(d.staffGuide,api,refresh);configVersion=d.version;offset=d.serverAt-Date.now();lastSuccess=Date.now();$('login').hidden=true;$('cloudAccess').hidden=true;$('error').textContent='';$('home').href=d.homeUrl||'/';const lag=d.sync?.active?(d.sync.lastSeen?' · 자료 수신 '+new Date(d.sync.lastSeen).toLocaleString('ko-KR'):' · 자료 수신 대기'):'';$('status').textContent=(d.sync?.active?'클라우드 조회 전용':'서버 연결됨 · 5초 간격 갱신')+lag+' · 화면 확인 '+new Date(lastSuccess).toLocaleTimeString('ko-KR');$('readOnly').hidden=!d.readOnlyReason;$('readOnly').textContent=d.readOnlyReason?d.readOnlyReason+' · 호출·응답·자리 상태 변경은 내부망에서 진행하세요.':'';$('presenceStatus').textContent=d.presence?.unavailable?'자리 상태는 내부망에서 확인하세요.':d.presence?.devices?.length?'담당자: '+d.presence.devices.map(x=>x.label).join(' / '):'담당자 상태 등록 전';if(!userKey){const me=await api('/api/me');userKey=me.id;try{closed=new Set(JSON.parse(store.get('refoum-radio-closed:'+userKey)||'[]'))}catch{closed=new Set()}}render();if(d.capabilities?.receive)await pollCalls();else{$('inbox').textContent='호출·답신은 병원 내부망에서 확인하세요.';$('inboxCount').textContent='—';}if(presenceChoice&&d.capabilities?.presence&&Date.now()-lastPresence>15000)await publishPresence();}catch(e){PTRoomWorkspace.update(null,api,refresh);$('error').textContent=e.message+' · 마지막 화면은 최신 상태가 아닐 수 있습니다.';if(e.status===401||e.status===403){$('login').hidden=cloudEdition!==false;$('cloudAccess').hidden=cloudEdition!==true;}if(e.status===401||e.status===403){last=null;events.clear();$('beds').replaceChildren();$('inbox').replaceChildren();userKey='';pendingAnnouncement=null;checkAnnouncement.hidden=true;composingReply=false;closed.clear();audio=false;$('audio').textContent='호출 소리 OFF';if('speechSynthesis'in window)window.speechSynthesis.cancel();}PTRoomWorkspace.support($('error'),e);}finally{busy=false;updateControls();}}
+@@ -103,7 +103,8 @@
+  if(!identity||actor!==userKey||!canCall())return;
+  const {resolvedName,...ref}=identity;
+  pendingAnnouncement={actor:userKey,intent,body:{requestId:crypto.randomUUID(),...ref,name:resolvedName,template,kind,targetStation:$('callTarget').value,sourceMode:'radiology',callKind:'patient'}};}
+- const result=await api('/api/desk/announce',pendingAnnouncement.body);pendingAnnouncement=null;checkAnnouncement.hidden=true;store.set('refoum-radio-template:'+kind,template);$('callResult').textContent=result.delivered>0?'서버 전송 완료 · 수신 연결 '+result.delivered+'개. 실제 읽음·음성 재생 확인 전입니다.':'호출 저장 완료 · 수신 연결 대기 중입니다. 상대 PC의 접속과 수신 장소를 확인하세요.';}catch(err){if(err.status>=400&&err.status<500&&![408,429].includes(err.status))pendingAnnouncement=null;
++ const {sendPatientCall}=await import('/fix67/transport.js'),pending=pendingAnnouncement;
++ const result=await sendPatientCall(body=>api('/api/desk/announce',body),id=>api('/api/desk/call-receipt?id='+encodeURIComponent(id)),pending.body,()=>pending===pendingAnnouncement&&actor===userKey);pendingAnnouncement=null;checkAnnouncement.hidden=true;store.set('refoum-radio-template:'+kind,template);$('callResult').textContent=result.replayed?'호출 저장을 확인했습니다.':result.delivered>0?'서버 전송 완료 · 수신 연결 '+result.delivered+'개. 실제 읽음·음성 재생 확인 전입니다.':'호출 저장 완료 · 수신 연결 대기 중입니다. 상대 PC의 접속과 수신 장소를 확인하세요.';}catch(err){if(err.status>=400&&err.status<500&&![408,429].includes(err.status))pendingAnnouncement=null;
+  checkAnnouncement.hidden=!pendingAnnouncement;$('error').textContent=err.status?err.message:'전송 결과 확인이 필요합니다. 이미 전달됐을 수 있으므로 상대 PC를 확인한 뒤 다시 호출하세요.'}finally{sending=false;updateControls()}};
+ $('login').onsubmit=async e=>{e.preventDefault();try{await api('/api/auth/login',{email:$('user').value,password:$('password').value});$('password').value='';await refresh()}catch(err){$('password').value='';$('error').textContent=err.message}};
+ async function start(){try{const cfg=await api('/api/config');cloudEdition=cfg.cloudEdition===true||cfg.mode==='cloud';await refresh();}catch(err){$('error').textContent=err.message;}}loadTemplate();start();setInterval(()=>{if(cloudEdition!==null)refresh();else start()},5000);setInterval(()=>{render();updateControls()},1000);
+--- a/public/reception.js
++++ b/public/reception.js
+@@ -8,7 +8,7 @@
+ function el(tag,text){const n=document.createElement(tag);n.textContent=text;return n;}
+ function masked(s){return privacy?String(s).replace(/[\p{L}\p{N}]/gu,'○'):String(s);}
+ function message(e){return e.type==='treatment-end'?window.PTCallReply.treatment(e.data,privacy):window.PTCallReply.noticeMessage(e.data,privacy,e.type);}
+-async function api(path,body){const r=await fetch(path,{cache:'no-store',method:body?'POST':'GET',headers:body?{'Content-Type':'application/json','X-Care-Version':configVersion}:{},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw Object.assign(Error(d.error||'요청을 처리하지 못했습니다.'),{status:r.status});return d;}
++async function api(path,body){const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(12000),method:body?'POST':'GET',headers:body?{'Content-Type':'application/json','X-Care-Version':configVersion}:{},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw Object.assign(Error(d.error||'요청을 처리하지 못했습니다.'),{status:r.status});return d;}
+ function canCall(){return !!last?.capabilities?.call&&Date.now()-lastSuccess<15000;}
+ function updateControls(){$('send').disabled=sending||!canCall();$('presence').disabled=!last?.capabilities?.presence||Date.now()-lastSuccess>=15000;for(const b of $('inbox').querySelectorAll('[data-response]'))b.disabled=!canCall();$('privacy').textContent='환자명 가림 '+(privacy?'ON':'OFF');$('privacy').setAttribute('aria-pressed',String(privacy));}
+ async function refresh(){if(busy)return;busy=true;try{const d=await api('/api/radiology/board');last=d;PTRoomWorkspace.update(d.staffGuide,api,refresh);if(d.capabilities)d.capabilities.presence=false;configVersion=d.version;offset=d.serverAt-Date.now();lastSuccess=Date.now();$('login').hidden=true;$('cloudAccess').hidden=true;$('error').textContent='';$('home').href='/radiology.html';const lag=d.sync?.active?(d.sync.lastSeen?' · 자료 수신 '+new Date(d.sync.lastSeen).toLocaleString('ko-KR'):' · 자료 수신 대기'):'';$('status').textContent=(d.sync?.active?'클라우드 조회 전용':'서버 연결됨 · 5초 간격 갱신')+lag+' · 화면 확인 '+new Date(lastSuccess).toLocaleTimeString('ko-KR');$('readOnly').hidden=!d.readOnlyReason;$('readOnly').textContent=d.readOnlyReason?d.readOnlyReason+' · 호출·응답·자리 상태 변경은 내부망에서 진행하세요.':'';$('presenceStatus').textContent=d.presence?.unavailable?'자리 상태는 내부망에서 확인하세요.':d.presence?.devices?.length?'담당자: '+d.presence.devices.map(x=>x.label).join(' / '):'담당자 상태 등록 전';if(!userKey){const me=await api('/api/me');userKey=me.id;if(me.role==='owner'||me.permissions?.includes('message'))startDeskMessages();try{closed=new Set(JSON.parse(store.get('refoum-reception-closed:'+userKey)||'[]'))}catch{closed=new Set()}}render();if(d.capabilities?.receive)await pollCalls();else{$('inbox').textContent='호출·답신은 병원 내부망에서 확인하세요.';$('inboxCount').textContent='—';}if(presenceChoice&&d.capabilities?.presence&&Date.now()-lastPresence>15000)await publishPresence();}catch(e){PTRoomWorkspace.update(null,api,refresh);$('error').textContent=e.message+' · 마지막 화면은 최신 상태가 아닐 수 있습니다.';if(e.status===401||e.status===403){$('login').hidden=cloudEdition!==false;$('cloudAccess').hidden=cloudEdition!==true;}if(e.status===401||e.status===403){last=null;stopDeskMessages();events.clear();$('beds').replaceChildren();$('inbox').replaceChildren();userKey='';pendingAnnouncement=null;checkAnnouncement.hidden=true;composingReply=false;closed.clear();audio=false;$('audio').textContent='호출 소리 OFF';if('speechSynthesis'in window)window.speechSynthesis.cancel();}PTRoomWorkspace.support($('error'),e);}finally{busy=false;updateControls();}}
+@@ -103,7 +103,8 @@
+  if(!identity||actor!==userKey||!canCall())return;
+  const {resolvedName,...ref}=identity;
+  pendingAnnouncement={actor:userKey,intent,body:{requestId:crypto.randomUUID(),...ref,name:resolvedName,template,kind,targetStation:$('callTarget').value,sourceMode:'frontdesk',callKind:'patient'}};}
+- const result=await api('/api/desk/announce',pendingAnnouncement.body);pendingAnnouncement=null;checkAnnouncement.hidden=true;store.set('refoum-reception-template:'+kind,template);$('callResult').textContent=result.delivered>0?'서버 전송 완료 · 수신 연결 '+result.delivered+'개. 실제 읽음·음성 재생 확인 전입니다.':'호출 저장 완료 · 수신 연결 대기 중입니다. 상대 PC의 접속과 수신 장소를 확인하세요.';}catch(err){if(err.status>=400&&err.status<500&&![408,429].includes(err.status))pendingAnnouncement=null;
++ const {sendPatientCall}=await import('/fix67/transport.js'),pending=pendingAnnouncement;
++ const result=await sendPatientCall(body=>api('/api/desk/announce',body),id=>api('/api/desk/call-receipt?id='+encodeURIComponent(id)),pending.body,()=>pending===pendingAnnouncement&&actor===userKey);pendingAnnouncement=null;checkAnnouncement.hidden=true;store.set('refoum-reception-template:'+kind,template);$('callResult').textContent=result.replayed?'호출 저장을 확인했습니다.':result.delivered>0?'서버 전송 완료 · 수신 연결 '+result.delivered+'개. 실제 읽음·음성 재생 확인 전입니다.':'호출 저장 완료 · 수신 연결 대기 중입니다. 상대 PC의 접속과 수신 장소를 확인하세요.';}catch(err){if(err.status>=400&&err.status<500&&![408,429].includes(err.status))pendingAnnouncement=null;
+  checkAnnouncement.hidden=!pendingAnnouncement;$('error').textContent=err.status?err.message:'전송 결과 확인이 필요합니다. 이미 전달됐을 수 있으므로 상대 PC를 확인한 뒤 다시 호출하세요.'}finally{sending=false;updateControls()}};
+ $('login').onsubmit=async e=>{e.preventDefault();try{await api('/api/auth/login',{email:$('user').value,password:$('password').value});$('password').value='';await refresh()}catch(err){$('password').value='';$('error').textContent=err.message}};
+ async function start(){try{const cfg=await api('/api/config');cloudEdition=cfg.cloudEdition===true||cfg.mode==='cloud';await refresh();}catch(err){$('error').textContent=err.message;}}loadTemplate();start();setInterval(()=>{if(cloudEdition!==null)refresh();else start()},5000);setInterval(()=>{render();updateControls()},1000);
+--- a/public/signal.js
++++ b/public/signal.js
+@@ -7,7 +7,7 @@
+ function el(tag,text){const n=document.createElement(tag);n.textContent=text;return n;}
+ function masked(s){return privacy?String(s).replace(/[\p{L}\p{N}]/gu,'○'):String(s);}
+ function message(e){const d=e.data;if(e.type==='treatment-end')return window.PTCallReply.treatment(d,privacy);if(privacy)return d.maskedMessage||'환자 호출이 도착했습니다. 상세는 환자명 가림을 해제하고 확인하세요.';return window.PTCallReply.noticeMessage(d,false,e.type);}
+-async function api(path,body){const r=await fetch(path,{cache:'no-store',method:body?'POST':'GET',headers:body?{'Content-Type':'application/json','X-Care-Version':configVersion}:{},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw Object.assign(Error(d.error||'요청을 처리하지 못했습니다.'),{status:r.status});return d;}
++async function api(path,body){const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(12000),method:body?'POST':'GET',headers:body?{'Content-Type':'application/json','X-Care-Version':configVersion}:{},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw Object.assign(Error(d.error||'요청을 처리하지 못했습니다.'),{status:r.status});return d;}
+ function canCall(){return !!last?.capabilities?.call&&Date.now()-lastSuccess<15000;}
+ function updateControls(){$('send').disabled=sending||!canCall();$('presence').disabled=!last?.capabilities?.presence||Date.now()-lastSuccess>=15000;for(const b of $('inbox').querySelectorAll('[data-response]'))b.disabled=!canCall();$('privacy').textContent='환자명 가림 '+(privacy?'ON':'OFF');$('privacy').setAttribute('aria-pressed',String(privacy));}
+ const quickLayout=PTQuickLayout.setup(document),quickChanges=PTQuickLayout.tracker();
+@@ -106,7 +106,8 @@
+  if(!identity||actor!==userKey||!canCall())return;
+  const {resolvedName,...ref}=identity;
+  pendingAnnouncement={actor:userKey,intent,body:{requestId:crypto.randomUUID(),...ref,name:resolvedName,template,kind,targetStation:$('callTarget').value,sourceMode:signalStation,callKind:'patient'}};}
+- const result=await api('/api/desk/announce',pendingAnnouncement.body);pendingAnnouncement=null;checkAnnouncement.hidden=true;store.set('refoum-signal-template:'+kind,template);$('callResult').textContent=result.delivered>0?'서버 전송 완료 · 수신 연결 '+result.delivered+'개. 실제 읽음·음성 재생 확인 전입니다.':'호출 저장 완료 · 수신 연결 대기 중입니다. 상대 PC의 접속과 수신 장소를 확인하세요.';}catch(err){if(err.status>=400&&err.status<500&&![408,429].includes(err.status))pendingAnnouncement=null;
++ const {sendPatientCall}=await import('/fix67/transport.js'),pending=pendingAnnouncement;
++ const result=await sendPatientCall(body=>api('/api/desk/announce',body),id=>api('/api/desk/call-receipt?id='+encodeURIComponent(id)),pending.body,()=>pending===pendingAnnouncement&&actor===userKey);pendingAnnouncement=null;checkAnnouncement.hidden=true;store.set('refoum-signal-template:'+kind,template);$('callResult').textContent=result.replayed?'호출 저장을 확인했습니다.':result.delivered>0?'서버 전송 완료 · 수신 연결 '+result.delivered+'개. 실제 읽음·음성 재생 확인 전입니다.':'호출 저장 완료 · 수신 연결 대기 중입니다. 상대 PC의 접속과 수신 장소를 확인하세요.';}catch(err){if(err.status>=400&&err.status<500&&![408,429].includes(err.status))pendingAnnouncement=null;
+  checkAnnouncement.hidden=!pendingAnnouncement;$('error').textContent=err.status?err.message:'전송 결과 확인이 필요합니다. 이미 전달됐을 수 있으므로 상대 PC를 확인한 뒤 다시 호출하세요.'}finally{sending=false;updateControls()}};
+ $('login').onsubmit=async e=>{e.preventDefault();try{await api('/api/auth/login',{email:$('user').value,password:$('password').value});$('password').value='';await refresh()}catch(err){$('password').value='';$('error').textContent=err.message}};
+ async function start(){try{const cfg=await api('/api/config');cloudEdition=cfg.cloudEdition===true||cfg.mode==='cloud';await refresh();}catch(err){$('error').textContent=err.message;}}loadTemplate();start();setInterval(()=>{if(cloudEdition!==null)refresh();else start()},3000);setInterval(()=>{render();updateControls()},1000);
+--- a/server/server.cjs
++++ b/server/server.cjs
+@@ -67,10 +67,10 @@
+ function originCheck(req){const origin=req.headers.origin;if(!origin||origin!==ORIGIN)throw error(403,'허용되지 않은 요청 출처입니다. PUBLIC_ORIGIN과 접속 주소가 같아야 합니다.');if(req.headers['content-type']?.split(';')[0]!=='application/json')throw error(415,'JSON 요청만 허용됩니다.');}
+ async function authRequest(route,method,bodyValue,token){const r=await fetch(store.url+'/auth/v1/'+route,{method,headers:{apikey:process.env.SUPABASE_ANON_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:bodyValue===undefined?undefined:JSON.stringify(bodyValue),signal:AbortSignal.timeout(10000)});let data;try{data=await r.json();}catch{data={};}if(!r.ok)throw error(401,'로그인 또는 세션을 확인하세요.');return data;}
+ async function authorize(req){if(secureLocal){const u=localAuth.get(cookie(req,'pt_access'));if(!u)throw error(401,'로그인이 필요합니다.');return u;}if(!cloud)return {id:'demo',role:'owner'};const token=cookie(req,'pt_access');if(!token)throw error(401,'로그인이 필요합니다.');const user=await authRequest('user','GET',undefined,token);const m=await store.member(user.id);if(!m)throw error(403,'이 병원에 등록된 직원 계정이 아닙니다.');return {id:user.id,role:m.role};}
+-function broadcast(){for(const c of clients){if(!c.res.writableEnded&&hasPermission(c.user,'view'))c.res.write('event: update\ndata: {}\n\n');}}
++function broadcast(){for(const c of clients)if(!c.res.writableEnded&&!c.res.destroyed&&hasPermission(c.user,'view'))try{c.res.write('event: update\ndata: {}\n\n');}catch{clients.delete(c);}}
+ function broadcastQueueCall(payload){let sent=0;const packet='event: queue-call\ndata: '+JSON.stringify(payload)+'\n\n';for(const c of clients)if(!c.res.writableEnded&&(cloud||secureLocal)&&c.user?.id&&hasPermission(c.user,'call')&&c.station===(payload.targetStation||'therapy')){try{c.res.write(packet);sent++;}catch{clients.delete(c);}}return sent;}
+ function broadcastDeskCall(payload){const packet='event: desk-call\ndata: '+JSON.stringify(payload)+'\n\n';let sent=0;for(const c of clients)if(!c.res.writableEnded&&(cloud||secureLocal)&&c.user?.id&&hasPermission(c.user,'call')&&c.station===(payload.targetStation||'frontdesk')){try{c.res.write(packet);sent++;}catch{clients.delete(c);}}return sent;}
+-const rate=new Map();function limit(req,bucket,max=15,ms=60000){const key=bucket+':'+req.socket.remoteAddress,now=Date.now();let r=rate.get(key);if(!r||r.until<now)r={count:0,until:now+ms};r.count++;rate.set(key,r);if(r.count>max)throw error(429,'요청이 너무 많습니다. 잠시 후 다시 시도하세요.');}
++const rate=new Map();function limit(req,bucket,max=15,ms=60000,user){const key=JSON.stringify([bucket,user?.id?'actor':'ip',user?.id||req.socket.remoteAddress]),now=Date.now();let r=rate.get(key);if(!r||r.until<now)r={count:0,until:now+ms};r.count++;rate.set(key,r);if(r.count>max)throw error(429,'요청이 너무 많습니다. 잠시 후 다시 시도하세요.');}
+ function validateSubscription(sub){
+  if(!sub||typeof sub.endpoint!=='string'||sub.endpoint.length>4096)throw error(400,'잘못된 푸시 구독입니다.');
+  let u;try{u=new URL(sub.endpoint);}catch{throw error(400,'구독 주소 오류입니다.');}
+@@ -138,7 +138,9 @@
+    }
+    res.setHeader('Content-Security-Policy',pageCsp);res.setHeader('Content-Type',types[name.split('.').pop()]);if(name==='sw.js')res.setHeader('Service-Worker-Allowed','/');res.writeHead(200);const content=name==='index.html'?html.replace('<meta name="pt-server-mode" content="standalone">','<meta name="pt-server-mode" content="'+(cloud?'cloud':secureLocal?'local-secure':'shared-demo')+'">'):await fs.readFile(path.join(root,name));return res.end(req.method==='HEAD'?'':content);
+   }
+-  if(req.method!=='GET')originCheck(req);limit(req,'api',300);
++  if(req.method!=='GET')originCheck(req);
++  if(pathname.startsWith('/api/auth/')||!(secureLocal||cloud))limit(req,'api',300);
++  else limit(req,'api-network',1500);
+   if(pathname==='/api/auth/login'&&req.method==='POST'){
+    if(secureLocal){limit(req,'login',8);const b=await body(req),session=await localAuth.loginAsync(b.email,b.password);if(!session)throw error(401,'아이디 또는 비밀번호를 확인하세요.');setSession(res,session);return json(res,200,{ok:true});}if(!cloud)throw error(400,'공유 데모는 로그인하지 않습니다.');limit(req,'login',8);const b=await body(req);if(typeof b.email!=='string'||typeof b.password!=='string'||b.email.length>255||b.password.length>1000)throw error(400,'로그인 입력을 확인하세요.');
+    const session=await authRequest('token?grant_type=password','POST',{email:b.email,password:b.password});const member=await store.member(session.user.id);if(!member)throw error(403,'이 병원의 직원 계정이 아닙니다.');setSession(res,session);return json(res,200,{ok:true});
+@@ -155,6 +157,7 @@
+    return;
+   }
+   const user=await authorize(req);
++  if(secureLocal||cloud)limit(req,'api-staff',300,60000,user);
+   if(pathname.startsWith('/api/lunch/')){
+    if(!(secureLocal||cloud)||process.env.REFOUM_LUNCH_DISABLED==='1')throw error(404,'점심 추천 기능이 꺼져 있습니다.');
+    if(!hasPermission(user,'message'))throw error(403,'직원 메시지 권한이 필요합니다.');
+@@ -528,7 +531,7 @@
+   if(pathname==='/api/queue/call'&&req.method==='POST'){if(!hasPermission(user,'call'))throw error(403,'환자 호출 권한이 없습니다.');
+    if(!(secureLocal||cloud))throw error(403,'로그인 및 HTTPS 서버에서만 환자 호출을 사용할 수 있습니다.');
+    if(maintenance.active)throw error(423,'업데이트 점검 중에는 환자를 호출할 수 없습니다.');
+-   limit(req,'queue-call',12,60000);const data=await body(req,1024);
++   limit(req,'queue-call',12,60000,user);const data=await body(req,1024);
+    const result=await serial(async()=>{if(maintenance.active)throw error(423,'업데이트 점검 중입니다.');const previous=await store.read();if(!data.queueChart||!previous.queue.some(q=>q.id===data.queueId&&q.chart===data.queueChart))throw error(409,'환자 차트번호를 다시 확인하세요.');const payload=queueCalls.call(previous,data.queueId,data.targetStation);payload.id='queue:'+payload.queueId+':'+payload.at;const next=C.reduce(previous,{type:'QUEUE_CALLED',queueId:data.queueId,targetStation:payload.targetStation,sourceStation:data.sourceStation},payload.at,user.id);payload.sourceStation=next.queue.find(q=>q.id===payload.queueId)?.lastCallSourceStation;replyOps.noteCall(next,payload);C.validate(next);if(!await store.commit(next,previous,user.id,'QUEUE_CALLED'))throw error(409,'현황이 변경되었습니다. 다시 호출하세요.');return payload;});broadcast();const delivered=result.callType==='desk'?broadcastDeskCall(result):broadcastQueueCall(result);if(mobilePush)mobilePush.enqueue({kind:'call',id:result.id,station:result.targetStation,callRef:result.callType==='desk'?{type:'desk',id:result.id,at:result.at}:{type:'queue',id:result.queueId,at:result.at}}).catch(()=>console.error('Mobile call queue failed'));
+    return json(res,200,{ok:true,id:result.id,at:result.at,delivered});
+   }
+@@ -538,7 +541,7 @@
+    const id=new URL(req.url,'http://localhost').searchParams.get('id');
+    if(!/^[a-f0-9-]{36}$/i.test(id||''))throw error(400,'요청 번호를 확인하세요.');
+    const state=await store.read();
+-   const row=(state.callRegistrationReceipts||[]).find(r=>r.id===id&&r.actor===user.id);
++   const row=(state.callRegistrationReceipts||[]).find(r=>r.id===id&&r.actor===user.id&&Date.now()-r.at<86400000);
+    return json(res,200,row?{found:true,at:row.at}:{found:false});
+   }
+   if(pathname==='/api/admin/storage-preview'&&req.method==='GET'){
+@@ -547,7 +550,7 @@
+   }
+   if(pathname==='/api/desk/patient-match'&&req.method==='POST'){
+    if(!(secureLocal||cloud)||!hasPermission(user,'call'))throw error(403,'로그인 및 호출 권한이 필요합니다.');
+-   limit(req,'desk-match',30,60000);const data=await body(req,1024),name=String(data.name||'').normalize('NFC').trim();if(!name||name.length>40)throw error(400,'환자 이름을 확인하세요.');
++   limit(req,'desk-match',30,60000,user);const data=await body(req,1024),name=String(data.name||'').normalize('NFC').trim();if(!name||name.length>40)throw error(400,'환자 이름을 확인하세요.');
+    const snapshot=await store.read();
+    if(data.quick===true){
+     fix67Quick.routes(user);
+@@ -567,7 +570,7 @@
+   }
+   if(pathname==='/api/desk/register-waiting'&&req.method==='POST'){
+    if(!(secureLocal||cloud)||!hasPermission(user,'call'))throw error(403,'로그인 및 호출 권한이 필요합니다.');
+-   limit(req,'desk-register',15,60000);const data=await body(req,2048);
++   limit(req,'desk-register',15,60000,user);const data=await body(req,2048);
+    if(typeof data.requestId!=='string'||!/^[a-f0-9-]{36}$/i.test(data.requestId)||!['therapy','manual'].includes(data.targetStation))throw error(400,'요청 식별자·수신 구역을 확인하세요.');
+    const fingerprint=crypto.createHash('sha256').update(JSON.stringify([data.name,data.identityStatus,data.patientId||null,data.chart||null,data.targetStation])).digest('hex');
+    const result=await serial(async()=>{
+@@ -588,7 +591,6 @@
+   if((pathname==='/api/desk/announce'||pathname==='/api/desk/chat-call')&&req.method==='POST'){if(!hasPermission(user,'call'))throw error(403,'안내 방송 권한이 없습니다.');
+    if(!(secureLocal||cloud))throw error(403,'접수부 호출은 로그인된 내부망 HTTPS 직원 PC에서만 가능합니다.');
+    if(maintenance.active)throw error(423,'업데이트 점검 중에는 호출할 수 없습니다.');
+-   limit(req,'desk-announce',10,60000);
+    const data=await body(req,2048);
+    if(pathname==='/api/desk/chat-call'){
+     if(!hasPermission(user,'view'))throw error(403,'환자 간이 호출에는 조회 권한이 필요합니다.');
+@@ -597,7 +599,10 @@
+    }else delete data.matchedOnly;
+    // Retain recent call text with encrypted board state for notification deep links.
+    const result=await serial(async()=>{if(maintenance.active)throw error(423,'점검 중입니다.');const previous=await store.read();const patient=data.callKind!=='general'||!['직원 안내','대기 환자','안내'].includes(data.name);let next=previous,registration=null;
+-    if(patient){const prior=callRegistration.replay(previous,data,user,Date.now());if(prior)return prior;const prepared=callRegistration.prepare(previous,data,user,Date.now(),C);next=prepared.state;registration=prepared.registration;}
++    const before=patient?callRegistration.replay(previous,data,user,Date.now()):null;
++    if(before)return before;
++    limit(req,'desk-announce',10,60000,user);
++    if(patient){const prepared=callRegistration.prepare(previous,data,user,Date.now(),C);next=prepared.state;registration=prepared.registration;}
+     const q=patient&&next.queue.find(x=>x.id===registration?.queueId&&x.status==='waiting');
+     const numbered=next.settings.numberCalls===true&&q?.publicTicketDate===C.day(Date.now())&&q.publicTicket;
+     const identity=registration?.queueId||registration?.visitId;
+--- a/src/interaction-r9.js
++++ b/src/interaction-r9.js
+@@ -20,7 +20,7 @@
+  if(!dockCallForm){
+   const form=document.createElement('form');dockCallForm=form;form.id='flowDockCall';form.autocomplete='off';
+   form.setAttribute('aria-label','하단 환자 호출');
+-  form.innerHTML='<label><input aria-label="호출할 환자 이름" maxlength="40" placeholder="환자 이름" required><button type="submit" class="btn primary small">호출</button></label><output role="status" aria-live="polite"></output>';
++  form.innerHTML='<div class="flow-dock-row"><input aria-label="호출할 환자 이름" maxlength="40" placeholder="환자 이름" required><button type="submit" class="btn primary small">호출</button></div><output role="status" aria-live="polite"></output>';
+   document.body.append(form);
+   const input=form.querySelector('input'),send=form.querySelector('button'),status=form.querySelector('output');
+   let sending=false,pending=null,composing=false;
+@@ -52,7 +52,9 @@
+      pending={query,body:{...helpers.callBody(row,preset,queueCallStation,requestNonce()),fix67Quick:true}};
+     }
+     status.textContent='호출 중…';
+-    const result=await api('/api/desk/chat-call',{method:'POST',body:JSON.stringify(pending.body)});
++    const {sendPatientCall}=await import('/fix67/transport.js');
++    const result=await sendPatientCall(body=>api('/api/desk/chat-call',{method:'POST',body:JSON.stringify(body)}),
++      id=>api('/api/desk/call-receipt?id='+encodeURIComponent(id)),pending.body,current);
+     if(!current())return;
+     if(!result.ok)throw Error('전송 결과를 확인해 주세요.');
+     pending=null;input.value='';status.dataset.receipt='true';status.textContent=result.replayed?'이미 처리된 호출입니다.':result.delivered?'호출을 보냈습니다.':'호출을 저장했습니다. 수신 PC 연결을 확인하세요.';
+@@ -123,8 +125,8 @@
+  for(const b of access.querySelectorAll('[data-r91-more]'))b.hidden=shown.has(b.dataset.r91More);
+  const navRect=access.getBoundingClientRect();let reserve=navRect.height+24;
+  if(dockCallForm&&!dockCallForm.hidden){
+-  dockCallForm.style.left=access.style.left;dockCallForm.style.bottom=Math.ceil(innerHeight-navRect.top+4)+'px';
+-  reserve+=dockCallForm.offsetHeight+4;
++  dockCallForm.style.left=access.style.left;dockCallForm.style.bottom=Math.ceil(innerHeight-navRect.top+8)+'px';
++  reserve+=dockCallForm.offsetHeight+12;
+  }
+  document.body.style.setProperty('--r91-access-reserve',Math.ceil(reserve)+'px');
+ }
+--- a/src/queue-call-ui.js
++++ b/src/queue-call-ui.js
+@@ -368,7 +368,9 @@
+    }
+   }
+   else {const identity=general?{}:await resolvePatientCallIdentity(name);if(!identity)return;const {resolvedName,...ref}=identity;request={name:resolvedName||name,template,targetStation,...ref,sourceMode:queueCallStation,callKind:general?'general':'patient',requestId:crypto.randomUUID()};deskCallRetry={signature,body:request};}
+-  const result=await api('/api/desk/announce',{method:'POST',body:JSON.stringify(request)});deskCallRetry=null;
++  const {sendPatientCall}=await import('/fix67/transport.js'),epoch=sessionEpoch,station=queueCallStation;
++  const result=await sendPatientCall(body=>api('/api/desk/announce',{method:'POST',body:JSON.stringify(body)}),
++    id=>api('/api/desk/call-receipt?id='+encodeURIComponent(id)),request,()=>epoch===sessionEpoch&&station===queueCallStation&&queueCallCanUse());deskCallRetry=null;
+   if(!general&&userCan('view'))void refresh();
+   if(!general){deskCallTemplate=template;try{deviceStorage.setItem(DESK_TEMPLATE_KEY,template);}catch{}}
+   closeModal();
+--- a/src/staff-tools.js
++++ b/src/staff-tools.js
+@@ -279,14 +279,16 @@
+     pending={query,body:staffChatCallBody(candidates[Number(choice.value)||0],defaults,queueCallStation,requestNonce())};
+    }
+    w.status.textContent='호출 중…';
+-   const result=await api('/api/desk/chat-call',{method:'POST',body:JSON.stringify(pending.body)});
++   const {sendPatientCall}=await import('/fix67/transport.js'),epoch=sessionEpoch;
++   const result=await sendPatientCall(body=>api('/api/desk/chat-call',{method:'POST',body:JSON.stringify(body)}),
++      id=>api('/api/desk/call-receipt?id='+encodeURIComponent(id)),pending.body,()=>epoch===sessionEpoch&&staffChatCurrent(w));
+    if(!result.ok)throw Error('호출 결과를 확인하지 못했습니다. 같은 입력으로 다시 시도하세요.');
+    pending=null;
+    if(!staffChatCurrent(w))return;
+    input.value='';resetChoices();
+    w.status.textContent=result.replayed?'이미 처리된 호출입니다.':result.delivered?'호출을 보냈습니다.':'호출을 기록했습니다. 수신 PC 연결을 확인하세요.';
+   }catch(error){
+-   if(error.status>=400&&error.status<500&&error.status!==429){pending=null;resetChoices();}
++   if(error.status>=400&&error.status<500&&![408,429].includes(error.status)){pending=null;resetChoices();}
+    if(staffChatCurrent(w))w.status.textContent=pending&&!error.status?'호출 결과 미확인 · 같은 입력으로 재시도하세요.':error.message||'호출에 실패했습니다.';
+   }finally{busy=false;input.readOnly=choice.disabled=false;update();}
+  });
+@@ -556,9 +558,11 @@
+  if(old!==tab&&!frontdeskMode&&booted)applyPresentation();
+  side.hidden=!tab;$('#flowToolGrip').hidden=!tab;
+  $('#flowQuickSide').hidden=!panelOpen('quick');$('#flowChatSide').hidden=!panelOpen('chat');
+- $('#flowToolTitle').textContent=tab==='chat'?'직원 채팅':'간편업무';
+  fitFlowTools();
+- for(const name of ['quick','chat'])$(`[data-action="split-tools-${name}"]`).setAttribute('aria-pressed',String(panelOpen(name)));
++ for(const name of ['quick','chat']){
++  const on=String(panelOpen(name)),entry=$(`[data-action="split-tools-${name}"]`),local=$(`[data-action="split-sidebar-${name}"]`);
++  entry.setAttribute('aria-pressed',on);local.setAttribute('aria-pressed',on);local.hidden=entry.hidden;
++ }
+  if(panelOpen('chat')&&!panelOpen('chat',old)){
+   const w=staffChatWindow||(staffChatWindow=makeStaffChat());
+   $('#flowChatSide').append(w.el);w.el.dataset.embedded='true';w.el.hidden=false;
+@@ -579,6 +583,8 @@
+  const quick=$('[data-action="split-tools-quick"]'),chat=$('[data-action="split-tools-chat"]');
+  if(!quick||!chat)return;
+  quick.hidden=!userCan('view');chat.hidden=!staffChatAllowed()||document.body.dataset.staffChatHost==='window';
++ $('[data-action="split-sidebar-quick"]').hidden=quick.hidden;
++ $('[data-action="split-sidebar-chat"]').hidden=chat.hidden;
+  const key=flowToolsPreferenceKey();
+  if(key!==flowToolsKey){
+   flowToolsKey=key;let saved=null;
+@@ -620,7 +626,13 @@
+ }
+ 
+ function flowToolsAction(a,el){
+- if(a==='split-close-chat'||a==='split-close-quick'){closeFlowPanel(a.slice(12));return true;}
++ if(a==='split-sidebar-quick'||a==='split-sidebar-chat'){
++  const kind=a.slice(14);
++  if(el.hidden)return true;
++  if(panelOpen(kind))closeFlowPanel(kind);
++  else showFlowTools(addPanel(kind),null);
++  return true;
++ }
+  const tab={'split-tools-quick':'quick','split-tools-chat':'chat','split-tools-close':''}[a];
+  if(tab===undefined)return false;
+  if(!tab){showFlowTools('',null);return true;}
+--- a/src/template.html
++++ b/src/template.html
+@@ -73,8 +73,16 @@
+   </main>
+  </div>
+  </div><div id="flowToolGrip" role="separator" aria-label="FLOW 업무 패널 너비" aria-orientation="vertical" aria-valuemin="300" aria-valuemax="480" aria-valuenow="360" tabindex="0" hidden></div>
+- <aside id="flowToolsSide" aria-label="FLOW 업무 패널" hidden><header><strong id="flowToolTitle">간편업무</strong><button class="btn small" type="button" data-action="split-tools-close" aria-label="업무 패널 닫기" title="닫기">×</button></header>
+- <section id="flowQuickSide"><header class="pair-heading"><strong>간편업무</strong><button type="button" class="btn small" data-action="split-close-quick" aria-label="간편업무 닫기">×</button></header><iframe id="flowQuickFrame" title="간편업무" hidden></iframe><div id="flowQuickFallback"><label for="flowQuickSearch">베드·대기 검색</label><input type="search" id="flowQuickSearch" autocomplete="off"><div id="flowQuickResults"></div></div></section><section id="flowChatSide" hidden><header class="pair-heading"><strong>직원 채팅</strong><button type="button" class="btn small" data-action="split-close-chat" aria-label="직원 채팅 닫기">×</button></header></section></aside></div>
++ <aside id="flowToolsSide" aria-labelledby="flowToolTitle" hidden>
++  <header class="flow-tools-header">
++   <div class="flow-tools-title"><h2 id="flowToolTitle">직원 업무</h2><button class="btn small flow-tools-close" type="button" data-action="split-tools-close" aria-label="업무 패널 닫기" title="닫기">×</button></div>
++   <div class="flow-tools-nav" role="group" aria-label="직원 업무 도구">
++    <button class="btn" type="button" data-action="split-sidebar-quick" aria-controls="flowQuickSide" aria-pressed="false"><span data-icon="grid" aria-hidden="true"></span>간편업무</button>
++    <button class="btn" type="button" data-action="split-sidebar-chat" aria-controls="flowChatSide" aria-pressed="false"><span data-icon="message" aria-hidden="true"></span>직원 채팅</button>
++   </div>
++  </header>
++  <section id="flowQuickSide" aria-label="간편업무"><iframe id="flowQuickFrame" title="간편업무" hidden></iframe><div id="flowQuickFallback"><label for="flowQuickSearch">베드·대기 검색</label><input type="search" id="flowQuickSearch" autocomplete="off"><div id="flowQuickResults"></div></div></section>
++  <section id="flowChatSide" aria-label="직원 채팅" hidden><h3 class="flow-tools-section-title">직원 채팅</h3></section></aside></div>
+  <footer class="app-footer"><span><span data-icon="shield"></span>RE:FOUM · 리포움 플로우 · v1.9.156 · 메뉴 · 채팅 배치 · 완료 UI · 예약표 가져오기 · 보험·횟수 관리 · 현장 검증 필요 · 실제 환자정보 입력 전 보안 검토 필요</span><span>타이머는 치료 장비를 제어하지 않습니다. 장비의 종료 여부를 직접 확인하세요.</span></footer>
+ </div>
+ <nav class="mobile-nav" id="mobileNav" aria-label="모바일 주 메뉴">
+--- a/src/ui-v142.css
++++ b/src/ui-v142.css
+@@ -59,18 +59,10 @@
+ 
+ 
+ #flowToolLayout[data-tools=both] #staffChatWindow .chat-quick-call{display:none!important}
+-#flowToolsSide .pair-heading{display:none}
+-#flowToolLayout[data-tools=both] #flowToolsSide>header{display:none}
+-#flowToolLayout[data-tools=both] .pair-heading{display:flex;align-items:center;justify-content:space-between;padding:3px 5px;color:#254b40}
+ #flowToolLayout[data-tools=both] #flowQuickFrame:not([hidden]){height:clamp(155px,28vh,340px)}
+ html body #flowToolLayout[data-tools=both] #flowChatSide #staffChatWindow[data-embedded]:not([hidden]){height:clamp(215px,33vh,420px)!important}
+-#flowToolsSide #flowChatSide #staffChatWindow{background:#f6f9f7;color:#263e36;border-radius:10px}
+-#flowChatSide #staffChatWindow :is(.chat-quick-call,nav){background:#ecf3ef;padding:5px;box-shadow:none;border-radius:7px}
+ #flowChatSide #staffChatWindow :is(.btn,input,textarea){border-radius:7px;border:1px solid #c8d8cf;box-shadow:1px 2px 4px #bfcdc54d}
+-#flowChatSide #staffChatWindow [data-chat-tab]{background:#f7faf8;color:#34594b}
+-#flowChatSide #staffChatWindow [data-chat-tab][aria-pressed=true]{background:#e1eee7;border-bottom:2px solid #477767}
+ #flowChatSide #staffChatWindow .primary{background:#476f61;color:white}
+-#flowChatSide #staffChatWindow .staff-chat-history{border:1px solid #d6e3db;border-radius:10px;background:#f6f9f7}
+ #flowChatSide #staffChatWindow [data-chat-page=notes]:not([hidden]){overflow:auto}
+ 
+ /* The bed board and intake remain mounted when employee tools open. */
+@@ -100,12 +92,24 @@
+ @container(max-width:365px){html body #equipmentDock .equipment-content{grid-template-columns:1fr}html body #equipmentDock .equipment-utilities{display:flex;max-width:none;justify-content:flex-end;gap:6px} }
+ html body #flowOpenChoices:not([hidden]) {position:fixed;inset:auto;margin:0;z-index:2500;display:grid;grid-template-columns:1fr;gap:4px;width:158px;max-width:calc(100vw - 16px);padding:7px;background:var(--surface,#f5f8f7);color:var(--text,#213d35);border:1px solid var(--line,#c8d8d0);border-radius:13px;box-shadow:0 6px 24px #243f3738}
+ #flowOpenChoices .btn {text-align:start;padding:8px 10px!important}
+-html body #flowDockCall {position:fixed;z-index:102;transform:translateX(-50%);display:grid;gap:3px;width:260px;max-width:calc(100vw - 16px);padding:4px 5px;border:1px solid var(--line,#c9dad3);border-radius:12px;background:var(--surface,#f3f7f5);box-shadow:0 2px 8px #24403620}
+-html body #flowDockCall[hidden] {display:none!important}
+-#flowDockCall label {display:flex;gap:4px}
+-#flowDockCall input {min-width:0;flex:1;padding:5px 8px;border:1px solid var(--line,#c9dad3);border-radius:8px;font:inherit}
+-#flowDockCall button {flex:none}
+-#flowDockCall output {font-size:12px;text-align:center}#flowDockCall output:empty {display:none}
++html body #flowDockCall {
++ position:fixed;z-index:102;transform:translateX(-50%);display:grid;gap:4px;
++ width:min(320px,calc(100vw - 24px));box-sizing:border-box;padding:8px 12px;
++ border:1px solid var(--line,#c9dad3);border-radius:14px;background:var(--surface,#f3f7f5);box-shadow:0 2px 8px #24403620;
++}
++html body #flowDockCall[hidden]{display:none!important}
++#flowDockCall .flow-dock-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:8px}
++html body #flowDockCall :is(input,button) {box-sizing:border-box;min-height:44px;max-height:none;margin:0;font-family:inherit;font-size:calc(12px * var(--font-scale,1))!important;line-height:1.4}
++#flowDockCall input{min-width:0;width:100%;padding:8px 12px;border:1px solid var(--line,#c9dad3);border-radius:8px}
++#flowDockCall input::placeholder{font-size:inherit;font-weight:400;color:var(--muted)}
++html body #flowDockCall button.btn{min-width:68px;padding-inline:16px!important;white-space:nowrap}
++#flowDockCall output{display:block;text-align:center;font-size:11px;line-height:1.5;word-break:keep-all;color:var(--muted,#53685f);letter-spacing:normal}
++#flowDockCall output:empty{display:none}
++#flowDockCall output[data-receipt]{white-space:nowrap}
++@media(max-width:360px){
++ html body #flowDockCall{padding-inline:10px}
++ html body #flowDockCall button.btn{min-width:64px;padding-inline:12px!important}
++}
+ #trainingGuide .lesson-phases {display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}
+ #trainingGuide .lesson-phases span {font-size:12px;border:1px solid #c4d7ce;border-radius:8px;padding:3px 8px}
+ #trainingGuide .lesson-phases [aria-current=step] {background:#2a6353;color:white;border-color:#2a6353;font-weight:bold}
+@@ -113,13 +117,6 @@
+ /* A full intake queue must never compress the adjacent device dock. */
+ html body #sidePanelList>#equipmentDock {flex:0 0 auto;min-height:max-content}
+ html body #sidePanelList>#waitingDock.waiting-dock {flex-shrink:0;max-height:min(36vh,360px);overflow-y:auto!important}
+-
+-/* Keep the full delivery receipt on one line at normal phone and desktop widths. */
+-html body #flowDockCall {width:max-content;min-width:min(248px,calc(100vw - 16px));box-sizing:border-box;padding:4px 8px}
+-html body #flowDockCall :is(input,button) {font-family:inherit;font-size:calc(12px * var(--font-scale,1))!important;line-height:1.4}
+-html body #flowDockCall input::placeholder {font-size:inherit;font-weight:400;color:var(--muted)}
+-html body #flowDockCall output {font-size:12px;line-height:1.5;word-break:keep-all}
+-html body #flowDockCall output[data-receipt] {white-space:nowrap}
+ 
+ /* Equipment occupies a full row. The footer contains handling and inspection only. */
+ html body #equipmentDock .equipment-content {grid-template-columns:minmax(0,1fr);gap:4px}
+@@ -130,17 +127,40 @@
+ html[data-theme] body #equipmentDock .equipment-utilities button.btn[data-action=care-hub] {margin-left:auto;flex:none;color:var(--accent-text,var(--text));background:transparent!important;border:1px solid var(--line)!important;box-shadow:none!important}
+ html body #equipmentDock .equipment-count {font-variant-numeric:tabular-nums}
+ 
+-/* Both sections belong to a single sheet with the same inset and a single divider. */
+-html body #flowToolLayout[data-tools=both] #flowToolsSide {padding:4px 12px 8px!important}
+-html body #flowToolLayout[data-tools=both] .pair-heading {padding:4px 0;min-height:32px;color:var(--text);font-size:14px}
+-html body #flowToolLayout[data-tools=both] .pair-heading .btn {border:0!important;background:transparent!important;box-shadow:none!important;color:var(--muted);font-size:16px!important;min-width:32px;min-height:32px}
+-html body #flowToolLayout[data-tools=both] #flowChatSide {margin-top:8px;padding-top:4px;border-top:1px solid var(--line)}
+-html body #flowToolLayout[data-tools=both] #flowQuickFrame {border:0!important;border-radius:0!important;background:transparent;box-shadow:none!important}
+-html body #flowToolLayout[data-tools=both] #staffChatWindow[data-embedded] {background:transparent!important;color:var(--text);padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+-html body #flowToolLayout[data-tools=both] #staffChatWindow nav {gap:4px;padding:0;border-bottom:1px solid var(--line);background:transparent;border-radius:0}
+-html body #flowToolLayout[data-tools=both] #staffChatWindow [data-chat-tab] {background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;box-shadow:none!important;border-radius:0!important;color:var(--muted)}
+-html body #flowToolLayout[data-tools=both] #staffChatWindow [data-chat-tab][aria-pressed=true] {border-bottom-color:var(--accent-text,#246759)!important;color:var(--accent-text,#246759)}
+-html body #flowToolLayout[data-tools=both] #staffChatWindow .staff-chat-history {background:transparent;border:0;box-shadow:none;padding-inline:0}
++/* One employee workspace, with independent view controls and a shared baseline. */
++html body #flowToolsSide{--tools-inset:14px;padding:0 var(--tools-inset) 12px!important}
++html body #flowToolsSide>.flow-tools-header{
++ position:sticky;top:0;z-index:2;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0 0 12px;padding:8px 0 10px;
++ border-bottom:1px solid var(--line);background:var(--surface);
++}
++.flow-tools-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
++#flowToolTitle{margin:0;font-size:15px;font-weight:700;line-height:1.5;letter-spacing:normal}
++html body #flowToolsSide .flow-tools-close{border:0!important;background:transparent!important;box-shadow:none!important;color:var(--muted);font-size:18px!important;min-width:36px;min-height:36px}
++.flow-tools-nav{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:4px;padding:3px;border-radius:11px;background:color-mix(in srgb,var(--text) 5%,var(--surface))}
++html body #flowToolsSide .flow-tools-nav .btn{
++ display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:36px;
++ padding:5px 6px!important;color:var(--muted);background:transparent!important;border:1px solid transparent!important;
++ border-radius:8px;box-shadow:none!important;font-size:12px!important;font-weight:600;white-space:nowrap;
++}
++html body #flowToolsSide .flow-tools-nav .btn[hidden]{display:none!important}
++html body #flowToolsSide .flow-tools-nav .btn[aria-pressed=true]{
++ color:var(--accent-text,var(--text));background:var(--surface-raised,var(--surface))!important;border-color:var(--line)!important;
++}
++#flowToolsSide .flow-tools-nav .btn:hover{color:var(--text)}
++#flowToolsSide .flow-tools-nav .btn:focus-visible{outline:2px solid var(--accent-text,#246759);outline-offset:2px}
++.flow-tools-nav :is(svg,[data-icon]){width:14px;height:14px;flex:none}
++#flowToolsSide section{min-width:0}
++#flowToolsSide .flow-tools-section-title{display:none;margin:0 0 7px;font-size:13px;font-weight:700;line-height:1.5;letter-spacing:normal}
++#flowToolLayout[data-tools=both] #flowChatSide{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
++#flowToolLayout[data-tools=both] #flowChatSide .flow-tools-section-title{display:block}
++html body #flowToolsSide #flowQuickFrame {border:0!important;border-radius:0!important;background:transparent;box-shadow:none!important}
++html body #flowToolsSide #staffChatWindow[data-embedded] {background:transparent!important;color:var(--text);padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
++html body #flowToolsSide #staffChatWindow nav {gap:6px;padding:0;margin:0 0 6px;border-bottom:1px solid var(--line);background:transparent;border-radius:0}
++html body #flowToolsSide #staffChatWindow [data-chat-tab] {background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;box-shadow:none!important;border-radius:0!important;color:var(--muted)}
++html body #flowToolsSide #staffChatWindow [data-chat-tab][aria-pressed=true] {border-bottom-color:var(--accent-text,#246759)!important;color:var(--accent-text,#246759)}
++html body #flowToolsSide #staffChatWindow .staff-chat-history {background:transparent;border:0;box-shadow:none;padding-inline:0}
++html body #flowToolsSide #staffChatWindow .chat-quick-call{background:none;box-shadow:none;padding:0 0 6px}
++@media(max-width:500px){html body #flowToolsSide{--tools-inset:12px}}
+ 
+ #equipmentDock .touch-help {display:none}
+ @media(pointer:coarse){#equipmentDock .pointer-help {display:none}#equipmentDock .touch-help {display:inline}}
+@@ -148,7 +168,6 @@
+ #flowToolButtons,#flowNavFooter,#flowOpenChoices:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;grid-column:1/-1}
+ #flowToolButtons .btn,#flowNavFooter .btn,#flowOpenChoices .btn{min-width:0;width:100%;padding:5px 2px;white-space:nowrap;font-size:12px;border-radius:10px}
+ #flowNavFooter{margin-top:auto;padding:8px 4px}#flowNavFooter #practiceEntry{display:inline-flex;justify-content:center;font-size:11px}
+-#flowToolsSide{padding:8px!important}#flowToolsSide>header{margin-bottom:4px}
+ #flowQuickFrame:not([hidden]){display:block;border:0;width:100%;height:clamp(290px,66vh,790px)}
+ #flowChatSide .staff-chat-heading{display:none!important}
+ html body #flowChatSide #staffChatWindow[data-embedded]:not([hidden]){height:clamp(290px,64vh,790px)!important;padding:2px;border:0}
+--- a/src/work-next-ui.js
++++ b/src/work-next-ui.js
+@@ -74,7 +74,7 @@
+    <div id="equipmentDockDetails" ${expanded?'':'hidden'}><div class="equipment-content"><div class="equipment-idle" data-equipment-dock="true">
+     ${idle.map(equipmentBadge).join('')||'<span class="small">'+(units.length?'배치 가능한 대기 기기가 없습니다.':'기기 대수를 설정하면 이곳에 표시됩니다.')+'</span>'}</div>
+     <aside class="equipment-utilities" aria-label="사용 중지 기기와 점검"><p class="equipment-help"><span class="pointer-help">드래그로 배치 · 우클릭으로 반환</span><span class="touch-help">기기를 눌러 이동</span></p><div class="care-stopped" ${stopped.length?"":"hidden"}><small>사용 중지 ${stopped.length}대</small> ${stopped.map(equipmentBadge).join('')}</div>
+-    <button type="button" class="btn small" data-action="care-hub" aria-label="기기 대기 · 점검 · 오늘 치료">기기 대기 · 점검<br>오늘 치료</button></aside></div>
++    <button type="button" class="btn small" data-action="care-hub" aria-label="기기 대기 · 점검 · 오늘 치료">기기 대기 · 점검 · 오늘 치료</button></aside></div>
+    </div>`;
+   if(focused)dock.querySelector('[data-action="equipment-toggle"]').focus({preventScroll:true});
+  }

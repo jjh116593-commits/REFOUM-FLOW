@@ -1,0 +1,26 @@
+"""Reuse the previous acceptance suite and add the direct v156 upgrade path."""
+from pathlib import Path
+import runpy
+runpy.run_path('validation156/ci.py')
+out=Path('validation157')
+for name in ['functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','promote.py']:
+    s=(Path('validation156')/name).read_bytes().decode()
+    s=s.replace('validation156','validation157').replace('reports/v156','reports/v157').replace('candidate156','candidate157').replace('final156','final157').replace('1.9.156','1.9.157')
+    if name in ['functional.py','test.ps1']:
+        s=s.replace('releases/v1.9.155','releases/v1.9.156')
+    if name=='test.ps1':
+        mark=" $flow=Join-Path"
+        archives=[line for line in s.splitlines(True) if ' Expand-Archive ' in line and 'releases/v1.9.154/' in line]
+        assert len(archives)==2
+        s=s.replace(mark,''.join(archives).replace('154','155')+mark,1)
+        a=s.index(' $prior155='); b=s.index(' $env:REFOUM_V152_SOURCE',a)
+        block=s[a:b].replace('155','156').replace('$prior154 $prior156','$prior155 $prior156')
+        s=s[:b]+block+s[b:]
+        s=s.replace("@('155',$build155)","@('155',$build155),@('156',$build156)").replace('$build155,$stage','$build155,$build156,$stage').replace('$build154,$build155))','$build154,$build155,$build156))')
+    if name=='functional.py':
+        s=s.replace("b'1.9.151',b'1.9.157'","b'1.9.151',b'1.9.157'")
+        s=s.replace("for command in (", "shutil.copyfile(root/'validation157/call-recovery-v157.test.cjs', target/'tests/call-recovery-v157.test.cjs')\nfixture=target/'tests/quick-retry-v141.test.cjs'\na=fixture.read_text(encoding='utf8');fixture.write_text(a.replace('calls.push(structuredClone(args))','assert.equal(typeof args[4],String.fromCharCode(102,117,110,99,116,105,111,110));calls.push(structuredClone(args.slice(0,4)))'),encoding='utf8')\nfor command in (")
+    if name in ['cycle.cjs','promote.py']:
+        assert '151,152,153,154,155]' in s
+        s=s.replace('151,152,153,154,155]','151,152,153,154,155,156]')
+    (out/name).write_bytes(s.encode())
