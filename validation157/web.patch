@@ -391,9 +391,11 @@
      const identity=registration?.queueId||registration?.visitId;
 --- a/src/app.js
 +++ b/src/app.js
-@@ -1141,8 +1141,10 @@
+@@ -1140,9 +1140,12 @@
+  syncAlarm();
  }
  async function init(){
++ try{
   if(window.__REFOUM_UNIFIED_CONTEXT__?.chatHost&&new URLSearchParams(location.search).get("staffChat")==="window"){await initStaffChatHost();return;}
 - await loadCustomAlarm();
 + document.documentElement.dataset.flowBoot='starting';
@@ -403,7 +405,7 @@
   loadBedBoard();mountWorkNav();initFitEight();initBedDesign();initAppearance();loadCallStationPrefs();drawIcons();wireSplitResize();try{const w=JSON.parse(deviceStorage.getItem('pt-board-work-v3')||'{}');workPrefs={privacy:w.privacy!==false,equipmentCollapsed:w.equipmentCollapsed===true,...C.normalizeRoute(w)};}catch{}try{const saved=deviceStorage.getItem('pt-board-alarm-v12');if(saved)alarmPrefs=PTAlarm.normalize(JSON.parse(saved));else{const old=JSON.parse(deviceStorage.getItem('pt-board-alarm-v2')||'null');alarmPrefs={sound:'clinic',volume:old?.volume===0?0:55};}}catch{}
   try{const savedSide=deviceStorage.getItem('pt-board-side-view-v196');if(['all','journal','appointments','alerts'].includes(savedSide))sidePanelMode=savedSide;}catch{}
   try{desktopManager.setEnabled(JSON.parse(deviceStorage.getItem('pt-board-desktop-v12')||'{}').enabled===true);}catch{}alarmPlayer.configure(alarmPrefs);renderSoundButton();const declared=document.querySelector('meta[name=pt-server-mode]')?.content;if(['cloud','shared-demo','local-secure'].includes(declared))config.mode=declared;try{displayPrefs=P.migrate(JSON.parse(deviceStorage.getItem('pt-board-ui-v1')||'{}'));layout=displayPrefs.layout;savePrefs();}catch{}applyPresentation();
-@@ -1152,10 +1154,12 @@
+@@ -1152,12 +1155,15 @@
    else if(config.mode==='local'){db=await openDB();state=await dbGet('board','current');if(!state){state=C.createState(Date.now(),true);await dbReplace(state);}C.validate(state);if(state.schemaVersion<C.VERSION||!V17.currentCatalog(state)){state=await localCommand({type:'TICK'});}try{broadcast=new BroadcastChannel('pt-board-updates');broadcast.onmessage=async()=>{if(busy)return;const next=await dbGet('board','current');if(next&&next.revision!==state.revision)applyState(next);};}catch{}}
    else {await loadCurrentUser();if(currentUser&&!userCan('view'))state=C.createState();else{const r=await api('/api/state');state=r.state;syncClock(r.serverTime);lastSync=Date.now();}connectEvents();}
   }catch(e){if(authenticatedMode())showLogin();else{fail(e);if(config.mode==='local'){$('#storageMessage').textContent=e.message;return;}online=false;}}
@@ -415,14 +417,10 @@
 + document.documentElement.dataset.flowBoot='ready';
   await openMobileLink();await openQuickWorkLink();
   window.addEventListener('online',()=>{refresh();updateStorage();});window.addEventListener('offline',()=>{if(config.mode!=='local')online=false;updateStorage();});document.addEventListener('visibilitychange',()=>{if(document.hidden){revealedPatientId=null;revealUntil=0;if(workPrefs.privacy)renderPanel(true);}else{refresh();tick();}});
++ }catch(e){document.documentElement.dataset.flowBoot=(document.documentElement.dataset.flowBoot||'starting')+'-error';throw e;}
  }
-@@ -1195,5 +1199,5 @@
- /*__POPUP_R7__*/
- /*__LAYOUT_UI_R8__*/
- /*__INTERACTION_UI_R9__*/
--init().catch(fail);
-+init().catch(e=>{document.documentElement.dataset.flowBoot+='-error';fail(e);});
- })();
+ document.addEventListener('click',e=>{const tray=$('#toolsTray');if(tray?.open&&!tray.contains(e.target))tray.open=false;});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#toolsTray').open=false;if(e.key==='Escape'&&!$('#modal').open&&!$('#alarmModal').open&&!drag)closePanel();});
 --- a/src/custom-ui-v1917.js
 +++ b/src/custom-ui-v1917.js
 @@ -1,6 +1,6 @@
