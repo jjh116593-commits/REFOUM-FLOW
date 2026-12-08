@@ -71,6 +71,13 @@ with tempfile.TemporaryDirectory() as data:
                 return box.width>0 && box.height>0 && box.top>=bounds.top && box.bottom<=bounds.bottom && box.left>=bounds.left && box.right<=bounds.right+1;
               })
             }'''), 'Equipment controls must fit inside the visible device card'
+            assert dock.locator('[data-action=care-hub]').evaluate('''button=>{
+              const lines=[...button.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE).flatMap(node=>{
+                const text=document.createRange();text.selectNodeContents(node);
+                return [...text.getClientRects()].map(box=>Math.round(box.top));
+              });
+              return lines.length===2 && lines[1]>lines[0]
+            }'''), 'Device inspection shortcut must use exactly two lines'
             page.screenshot(path=out/'01-workspace.png')
             action('chat').click();page.screenshot(path=out/'02-open-options.png');page.keyboard.press('Escape');expect(pop).to_be_hidden()
             badges=page.locator('#equipmentDock .equipment-idle .equipment-badge')

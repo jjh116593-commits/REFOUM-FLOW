@@ -19,7 +19,9 @@ html body #equipmentDock .equipment-idle {display:grid;grid-template-columns:rep
 html body #equipmentDock .equipment-badge {min-width:0;max-width:100%;width:100%;padding:4px 2px!important;gap:2px;justify-content:center}
 html body #equipmentDock .equipment-badge b {font-size:clamp(10px,2.5cqw,13px);white-space:normal;overflow-wrap:anywhere}
 html body #equipmentDock .equipment-utilities {display:grid;justify-items:end;gap:2px;max-width:80px;padding:0}
-html body #equipmentDock [data-action=care-hub] {font-size:10px!important;line-height:1.25!important;padding:3px 6px!important}
+html[data-theme] body #equipmentDock .equipment-utilities button.btn[data-action=care-hub] {
+ display:block!important;white-space:nowrap!important;font-size:10px!important;line-height:1.3!important;padding:3px 5px!important;
+}
 @container(max-width:365px){html body #equipmentDock .equipment-content{grid-template-columns:1fr}html body #equipmentDock .equipment-utilities{display:flex;max-width:none;justify-content:flex-end;gap:6px} }
 html body #flowOpenChoices:not([hidden]) {position:fixed;inset:auto;margin:0;z-index:2500;display:grid;grid-template-columns:1fr;gap:4px;width:158px;max-width:calc(100vw - 16px);padding:7px;background:var(--surface,#f5f8f7);color:var(--text,#213d35);border:1px solid var(--line,#c8d8d0);border-radius:13px;box-shadow:0 6px 24px #243f3738}
 #flowOpenChoices .btn {text-align:start;padding:8px 10px!important}
