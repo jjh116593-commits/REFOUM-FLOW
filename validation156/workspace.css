@@ -33,3 +33,6 @@ html body #flowDockCall[hidden] {display:none!important}
 #trainingGuide .lesson-phases span {font-size:12px;border:1px solid #c4d7ce;border-radius:8px;padding:3px 8px}
 #trainingGuide .lesson-phases [aria-current=step] {background:#2a6353;color:white;border-color:#2a6353;font-weight:bold}
 #trainingGuide .lesson-intake {margin:4px 0}
+/* A full intake queue must never compress the adjacent device dock. */
+html body #sidePanelList>#equipmentDock {flex:0 0 auto;min-height:max-content}
+html body #sidePanelList>#waitingDock.waiting-dock {flex-shrink:0;max-height:min(36vh,360px);overflow-y:auto!important}

@@ -62,6 +62,15 @@ with tempfile.TemporaryDirectory() as data:
             assert bed['x']+bed['width']<=waiting['x']+2 and waiting['x']+waiting['width']<=right['x']+2,(bed,waiting,right)
             expect(page.locator('#sidePanelList #waitingDock')).to_be_visible()
             expect(page.locator('#sidePanelList #equipmentDock')).to_be_visible()
+            dock=page.locator('#equipmentDock')
+            dock.scroll_into_view_if_needed()
+            assert dock.evaluate('''el=>{
+              const bounds=el.getBoundingClientRect();
+              return [...el.querySelectorAll('.equipment-badge,[data-action=care-hub],[data-action=next-undo]')].every(node=>{
+                const box=node.getBoundingClientRect();
+                return box.width>0 && box.height>0 && box.top>=bounds.top && box.bottom<=bounds.bottom && box.left>=bounds.left && box.right<=bounds.right+1;
+              })
+            }'''), 'Equipment controls must fit inside the visible device card'
             page.screenshot(path=out/'01-workspace.png')
             action('chat').click();page.screenshot(path=out/'02-open-options.png');page.keyboard.press('Escape');expect(pop).to_be_hidden()
             badges=page.locator('#equipmentDock .equipment-idle .equipment-badge')
