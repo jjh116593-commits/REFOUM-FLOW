@@ -299,9 +299,29 @@
   checkAnnouncement.hidden=!pendingAnnouncement;$('error').textContent=err.status?err.message:'전송 결과 확인이 필요합니다. 이미 전달됐을 수 있으므로 상대 PC를 확인한 뒤 다시 호출하세요.'}finally{sending=false;updateControls()}};
  $('login').onsubmit=async e=>{e.preventDefault();try{await api('/api/auth/login',{email:$('user').value,password:$('password').value});$('password').value='';await refresh()}catch(err){$('password').value='';$('error').textContent=err.message}};
  async function start(){try{const cfg=await api('/api/config');cloudEdition=cfg.cloudEdition===true||cfg.mode==='cloud';await refresh();}catch(err){$('error').textContent=err.message;}}loadTemplate();start();setInterval(()=>{if(cloudEdition!==null)refresh();else start()},3000);setInterval(()=>{render();updateControls()},1000);
+--- a/scripts/build.cjs
++++ b/scripts/build.cjs
+@@ -74,6 +74,8 @@
+ html=html.replace('/*__INTERACTION_MODEL_R9__*/',()=>fs.readFileSync(path.join(root,'src/interaction-model-r9.js'),'utf8')).replace('/*__INTERACTION_UI_R9__*/',()=>fs.readFileSync(path.join(root,'src/interaction-r9.js'),'utf8'));
+ html=html.replace('</style>',()=>fs.readFileSync(path.join(root,'src/interaction-r9.css'),'utf8')+'\n</style>');
+ html=html.replace('</style>',()=>fs.readFileSync(path.join(root,'src/ui-v142.css'),'utf8')+'\n</style>');
++// Stable asset bytes across Windows and Unix; match the browser's script-text line endings.
++html=html.replace(/\r\n?/g,'\n');
+ fs.writeFileSync(path.join(root,'public/index.html'),html);
+ console.log('Built public/index.html ('+Buffer.byteLength(html)+' bytes)');
+ 
 --- a/server/server.cjs
 +++ b/server/server.cjs
-@@ -67,10 +67,10 @@
+@@ -56,6 +56,8 @@
+ const serial=fn=>{const result=chain.then(fn);chain=result.catch(()=>{});return result;};
+ const bookingSheets=secureLocal?new BookingSheets({store,env:process.env,origin:new URL(ORIGIN).origin,serialize:serial,
+  broadcast,blocked:()=>maintenance.active||shuttingDown}):null;
++// Browser HTML tokenization normalizes CR and CRLF before evaluating script text.
++function inlineScriptHashes(html){return [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>"'sha256-"+crypto.createHash('sha256').update(m[1].replace(/\r\n?/g,'\n')).digest('base64')+"'");}
+ function error(status,message){const e=new Error(message);e.status=status;return e;}
+ function cookie(req,name){const item=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='));if(!item)return null;try{return decodeURIComponent(item.slice(name.length+1));}catch{return null;}}
+ function setSession(res,session){const secure=ORIGIN.startsWith('https:')?'; Secure':'';res.setHeader('Set-Cookie',[
+@@ -67,10 +69,10 @@
  function originCheck(req){const origin=req.headers.origin;if(!origin||origin!==ORIGIN)throw error(403,'허용되지 않은 요청 출처입니다. PUBLIC_ORIGIN과 접속 주소가 같아야 합니다.');if(req.headers['content-type']?.split(';')[0]!=='application/json')throw error(415,'JSON 요청만 허용됩니다.');}
  async function authRequest(route,method,bodyValue,token){const r=await fetch(store.url+'/auth/v1/'+route,{method,headers:{apikey:process.env.SUPABASE_ANON_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:bodyValue===undefined?undefined:JSON.stringify(bodyValue),signal:AbortSignal.timeout(10000)});let data;try{data=await r.json();}catch{data={};}if(!r.ok)throw error(401,'로그인 또는 세션을 확인하세요.');return data;}
  async function authorize(req){if(secureLocal){const u=localAuth.get(cookie(req,'pt_access'));if(!u)throw error(401,'로그인이 필요합니다.');return u;}if(!cloud)return {id:'demo',role:'owner'};const token=cookie(req,'pt_access');if(!token)throw error(401,'로그인이 필요합니다.');const user=await authRequest('user','GET',undefined,token);const m=await store.member(user.id);if(!m)throw error(403,'이 병원에 등록된 직원 계정이 아닙니다.');return {id:user.id,role:m.role};}
@@ -314,7 +334,23 @@
  function validateSubscription(sub){
   if(!sub||typeof sub.endpoint!=='string'||sub.endpoint.length>4096)throw error(400,'잘못된 푸시 구독입니다.');
   let u;try{u=new URL(sub.endpoint);}catch{throw error(400,'구독 주소 오류입니다.');}
-@@ -138,7 +138,9 @@
+@@ -110,7 +112,7 @@
+   await store.rest('pt_push_outbox?id=eq.'+j.id,'PATCH',{status:'sent',sent_at:new Date().toISOString(),leased_until:null});
+  }catch(e){if([404,410].includes(e.statusCode)){await store.rest('pt_push_subscriptions?id=eq.'+j.subscription_id,'DELETE');}else{await store.rest('pt_push_outbox?id=eq.'+j.id,'PATCH',{status:j.attempts>=5?'failed':'pending',leased_until:null,next_attempt:new Date(Date.now()+Math.min(60000,2**j.attempts*1000)).toISOString(),last_error:String(e.statusCode||e.status||'push-error')});}}}}
+  }catch(e){console.error('Push worker error:',e.dbCode||e.status||e.message);}finally{pushRunning=false;}}
+-async function main(stopKey){if(!['demo','local-secure','cloud'].includes(process.env.APP_MODE))throw Error('실행 모드를 지정하세요. 일반 실행은 START_WINDOWS.cmd 또는 node scripts/launch.cjs를 사용하세요.');if(secureLocal){await validateConnection(path.resolve(__dirname,'..'),process.env);await localAuth.init();if(!['127.0.0.1','localhost','::1'].includes(HOST)&&(!process.env.TLS_CERT||!process.env.TLS_KEY))throw Error('외부 PC 연결에는 신뢰된 HTTPS 인증서가 필요합니다. HTTP 외부 바인딩을 차단했습니다.');}await store.init();if(bookingSheets)await bookingSheets.init();if(timeline){await timeline.init();await timeline.record(await store.read());}if(mobilePush)await mobilePush.init();if(automation)await automation.init();if(dockWork)await dockWork.init();try{await maintenance.init();}catch(e){await store.close();throw e;}const html=await fs.readFile(path.join(root,'index.html'),'utf8');const hashes=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>"'sha256-"+crypto.createHash('sha256').update(m[1]).digest('base64')+"'");
++async function main(stopKey){if(!['demo','local-secure','cloud'].includes(process.env.APP_MODE))throw Error('실행 모드를 지정하세요. 일반 실행은 START_WINDOWS.cmd 또는 node scripts/launch.cjs를 사용하세요.');if(secureLocal){await validateConnection(path.resolve(__dirname,'..'),process.env);await localAuth.init();if(!['127.0.0.1','localhost','::1'].includes(HOST)&&(!process.env.TLS_CERT||!process.env.TLS_KEY))throw Error('외부 PC 연결에는 신뢰된 HTTPS 인증서가 필요합니다. HTTP 외부 바인딩을 차단했습니다.');}await store.init();if(bookingSheets)await bookingSheets.init();if(timeline){await timeline.init();await timeline.record(await store.read());}if(mobilePush)await mobilePush.init();if(automation)await automation.init();if(dockWork)await dockWork.init();try{await maintenance.init();}catch(e){await store.close();throw e;}const html=await fs.readFile(path.join(root,'index.html'),'utf8');const hashes=inlineScriptHashes(html);
+  const csp="default-src 'self'; script-src 'self' "+hashes.join(' ')+"; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+  const tls=process.env.TLS_CERT&&process.env.TLS_KEY?{cert:await fs.readFile(process.env.TLS_CERT),key:await fs.readFile(process.env.TLS_KEY)}:null;const handler=async(req,res)=>{try{
+   headers(res);if(shuttingDown)throw error(503,'서버 종료 중입니다. 다시 연결한 뒤 확인하세요.');if(req.headers.host!==new URL(ORIGIN).host)throw error(403,'설정된 병원 주소로 접속하세요.');const url=new URL(req.url,ORIGIN),pathname=url.pathname;
+@@ -132,13 +134,15 @@
+     pageCsp=csp.replace("frame-ancestors 'none'","frame-ancestors 'self'");
+    }
+    if(name==='training-board.html'||name==='training.html'){
+-    const content=await fs.readFile(path.join(root,name),'utf8');const h=[...content.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>"'sha256-"+crypto.createHash('sha256').update(m[1]).digest('base64')+"'").join(' ');
++    const content=await fs.readFile(path.join(root,name),'utf8');const h=inlineScriptHashes(content).join(' ');
+     if(name==='training-board.html'){res.removeHeader('X-Frame-Options');pageCsp="sandbox allow-scripts allow-forms allow-modals allow-downloads; default-src 'none'; script-src "+h+" "+hashes.join(" ")+"; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";}
+     else pageCsp="default-src 'none'; frame-src 'self'; script-src "+h+" "+hashes.join(" ")+"; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
     }
     res.setHeader('Content-Security-Policy',pageCsp);res.setHeader('Content-Type',types[name.split('.').pop()]);if(name==='sw.js')res.setHeader('Service-Worker-Allowed','/');res.writeHead(200);const content=name==='index.html'?html.replace('<meta name="pt-server-mode" content="standalone">','<meta name="pt-server-mode" content="'+(cloud?'cloud':secureLocal?'local-secure':'shared-demo')+'">'):await fs.readFile(path.join(root,name));return res.end(req.method==='HEAD'?'':content);
    }
@@ -325,7 +361,7 @@
    if(pathname==='/api/auth/login'&&req.method==='POST'){
     if(secureLocal){limit(req,'login',8);const b=await body(req),session=await localAuth.loginAsync(b.email,b.password);if(!session)throw error(401,'아이디 또는 비밀번호를 확인하세요.');setSession(res,session);return json(res,200,{ok:true});}if(!cloud)throw error(400,'공유 데모는 로그인하지 않습니다.');limit(req,'login',8);const b=await body(req);if(typeof b.email!=='string'||typeof b.password!=='string'||b.email.length>255||b.password.length>1000)throw error(400,'로그인 입력을 확인하세요.');
     const session=await authRequest('token?grant_type=password','POST',{email:b.email,password:b.password});const member=await store.member(session.user.id);if(!member)throw error(403,'이 병원의 직원 계정이 아닙니다.');setSession(res,session);return json(res,200,{ok:true});
-@@ -155,6 +157,7 @@
+@@ -155,6 +159,7 @@
     return;
    }
    const user=await authorize(req);
@@ -333,7 +369,7 @@
    if(pathname.startsWith('/api/lunch/')){
     if(!(secureLocal||cloud)||process.env.REFOUM_LUNCH_DISABLED==='1')throw error(404,'점심 추천 기능이 꺼져 있습니다.');
     if(!hasPermission(user,'message'))throw error(403,'직원 메시지 권한이 필요합니다.');
-@@ -528,7 +531,7 @@
+@@ -528,7 +533,7 @@
    if(pathname==='/api/queue/call'&&req.method==='POST'){if(!hasPermission(user,'call'))throw error(403,'환자 호출 권한이 없습니다.');
     if(!(secureLocal||cloud))throw error(403,'로그인 및 HTTPS 서버에서만 환자 호출을 사용할 수 있습니다.');
     if(maintenance.active)throw error(423,'업데이트 점검 중에는 환자를 호출할 수 없습니다.');
@@ -342,7 +378,7 @@
     const result=await serial(async()=>{if(maintenance.active)throw error(423,'업데이트 점검 중입니다.');const previous=await store.read();if(!data.queueChart||!previous.queue.some(q=>q.id===data.queueId&&q.chart===data.queueChart))throw error(409,'환자 차트번호를 다시 확인하세요.');const payload=queueCalls.call(previous,data.queueId,data.targetStation);payload.id='queue:'+payload.queueId+':'+payload.at;const next=C.reduce(previous,{type:'QUEUE_CALLED',queueId:data.queueId,targetStation:payload.targetStation,sourceStation:data.sourceStation},payload.at,user.id);payload.sourceStation=next.queue.find(q=>q.id===payload.queueId)?.lastCallSourceStation;replyOps.noteCall(next,payload);C.validate(next);if(!await store.commit(next,previous,user.id,'QUEUE_CALLED'))throw error(409,'현황이 변경되었습니다. 다시 호출하세요.');return payload;});broadcast();const delivered=result.callType==='desk'?broadcastDeskCall(result):broadcastQueueCall(result);if(mobilePush)mobilePush.enqueue({kind:'call',id:result.id,station:result.targetStation,callRef:result.callType==='desk'?{type:'desk',id:result.id,at:result.at}:{type:'queue',id:result.queueId,at:result.at}}).catch(()=>console.error('Mobile call queue failed'));
     return json(res,200,{ok:true,id:result.id,at:result.at,delivered});
    }
-@@ -538,7 +541,7 @@
+@@ -538,7 +543,7 @@
     const id=new URL(req.url,'http://localhost').searchParams.get('id');
     if(!/^[a-f0-9-]{36}$/i.test(id||''))throw error(400,'요청 번호를 확인하세요.');
     const state=await store.read();
@@ -351,7 +387,7 @@
     return json(res,200,row?{found:true,at:row.at}:{found:false});
    }
    if(pathname==='/api/admin/storage-preview'&&req.method==='GET'){
-@@ -547,7 +550,7 @@
+@@ -547,7 +552,7 @@
    }
    if(pathname==='/api/desk/patient-match'&&req.method==='POST'){
     if(!(secureLocal||cloud)||!hasPermission(user,'call'))throw error(403,'로그인 및 호출 권한이 필요합니다.');
@@ -360,7 +396,7 @@
     const snapshot=await store.read();
     if(data.quick===true){
      fix67Quick.routes(user);
-@@ -567,7 +570,7 @@
+@@ -567,7 +572,7 @@
    }
    if(pathname==='/api/desk/register-waiting'&&req.method==='POST'){
     if(!(secureLocal||cloud)||!hasPermission(user,'call'))throw error(403,'로그인 및 호출 권한이 필요합니다.');
@@ -369,7 +405,7 @@
     if(typeof data.requestId!=='string'||!/^[a-f0-9-]{36}$/i.test(data.requestId)||!['therapy','manual'].includes(data.targetStation))throw error(400,'요청 식별자·수신 구역을 확인하세요.');
     const fingerprint=crypto.createHash('sha256').update(JSON.stringify([data.name,data.identityStatus,data.patientId||null,data.chart||null,data.targetStation])).digest('hex');
     const result=await serial(async()=>{
-@@ -588,7 +591,6 @@
+@@ -588,7 +593,6 @@
    if((pathname==='/api/desk/announce'||pathname==='/api/desk/chat-call')&&req.method==='POST'){if(!hasPermission(user,'call'))throw error(403,'안내 방송 권한이 없습니다.');
     if(!(secureLocal||cloud))throw error(403,'접수부 호출은 로그인된 내부망 HTTPS 직원 PC에서만 가능합니다.');
     if(maintenance.active)throw error(423,'업데이트 점검 중에는 호출할 수 없습니다.');
@@ -377,7 +413,7 @@
     const data=await body(req,2048);
     if(pathname==='/api/desk/chat-call'){
      if(!hasPermission(user,'view'))throw error(403,'환자 간이 호출에는 조회 권한이 필요합니다.');
-@@ -597,7 +599,10 @@
+@@ -597,7 +601,10 @@
     }else delete data.matchedOnly;
     // Retain recent call text with encrypted board state for notification deep links.
     const result=await serial(async()=>{if(maintenance.active)throw error(423,'점검 중입니다.');const previous=await store.read();const patient=data.callKind!=='general'||!['직원 안내','대기 환자','안내'].includes(data.name);let next=previous,registration=null;

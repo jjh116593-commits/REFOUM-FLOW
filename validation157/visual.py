@@ -1,5 +1,5 @@
 """Exercise the patched web client with an isolated, synthetic encrypted local server."""
-import json, os, re, shutil, socket, subprocess, sys, tempfile, time, urllib.request
+import hashlib, json, os, re, shutil, socket, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 runtime=Path(sys.argv[1]).resolve()
@@ -16,12 +16,29 @@ with tempfile.TemporaryDirectory() as data:
     fs.writeFileSync(process.env.DATA_DIR+'/board.enc',JSON.stringify(A.seal(s,v.key)));process.stdout.write(v.key.toString('base64'));v.key.fill(0)})()"""
     env=dict(os.environ,DATA_DIR=data,APP_MODE='local-secure',PORT=str(port),HOST='127.0.0.1',PUBLIC_ORIGIN=origin)
     env['PT_DATA_KEY']=subprocess.check_output(['node','-e',create],cwd=runtime,env=env,text=True)
-    proc=subprocess.Popen(['node','server/server.cjs'],cwd=runtime,env=env)
+    # Exercise actual CRLF bundle handling before starting the isolated test server.
+    bundle=runtime/'public/index.html'
+    original_bundle=bundle.read_bytes()
+    mixed=re.sub(rb'<script>[\s\S]*?</script>',
+                 lambda m:m[0].replace(b'\r\n',b'\n').replace(b'\n',b'\r\n') if b'const RELEASE_VERSION' in m[0] else m[0],original_bundle)
+    assert mixed.count(b'\r\n')>original_bundle.count(b'\r\n')
+    bundle.write_bytes(mixed)
+    proc=None
     try:
+        proc=subprocess.Popen(['node','server/server.cjs'],cwd=runtime,env=env)
         for _ in range(100):
             try:
                 with urllib.request.urlopen(origin+'/api/config',timeout=2):break
             except OSError:time.sleep(.2)
+        with urllib.request.urlopen(origin+'/?view=board',timeout=5) as response:
+            # A Windows-built bundle and the actual parser-visible script text must use the same hashes.
+            body=response.read().decode('utf8')
+            import base64
+            csp=response.headers['Content-Security-Policy']
+            for script in re.findall(r'<script>([\s\S]*?)</script>',body):
+                normalized=script.replace('\r\n','\n').replace('\r','\n')
+                assert "'sha256-"+base64.b64encode(hashlib.sha256(normalized.encode()).digest()).decode()+"'" in csp
+            assert "'unsafe-inline'" not in csp.split('script-src ',1)[1].split(';',1)[0]
         with sync_playwright() as p:
             browser=p.chromium.connect_over_cdp(os.environ['REFOUM_CDP']) if os.environ.get('REFOUM_CDP') else p.chromium.launch(executable_path=os.environ.get('REFOUM_CHROME') or shutil.which('google-chrome'),args=['--no-sandbox','--disable-dev-shm-usage'])
             ctx=browser.new_context(viewport={'width':1680,'height':980},locale='ko-KR',timezone_id='Asia/Seoul')
@@ -228,4 +245,6 @@ with tempfile.TemporaryDirectory() as data:
             stalled.close()
             ctx.close();browser.close()
     finally:
-        proc.terminate();proc.wait(timeout=10)
+        if proc:
+            proc.terminate();proc.wait(timeout=10)
+        bundle.write_bytes(original_bundle)
