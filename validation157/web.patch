@@ -389,6 +389,50 @@
      const q=patient&&next.queue.find(x=>x.id===registration?.queueId&&x.status==='waiting');
      const numbered=next.settings.numberCalls===true&&q?.publicTicketDate===C.day(Date.now())&&q.publicTicket;
      const identity=registration?.queueId||registration?.visitId;
+--- a/src/app.js
++++ b/src/app.js
+@@ -1141,8 +1141,10 @@
+ }
+ async function init(){
+  if(window.__REFOUM_UNIFIED_CONTEXT__?.chatHost&&new URLSearchParams(location.search).get("staffChat")==="window"){await initStaffChatHost();return;}
+- await loadCustomAlarm();
++ document.documentElement.dataset.flowBoot='starting';
++ if(!IS_TRAINING)void loadCustomAlarm();
+  if(IS_TRAINING){config={mode:'training',pushEnabled:false,uiRevision:'v1.9.156 · 교육',uiFeatures:['bed-detail','preset-editor','ordered-beds','batch-queue','patient-free','updates-menu']};document.body.classList.add('training-mode');state=seedTraining();trainingPreferences.set('pt-board-work-v3',JSON.stringify({privacy:false}));trainingPreferences.set('pt-board-alarm-v12',JSON.stringify({sound:'chime',volume:25}));}
++ document.documentElement.dataset.flowBoot='interface';
+  loadBedBoard();mountWorkNav();initFitEight();initBedDesign();initAppearance();loadCallStationPrefs();drawIcons();wireSplitResize();try{const w=JSON.parse(deviceStorage.getItem('pt-board-work-v3')||'{}');workPrefs={privacy:w.privacy!==false,equipmentCollapsed:w.equipmentCollapsed===true,...C.normalizeRoute(w)};}catch{}try{const saved=deviceStorage.getItem('pt-board-alarm-v12');if(saved)alarmPrefs=PTAlarm.normalize(JSON.parse(saved));else{const old=JSON.parse(deviceStorage.getItem('pt-board-alarm-v2')||'null');alarmPrefs={sound:'clinic',volume:old?.volume===0?0:55};}}catch{}
+  try{const savedSide=deviceStorage.getItem('pt-board-side-view-v196');if(['all','journal','appointments','alerts'].includes(savedSide))sidePanelMode=savedSide;}catch{}
+  try{desktopManager.setEnabled(JSON.parse(deviceStorage.getItem('pt-board-desktop-v12')||'{}').enabled===true);}catch{}alarmPlayer.configure(alarmPrefs);renderSoundButton();const declared=document.querySelector('meta[name=pt-server-mode]')?.content;if(['cloud','shared-demo','local-secure'].includes(declared))config.mode=declared;try{displayPrefs=P.migrate(JSON.parse(deviceStorage.getItem('pt-board-ui-v1')||'{}'));layout=displayPrefs.layout;savePrefs();}catch{}applyPresentation();
+@@ -1152,10 +1154,12 @@
+   else if(config.mode==='local'){db=await openDB();state=await dbGet('board','current');if(!state){state=C.createState(Date.now(),true);await dbReplace(state);}C.validate(state);if(state.schemaVersion<C.VERSION||!V17.currentCatalog(state)){state=await localCommand({type:'TICK'});}try{broadcast=new BroadcastChannel('pt-board-updates');broadcast.onmessage=async()=>{if(busy)return;const next=await dbGet('board','current');if(next&&next.revision!==state.revision)applyState(next);};}catch{}}
+   else {await loadCurrentUser();if(currentUser&&!userCan('view'))state=C.createState();else{const r=await api('/api/state');state=r.state;syncClock(r.serverTime);lastSync=Date.now();}connectEvents();}
+  }catch(e){if(authenticatedMode())showLogin();else{fail(e);if(config.mode==='local'){$('#storageMessage').textContent=e.message;return;}online=false;}}
++ document.documentElement.dataset.flowBoot='session';
+  selected=state.beds[0]?.id;booted=true;if(config.mode==='local')lastSync=Date.now();await loadCurrentUser();render();tick();processAlerts();setInterval(tick,500);setInterval(refresh,5000);
+  if(!IS_TRAINING&&config.mode!=='local'&&'serviceWorker'in navigator&&window.isSecureContext){const link=document.createElement('link');link.rel='manifest';link.href='./manifest.webmanifest';document.head.append(link);navigator.serviceWorker.register('./sw.js').catch(()=>toast('알림 서비스 등록 실패: 바탕화면 알림 설정을 확인하세요.',true));}
+  if(!IS_TRAINING)navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='focus-bed'){if(e.data.test)toast('RE:FOUM 푸시 테스트를 확인했습니다.');else if(currentUser)showMobilePushStatus('unavailable');}else void mobileWorkerMessage(e.data,e.ports?.[0]).catch(fail);});
+  window.addEventListener('resize',()=>{cancelDrag(false);renderBoard();renderReport();scheduleFitLines();});if('ResizeObserver'in window){const observer=new ResizeObserver(()=>{applyPresentation();scheduleFitLines();});observer.observe($('.room-scroll'));}
++ document.documentElement.dataset.flowBoot='ready';
+  await openMobileLink();await openQuickWorkLink();
+  window.addEventListener('online',()=>{refresh();updateStorage();});window.addEventListener('offline',()=>{if(config.mode!=='local')online=false;updateStorage();});document.addEventListener('visibilitychange',()=>{if(document.hidden){revealedPatientId=null;revealUntil=0;if(workPrefs.privacy)renderPanel(true);}else{refresh();tick();}});
+ }
+@@ -1195,5 +1199,5 @@
+ /*__POPUP_R7__*/
+ /*__LAYOUT_UI_R8__*/
+ /*__INTERACTION_UI_R9__*/
+-init().catch(fail);
++init().catch(e=>{document.documentElement.dataset.flowBoot+='-error';fail(e);});
+ })();
+--- a/src/custom-ui-v1917.js
++++ b/src/custom-ui-v1917.js
+@@ -1,6 +1,6 @@
+ let customAlarmMeta=null,customAlarmWarning='';
+ function audioDB(mode,operation){return new Promise((resolve,reject)=>{if(!globalThis.indexedDB){reject(Error('이 브라우저는 파일 저장을 지원하지 않습니다.'));return;}const req=indexedDB.open('refoum-device-audio-v1',1);req.onupgradeneeded=()=>req.result.createObjectStore('files');req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result;const tx=db.transaction('files',mode);let result;const action=operation(tx.objectStore('files'));action.onsuccess=()=>result=action.result;tx.oncomplete=()=>{db.close();resolve(result);};tx.onerror=()=>{db.close();reject(tx.error);};tx.onabort=()=>{db.close();reject(tx.error||Error('파일 저장 취소'));};};});}
+-async function loadCustomAlarm(){try{const item=await audioDB('readonly',s=>s.get('alarm'));if(item){const buffer=await alarmPlayer.decodeCustom(item.bytes);alarmPlayer.setCustom(buffer);customAlarmMeta={name:item.name,duration:item.duration};}}catch{customAlarmWarning='저장한 알림음을 읽지 못했습니다. 파일을 다시 등록하세요. 기본 비프음으로 대체됩니다.';}}
++async function loadCustomAlarm(){try{const item=await audioDB('readonly',s=>s.get('alarm'));if(item){const buffer=await alarmPlayer.decodeCustom(item.bytes);alarmPlayer.setCustom(buffer);customAlarmMeta={name:item.name,duration:item.duration};alarmPlayer.configure(alarmPrefs);}}catch{customAlarmWarning='저장한 알림음을 읽지 못했습니다. 파일을 다시 등록하세요. 기본 비프음으로 대체됩니다.';}}
+ function customAudioControls(){return `<section class="notice"><strong>내 알림음 파일</strong><p>MP3·WAV·M4A·OGG·FLAC 등 브라우저가 재생 가능한 음성 파일 · 최대 10MB / 30초. 치료 종료 알람으로 반복 재생하며 1초 간격을 둡니다. 환자 이름을 읽는 호출 음성은 유지됩니다.</p><label class="btn" for="customAlarmFile">파일 선택<input type="file" id="customAlarmFile" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" hidden></label>${customAlarmMeta?`<p>${esc(customAlarmMeta.name)} · ${Math.round(customAlarmMeta.duration*10)/10}초</p><button class="btn" data-action="use-custom-alarm">이 알림음 사용·미리듣기</button><button class="btn" data-action="remove-custom-alarm">파일 제거·기본음 복원</button>`:'<p>등록된 파일 없음</p>'}${customAlarmWarning?`<p role="alert">${esc(customAlarmWarning)}</p>`:''}<p class="small">파일·선택값은 이 PC의 현재 브라우저에만 저장됩니다. 다른 기기는 별도 등록하세요. 브라우저 데이터 삭제 시 파일도 삭제됩니다.</p></section>`;}
+ async function importAlarm(file){if(!file)return;if(file.size>10*1024*1024)throw Error('10MB 이하 파일을 선택하세요.');if(!/\.(mp3|wav|m4a|ogg|flac|aac|webm|aif|aiff)$/i.test(file.name))throw Error('지원하는 음성 파일 확장자를 선택하세요.');const bytes=await file.arrayBuffer();let buffer;try{buffer=await alarmPlayer.decodeCustom(bytes);}catch(e){throw Error('파일을 재생할 수 없습니다. MP3 또는 WAV로 변환하거나 30초 이하로 줄여주세요.');}const item={bytes,name:file.name.slice(0,120),duration:buffer.duration-1};await audioDB('readwrite',s=>s.put(item,'alarm'));alarmPlayer.setCustom(buffer);customAlarmMeta={name:item.name,duration:item.duration};customAlarmWarning='';alarmPrefs={...alarmPrefs,sound:'custom'};deviceStorage.setItem('pt-board-alarm-v12',JSON.stringify(alarmPrefs));alarmPlayer.configure(alarmPrefs);showAlarmSettings();toast('알림음을 저장했습니다. 미리듣기로 음량을 확인하세요.');}
+ const bedDesigns=[['detail','기본 상세형','치료별 전체 정보를 넉넉한 간격으로 표시'],['compact','목록형','간격을 줄이고 치료 항목을 선으로 구분'],['focus','강조형','베드 제목·타이머와 치료 상태를 크게 강조']];
 --- a/src/interaction-r9.js
 +++ b/src/interaction-r9.js
 @@ -20,7 +20,7 @@

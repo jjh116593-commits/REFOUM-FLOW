@@ -2,10 +2,7 @@
    Until(()=>Js(web,"Boolean(document.querySelector('#flowToolButtons [data-action=split-tools-chat]:not([hidden])'))"),"session did not expose permitted staff chat");
   }catch(Exception){
    // Capture only synthetic status and element geometry; never serialize cookies, secrets or clinical content.
-   var detail=web.CoreWebView2.ExecuteScriptAsync("(()=>{const b=document.querySelector('#flowToolButtons [data-action=split-tools-chat]');return {path:location.pathname,mode:document.querySelector('meta[name=pt-server-mode]')?.content||'',webVersion:document.querySelector('meta[name=refoum-release]')?.content||'',screen:document.readyState,chatExists:!!b,hidden:b?.hidden,bodyMode:document.body.className,login:!!document.querySelector('#loginForm'),status:document.getElementById('workConnectionState')?.textContent}})()");
+   var detail=web.CoreWebView2.ExecuteScriptAsync("(()=>{const b=document.querySelector('#flowToolButtons [data-action=split-tools-chat]');return {path:location.pathname,mode:document.querySelector('meta[name=pt-server-mode]')?.content||'',webVersion:document.querySelector('meta[name=refoum-release]')?.content||'',screen:document.readyState,boot:document.documentElement.dataset.flowBoot||'inline-app-not-started',rawChat:!!document.querySelector('[data-action=split-tools-chat]'),chatExists:!!b,hidden:b?.hidden,bodyMode:document.body.className,login:!!document.querySelector('#loginForm'),status:document.getElementById('workConnectionState')?.textContent}})()");
    Wait(detail);Console.WriteLine("Synthetic workspace diagnostic: "+detail.Result);
-   // Reload only the just-opened test window if it has no unfinished input and the initial connection has settled.
-   Check(Js(web,"typeof window.refoumUnifiedCanNavigate==='function'&&window.refoumUnifiedCanNavigate()"),"Fresh Windows workspace has no draft before retry");
-   web.CoreWebView2.Reload();
-   Until(()=>Js(web,"Boolean(document.querySelector('#flowToolButtons [data-action=split-tools-chat]:not([hidden])'))"),"session did not expose permitted staff chat after verified fresh reload");
+   throw;
   }

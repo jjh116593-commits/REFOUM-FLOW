@@ -216,6 +216,16 @@ with tempfile.TemporaryDirectory() as data:
             expect(lesson.get_by_role('button',name='빈 베드 선택')).to_be_visible()
             training.screenshot(path=out/'04-practice.png')
             assert not frame.locator('#flowDockCall').count()
+            # A locked/stalled optional audio store must not block the clinical workspace.
+            stalled=browser.new_context(viewport={'width':1280,'height':900})
+            assert stalled.request.post(origin+'/api/auth/login',headers={'Origin':origin,'X-Care-Version':'1.9.157'},data={'email':'owner','password':'Synthetic157-Only!'}).ok
+            stalled.add_init_script('''const open=indexedDB.open.bind(indexedDB);
+              Object.defineProperty(indexedDB,'open',{value:(name,version)=>name==='refoum-device-audio-v1'?{}:open(name,version)});''')
+            startup=stalled.new_page()
+            startup.goto(origin+'/?view=board',wait_until='domcontentloaded')
+            expect(startup.locator('html')).to_have_attribute('data-flow-boot','ready',timeout=6500)
+            expect(startup.locator('#flowToolButtons [data-action=split-tools-chat]')).not_to_have_attribute('hidden',re.compile('.*'))
+            stalled.close()
             ctx.close();browser.close()
     finally:
         proc.terminate();proc.wait(timeout=10)

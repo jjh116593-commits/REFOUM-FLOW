@@ -17,6 +17,24 @@ for name in ['functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
         block=s[a:b].replace('155','156').replace('$prior154 $prior156','$prior155 $prior156')
         s=s[:b]+block+s[b:]
         s=s.replace("@('155',$build155)","@('155',$build155),@('156',$build156)").replace('$build155,$stage','$build155,$build156,$stage').replace('$build154,$build155))','$build154,$build155,$build156))')
+        # Fail fast on real checkout + installed WebView before spending time on historical builds.
+        blocks=[]
+        for start,end in [
+            (" $prior146=Join-Path"," $prior148=Join-Path"),
+            (" & (Join-Path $staff 'STAFF_FIX67_QUICK_WORK.ps1') -Mode BuildIntegrated -BuildOutput $stage"," & (Join-Path $staff 'STAFF_FIX67_QUICK_WORK.ps1') -Mode VerifyBuild"),
+            (" # Compile the harness here;"," Copy-Item (Join-Path $env:LOCALAPPDATA"),
+            (" Copy-Item validation157/cycle.cjs"," node --test '--test-skip-pattern"),
+        ]:
+            lo=s.index(start);hi=s.index(end,lo)
+            blocks.append(s[lo:hi]);s=s[:lo]+s[hi:]
+        s=s.replace(";$stage=Join-Path $sandbox 'native145'","")
+        dest=s.index(" $prior=Join-Path $sandbox 'previous'")
+        early=(" $stage=Join-Path $sandbox 'native145'\n"+blocks[0]+
+               " $env:REFOUM_V146_SOURCE=$prior146; $env:REFOUM_V146_BUILD=$build146\n"+
+               " $env:REFOUM_V149_DELIVERY=$flow; $env:REFOUM_CURRENT_BUILD=$stage\n"+
+               blocks[1]+" $compiler=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'\n"+
+               blocks[2]+blocks[3])
+        s=s[:dest]+early+s[dest:]
     if name=='connected.cs':
         at=s.index('  Until(',s.index('same form and WebView after repeated FLOW opening'))
         stop=s.index('  var panel=',at)
