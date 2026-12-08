@@ -18,7 +18,7 @@ edit('ui-v142.css','#flowToolButtons,#flowNavFooter,',read('workspace.css')+'\n#
 edit('staff-tools.js','main.inert=Boolean(compact&&flowToolsTab);','main.inert=false;')
 edit('staff-tools.js',' const compact=usable<950;',' const compact=usable<960;')
 edit('staff-tools.js','layout.dataset.tools=tab;','layout.dataset.tools=tab;\n if(old!==tab&&!frontdeskMode&&booted)applyPresentation();')
-edit('ux-v12.js','const dockOnRight=split||useBedCards&&!largeView;',"""const toolsActive=Boolean($('#flowToolLayout')?.dataset.tools)&&!frontdeskMode;
+edit('ux-v12.js','const dockOnRight=split||useBedCards&&!largeView;',"""const toolsActive=Boolean($('#flowToolLayout')?.dataset?.tools)&&!frontdeskMode;
  const dockOnRight=toolsActive||split||useBedCards&&!largeView;""")
 edit('work-next-ui.js','<small>대기 ${idle.length} / 전체 ${units.length}</small></button>','</button>')
 edit('work-next-ui.js','<button class="btn small" data-action="next-undo" ${canUndo?', '<small class="equipment-count">대기 ${idle.length} / 전체 ${units.length}</small>\n   <button class="btn small" data-action="next-undo" ${canUndo?')
@@ -27,7 +27,7 @@ edit('staff-tools.js','function flowToolsAction(a,el){',read('choices.js')+'\nfu
 edit('staff-tools.js',""" menu.replaceChildren();menu.hidden=already;menu.dataset.kind=tab;
  if(already)return true;""",""" dismissFlowChoice();
  if(already)return true;
- document.body.append(menu);menu.hidden=false;menu.replaceChildren();menu.dataset.kind=tab;
+ if(typeof menu.showPopover!=='function')document.body.append(menu);menu.hidden=false;menu.replaceChildren();menu.dataset.kind=tab;
  flowChoiceOpener=el;el.setAttribute('aria-expanded','true');
  menu.setAttribute('role','group');menu.setAttribute('aria-label',(tab==='chat'?'직원 채팅':'간편업무')+' 열기 방식');""")
 edit('staff-tools.js','b.onclick=()=>{menu.hidden=true;open();};','b.onclick=()=>{dismissFlowChoice(true);open();};')
@@ -41,6 +41,7 @@ edit('interaction-r9.js'," document.body.style.setProperty('--r91-access-reserve
   reserve+=dockCallForm.offsetHeight+4;
  }
  document.body.style.setProperty('--r91-access-reserve',Math.ceil(reserve)+'px');""")
+edit('app.js','function clearSessionView(){','function clearSessionView(){dockCallForm?.remove();dockCallForm=null;dismissFlowChoice();')
 edit('app.js','function tick(){',read('lesson.js')+'\nfunction tick(){')
 edit('app.js','renderTrainingGuide();','renderTrainingGuide();paintTherapistLesson();')
 shell=(files/'src/training-shell.html').read_text()

@@ -11,6 +11,8 @@ with tempfile.TemporaryDirectory() as data:
     origin=f'http://127.0.0.1:{port}'
     create="""(async()=>{let A=require('./server/local-auth.cjs'),C=require('./src/core.js'),fs=require('fs');let v=await A.createVault(process.env.DATA_DIR,'owner','Synthetic156-Only!'),s=C.createState(Date.now(),false);
     s.patients=[{id:'test-a',name:'가상단일',chart:'T1001',createdAt:Date.now()},{id:'test-b',name:'가상동명',chart:'T1002',createdAt:Date.now()},{id:'test-c',name:'가상동명',chart:'T1003',createdAt:Date.now()}];
+    s=C.reduce(s,{type:'ADMIT',bedId:s.beds[0].id,name:'연습환자 하나',chart:'T2001',body:'어깨',therapies:[{therapyId:'heat',trackingMode:'timer'}]},Date.now(),'owner');
+    s=C.reduce(s,{type:'SET_EQUIPMENT_COUNTS',counts:{deep:2,laser:1,ion:1},expectedRevision:s.revision},Date.now(),'owner');
     fs.writeFileSync(process.env.DATA_DIR+'/board.enc',JSON.stringify(A.seal(s,v.key)));process.stdout.write(v.key.toString('base64'));v.key.fill(0)})()"""
     env=dict(os.environ,DATA_DIR=data,APP_MODE='local-secure',PORT=str(port),HOST='127.0.0.1',PUBLIC_ORIGIN=origin)
     env['PT_DATA_KEY']=subprocess.check_output(['node','-e',create],cwd=runtime,env=env,text=True)
@@ -55,6 +57,9 @@ with tempfile.TemporaryDirectory() as data:
             expect(page.locator('#sidePanelList #equipmentDock')).to_be_visible()
             page.screenshot(path=out/'01-workspace.png')
             action('chat').click();page.screenshot(path=out/'02-open-options.png');page.keyboard.press('Escape');expect(pop).to_be_hidden()
+            badges=page.locator('#equipmentDock .equipment-idle .equipment-badge')
+            expect(badges).to_have_count(4)
+            assert len({round(badges.nth(i).bounding_box()['y']) for i in range(4)})==1
             page.locator('#equipmentDock').screenshot(path=out/'03-equipment.png')
             page.set_viewport_size({'width':800,'height':900})
             expect(page.locator('#flowToolMain')).to_be_visible();assert not page.locator('#flowToolMain').evaluate('e=>e.inert')
