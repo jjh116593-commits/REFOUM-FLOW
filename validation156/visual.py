@@ -1,0 +1,71 @@
+"""Exercise the patched web client with an isolated, synthetic encrypted local server."""
+import json, os, shutil, socket, subprocess, sys, tempfile, time, urllib.request
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+runtime=Path(sys.argv[1]).resolve()
+out=Path(sys.argv[2]).resolve()
+out.mkdir(exist_ok=True,parents=True)
+with tempfile.TemporaryDirectory() as data:
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
+    origin=f'http://127.0.0.1:{port}'
+    create="""(async()=>{let A=require('./server/local-auth.cjs'),C=require('./src/core.js'),fs=require('fs');let v=await A.createVault(process.env.DATA_DIR,'owner','Synthetic156-Only!'),s=C.createState(Date.now(),false);
+    s.patients=[{id:'test-a',name:'가상단일',chart:'T1001',createdAt:Date.now()},{id:'test-b',name:'가상동명',chart:'T1002',createdAt:Date.now()},{id:'test-c',name:'가상동명',chart:'T1003',createdAt:Date.now()}];
+    fs.writeFileSync(process.env.DATA_DIR+'/board.enc',JSON.stringify(A.seal(s,v.key)));process.stdout.write(v.key.toString('base64'));v.key.fill(0)})()"""
+    env=dict(os.environ,DATA_DIR=data,APP_MODE='local-secure',PORT=str(port),HOST='127.0.0.1',PUBLIC_ORIGIN=origin)
+    env['PT_DATA_KEY']=subprocess.check_output(['node','-e',create],cwd=runtime,env=env,text=True)
+    proc=subprocess.Popen(['node','server/server.cjs'],cwd=runtime,env=env)
+    try:
+        for _ in range(100):
+            try:
+                with urllib.request.urlopen(origin+'/api/config',timeout=2):break
+            except OSError:time.sleep(.2)
+        with sync_playwright() as p:
+            browser=p.chromium.launch(executable_path=shutil.which('google-chrome'),args=['--no-sandbox','--disable-dev-shm-usage'])
+            ctx=browser.new_context(viewport={'width':1680,'height':980},locale='ko-KR',timezone_id='Asia/Seoul')
+            response=ctx.request.post(origin+'/api/auth/login',headers={'Origin':origin,'X-Care-Version':'1.9.156'},data={'email':'owner','password':'Synthetic156-Only!'})
+            assert response.ok,response.status
+            page=ctx.new_page();page.set_default_timeout(12000)
+            page.goto(origin,wait_until='domcontentloaded')
+            form=page.locator('#flowDockCall');expect(form).to_be_visible()
+            name=form.locator('input')
+            def submit(label):
+                name.fill(label);name.press('Enter')
+            submit('가상단일');expect(name).to_have_value('')
+            submit('가상동명');dialog=page.get_by_role('dialog',name='환자 차트번호 확인')
+            expect(dialog.locator('.chart-number')).to_have_count(2)
+            dialog.get_by_role('button',name='T1003').click();expect(name).to_have_value('')
+            submit('가상신규');expect(dialog.locator('input')).to_be_visible()
+            dialog.locator('input').fill('T1004');dialog.get_by_role('button',name='확인',exact=True).click();expect(name).to_have_value('')
+            def action(k):
+                return page.locator('#flowToolButtons [data-action="split-tools-'+k+'"]')
+            if not action('quick').is_visible():
+                page.locator('#workSidebarToggle').click()
+            pop=page.locator('#flowOpenChoices')
+            action('quick').click();expect(pop).to_be_visible()
+            assert pop.evaluate("e=>getComputedStyle(e).position==='fixed'")
+            pop.get_by_role('button',name='사이드바로 열기').click()
+            action('chat').click();pop.get_by_role('button',name='사이드바로 열기').click()
+            expect(page.locator('#flowToolLayout')).to_have_attribute('data-tools','both')
+            expect(page.frame_locator('#flowQuickFrame').locator('.query input')).to_be_visible()
+            def rect(selector):return page.locator(selector).first.bounding_box()
+            bed,waiting,right=map(rect,['.beds-region','#sidePanelList','#flowToolsSide'])
+            assert bed['x']+bed['width']<=waiting['x']+2 and waiting['x']+waiting['width']<=right['x']+2,(bed,waiting,right)
+            expect(page.locator('#sidePanelList #waitingDock')).to_be_visible()
+            expect(page.locator('#sidePanelList #equipmentDock')).to_be_visible()
+            page.screenshot(path=out/'01-workspace.png')
+            action('chat').click();page.screenshot(path=out/'02-open-options.png');page.keyboard.press('Escape');expect(pop).to_be_hidden()
+            page.locator('#equipmentDock').screenshot(path=out/'03-equipment.png')
+            page.set_viewport_size({'width':800,'height':900})
+            expect(page.locator('#flowToolMain')).to_be_visible();assert not page.locator('#flowToolMain').evaluate('e=>e.inert')
+            page.set_viewport_size({'width':1440,'height':950})
+            training=ctx.new_page();training.goto(origin+'/training.html',wait_until='domcontentloaded')
+            frame=training.frame_locator('#practice');lesson=frame.locator('#trainingGuide')
+            expect(lesson.locator('.lesson-phases span')).to_have_count(4)
+            lesson.get_by_role('button',name='가상 환자 접수·호출').click()
+            expect(lesson.get_by_role('button',name='빈 베드 선택')).to_be_visible()
+            training.screenshot(path=out/'04-practice.png')
+            assert not frame.locator('#flowDockCall').count()
+            ctx.close();browser.close()
+    finally:
+        proc.terminate();proc.wait(timeout=10)
