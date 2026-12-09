@@ -1,0 +1,31 @@
+{
+  "baseline": "Windows-tested public v1.9.158 source commit 4d2bca43a4da3848f66bdc727b4b3fb6ce4d433b; artifact commit 32349eae4c80185e6a23978470310566178453a1",
+  "packageReleaseApproved": false,
+  "operationalDeployment": false,
+  "payload": {
+    "src/queue-call-ui.js": {
+      "before": "09d90822c69659431f9deba09ea0826628e0173136e572f5c81b531485a4a4a7",
+      "after": "028c60304e7de614d5ea4a99413d84d6b99c90440e52388de09aad8393c7ceaf"
+    },
+    "src/work-nav.js": {
+      "before": "5380a66892a28e4071bff0ad8923a9f1e44e21bb6fb8cb60a99a09d601c25209",
+      "after": "0a3e7cc4e8e1711452f060fe1c29683de801962347fec7e4852c6d84b9e0c289"
+    },
+    "public/signal.js": {
+      "before": "a298e916720d109bc86bc11120e8c23376446a88d8e02641d5ac9940dc29d5d4",
+      "after": "b0642b9b4525b7d29faf7e0bf5f424bd2a51ca7f52b099e362c344b5f4a9c0e8"
+    },
+    "public/index.html": {
+      "before": "2fafb6578d786b82f7c10608c18cf4a060b55edd88c137a0b29af960b296e622",
+      "after": "8359faef83c60398070215744fb907338afe930f55dccbd297286eab587d5e66"
+    },
+    "public/training-board.html": {
+      "before": "4b3a2def657b7c6234da398e9147dcb930e772644d6d21fc04b47fec6bdc1bb7",
+      "after": "86b8952f2a8f16ee5d342cd53e57b3524bc7bd51e7be0c5596c6b22d9b76e82d"
+    },
+    "public/training.html": {
+      "before": "b2956c4c7cfa7c0f7256d49bfa2ec15ab31cff13108e1041b0dcd41595176412",
+      "after": "61c74c68b7f3cade17e2cd2c283b38297812dd288bcf793259cd88c9c3f16c9a"
+    }
+  }
+}

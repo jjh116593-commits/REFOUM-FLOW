@@ -1,0 +1,231 @@
+diff --git a/src/queue-call-ui.js b/src/queue-call-ui.js
+--- a/src/queue-call-ui.js
++++ b/src/queue-call-ui.js
+@@ -11,31 +11,37 @@
+ try{const audio=JSON.parse(deviceStorage.getItem('refoum-call-mix-v1')||'{}');if(['rise','soft','ding'].includes(audio.preset))callTonePreset=audio.preset;if(Number.isFinite(audio.tone))callToneLevel=Math.min(100,Math.max(0,audio.tone));if(Number.isFinite(audio.speech))callSpeechLevel=Math.min(100,Math.max(0,audio.speech));}catch{}
+ function applyCallMix(){callBell?.setPreset?.(callTonePreset);const speechActive=callSpeechLevel>0&&!!window.speechSynthesis&&typeof SpeechSynthesisUtterance!=='undefined';callBell?.configure(callVolume*callToneLevel/100*(speechActive ? 0.45:1));}
+ 
+-const callSpeechTimers=new Set(),callAudioJobs=[];
++const callSpeechTimers=new Set(),callAudioJobs=[];
++const CALL_AUDIO_WAIT_MS=60000;
++let callBellUnlock=null;
++function callBellReady(){return callBell?.enabled&&callBell.context?.state==='running';}
+ let callAudioBusy=false,callAudioEpoch=0;
+ function stopCallAudio(){callAudioEpoch++;callAudioJobs.length=0;callAudioBusy=false;for(const t of callSpeechTimers)clearTimeout(t);callSpeechTimers.clear();callBell?.stop();}
+ function configureCallVolume(value){callVolume=normalizedCallVolume(value);applyCallMix();try{deviceStorage.setItem(CALL_VOLUME_KEY,String(callVolume));}catch{toast('호출 음량을 이 PC에 저장하지 못했습니다.',true);}const out=$('#callVolumeValue'),slider=$('#callVolume');if(out)out.textContent=callVolume+'%';if(slider)slider.value=String(callVolume);if(typeof paintWorkNav==='function')paintWorkNav();}
+ function callVolumeControls(){return `<div class="volume-box"><label for="callVolume">환자 호출벨 · 음성 음량 <output id="callVolumeValue">${callVolume}%</output></label><input id="callVolume" type="range" min="0" max="100" step="1" value="${callVolume}"><p class="small">전체 음량입니다. 아래에서 호출벨과 안내 음성 비율을 따로 조절하세요.</p><label>기본 제공 호출음<select id="callTonePreset">${[['rise','맑은 상승음'],['soft','부드러운 두 음'],['ding','딩동 안내음']].map(([v,l])=>`<option value="${v}" ${v===callTonePreset?'selected':''}>${l}</option>`).join('')}</select></label><label>호출벨 비율 <output id="toneMixValue">${callToneLevel}%</output><input id="callToneLevel" type="range" min="0" max="100" value="${callToneLevel}"></label><label>환자명·안내 음성 비율 <output id="speechMixValue">${callSpeechLevel}%</output><input id="callSpeechLevel" type="range" min="0" max="100" value="${callSpeechLevel}"></label><p class="small">안내 음성과 함께 울리는 벨은 자동으로 낮춥니다. 실제 크기는 운영체제와 스피커 설정에 따라 달라집니다.</p><div class="backup-grid"><button class="btn primary" type="button" data-action="work-call-max">최대 음량 · 수신 켜기</button><button class="btn" type="button" data-action="preview-call-volume">호출벨 + 음성 미리듣기</button></div></div>`;}
+ function speakCallText(text,preview=false,onDone=null){if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined')return null;const p=new SpeechSynthesisUtterance(text);p.lang='ko-KR';p.volume=callVolume/100*callSpeechLevel/100;p.rate=.92;p.pitch=1;if(onDone){p.onend=onDone;p.onerror=onDone;}window.speechSynthesis.speak(p);return p;}
+-function validCallJob(job){return job.preview||queueCallVoiceEnabled&&currentUser?.id===job.identity&&queueCallCanUse();}
++function validCallJob(job){return job.preview||queueCallVoiceEnabled&&currentUser?.id===job.identity&&queueCallStation===job.station&&queueCallCanUse()&&Date.now()-job.at<=CALL_AUDIO_WAIT_MS&&(!job.id||!localClosedCall(job.id));}
+ function callJobText(job){return !job.initialPrivacy&&workPrefs.privacy?'환자 안내가 도착했습니다.':job.text;}
+ function pumpCallAudio(){
+- if(callAudioBusy||!callAudioJobs.length)return;const job=callAudioJobs.shift();if(!validCallJob(job)||callVolume===0){pumpCallAudio();return;}
++ if(callAudioBusy||!callAudioJobs.length||callBell&&!callBellReady())return;const job=callAudioJobs.shift();if(!validCallJob(job)||callVolume===0){pumpCallAudio();return;}
+  callAudioBusy=true;const epoch=callAudioEpoch,owned=new Set();let done=false;
+  const finish=()=>{if(done||epoch!==callAudioEpoch)return;done=true;for(const t of owned){clearTimeout(t);callSpeechTimers.delete(t);}owned.clear();callAudioBusy=false;pumpCallAudio();};
+  const later=(fn,ms)=>{const t=setTimeout(()=>{owned.delete(t);callSpeechTimers.delete(t);if(epoch===callAudioEpoch)fn();},ms);owned.add(t);callSpeechTimers.add(t);};
+  const voice=()=>{if(!validCallJob(job)){finish();return;}try{const phrase=speakCallText(callJobText(job),job.preview,finish);if(!phrase)finish();else if(!done)later(finish,60000);}catch{finish();toast('음성 재생이 차단됐습니다. 호출 팝업을 확인하세요.',true);}};
+  applyCallMix();const duration=callBell?.play()||0;if(duration)later(voice,Math.ceil((duration+.1)*1000));else voice();
+ }
+-function playCallText(text,preview=false){
++function playCallText(text,preview=false,id=null){
+  if(!preview&&!queueCallVoiceEnabled)return;
+- const job={text,preview,initialPrivacy:!!workPrefs.privacy,identity:currentUser?.id};
+- if(!callBell?.enabled||callBell.context?.state!=='running'){paintCallDeliveryHealth('호출 소리 재생 준비 필요 · 화면을 클릭하세요');if(validCallJob(job))speakCallText(callJobText(job),preview);return;}
++ const job={text,preview,id,at:Date.now(),station:queueCallStation,initialPrivacy:!!workPrefs.privacy,identity:currentUser?.id};
++ if(!callBell){if(validCallJob(job))speakCallText(callJobText(job),preview);return;}
+  if(callAudioJobs.length>=100){toast('호출 음성이 많이 대기 중입니다. 화면의 호출 팝업을 확인하세요.',true);return;}
+- callAudioJobs.push(job);pumpCallAudio();
++ if(id&&callAudioJobs.some(item=>item.id===id))return;
++ callAudioJobs.push(job);
++ if(callBell&&!callBellReady())paintCallDeliveryHealth('호출 소리 준비 필요 · 이 화면을 한 번 클릭하세요');
++ pumpCallAudio();
+ }
+ function setMaxCallVolume(){configureCallVolume(100);if(IS_TRAINING){previewCallVolume();return;}if(!queueCallCanUse())throw Error('직원 로그인과 서버 연결을 확인하세요.');if(!queueCallVoiceEnabled)toggleQueueCallVoice();else previewCallVolume();toast('호출 음량 100% · 호출벨과 음성 수신을 켰습니다.');}
+-async function previewCallVolume(){stopCallAudio();window.speechSynthesis?.cancel();if(callBell)try{await callBell.unlock();}catch(e){toast(e.message,true);}playCallText('환자 호출 음량 테스트입니다.',true);}
++async function previewCallVolume(){if(callBell)try{await unlockCallBell();}catch(e){toast(e.message,true);return;}playCallText('환자 호출 음량 테스트입니다.',true);}
+ document.addEventListener('input',e=>{if(e.target.id!=='callVolume')return;stopCallAudio();configureCallVolume(e.target.value);window.speechSynthesis?.cancel();});
+ document.addEventListener('click',e=>{if(e.target.closest?.('[data-action="preview-call-volume"]'))void previewCallVolume().catch(e=>toast(e.message,true));});
+ const CARE_STATION_KEY='pt-board-station-v1910';
+@@ -161,13 +167,23 @@
+  try{queueCallVoiceEnabled=deviceStorage.getItem(CALL_VOICE_KEY)!=='false';}catch{queueCallVoiceEnabled=true;}
+  queueCallDesktopEnabled='Notification'in window&&Notification.permission==='granted';
+ }
+-function resumeSavedCallAudio(){
+- if(!queueCallVoiceEnabled||!queueCallCanUse()||!callBell||callBell.context?.state==='running')return;
+- void callBell.unlock().then(()=>{if(typeof paintWorkNav==='function')paintWorkNav();}).catch(()=>{});
++function unlockCallBell(){
++ if(!callBell||callBellReady())return Promise.resolve();
++ if(!callBellUnlock)callBellUnlock=callBell.unlock().then(()=>{
++  if(typeof paintWorkNav==='function')paintWorkNav();
++  if(typeof paintCallDeliveryHealth==='function')paintCallDeliveryHealth();
++  pumpCallAudio();
++ }).finally(()=>{callBellUnlock=null;});
++ return callBellUnlock;
++}
++function resumeSavedCallAudio(trusted=false){
++ if(!queueCallVoiceEnabled||!queueCallCanUse())return;
++ if(callBellReady()){pumpCallAudio();return;}
++ if(trusted)void unlockCallBell().catch(()=>{});
+ }
+ // No permission prompt or test speech on restoration. Trusted gestures unlock suspended audio.
+-for(const event of ['pointerdown','keydown'])document.addEventListener(event,e=>{if(e.isTrusted)resumeSavedCallAudio();},{capture:true});
+-window.addEventListener('focus',()=>{if(queueCallCanUse()){restoreCallReceiverPrefs();resumeSavedCallAudio();if(typeof paintWorkNav==='function')paintWorkNav();}});
++for(const event of ['pointerdown','keydown'])document.addEventListener(event,e=>{if(!e.isTrusted)return;const button=e.target?.closest?.('.queue-call-card button, [data-action="flow-dismiss-all-calls"]');if(button&&(button.matches('[data-action="flow-dismiss-all-calls"],.call-notice-close')||button.textContent.trim()==='닫기'))return;resumeSavedCallAudio(true);},{capture:true});
++window.addEventListener('focus',()=>{if(queueCallCanUse()){restoreCallReceiverPrefs();if(callBellReady())pumpCallAudio();if(typeof paintWorkNav==='function')paintWorkNav();}});
+ function loadCallStationPrefs(){
+  restoreCallReceiverPrefs();
+  try{const savedVolume=deviceStorage.getItem(CALL_VOLUME_KEY);if(savedVolume!==null)callVolume=normalizedCallVolume(savedVolume);}catch{}
+@@ -181,7 +197,7 @@
+  if(!queueCallCanUse()&&!IS_TRAINING)throw Error('직원 로그인과 서버 연결을 확인하세요.');
+  if(busy||drag)throw Error('현재 작업이 끝난 후 수신 장소를 바꾸세요.');
+  if(queueCallStation===station)return;
+- if(!IS_TRAINING)deviceStorage.setItem(CARE_STATION_KEY,station);queueCallStation=station;
++ stopCallAudio();window.speechSynthesis?.cancel();if(!IS_TRAINING)deviceStorage.setItem(CARE_STATION_KEY,station);queueCallStation=station;
+  if(!IS_TRAINING)connectEvents();paintWorkNav();renderBoard();processAlerts();
+  if(modalKind==='work-call-settings')showWorkCallSettings();
+  toast('이 PC 수신 장소: '+stationName(station));
+@@ -213,7 +229,7 @@
+  if(queueCallVoiceEnabled){queueCallVoiceEnabled=false;stopCallAudio();window.speechSynthesis?.cancel();toast('이 PC의 환자 호출 음성을 껐습니다. 화면 팝업은 계속 표시됩니다.');}
+  else {
+   if((!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined')&&!callBell)throw Error('이 브라우저는 한국어 음성 읽기를 지원하지 않습니다. 화면 팝업을 이용하세요.');
+-  queueCallVoiceEnabled=true;applyCallMix();if(callBell)void callBell.unlock().then(()=>{if(queueCallVoiceEnabled)playCallText('환자 호출벨과 음성 수신이 켜졌습니다.');}).catch(e=>{speakCallText('환자 호출 음성이 켜졌습니다.');toast(e.message,true);});else speakCallText('환자 호출 음성이 켜졌습니다.');
++  queueCallVoiceEnabled=true;applyCallMix();if(callBell)void unlockCallBell().then(()=>{if(queueCallVoiceEnabled)playCallText('환자 호출벨과 음성 수신이 켜졌습니다.');}).catch(e=>{speakCallText('환자 호출 음성이 켜졌습니다.');toast(e.message,true);});else speakCallText('환자 호출 음성이 켜졌습니다.');
+   toast('이 PC에서 '+stationName(queueCallStation)+' 맞춤 안내 음성을 수신합니다. 음량을 실제로 확인하세요.');
+  }
+  try{deviceStorage.setItem(CALL_VOICE_KEY,String(queueCallVoiceEnabled));}catch{toast('호출 소리 설정을 이 PC에 저장하지 못했습니다.',true);}
+@@ -268,7 +284,7 @@
+  window.PTCallReply.header(card,{sourceStation:data.sourceStation,at:data.at,title,message});
+  if(!data.responseOnly&&(title==='대기 환자 호출'||title==='맞춤 안내')){
+   const replay=document.createElement('button');replay.type='button';replay.className='btn small';replay.textContent='다시 듣기';
+-  replay.addEventListener('click',()=>{if(queueCallCanUse())speakCallText(workPrefs.privacy?'환자 안내가 도착했습니다.':message,true);});
++  replay.addEventListener('click',()=>{if(queueCallCanUse()){resumeSavedCallAudio();void unlockCallBell().then(()=>playCallText(workPrefs.privacy?'환자 안내가 도착했습니다.':message,true)).catch(e=>toast(e.message,true));}});
+   card.append(replay);
+  }
+  const actions=document.createElement('div');actions.className='queue-call-confirm-row call-notice-actions';card.append(actions);
+@@ -285,10 +301,10 @@
+  return true;
+ }
+ window.addEventListener('pagehide',()=>{stopCallAudio();clearQueueCallNotices();window.speechSynthesis?.cancel();});
+-function queueCallSpeech(text,id){try{const lease=JSON.parse(deviceStorage.getItem('refoum-web-signal-receiver:'+currentUser?.id)||'null');if(lease&&Date.now()-lease.at<8000)return;}catch{}
+- if(id&&deviceStorage.getItem('refoum-native-device')){void nativeOrWebSpeech(text,id);return;}
++function queueCallSpeech(text,id,skipNative=false){try{const lease=JSON.parse(deviceStorage.getItem('refoum-web-signal-receiver:'+currentUser?.id+':'+queueCallStation)||'null');if(lease&&Date.now()-lease.at<8000)return;}catch{}
++ if(id&&!skipNative&&deviceStorage.getItem('refoum-native-device')){void nativeOrWebSpeech(text,id);return;}
+  if(!queueCallVoiceEnabled)return;
+- try{playCallText(text);}catch{toast('호출 소리 재생이 차단됐습니다. 상단 호출 소리 켜기와 스피커를 확인하세요.',true);}
++ try{playCallText(text,false,id);}catch{toast('호출 소리 재생이 차단됐습니다. 상단 호출 소리 켜기와 스피커를 확인하세요.',true);}
+ }
+ 
+ function receiveQueueCall(data){if(typeof nextReceptionMode!=='undefined'&&nextReceptionMode)return;
+@@ -413,11 +429,11 @@
+ 
+ async function nativeOrWebSpeech(text,id){
+  const device=deviceStorage.getItem('refoum-native-device'),station=queueCallStation,userId=currentUser?.id;
+- if(!device){queueCallSpeech(text);return;}
++ if(!device){queueCallSpeech(text,id,true);return;}
+  await new Promise(r=>setTimeout(r,4000));
+  if(currentUser?.id!==userId||queueCallStation!==station||!queueCallCanUse()||localClosedCall(id))return;
+  try{const result=await api('/api/calls/native-status?device='+encodeURIComponent(device)+'&station='+encodeURIComponent(station)+'&id='+encodeURIComponent(id));if(result.handled)return;}catch{/* Fallback to web sound if receipt check fails. */}
+- if(currentUser?.id===userId&&queueCallStation===station&&queueCallCanUse()&&!localClosedCall(id))queueCallSpeech(workPrefs.privacy?'호출 알림이 도착했습니다. 화면을 확인하세요.':text);
++ if(currentUser?.id===userId&&queueCallStation===station&&queueCallCanUse()&&!localClosedCall(id))queueCallSpeech(workPrefs.privacy?'호출 알림이 도착했습니다. 화면을 확인하세요.':text,id,true);
+ }
+ function nativeReceiverControls(){return `<div class="notice"><strong>전용 호출 프로그램과 중복 소리 방지</strong><p>같은 PC에서 실행하는 v0.1.6 프로그램의 연결 코드를 입력하세요. 양쪽 직원 계정과 수신 장소가 같아야 합니다. 웹 팝업은 유지됩니다. 치료 종료음도 전용 프로그램의 수신·처리 상태에 따라 중복을 줄입니다. 웹 소리는 켜 두세요.</p><label for="nativeReceiverDevice">이 PC 연결 코드</label><input id="nativeReceiverDevice" value="${esc(deviceStorage.getItem('refoum-native-device')||'')}" placeholder="전용 프로그램의 연결 코드 붙여넣기" maxlength="36"><button type="button" class="btn" id="saveNativeReceiver">연결 저장 / 빈칸이면 해제</button><p>호출 후 4초 내 프로그램의 팝업·호출벨 처리 성공 응답이 없으면 웹에서 소리를 냅니다. 실제 스피커 출력까지 확인하는 기능은 아닙니다.</p></div>`;}
+ document.addEventListener('click',e=>{if(e.target.closest?.('#saveNativeReceiver')){const value=$('#nativeReceiverDevice').value.trim().toLowerCase();if(value&&!/^[a-f0-9-]{36}$/.test(value)){toast('전용 프로그램에 표시된 연결 코드를 확인하세요.',true);return;}if(value)deviceStorage.setItem('refoum-native-device',value);else deviceStorage.setItem('refoum-native-device','');toast(value?'이 PC 자동 중복 소리 방지를 저장했습니다.':'웹 호출 소리 즉시 재생으로 변경했습니다.');}});
+diff --git a/src/work-nav.js b/src/work-nav.js
+--- a/src/work-nav.js
++++ b/src/work-nav.js
+@@ -362,7 +362,7 @@
+  const fd=$('#fdConnection'),fdSlot=$('#workFrontdeskConnection');if(fd&&fd.parentElement!==fdSlot)fdSlot.append(fd);
+ }
+ function mountWorkStatus(){let el=$('#workStatusSurface');if(el)return el;el=document.createElement('header');el.id='workStatusSurface';el.setAttribute('aria-label','연결과 수신 상태');document.body.insertBefore(el,document.body.firstChild);
+- el.innerHTML=`<div class="work-status-top"><div class="work-status-line"><button type="button" id="workSidebarToggle" data-action="work-sidebar-toggle" aria-controls="workNavSurface" aria-expanded="false">☰ 메뉴</button><button type="button" class="btn small" id="mobileInboxShortcut" data-action="mobile-inbox" hidden>알림함</button><span id="workConnectionState" role="status" aria-live="polite"></span><span id="workModeStatus"></span><span id="workCallStatus"></span><details class="work-connection-details"><summary>연결 상세</summary><div id="workConnectionDetails"><p id="workReleaseStatus" class="small" role="status"></p></div></details></div><nav id="workExternalTop" aria-label="외부 사이트 바로가기"></nav><nav id="workMiniMenu" aria-label="자주 사용하는 메뉴"></nav><button type="button" id="dailyStaffGuide" class="external-shortcut" data-action="work19-rules" hidden>일일 근무 안내</button><button type="button" id="workCloudSync" class="external-shortcut" data-action="backup-center" aria-haspopup="dialog" title="백업 · 복구 선택"><span aria-hidden="true">↥</span><span>백업</span></button></div><div id="workConnectionAlerts"></div><div id="workFrontdeskConnection"></div><div class="work-route-line" id="workRouteLine"></div>`;
++ el.innerHTML=`<div class="work-status-top"><div class="work-status-line"><button type="button" id="workSidebarToggle" data-action="work-sidebar-toggle" aria-controls="workNavSurface" aria-expanded="false">☰ 메뉴</button><button type="button" class="btn small" id="mobileInboxShortcut" data-action="mobile-inbox" hidden>알림함</button><span id="workConnectionState" role="status" aria-live="polite"></span><span id="workModeStatus"></span><button type="button" id="workCallStatus" class="text-btn" data-action="work-call-settings" aria-label="호출 소리 설정 및 미리듣기"></button><details class="work-connection-details"><summary>연결 상세</summary><div id="workConnectionDetails"><p id="workReleaseStatus" class="small" role="status"></p></div></details></div><nav id="workExternalTop" aria-label="외부 사이트 바로가기"></nav><nav id="workMiniMenu" aria-label="자주 사용하는 메뉴"></nav><button type="button" id="dailyStaffGuide" class="external-shortcut" data-action="work19-rules" hidden>일일 근무 안내</button><button type="button" id="workCloudSync" class="external-shortcut" data-action="backup-center" aria-haspopup="dialog" title="백업 · 복구 선택"><span aria-hidden="true">↥</span><span>백업</span></button></div><div id="workConnectionAlerts"></div><div id="workFrontdeskConnection"></div><div class="work-route-line" id="workRouteLine"></div>`;
+  const legacy=document.createElement('div');legacy.id='workLegacyControls';document.body.append(legacy);
+  for(const selector of ['.display-options','.workflow-bar','.save-strip','.mobile-controls','#mobileNav','#mobileStorageSummary']){const node=$(selector);if(node)legacy.append(node);}
+  for(const id of ['deviceRouteLabel','unassignedLabel','privacyHint','lastSavedAt']){const node=$('#'+id);if(node)$('#workRouteLine').append(node);}
+diff --git a/public/signal.js b/public/signal.js
+--- a/public/signal.js
++++ b/public/signal.js
+@@ -1,6 +1,6 @@
+ 'use strict';
+ const $=id=>document.getElementById(id),templates={xray:'{name}님 물리치료 대기 중입니다.',carm:'{name}님 옷 갈아입고 대기해 주세요.',return:'{name}님 물리치료실로 들어오세요.'};
+-let cloudEdition=null,busy=false,sending=false,offset=0,last=null,lastSuccess=0,privacy=true,audio=false,presenceChoice=null,lastPresence=0,userKey='',configVersion='',closed=new Set();const viewClient=crypto.randomUUID(),client=crypto.randomUUID(),events=new Map(),spoken=new Set();let inboxSignature='';
++let cloudEdition=null,busy=false,sending=false,offset=0,last=null,lastSuccess=0,privacy=true,audio=false,signalSoundWanted=false,presenceChoice=null,lastPresence=0,userKey='',configVersion='',closed=new Set();const viewClient=crypto.randomUUID(),client=crypto.randomUUID(),events=new Map(),spoken=new Set();let inboxSignature='';
+ const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+ privacy=store.get('refoum-signal-privacy')!=='off';let signalStation=store.get('refoum-signal-station')||'therapy';if(!['therapy','manual','frontdesk','radiology'].includes(signalStation))signalStation='therapy';
+ const device=(()=>{let v=store.get('refoum-signal-device');if(!/^[a-f0-9-]{36}$/i.test(v||'')){v=crypto.randomUUID();store.set('refoum-signal-device',v)}return v})();
+@@ -12,7 +12,7 @@
+ function updateControls(){$('send').disabled=sending||!canCall();$('presence').disabled=!last?.capabilities?.presence||Date.now()-lastSuccess>=15000;for(const b of $('inbox').querySelectorAll('[data-response]'))b.disabled=!canCall();$('privacy').textContent='환자명 가림 '+(privacy?'ON':'OFF');$('privacy').setAttribute('aria-pressed',String(privacy));}
+ const quickLayout=PTQuickLayout.setup(document),quickChanges=PTQuickLayout.tracker();
+ const dockWork=PTDockWork.setup({getBoard:()=>Date.now()-lastSuccess<15000&&!$('error').textContent?last:null,getUser:()=>userKey,privateMode:()=>privacy,api,refresh,paint:render});
+-async function refresh(){if(busy)return;busy=true;try{const d=await api('/api/radiology/board?quick=1');if(!lastSuccess||Date.now()-lastSuccess>=15000||d.sync?.active&&!d.sync?.lastSeen)quickChanges.reset();last=d;if(d.capabilities)d.capabilities.presence=false;configVersion=d.version;offset=d.serverAt-Date.now();lastSuccess=Date.now();$('login').hidden=true;$('cloudAccess').hidden=true;$('error').textContent='';$('home').href='/';const lag=d.sync?.active?(d.sync.lastSeen?' · 자료 수신 '+new Date(d.sync.lastSeen).toLocaleString('ko-KR'):' · 자료 수신 대기'):'';$('status').textContent=(d.sync?.active?'클라우드 조회 전용':'서버 연결됨 · 3초 간격 갱신')+lag+' · 화면 확인 '+new Date(lastSuccess).toLocaleTimeString('ko-KR');$('readOnly').hidden=!d.readOnlyReason;$('readOnly').textContent=d.readOnlyReason?d.readOnlyReason+' · 호출·응답·자리 상태 변경은 내부망에서 진행하세요.':'';$('presenceStatus').textContent=d.presence?.unavailable?'자리 상태는 내부망에서 확인하세요.':d.presence?.devices?.length?'담당자: '+d.presence.devices.map(x=>x.label).join(' / '):'담당자 상태 등록 전';if(!userKey){const me=await api('/api/me');userKey=me.id;if($('quickWorkDefault'))$('quickWorkDefault').value=quickDefault();try{closed=new Set(JSON.parse(store.get('refoum-signal-closed:'+userKey)||'[]'))}catch{closed=new Set()}}quickLayout.account(userKey);quickChanges.update(d.beds,d.quick?.queues);render();if(d.capabilities?.receive){connectSignalEvents();await pollCalls();}else{closeSignalEvents();$('inbox').textContent='호출·답신은 병원 내부망에서 확인하세요.';$('inboxCount').textContent='—';}if(presenceChoice&&d.capabilities?.presence&&Date.now()-lastPresence>15000)await publishPresence();}catch(e){quickChanges.reset();quickLayout.offline();dockWork.reset();$('quickWorkspace').querySelectorAll('.quick-changed').forEach(card=>card.classList.remove('quick-changed'));$('error').textContent=e.message+' · 마지막 화면은 최신 상태가 아닐 수 있습니다.';if(e.status===401||e.status===403){$('login').hidden=cloudEdition!==false;$('cloudAccess').hidden=cloudEdition!==true;}if(e.status===401||e.status===403){closeSignalEvents();releaseSignalLease();last=null;events.clear();$('beds').replaceChildren();$('quickWorkQueueCards')?.replaceChildren();$('quickWorkDetail')?.close();quickControls?.close();$('inbox').replaceChildren();userKey='';pendingAnnouncement=null;checkAnnouncement.hidden=true;composingReply=false;closed.clear();audio=false;stopSignalAudio();$('audio').textContent='호출 소리 OFF';if('speechSynthesis'in window)window.speechSynthesis.cancel();}}finally{busy=false;updateControls();}}
++async function refresh(){if(busy)return;busy=true;try{const d=await api('/api/radiology/board?quick=1');if(!lastSuccess||Date.now()-lastSuccess>=15000||d.sync?.active&&!d.sync?.lastSeen)quickChanges.reset();last=d;if(d.capabilities)d.capabilities.presence=false;configVersion=d.version;offset=d.serverAt-Date.now();lastSuccess=Date.now();$('login').hidden=true;$('cloudAccess').hidden=true;$('error').textContent='';$('home').href='/';const lag=d.sync?.active?(d.sync.lastSeen?' · 자료 수신 '+new Date(d.sync.lastSeen).toLocaleString('ko-KR'):' · 자료 수신 대기'):'';$('status').textContent=(d.sync?.active?'클라우드 조회 전용':'서버 연결됨 · 3초 간격 갱신')+lag+' · 화면 확인 '+new Date(lastSuccess).toLocaleTimeString('ko-KR');$('readOnly').hidden=!d.readOnlyReason;$('readOnly').textContent=d.readOnlyReason?d.readOnlyReason+' · 호출·응답·자리 상태 변경은 내부망에서 진행하세요.':'';$('presenceStatus').textContent=d.presence?.unavailable?'자리 상태는 내부망에서 확인하세요.':d.presence?.devices?.length?'담당자: '+d.presence.devices.map(x=>x.label).join(' / '):'담당자 상태 등록 전';if(!userKey){const me=await api('/api/me');userKey=me.id;signalSoundWanted=store.get('refoum-signal-wants-sound:'+userKey)==='true';paintSignalSound();if($('quickWorkDefault'))$('quickWorkDefault').value=quickDefault();try{closed=new Set(JSON.parse(store.get('refoum-signal-closed:'+userKey)||'[]'))}catch{closed=new Set()}}quickLayout.account(userKey);quickChanges.update(d.beds,d.quick?.queues);render();if(d.capabilities?.receive){connectSignalEvents();await pollCalls();}else{closeSignalEvents();$('inbox').textContent='호출·답신은 병원 내부망에서 확인하세요.';$('inboxCount').textContent='—';}if(presenceChoice&&d.capabilities?.presence&&Date.now()-lastPresence>15000)await publishPresence();}catch(e){quickChanges.reset();quickLayout.offline();dockWork.reset();$('quickWorkspace').querySelectorAll('.quick-changed').forEach(card=>card.classList.remove('quick-changed'));$('error').textContent=e.message+' · 마지막 화면은 최신 상태가 아닐 수 있습니다.';if(e.status===401||e.status===403){$('login').hidden=cloudEdition!==false;$('cloudAccess').hidden=cloudEdition!==true;}if(e.status===401||e.status===403){closeSignalEvents();releaseSignalLease();last=null;events.clear();$('beds').replaceChildren();$('quickWorkQueueCards')?.replaceChildren();$('quickWorkDetail')?.close();quickControls?.close();$('inbox').replaceChildren();userKey='';pendingAnnouncement=null;checkAnnouncement.hidden=true;composingReply=false;closed.clear();audio=false;signalSoundWanted=false;stopSignalAudio();paintSignalSound();if('speechSynthesis'in window)window.speechSynthesis.cancel();}}finally{busy=false;updateControls();}}
+ function render(){if(!last)return;dockWork.bar();openDockWorkLink();const current=Date.now()-lastSuccess<15000&&!$('error').textContent;if(current)quickLayout.metrics(last.beds,last.quick?.queues||[],Date.now()+offset);else quickLayout.offline();if(typeof PTQuickWork!=='undefined'&&quickControls?.held()){renderInbox();updatePreview();updateControls();return;}const list=$('beds'),focused=document.activeElement?.dataset?.quickCard;list.replaceChildren();const terms=($('finishFilter')?.value||'').toLowerCase().split(',').map(q=>q.trim()).filter(Boolean);const labels={ready:'미시작',running:'진행 중',paused:'일시정지',completed:'종료',stopped:'중단',cancelled:'취소'};for(const b of last.beds){if(!dockWork.visible(b))continue;if(terms.length&&!terms.some(q=>(b.label+' '+(privacy?'':b.name)).toLowerCase().includes(q)))continue;const card=el('article','');card.className='bed'+(b.visitId?' active':'');tagQuickCard(card,'bed',b);card.classList.toggle('quick-changed',current&&quickChanges.marked('bed',b.id));const title=el('strong',b.label);title.title=b.label;card.append(title);
+  if(b.visitId){const active=b.therapies.some(t=>t.status==='running'),paused=b.therapies.some(t=>t.status==='paused');const state=el('span',b.away?'자리 비움':active?'치료 중':paused?'일시정지':'입실');state.className='quick-bed-state';card.append(state);}
+  const p=el('p',b.visitId?masked(b.name):b.readiness==='cleaning'?'정리 필요':b.readiness==='maintenance'?'점검 중':'비어 있음');p.className='patient';p.title=p.textContent;card.append(p);if(b.visitId){const finish=PTRoomWorkspace.finish(b,Date.now()+offset,Date.now()-lastSuccess>=15000);finish.classList.add('quick-bed-finish');card.append(finish);if(b.staffName){const staff=el('p',b.staffName);staff.className='quick-bed-staff';staff.title=b.staffName;card.append(staff);}const select=el('button','호출 이름 선택');select.type='button';select.disabled=privacy;select.dataset.quickTip='이름을 호출 입력칸에 넣습니다.';select.onclick=()=>{$('callName').value=b.name;updatePreview();$('callName').focus()};card.append(select);}if(b.away)card.append(el('p','자리 비움 · '+b.away.reason));for(const t of b.therapies){let status=labels[t.status]||t.status;if(t.mode!=='check'&&t.status==='running'){const seconds=Math.max(0,Math.ceil((t.deadlineAt-Date.now()-offset)/1000));status=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');}const row=el('div',t.label+' · '+status);row.title=row.textContent;row.className='treatment'+(['running','paused'].includes(t.status)?' quick-treatment-current':'');card.append(row);}dockWork.annotate(card,b);list.append(card);}renderQuickQueue(terms);if(quickDetailTarget&&!quickRow(quickDetailTarget))$('quickWorkDetail')?.close();if(focused)[...document.querySelectorAll('[data-quick-card]')].find(x=>x.dataset.quickCard===focused)?.focus({preventScroll:true});renderInbox();updatePreview();updateControls();}
+@@ -81,7 +81,7 @@
+ function loadTemplate(){const kind=$('callKind').value;$('callTemplate').value=store.get('refoum-signal-template:'+kind)||templates[kind];updatePreview();}
+ function updatePreview(){$('callPreview').textContent=$('callTemplate').value.replace('{name}',privacy?'환자분':$('callName').value.trim()||'환자');}
+ async function publishPresence(){if(!last?.capabilities?.presence||!presenceChoice)return;await api('/api/radiology/status',{device,status:presenceChoice});lastPresence=Date.now();}
+-$('refresh').onclick=()=>refresh();$('privacy').onclick=()=>{stopSignalAudio();privacy=!privacy;quickControls?.close();$('quickWorkDetail')?.close();dockWork.reset();store.set('refoum-signal-privacy',privacy?'on':'off');if('speechSynthesis'in window)window.speechSynthesis.cancel();render()};$('audio').onclick=()=>{audio=!audio;$('audio').textContent='호출 소리 '+(audio?'ON':'OFF');$('audio').setAttribute('aria-pressed',String(audio));if(audio){for(const id of events.keys())spoken.add(id);signalSound('시그널 호출 소리를 켰습니다.')}else if('speechSynthesis'in window)window.speechSynthesis.cancel()};
++$('refresh').onclick=()=>refresh();$('privacy').onclick=()=>{stopSignalAudio();privacy=!privacy;quickControls?.close();$('quickWorkDetail')?.close();dockWork.reset();store.set('refoum-signal-privacy',privacy?'on':'off');if('speechSynthesis'in window)window.speechSynthesis.cancel();render()};
+ $('presence').onchange=async()=>{const previous=presenceChoice;presenceChoice=$('presence').value;try{await publishPresence();await refresh()}catch(e){presenceChoice=previous;$('presence').value=previous||'available';$('error').textContent=e.message}};
+ $('callKind').onchange=loadTemplate;for(const id of ['callName','callTemplate'])$(id).oninput=updatePreview;
+ let pendingAnnouncement=null;
+@@ -118,8 +118,9 @@
+ function signalLevel(id,fallback){const n=Number(store.get(id));return store.get(id)===null?fallback:Math.min(100,Math.max(0,Number.isFinite(n)?n:fallback));}
+ function signalAudioSettings(treatment=false){const speechActive=!treatment&&Number($('signalSpeechVolume').value)>0&&!!window.speechSynthesis&&typeof SpeechSynthesisUtterance!=='undefined';signalBell.setPreset($('signalTone').value);signalBell.configure(Number($('signalToneVolume').value)*(speechActive ? 0.45 : 1));}
+ $('signalTone').value=store.get('refoum-signal-tone')||'rise';$('signalToneVolume').value=signalLevel('refoum-signal-tone-volume',55);$('signalSpeechVolume').value=signalLevel('refoum-signal-speech-volume',100);signalAudioSettings();
+-function signalLease(){try{if(audio&&userKey){const key='refoum-web-signal-receiver:'+userKey,other=JSON.parse(store.get(key)||'null');if(!other||other.owner===client||Date.now()-other.at>=8000)store.set(key,JSON.stringify({owner:client,at:Date.now()}));}}catch{}}
+-function releaseSignalLease(){try{const k='refoum-web-signal-receiver:'+userKey,v=JSON.parse(store.get(k)||'null');if(v?.owner===client)localStorage.removeItem(k);}catch{}}
++function signalLeaseKey(account=userKey,station=signalStation){return 'refoum-web-signal-receiver:'+account+':'+station;}
++function signalLease(){try{if(audio&&userKey&&last?.capabilities?.receive&&Date.now()-lastSuccess<15000&&signalBell.context?.state==='running'&&(Number($('signalToneVolume').value)>0||Number($('signalSpeechVolume').value)>0&&!!window.speechSynthesis)){const key=signalLeaseKey(),other=JSON.parse(store.get(key)||'null');if(!other||other.owner===client||Date.now()-other.at>=8000)store.set(key,JSON.stringify({owner:client,at:Date.now()}));}else releaseSignalLease();}catch{}}
++function releaseSignalLease(){try{const k=signalLeaseKey(),v=JSON.parse(store.get(k)||'null');if(v?.owner===client)localStorage.removeItem(k);}catch{}}
+ window.addEventListener('pagehide',()=>{releaseSignalLease();stopSignalAudio()});setInterval(signalLease,2000);
+ async function signalReceipt(id,audioOk){if(!id)return;try{await api('/api/calls/received',{client,station:signalStation,ids:[id],receiverDevice:device,audioOk})}catch(e){$('error').textContent='호출 수신은 표시됐지만 수신 확인 저장을 재확인해야 합니다. '+e.message;}}
+ let audioEpoch=0,finishSpeech=null;
+@@ -135,7 +136,7 @@
+  signalAudioChain=signalAudioChain.catch(()=>{}).then(async()=>{
+   if(!active())return;
+   try{
+-   const other=JSON.parse(store.get('refoum-web-signal-receiver:'+account)||'null');
++   const other=JSON.parse(store.get(signalLeaseKey(account,station))||'null');
+    if(!preview&&other&&other.owner!==client&&Date.now()-other.at<8000)return;
+    await signalBell.unlock();
+    if(!active())return;
+@@ -154,7 +155,7 @@
+     const finish=ok=>{
+      if(finishSpeech!==finish)return;
+      finishSpeech=null;clearTimeout(timer);
+-     if(active()&&!treatment)void signalReceipt(id,ok);
++     if(active()&&!treatment)void signalReceipt(id,ok||seconds>0);
+      resolve();
+     };
+     const timer=setTimeout(()=>{if(finishSpeech===finish){finish(false);window.speechSynthesis.cancel();}},60000);
+@@ -171,7 +172,25 @@
+ }
+ async function pollSignalTreatments(){if(!['therapy','manual'].includes(signalStation))return;const station=signalStation,account=userKey;try{const d=await api('/api/treatment-notices?station='+station);if(station!==signalStation||account!==userKey)return;const active=new Set();for(const e of d.events||[]){if(!e.data?.id)continue;active.add(e.data.id);const item={...e,type:'treatment-end'};events.set(e.data.id,item);if(audio&&!(e.type==='call-response'&&e.data.status!=='reply')&&!spoken.has(e.data.id)&&!closed.has(e.data.id)){spoken.add(e.data.id);signalSound(message(item),e.data.id,true);}}for(const [id,e]of events)if(e.type==='treatment-end'&&!active.has(id))events.delete(id);}catch(e){$('error').textContent='치료 종료 알림 연결 확인 필요 · '+e.message;}}
+ $('signalStation').value=signalStation;$('signalStation').onchange=()=>{stopSignalAudio();releaseSignalLease();signalStation=$('signalStation').value;store.set('refoum-signal-station',signalStation);events.clear();spoken.clear();inboxSignature='';last=null;lastSuccess=0;quickChanges.reset();quickLayout.offline();dockWork.reset();window.speechSynthesis?.cancel();signalBell.stop();updateControls();void refresh()};
+-const oldAudioClick=$('audio').onclick;$('audio').onclick=async()=>{try{if(!audio){await signalBell.unlock();signalAudioSettings();}oldAudioClick();if(audio)signalLease();else{releaseSignalLease();stopSignalAudio();}}catch(e){audio=false;$('audio').textContent='호출 소리 켜기';$('error').textContent=e.message;}};
++function paintSignalSound(){const button=$('audio');button.textContent=audio?'호출 소리 ON':signalSoundWanted?'호출 소리 켜기 · 일시 중지':'호출 소리 켜기';button.setAttribute('aria-pressed',String(audio));}
++let signalUnlock=null,signalRestoreAt=Date.now();
++function saveSignalSound(wanted){signalSoundWanted=wanted;if(userKey)store.set('refoum-signal-wants-sound:'+userKey,String(wanted));paintSignalSound();}
++function activateSignalSound(manual=false){
++ if(audio||!userKey||!last?.capabilities?.receive||!manual&&!signalSoundWanted)return;
++ if(signalUnlock)return signalUnlock;
++ const account=userKey,station=signalStation;
++ signalUnlock=signalBell.unlock().then(()=>{
++  if(!signalSoundWanted||account!==userKey||station!==signalStation)return;
++  audio=true;paintSignalSound();signalAudioSettings();signalLease();
++  const at=Date.now(),pending=[...events.values()].filter(e=>Number.isFinite(e.data?.at)&&e.data.at>=signalRestoreAt&&at-e.data.at<=60000);
++  if(!pending.length&&manual){for(const id of events.keys())spoken.add(id);signalSound('시그널 호출 소리를 켰습니다.');}
++  else for(const e of pending){if(!spoken.has(e.data.id)&&!closed.has(e.data.id)&&!(e.type==='call-response'&&e.data.status!=='reply')){spoken.add(e.data.id);signalSound(message(e),e.data.id,e.type==='treatment-end');}}
++ }).catch(e=>{audio=false;paintSignalSound();$('error').textContent=e.message;}).finally(()=>{signalUnlock=null;});
++ return signalUnlock;
++}
++$('audio').onclick=()=>{if(audio){audio=false;saveSignalSound(false);releaseSignalLease();stopSignalAudio();}else{saveSignalSound(true);void activateSignalSound(true);}};
++for(const event of ['pointerdown','keydown'])document.addEventListener(event,e=>{if(e.isTrusted&&!e.target.closest?.('#audio'))void activateSignalSound();},{capture:true});
++window.addEventListener('pageshow',()=>paintSignalSound());
+ function validSignalPhrases(rows){if(!Array.isArray(rows)||rows.length>12||rows.length<1)throw Error('문구 버튼은 1~12개입니다.');return rows.map(row=>{if(!Array.isArray(row)||row.length!==3)throw Error('표시 | 문구 | 구역 형식을 확인하세요.');const [label,text,target]=row.map(x=>String(x).trim()),count=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter('ko',{granularity:'grapheme'}).segment(label)].length:Array.from(label).length;if(count<1||count>3||/[<>\r\n]/.test(label)||text.length>120||text.split('{name}').length!==2||/[<>\r\n\x00-\x1f]/.test(text)||!['therapy','manual','frontdesk','radiology'].includes(target))throw Error('표시는 1~3글자·아이콘, 문구는 {name} 한 번, 올바른 구역을 입력하세요.');return [label,text,target]});}
+ function paintSignalPhrases(){const root=$('signalQuickButtons');root.replaceChildren();for(const [label,template,target]of signalPhrases){const b=el('button',label);b.type='button';b.title=template+' → '+target;b.setAttribute('aria-label',label+' · '+template);b.onclick=()=>{if(!canCall()){$('error').textContent='로그인과 최신 연결을 확인하세요.';return;}if(!$('callName').value.trim()){$('callName').focus();$('error').textContent='호출할 환자 이름을 먼저 확인하세요.';return;}$('callTemplate').value=template;$('callTarget').value=target;$('callKind').value='xray';updatePreview();$('callForm').requestSubmit();};root.append(b);}}
+ try{signalPhrases=validSignalPhrases(JSON.parse(store.get('refoum-signal-phrases')||'null'))}catch{signalPhrases=defaultSignalPhrases;}$('signalPhraseConfig').value=signalPhrases.map(row=>row.join(' | ')).join('\n');paintSignalPhrases();
