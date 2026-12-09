@@ -1,0 +1,14 @@
+--- a/src/operations-ui-v18.js
++++ b/src/operations-ui-v18.js
+@@ -4,8 +4,9 @@
+ function applyMaintenance(m,version){if(m)maintenanceStatus=m;if(version&&version!==RELEASE_VERSION)versionMismatch=true;renderMaintenance();}
+ function renderMaintenance(){const b=$('#maintenanceBanner');if(!b)return;const show=!IS_TRAINING&&(maintenanceStatus.active||versionMismatch);b.hidden=!show;if(!show)return;b.innerHTML=`<div><strong>${versionMismatch?'화면 업데이트 필요':'업데이트 점검 · 읽기 전용'}</strong><br>${versionMismatch?'현재 화면과 서버 버전이 다릅니다. 입력 초안을 확인한 뒤 이전 탭을 닫고 다시 접속하세요.':'임상 자료를 바꾸지 않습니다. 접속·버전·기존 자료 확인 후 관리자가 진료를 재개합니다.'}</div><button class="btn small" data-action="safe-update">상태 확인</button>`;}
+ async function clientHeartbeat(force=false){if(IS_TRAINING||!authenticatedMode()||!currentUser||Date.now()-lastClientPing<8000&&!force)return;lastClientPing=Date.now();try{const r=await api('/api/client-status',{method:'POST',body:JSON.stringify({id:clientPageId,dirty:clientDirty||hasFrontdeskCallDraft()})});applyMaintenance(r.maintenance,r.version);}catch{/* The ordinary connection indicator handles network errors. */}}
+-function hasFrontdeskCallDraft(){return !!String($('#fdQuickName')?.value||'').trim();}
+-function dirtyFormTarget(t){if(t?.closest?.('form')?.id==='frontdeskQuickForm')return false;if(['bodyInput','noteInput'].includes(t?.id))return true;if(!t?.closest?.('form'))return false;return !['login','statistics','safe-update','appearance'].includes(modalKind);}
++// Transient call drafts use their live values, not the clinical-edit latch.
++function hasFrontdeskCallDraft(){return ['#fdQuickName','#flowDockCall input'].some(s=>Boolean(String($(s)?.value||'').trim()))||Boolean(document.querySelector('dialog.chart-choice[open] .chart-choice-route'));}
++function dirtyFormTarget(t){const form=t?.closest?.('form');if(form?.matches('#frontdeskQuickForm,#flowDockCall,dialog.chart-choice:has(.chart-choice-route) form'))return false;if(['bodyInput','noteInput'].includes(t?.id))return true;if(!form)return false;return !['login','statistics','safe-update','appearance'].includes(modalKind);}
+ document.addEventListener('input',e=>{if(dirtyFormTarget(e.target)){clientDirty=true;void clientHeartbeat();}});
+ document.addEventListener('change',e=>{if(dirtyFormTarget(e.target)){clientDirty=true;void clientHeartbeat();}});
+ async function showSafeUpdate(){

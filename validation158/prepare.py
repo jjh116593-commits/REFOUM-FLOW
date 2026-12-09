@@ -131,6 +131,15 @@ def synthesize_html(files, source_repo, local_runtime):
             with tarfile.open(fileobj=io.BytesIO(blob)) as archive:
                 archive.extractall(build, filter="data")
         shutil.copytree(files, build, dirs_exist_ok=True)
+        # This source is compiled into the HTML, not installed as an independent
+        # payload. Require its exact prior bytes and allow no package file additions.
+        guard = build / "src/operations-ui-v18.js"
+        if local_runtime is not None:
+            guard.write_bytes(subprocess.check_output(
+                ["git", "show", BASE_COMMIT + ":src/operations-ui-v18.js"], cwd=source_repo))
+        if digest(guard) != "fa67ad0633544b6de9e7d8cf4eb3d5d0aab1fa70fec5b0685fae3b750c70d6cf":
+            raise ValueError("Pinned v157 form guard has unexpected source bytes")
+        overlay(build, HERE / "build.patch")
         subprocess.run([sys.executable, "scripts/materialize-build-assets.py"], cwd=build, check=True)
         subprocess.run(["node", "scripts/build.cjs"], cwd=build, check=True)
         for name in OUTPUT_HTML:
@@ -218,7 +227,7 @@ def write_candidate_notes(flow, staff, commit, kind, patches, manifest):
 
 def prepare(release_dir, dest, source_repo, local_runtime):
     inputs = pinned_inputs(release_dir)
-    patches = (HERE / "web.patch", HERE / "native.patch")
+    patches = (HERE / "web.patch", HERE / "native.patch", HERE / "build.patch")
     commit, kind = candidate_identity(patches)
     if dest.exists() and (not dest.is_dir() or any(dest.iterdir())):
         raise ValueError(f"Extraction destination must be fresh or empty: {dest}")

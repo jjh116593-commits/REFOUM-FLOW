@@ -50,6 +50,8 @@ with tempfile.TemporaryDirectory(prefix='refoum-v158-synthetic-') as data:
     expect(pg.locator('#flowDockCall')).to_be_visible(timeout=7000)
     return c,pg
    c,pg=new_screen('therapy','therapy')
+   def has_leave_warning(page):
+    return page.evaluate("(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented;})()")
    def count(name):
     state=admin.request.get(origin+'/api/state').json()['state']
     return len([row for row in state.get('deskCallStatuses',[]) if row['callName']==name])
@@ -97,7 +99,12 @@ with tempfile.TemporaryDirectory(prefix='refoum-v158-synthetic-') as data:
     assert count('가상단일')==0
     dialog.get_by_role('button',name='취소',exact=True).click()
     assert count('가상단일')==0
-    print('PASS registered exact chart confirmation and cancellation')
+    # Canceling the chart dialog retains the deliberate unsent query. Use the
+    # application's own guard state, without mocking or auto-dismissing the draft.
+    assert has_leave_warning(pg)
+    field.fill('')
+    assert not has_leave_warning(pg),"Cleared dock query must not leave a phantom unsaved edit"
+    print('PASS registered exact chart confirmation, cancellation, and draft warning')
     for query,choice in [('00042','확인 후 호출'),('가상동명','00098')]:
      field.fill(query);dock.get_by_role('button',name='호출',exact=True).click()
      expect(dialog).to_be_visible()
@@ -286,6 +293,7 @@ with tempfile.TemporaryDirectory(prefix='refoum-v158-synthetic-') as data:
      cf.get_by_role('button',name='확인 후 호출').click()
      expect(de_in.filter(has_text='합성배율확인')).to_have_count(1,timeout=10000)
      expect(actual.locator('output')).to_have_attribute('data-state','received',timeout=10000)
+     assert not has_leave_warning(wp),"Committed dock call must not leave a phantom unsaved edit"
     for kind in ('quick','chat'):
      wp.locator(f'#flowToolButtons [data-action="split-tools-{kind}"]').evaluate('button=>button.click()')
      wp.locator('#flowOpenChoices').get_by_role('button',name='사이드바로 열기').evaluate('button=>button.click()')
@@ -298,8 +306,23 @@ with tempfile.TemporaryDirectory(prefix='refoum-v158-synthetic-') as data:
      assert wp.locator('#flowQuickSide').is_visible()
      if scenario=='all': assert actual.locator('output').get_attribute('data-state')=='received'
      if w==679:wp.locator('#flowToolsSide').screenshot(path=out/'sidebar-windows-150-158.png')
+    if scenario=='all':
+     leave=wp.evaluate("(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented;})()")
+     assert leave is False,'Saved call leaves no false unsaved draft on refresh'
+     wp.locator('#flowToolSplit').press('ArrowUp')
+     split=wp.evaluate("Object.entries(localStorage).filter(([k])=>k.startsWith('refoum-flow-tools:'))")
+     wp.evaluate("window.__refoumOldSyntheticDocument=true")
+     wp.reload(wait_until='domcontentloaded')
+     expect(wp.locator('#flowToolSplit')).to_be_visible()
+     assert wp.evaluate('!window.__refoumOldSyntheticDocument')
+     assert wp.evaluate("Object.entries(localStorage).filter(([k])=>k.startsWith('refoum-flow-tools:'))")==split
+     # A different dirty workflow still uses the unchanged global guard.
+     wp.evaluate("document.querySelector('#flowDockCall input').value=' unsubmitted ';document.querySelector('#flowDockCall input').dispatchEvent(new Event('input',{bubbles:true}));")
+     assert has_leave_warning(wp)
+     wp.evaluate("(()=>{const f=document.createElement('form'),i=f.appendChild(document.createElement('input'));document.body.append(f);i.value='independent synthetic edit';i.dispatchEvent(new Event('input',{bubbles:true}));f.remove();const d=document.querySelector('#flowDockCall input');d.value='';d.dispatchEvent(new Event('input',{bubbles:true}));})()")
+     assert has_leave_warning(wp),'Clearing the dock must not bypass the unrelated dirty-form guard' 
     wc.close()
-    print('PASS native-sized 100/125/150 Chromium geometry with a positive receipt and both panes' if scenario=='all' else 'PASS native-sized 100/125/150 Chromium layout in one tab')
+    print('PASS native-sized 100/125/150 Chromium geometry with a positive receipt and a genuine reload' if scenario=='all' else 'PASS native-sized 100/125/150 Chromium layout in one tab')
     # Very short windows must keep a live composer and an accessible Quick view, not crop a double pane.
     compose.fill('합성 좁은 창 채팅 초안')
     tiny_draft='합성 좁은 창 검색 초안'

@@ -11,6 +11,9 @@ for name in ('functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
   s=s.replace('releases/v1.9.156','releases/v1.9.157')
  if name=='functional.py':
   s=s.replace("shutil.copyfile(root/'validation158/call-recovery-v157.test.cjs',", "shutil.copyfile(root/'validation157/call-recovery-v157.test.cjs',")
+  materialize="shutil.copytree(payload,target,dirs_exist_ok=True)"
+  assert s.count(materialize)==1
+  s=s.replace(materialize,materialize+"\nsubprocess.run(['git','apply','--whitespace=nowarn',str(root/'validation158/build.patch')],cwd=target,check=True)",1)
   hook="fixture=target/'tests/quick-retry-v141.test.cjs'"
   assert s.count(hook)==1
   s=s.replace(hook,"shutil.copyfile(root/'validation158/dock-call-receipt-v158.test.cjs',target/'tests/dock-call-receipt-v158.test.cjs')\n"+hook)
@@ -81,8 +84,18 @@ for name in ('functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
    }
    var splitBasis=web.CoreWebView2.ExecuteScriptAsync("(()=>{const g=document.querySelector('#flowToolSplit');g.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true}));const k=Object.keys(localStorage).find(x=>x.startsWith('refoum-flow-tools:'));return k?JSON.parse(localStorage.getItem(k)).split:null;})()");Wait(splitBasis);
    Check(splitBasis.Result!="null","WebView height proportion saved for its actor");
-   web.CoreWebView2.Reload();
-   Until(()=>Js(web,sidebarVisible+" && (()=>{const k=Object.keys(localStorage).find(x=>x.startsWith('refoum-flow-tools:'));return k&&JSON.parse(localStorage.getItem(k)).split==="+splitBasis.Result+"&&document.querySelector('#flowToolLayout').dataset.tools==='both'})()"),"Same split proportion and both panels return on actual WebView reload");
+   var scaleCore=web.CoreWebView2;
+   Wait(scaleCore.ExecuteScriptAsync("window.__refoumOldScaleDocument=true"));
+   Check(Js(web,"(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return !e.defaultPrevented;})()"),"Saved dock call does not leave a false unsaved warning");
+   bool reloaded=false,reloadOk=false;string reloadError="";
+   EventHandler<CoreWebView2NavigationCompletedEventArgs> scaleNavComplete=(sender,e)=>{reloaded=true;reloadOk=e.IsSuccess;reloadError=e.WebErrorStatus.ToString();};
+   scaleCore.NavigationCompleted+=scaleNavComplete;
+   try{
+    scaleCore.Reload();
+    Until(()=>reloaded,"Attached WebView must finish an actual reload of the clean call screen");
+    Check(reloadOk,"Attached WebView navigation completed successfully ("+reloadError+")");
+   }finally{scaleCore.NavigationCompleted-=scaleNavComplete;}
+   Until(()=>Js(web,sidebarVisible+" && (()=>{const k=Object.keys(localStorage).find(x=>x.startsWith('refoum-flow-tools:'));return !window.__refoumOldScaleDocument&&k&&JSON.parse(localStorage.getItem(k)).split==="+splitBasis.Result+"&&document.querySelector('#flowToolLayout').dataset.tools==='both'})()"),"Same split proportion and both panels return in the new WebView document");
    File.WriteAllText(Path.Combine(dir,"dock-scale.json"),new JavaScriptSerializer().Serialize(new{passed=true,scalePercent=measuredZooms,splitPersisted=true,osDpiVerified=false}));
   }finally{web.ZoomFactor=previousZoom;}
 """+anchor)
