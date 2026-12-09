@@ -1,4 +1,4 @@
-name: FLOW and SIGNAL 1.9.160 Windows call integrity
+name: FLOW and SIGNAL 1.9.160 Windows call and chart verification
 on:
   workflow_dispatch:
   push:
