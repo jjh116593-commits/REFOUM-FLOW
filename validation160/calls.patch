@@ -1,0 +1,392 @@
+--- a/public/fix67/quick.js
++++ b/public/fix67/quick.js
+@@ -1,6 +1,6 @@
+ import {attachChat} from './dock.js';
+ import {sortedMenuBeds} from './bed-order.js';
+-import {chooseCallChart, nonce, stations} from './transport.js';
++import {callOutcomeUnknown, chooseCallChart, nonce, stations} from './transport.js';
+ 
+ const labels = stations;
+ const icons = {
+@@ -60,25 +60,32 @@
+ const callTemplate = value => value.length>=9 && value.length<=120 && value.split('{name}').length===2 && !/[<>\x00-\x1f\x7f]/.test(value);
+ 
+ function getPreferences(api, me, routes) {
+-  const key = 'refoum-fix67-quick-green-v1:' + me.id;
++  const baseKey = 'refoum-fix67-quick-green-v1:' + me.id;
++  const lockedSource = allowed(routes.sources,api.callStation);
++  const key = lockedSource ? baseKey+':'+lockedSource : baseKey;
+   const storage = localStorage;
+-  const fallback = api.presets();
+-  const saved = (()=>{try{return JSON.parse(storage.getItem(key));}catch{return null;}})();
+-  const rows = Array.isArray(saved?.presets) ? saved.presets : fallback.custom;
++  const read = id => {try{return JSON.parse(storage.getItem(id));}catch{return null;}};
++  const saved = read(key);
++  const legacy = saved || (lockedSource ? read(baseKey) : null);
++  const source = lockedSource || allowed(routes.sources,saved?.source) || allowed(routes.sources,api.station) || routes.sources[0];
++  const fallback = api.presets(source);
++  const targets = routes.targets.filter(id=>id!==source);
++  const savedTarget = legacy?.source===source ? legacy.target : '';
++  const rows = Array.isArray(legacy?.presets) ? legacy.presets : fallback.custom;
+   return {
+     save(value) {storage.setItem(key,JSON.stringify(value));},
+     current: {
+       presets:rows.filter(row=>row && typeof row.template==='string').map(row=>({
+         id: row.id || nonce(), label: String(row.label || [...row.template.replace('{name}','').trim()].slice(0,12).join('') || '빠른 호출'),
+-        template: row.template, targetStation:allowed(routes.targets,row.targetStation)
++        template: row.template, targetStation:allowed(targets,row.targetStation)
+       })),
+-      source:allowed(routes.sources,saved?.source) || allowed(routes.sources,api.station) || routes.sources[0],
+-      target:allowed(routes.targets,saved?.target) || allowed(routes.targets,fallback.primary.targetStation) || routes.targets[0],
+-      style:['soft','outline','solid'].includes(saved?.style) ? saved.style : 'soft',
+-      font:['small','standard','large'].includes(saved?.font) ? saved.font : 'standard',
+-      density:saved?.density==='tight' ? 'tight' : 'standard',
+-      presetRows:String(saved?.presetRows)==='1'?'1':'2',
+-      bedView:saved?.bedView==='detail' ? 'detail' : 'simple'
++      source,
++      target:allowed(targets,api.launchTarget) || allowed(targets,savedTarget) || allowed(targets,fallback.primary.targetStation) || targets[0],
++      style:['soft','outline','solid'].includes(legacy?.style) ? legacy.style : 'soft',
++      font:['small','standard','large'].includes(legacy?.font) ? legacy.font : 'standard',
++      density:legacy?.density==='tight' ? 'tight' : 'standard',
++      presetRows:String(legacy?.presetRows)==='1'?'1':'2',
++      bedView:legacy?.bedView==='detail' ? 'detail' : 'simple'
+     }
+   };
+ }
+@@ -283,7 +290,7 @@
+     try {
+       const receipt=await api.callReceipt(pending.id);
+       if(pending!==pendingCall)return;
+-      if(!receipt.found){message('아직 저장 기록이 없습니다. 같은 호출을 다시 시도할 수 있습니다.');return;}
++      if(!receipt.found){message((pending.reason?pending.reason+' · ':'')+'저장 여부 미확인. 같은 호출만 다시 확인할 수 있습니다.',true);return;}
+       pendingCall=null;receiptButton.hidden=true;
+       if(field.value.trim()===JSON.parse(pending.intent)[0])field.value='';
+       drawCallState();message('저장 확인 · '+new Date(receipt.at).toLocaleTimeString('ko-KR'));void refresh();
+@@ -313,18 +320,22 @@
+     const primary=api.presets(source).primary;
+     const preset={template:row?.template || primary.template,targetStation:row?.targetStation || settings.target};
+     try {
++      if(!routes.targets.includes(preset.targetStation)||preset.targetStation===source)throw Object.assign(Error('발신 구역과 다른 수신 구역을 선택하세요. 호출하지 않았습니다.'),{status:400,pendingIntent:Boolean(pendingCall)});
+       const intent=JSON.stringify([query,preset.template,preset.targetStation,source]);
+-      if(pendingCall && pendingCall.intent!==intent) throw Error('이전 호출 결과를 확인하려면 같은 이름과 문구로 다시 호출하세요.');
++      if(pendingCall && pendingCall.intent!==intent) throw Object.assign(Error('이전 호출 결과를 확인하려면 같은 이름과 문구로 다시 호출하세요.'),{pendingIntent:true});
+       const matches=pendingCall ? [pendingCall.person] : exact ? [exact] : await api.match(query);
+       let person=pendingCall?.person;
+-      if(person&&window.prompt('이전 호출 재확인 · 환자 차트번호를 입력하세요.')?.trim()!==person.chart)throw Error('이전 호출 결과를 먼저 확인하세요.');
++      if(person){
++        const chart=await chooseCallChart(person.name,[person],{route:labels[source]+' → '+labels[preset.targetStation]});
++        if(chart!==person.chart){message('재시도하지 않았습니다. 이전 전송 결과를 확인할 수 있습니다.');return;}
++      }
+       if(!person){
+-        const chart=await chooseCallChart(matches[0]?.name||query,matches);
++        const chart=await chooseCallChart(matches[0]?.name||query,matches,{route:labels[source]+' → '+labels[preset.targetStation]});
+         if(!chart)return;
+         person=matches.find(p=>p.chart===chart)||{name:matches[0]?.name||query,chart,unresolved:true};
+       }
+       const key=JSON.stringify([person.name,person.chart,person.id,person.queue,preset.template,preset.targetStation,source]);
+-      if (pendingCall && pendingCall.key!==key) throw Error('이전 호출 결과를 확인하려면 같은 환자와 문구로 다시 호출하세요.');
++      if (pendingCall && pendingCall.key!==key) throw Object.assign(Error('이전 호출 결과를 확인하려면 같은 환자와 문구로 다시 호출하세요.'),{pendingIntent:true});
+       pendingCall ||= {key,id:nonce(),intent,person};
+       pendingCall.sent=true;
+       const sent=pendingCall;
+@@ -336,11 +347,13 @@
+       message(api.preview?'교육용 호출 확인 · 발송 없음':response.replayed?'호출 저장을 확인했습니다.':response.delivered?new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' · '+labels[preset.targetStation]+'로 보냄':'호출을 저장했습니다. 수신 PC 연결을 확인하세요.');
+       void refresh();
+     } catch (error) {
+-      if (error.status>=400 && error.status<500 && ![408,429].includes(error.status)) pendingCall=null;
++      const unknown=callOutcomeUnknown(error);
++      if (!unknown&&!error.pendingIntent) pendingCall=null;
++      else if(pendingCall&&!error.pendingIntent)pendingCall.reason=error.status?error.message:'연결이 끊겼거나 응답이 지연됐습니다.';
+       message(error.message||'호출을 완료하지 못했습니다.',true);
+     } finally {
+       callBusy=false;receiptButton.hidden=!pendingCall;drawCallState();
+-      if(pendingCall&&pendingCall.sent){message('전송 확인 중');receiptButton.click();}
++      if(pendingCall&&pendingCall.sent)receiptButton.click();
+     }
+   }
+ 
+@@ -484,7 +497,7 @@
+           const preview=el('output','preset-preview',row.template.replace('{name}','예시 환자'));
+           label.addEventListener('input',()=>{row.label=label.value;});
+           template.addEventListener('input',()=>{row.template=template.value;preview.textContent=row.template.replace('{name}','예시 환자');});
+-          const target=select([['','기본 수신자 사용'],...routes.targets.map(id=>[id,labels[id]])],row.targetStation);
++          const target=select([['','기본 수신자 사용'],...routes.targets.filter(id=>id!==draft.source).map(id=>[id,labels[id]])],row.targetStation);
+           target.addEventListener('change',()=>{row.targetStation=target.value;});
+           const rowHead=el('div','preset-edit-head');
+           rowHead.append(el('strong','','빠른 호출 '+(index+1)),button('삭제',()=>{draft.presets.splice(index,1);paint();},'row-call'));
+@@ -526,8 +539,15 @@
+         body.append(controls,el('h3','','빠른 호출 표시 순서'),sequence,previewBox);
+         preview();
+       } else {
+-        body.append(bind('기본 발신자',routes.sources.map(id=>[id,labels[id]]),'source'),
+-          bind('기본 수신자',routes.targets.map(id=>[id,labels[id]]),'target'),
++        const sourceControl=bind('기본 발신자',routes.sources.map(id=>[id,labels[id]]),'source',()=>{
++          const targets=routes.targets.filter(id=>id!==draft.source);
++          if(!targets.includes(draft.target))draft.target=allowed(targets,api.presets(draft.source).primary.targetStation)||targets[0];
++          for(const row of draft.presets)if(row.targetStation===draft.source)row.targetStation='';
++          paint();
++        });
++        sourceControl.querySelector('select').disabled=Boolean(allowed(routes.sources,api.callStation));
++        body.append(sourceControl,
++          bind('기본 수신자',routes.targets.filter(id=>id!==draft.source).map(id=>[id,labels[id]]),'target'),
+           el('small','setting-note','항목의 수신 대상이 지정되어 있으면 해당 대상을 우선 사용합니다.'));
+       }
+     }
+--- a/public/fix67/transport.js
++++ b/public/fix67/transport.js
+@@ -28,11 +28,14 @@
+       {identityStatus:'confirmed', patientId:row.id, chart:row.chart})};
+ }
+ 
++export const callOutcomeUnknown = error => !error.staleSession &&
++  (error.callOutcomeUnknown===true || !error.status || [408,500,502,503,504].includes(error.status));
++
+ // Retry only known receipt-backed patient calls, with the original frozen body.
+ export async function sendPatientCall(send,readReceipt,body,current=()=>true) {
+   if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(body?.requestId||'') || body.callKind!=='patient') return send(body);
+   const check=()=>{if(!current())throw Object.assign(Error('호출 화면이나 로그인 상태가 바뀌었습니다.'),{staleSession:true});};
+-  const possible=error=>!error.staleSession&&(!error.status||[408,500,502,503,504].includes(error.status));
++  const possible=callOutcomeUnknown;
+   const receipt=async()=>{
+     check();
+     let r;
+@@ -50,8 +53,11 @@
+     if(stored)return stored;
+     check();
+     try {return await send(body);} catch(retryError) {
+-      if(!possible(retryError))throw retryError;
+-      try { stored=await receipt(); } catch(e) { if(e.staleSession)throw e; }
++      if(retryError.staleSession)throw retryError;
++      // The first POST could have committed while its reply was lost. Only a
++      // positive receipt resolves that ambiguity, even if the retry was rejected.
++      retryError.callOutcomeUnknown=true;
++      try { stored=await receipt(); } catch(e) { if(e.staleSession)throw e;throw retryError; }
+       if(stored)return stored;
+       throw retryError;
+     }
+@@ -62,7 +68,11 @@
+   const host = window.__REFOUM_UNIFIED_CONTEXT__;
+   let savedStation;
+   try { savedStation = localStorage.getItem('pt-board-station-v1910'); } catch {}
+-  const station = sections.includes(host?.station) ? host.station : sections.includes(savedStation) ? savedStation : 'therapy';
++  const params = new URLSearchParams(globalThis.location?.search||'');
++  const launchSource = params.get('view')==='quick' && sections.includes(params.get('source')) ? params.get('source') : '';
++  const callStation = sections.includes(host?.station) ? host.station : launchSource;
++  const station = callStation || (sections.includes(savedStation) ? savedStation : 'therapy');
++  const launchTarget = launchSource===station && sections.includes(params.get('target')) && params.get('target')!==station ? params.get('target') : '';
+   let release, mode;
+   let refreshing;
+   async function json(path, body, retried=false) {
+@@ -76,12 +86,16 @@
+       try { if ((await refreshing).ok) return json(path,body,true); } catch {}
+     }
+     if (response.status===401) window.dispatchEvent(new Event('fix67-auth-required'));
+-    const data = await response.json();
++    let data;
++    try { data = await response.json(); }
++    catch {
++      throw Object.assign(Error('서버 응답을 읽을 수 없습니다.'),{status:response.ok?502:response.status});
++    }
+     if (!response.ok) throw Object.assign(new Error(data.error || data.message || '서버 요청을 완료하지 못했습니다.'), {status:response.status});
+     return data;
+   }
+   return {
+-    host, station,
++    host, station, callStation, launchTarget,
+     async init() {
+       const config = await json('/api/config');
+       // Product releases may change without changing the quick-work API contract.
+--- a/public/reception.js
++++ b/public/reception.js
+@@ -8,7 +8,7 @@
+ function el(tag,text){const n=document.createElement(tag);n.textContent=text;return n;}
+ function masked(s){return privacy?String(s).replace(/[\p{L}\p{N}]/gu,'○'):String(s);}
+ function message(e){return e.type==='treatment-end'?window.PTCallReply.treatment(e.data,privacy):window.PTCallReply.noticeMessage(e.data,privacy,e.type);}
+-async function api(path,body){const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(12000),method:body?'POST':'GET',headers:body?{'Content-Type':'application/json','X-Care-Version':configVersion}:{},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw Object.assign(Error(d.error||'요청을 처리하지 못했습니다.'),{status:r.status});return d;}
++async function api(path,body){const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(12000),method:body?'POST':'GET',headers:body?{'Content-Type':'application/json','X-Care-Version':configVersion}:{},...(body?{body:JSON.stringify(body)}:{})});let d;try{d=await r.json();}catch{throw Object.assign(Error('서버 응답을 읽을 수 없습니다.'),{status:r.ok?502:r.status});}if(!r.ok)throw Object.assign(Error(d.error||'요청을 처리하지 못했습니다.'),{status:r.status});return d;}
+ function canCall(){return !!last?.capabilities?.call&&Date.now()-lastSuccess<15000;}
+ function updateControls(){$('send').disabled=sending||!canCall();$('presence').disabled=!last?.capabilities?.presence||Date.now()-lastSuccess>=15000;for(const b of $('inbox').querySelectorAll('[data-response]'))b.disabled=!canCall();$('privacy').textContent='환자명 가림 '+(privacy?'ON':'OFF');$('privacy').setAttribute('aria-pressed',String(privacy));}
+ async function refresh(){if(busy)return;busy=true;try{const d=await api('/api/radiology/board');last=d;PTRoomWorkspace.update(d.staffGuide,api,refresh);if(d.capabilities)d.capabilities.presence=false;configVersion=d.version;offset=d.serverAt-Date.now();lastSuccess=Date.now();$('login').hidden=true;$('cloudAccess').hidden=true;$('error').textContent='';$('home').href='/radiology.html';const lag=d.sync?.active?(d.sync.lastSeen?' · 자료 수신 '+new Date(d.sync.lastSeen).toLocaleString('ko-KR'):' · 자료 수신 대기'):'';$('status').textContent=(d.sync?.active?'클라우드 조회 전용':'서버 연결됨 · 5초 간격 갱신')+lag+' · 화면 확인 '+new Date(lastSuccess).toLocaleTimeString('ko-KR');$('readOnly').hidden=!d.readOnlyReason;$('readOnly').textContent=d.readOnlyReason?d.readOnlyReason+' · 호출·응답·자리 상태 변경은 내부망에서 진행하세요.':'';$('presenceStatus').textContent=d.presence?.unavailable?'자리 상태는 내부망에서 확인하세요.':d.presence?.devices?.length?'담당자: '+d.presence.devices.map(x=>x.label).join(' / '):'담당자 상태 등록 전';if(!userKey){const me=await api('/api/me');userKey=me.id;if(me.role==='owner'||me.permissions?.includes('message'))startDeskMessages();try{closed=new Set(JSON.parse(store.get('refoum-reception-closed:'+userKey)||'[]'))}catch{closed=new Set()}}render();if(d.capabilities?.receive)await pollCalls();else{$('inbox').textContent='호출·답신은 병원 내부망에서 확인하세요.';$('inboxCount').textContent='—';}if(presenceChoice&&d.capabilities?.presence&&Date.now()-lastPresence>15000)await publishPresence();}catch(e){PTRoomWorkspace.update(null,api,refresh);$('error').textContent=e.message+' · 마지막 화면은 최신 상태가 아닐 수 있습니다.';if(e.status===401||e.status===403){$('login').hidden=cloudEdition!==false;$('cloudAccess').hidden=cloudEdition!==true;}if(e.status===401||e.status===403){last=null;stopDeskMessages();events.clear();$('beds').replaceChildren();$('inbox').replaceChildren();userKey='';pendingAnnouncement=null;checkAnnouncement.hidden=true;composingReply=false;closed.clear();audio=false;$('audio').textContent='호출 소리 OFF';if('speechSynthesis'in window)window.speechSynthesis.cancel();}PTRoomWorkspace.support($('error'),e);}finally{busy=false;updateControls();}}
+@@ -97,14 +97,14 @@
+ $('callForm').onsubmit=async e=>{e.preventDefault();if(sending||!canCall())return;const kind=$('callKind').value,template=$('callTemplate').value.trim(),name=$('callName').value.normalize('NFC').trim();if(!name||template.split('{name}').length!==2||/[<>\r\n\x00-\x1f]/.test(template)){$('error').textContent='환자 이름과 {name}이 한 번 포함된 호출 문구를 확인하세요.';return}sending=true;updateControls();try{const actor=userKey;const intent=JSON.stringify([name,template,kind,$('callTarget').value,'frontdesk']);
+  if(pendingAnnouncement?.actor!==userKey)pendingAnnouncement=null;
+  if(pendingAnnouncement&&pendingAnnouncement.intent!==intent){$('error').textContent='이전 호출의 전송 결과를 먼저 확인하세요.';return;}
+- if(!pendingAnnouncement){const match=await api('/api/desk/patient-match',{name});
++ if(!pendingAnnouncement){const match=await api('/api/desk/patient-match',{name,quick:true,chat:true});
+  const {selectCallPatient}=await import('/fix67/transport.js');
+  const identity=await selectCallPatient(name,match);
+  if(!identity||actor!==userKey||!canCall())return;
+  const {resolvedName,...ref}=identity;
+  pendingAnnouncement={actor:userKey,intent,body:{requestId:crypto.randomUUID(),...ref,name:resolvedName,template,kind,targetStation:$('callTarget').value,sourceMode:'frontdesk',callKind:'patient'}};}
+  const {sendPatientCall}=await import('/fix67/transport.js'),pending=pendingAnnouncement;
+- const result=await sendPatientCall(body=>api('/api/desk/announce',body),id=>api('/api/desk/call-receipt?id='+encodeURIComponent(id)),pending.body,()=>pending===pendingAnnouncement&&actor===userKey);pendingAnnouncement=null;checkAnnouncement.hidden=true;store.set('refoum-reception-template:'+kind,template);$('callResult').textContent=result.replayed?'호출 저장을 확인했습니다.':result.delivered>0?'서버 전송 완료 · 수신 연결 '+result.delivered+'개. 실제 읽음·음성 재생 확인 전입니다.':'호출 저장 완료 · 수신 연결 대기 중입니다. 상대 PC의 접속과 수신 장소를 확인하세요.';}catch(err){if(err.status>=400&&err.status<500&&![408,429].includes(err.status))pendingAnnouncement=null;
++ const result=await sendPatientCall(body=>api('/api/desk/announce',body),id=>api('/api/desk/call-receipt?id='+encodeURIComponent(id)),pending.body,()=>pending===pendingAnnouncement&&actor===userKey);pendingAnnouncement=null;checkAnnouncement.hidden=true;store.set('refoum-reception-template:'+kind,template);$('callResult').textContent=result.replayed?'호출 저장을 확인했습니다.':result.delivered>0?'서버 전송 완료 · 수신 연결 '+result.delivered+'개. 실제 읽음·음성 재생 확인 전입니다.':'호출 저장 완료 · 수신 연결 대기 중입니다. 상대 PC의 접속과 수신 장소를 확인하세요.';}catch(err){if(!err.callOutcomeUnknown&&err.status>=400&&err.status<500&&err.status!==408)pendingAnnouncement=null;
+  checkAnnouncement.hidden=!pendingAnnouncement;$('error').textContent=err.status?err.message:'전송 결과 확인이 필요합니다. 이미 전달됐을 수 있으므로 상대 PC를 확인한 뒤 다시 호출하세요.'}finally{sending=false;updateControls()}};
+ $('login').onsubmit=async e=>{e.preventDefault();try{await api('/api/auth/login',{email:$('user').value,password:$('password').value});$('password').value='';await refresh()}catch(err){$('password').value='';$('error').textContent=err.message}};
+ async function start(){try{const cfg=await api('/api/config');cloudEdition=cfg.cloudEdition===true||cfg.mode==='cloud';await refresh();}catch(err){$('error').textContent=err.message;}}loadTemplate();start();setInterval(()=>{if(cloudEdition!==null)refresh();else start()},5000);setInterval(()=>{render();updateControls()},1000);
+--- a/server/call-registration.cjs
++++ b/server/call-registration.cjs
+@@ -6,6 +6,13 @@
+ function fingerprint(b){return createHash('sha256').update(JSON.stringify([norm(b.name),b.identityStatus||'unresolved',b.patientId||null,b.chart||null,b.queueId||null,b.queueChart||'',b.targetStation,b.template||null,b.sourceMode||null,b.callKind||'patient',b.differentPatientIds||[],b.differentQueueIds||[],...(b.matchedOnly===true?['matched-only']:[]),...(b.fix67Quick===true?['quick-auto-queue']:[])])).digest('hex');}
+ function replay(state,b,user,at){if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(b.requestId||''))throw fail('호출 요청을 새로 열어 다시 시도하세요.');const old=(state.callRegistrationReceipts||[]).find(r=>r.id===b.requestId);if(!old)return null;if(old.actor!==user.id||old.fingerprint!==fingerprint(b))throw fail('같은 요청의 환자 정보가 변경되었습니다. 다시 확인하세요.');return {...old.result,replayed:true};}
+ function remember(next,b,user,result,at){next.callRegistrationReceipts=[...(next.callRegistrationReceipts||[]).filter(r=>at-r.at<86400000),{id:b.requestId,actor:user.id,at,fingerprint:fingerprint(b),result}].slice(-2000);return next;}
++function validateChart(state,chart,name){
++ const key=chart.normalize('NFKC').trim();
++ const matches=r=>typeof r.chart==='string'&&r.chart.normalize('NFKC').trim()===key;
++ const patients=state.patients.filter(matches),waiting=state.queue.filter(q=>q.status==='waiting'&&matches(q));
++ if(patients.length>1||waiting.length>1||[...patients,...waiting].some(r=>r.chart!==chart||norm(r.name)!==name))throw fail('같은 차트번호의 등록 정보가 일치하지 않습니다. 환자를 다시 확인하세요.');
++ if(waiting.some(q=>q.away||q.identityStatus==='unresolved'))throw fail('임시 이탈 또는 확인이 필요한 대기 환자입니다.');
++}
+ function prepare(state,b,user,at,C){
+  const name=norm(b.name);if(b.fix67Quick===true&&b.identityStatus==='unresolved'&&/^\d+$/.test(name.normalize('NFKC')))throw fail('차트번호 대신 환자 이름을 입력하세요.');
+  if(!name||name.length>40||!/^[\p{L}\p{N} .·'-]+$/u.test(name)||!/[\p{L}\p{N}]/u.test(name))throw fail('환자 이름을 확인하세요.');
+@@ -16,12 +23,13 @@
+  if(p&&norm(p.name)!==name||b.patientId&&b.patientId!==p?.id||b.identityStatus==='confirmed'&&!p)throw fail('차트번호와 환자 정보가 일치하지 않습니다.');
+  const q=state.queue.find(row=>row.status==='waiting'&&row.chart===chart);
+  if(q&&norm(q.name)!==name||b.queueId&&q?.id!==b.queueId)throw fail('차트번호와 대기 환자를 다시 확인하세요.');
++ validateChart(state,chart,name);
+  if(p){const bed=state.beds.find(bed=>bed.visitId&&bed.patientId===p.id);if(bed)return {state,registration:{status:'bed',bedId:bed.id,visitId:bed.visitId}};}
+  if(q)return {state,registration:{status:'waiting',queueId:q.id}};
+  if(!p&&(state.queue||[]).some(row=>row.chart===chart&&norm(row.name)!==name))throw fail('기존 차트번호의 이름을 다시 확인하세요.');
+  // Dedicated quick work retains patient-call auto-registration; chat-only calls remain lookup-only.
+  if(b.matchedOnly===true&&b.fix67Quick!==true){if(!p)throw fail('등록된 환자의 차트번호를 확인하세요.');return {state,registration:null};}
+- const next=p?C.reduce(state,{type:'QUEUE_QUICK_ADD',name,identityStatus:'confirmed',patientId:p.id,chart:p.chart,requestId:b.requestId,fingerprint:fingerprint(b),sourceMode:['frontdesk','therapy','manual'].includes(b.sourceMode)?b.sourceMode:'staff',actorName:user.username||user.id},at,user.id):C.reduce(state,{type:'QUEUE_ADD',name,chart},at,user.id);
++ const next=p?C.reduce(state,{type:'QUEUE_QUICK_ADD',name,identityStatus:'confirmed',patientId:p.id,chart:p.chart,requestId:b.requestId,fingerprint:fingerprint(b),sourceMode:['frontdesk','therapy','manual'].includes(b.sourceMode)?b.sourceMode:'staff',actorName:user.username||user.id},at,user.id):C.reduce(state,{type:'QUEUE_ADD',name,chart,sourceMode:b.sourceMode,actorName:user.username||user.id},at,user.id);
+  return {state:next,registration:{status:'registered',queueId:next.queue.at(-1).id}};
+ }
+ module.exports={matches,prepare,replay,remember};
+--- a/server/fix67-quick.cjs
++++ b/server/fix67-quick.cjs
+@@ -16,6 +16,7 @@
+   if (!allowed.sources.includes(call.sourceMode) || !allowed.targets.includes(call.targetStation)) {
+     throw fail(403, '이 발신자 또는 수신 대상을 사용할 수 없습니다.');
+   }
++  if(call.sourceMode===call.targetStation)throw fail(400,'발신 구역과 다른 수신 구역을 선택하세요.');
+ }
+ 
+ function board(state, user, at) {
+--- a/src/app.js
++++ b/src/app.js
+@@ -187,7 +187,7 @@
+   if(!refreshing)refreshing=fetch('/api/auth/refresh',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(10000)}).finally(()=>refreshing=null);
+   try{const r=await refreshing;if(r.ok)return api(path,options,true);}catch{}
+  }
+- let body;try{body=await response.json();}catch{throw new Error('서버 응답을 읽을 수 없습니다.');}
++ let body;try{body=await response.json();}catch{throw Object.assign(Error('서버 응답을 읽을 수 없습니다.'),{status:response.ok?502:response.status});}
+  if(epoch!==sessionEpoch){const e=new Error('로그인 상태가 바뀌어 이전 응답을 무시했습니다.');e.staleSession=true;throw e;}
+  if(!response.ok){if(response.status===409&&body.state){applyState(body.state);const e=new Error('다른 기기에서 먼저 변경했습니다. 최신 내용을 확인한 뒤 다시 시도하세요.');e.status=409;throw e;}if((response.status===401||response.status===403&&path==='/api/state')&&authenticatedMode()){if(window.__REFOUM_UNIFIED_CONTEXT__?.chatHost){closeStaffChatSession();currentUser=null;const status=document.querySelector('.staff-chat-host-status')||document.createElement('p');status.className='staff-chat-host-status';status.textContent='직원 로그인 세션을 다시 연결해 주세요.';if(!status.isConnected)document.body.append(status);}else{clearSessionView();showLogin();}}const e=new Error(body.error||'서버 요청 실패 ('+response.status+')');e.status=response.status;e.fieldConflict=body.fieldConflict;throw e;}
+  if(body.maintenance||body.version)applyMaintenance(body.maintenance,body.version);
+--- a/src/frontdesk-ui.js
++++ b/src/frontdesk-ui.js
+@@ -141,7 +141,7 @@
+   if($('#fdQuickName')?.value.normalize('NFC').trim()===name)$('#fdQuickName').value='';
+   if(userCan('view'))void refresh();return true;
+  }catch(e){
+-  if(e.status>=400&&e.status<500&&![408,429].includes(e.status))frontdeskRegistrationRetry=null;
++  if(!e.callOutcomeUnknown&&e.status>=400&&e.status<500&&e.status!==408)frontdeskRegistrationRetry=null;
+   frontdeskNotice('error',submitting?'대기 등록 결과 확인 필요':'환자 확인을 완료하지 못했습니다.',!e.status&&submitting?'같은 이름으로 다시 누르면 기존 요청을 확인하며 중복 등록하지 않습니다.':e.message);throw e;
+  }finally{frontdeskPending.delete('manual');paintFrontdesk(true);}
+ }
+@@ -164,7 +164,7 @@
+ function patientCallRegistrationText(r){return r?.status==='bed'?'이미 베드 배정됨 · 추가 대기 없음':r?.status==='waiting'?'기존 대기 유지':'대기 자동 등록 완료';}
+ function waitingCallQuestion(name,chart){return new Promise(resolve=>{const d=document.createElement('dialog');d.className='flow-identity-dialog';d.innerHTML=`<form method="dialog"><h2>이미 대기 중인 환자가 맞나요?</h2><p>${esc(name)} · ${chart?'차트번호 '+esc(chart):'차트번호 확인 전'}</p><p class="small">맞으면 기존 대기를 사용합니다. 동명이인이면 다름을 선택하세요.</p><div class="flow-identity-actions"><button value="cancel" class="btn">취소</button><button value="different" class="btn">다름</button><button value="same" class="btn primary" autofocus>맞음</button></div></form>`;d.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();d.close(e.submitter?.value||'cancel')});d.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});d.addEventListener('close',()=>{const a=d.returnValue;d.remove();resolve(a==='same'?true:a==='different'?false:null)},{once:true});document.body.append(d);d.showModal()});}
+ async function resolvePatientCallIdentity(name){
+- const result=await api('/api/desk/patient-match',{method:'POST',body:JSON.stringify({name})});
++ const result=await api('/api/desk/patient-match',{method:'POST',body:JSON.stringify({name,quick:true,chat:true})});
+  const {selectCallPatient}=await import('/fix67/transport.js');
+  return selectCallPatient(name,result);
+ }
+--- a/src/interaction-r9.js
++++ b/src/interaction-r9.js
+@@ -115,7 +115,7 @@
+     else void solve(id,mark);
+    }catch(error){
+     if(!current())return;
+-    if(error.status>=400&&error.status<500&&![408,429].includes(error.status)&&pending){
++    if(!error.callOutcomeUnknown&&error.status>=400&&error.status<500&&error.status!==408&&pending){
+      // Preserve a reload journal on an identity conflict until its original receipt can be checked.
+      if(error.status===409&&pending.fromReload)recovered={id:pending.body.requestId};
+      else clear(pending.body.requestId);
+--- a/src/queue-call-ui.js
++++ b/src/queue-call-ui.js
+@@ -11,9 +11,9 @@
+ try{const audio=JSON.parse(deviceStorage.getItem('refoum-call-mix-v1')||'{}');if(['rise','soft','ding'].includes(audio.preset))callTonePreset=audio.preset;if(Number.isFinite(audio.tone))callToneLevel=Math.min(100,Math.max(0,audio.tone));if(Number.isFinite(audio.speech))callSpeechLevel=Math.min(100,Math.max(0,audio.speech));}catch{}
+ function applyCallMix(){callBell?.setPreset?.(callTonePreset);const speechActive=callSpeechLevel>0&&!!window.speechSynthesis&&typeof SpeechSynthesisUtterance!=='undefined';callBell?.configure(callVolume*callToneLevel/100*(speechActive ? 0.45:1));}
+ 
+-const callSpeechTimers=new Set(),callAudioJobs=[];
+-const CALL_AUDIO_WAIT_MS=60000;
+-let callBellUnlock=null;
++const callSpeechTimers=new Set(),callAudioJobs=[];
++const CALL_AUDIO_WAIT_MS=60000;
++let callBellUnlock=null;
+ function callBellReady(){return callBell?.enabled&&callBell.context?.state==='running';}
+ let callAudioBusy=false,callAudioEpoch=0;
+ function stopCallAudio(){callAudioEpoch++;callAudioJobs.length=0;callAudioBusy=false;for(const t of callSpeechTimers)clearTimeout(t);callSpeechTimers.clear();callBell?.stop();}
+@@ -392,7 +392,7 @@
+   closeModal();
+   const destinationName=stationName(targetStation);
+   toast(result.replayed?'이미 처리된 호출을 확인했습니다. 중복 등록·재알림은 하지 않았습니다.':(general?'':patientCallRegistrationText(result.registration)+' · ')+(result.delivered>0?destinationName+' PC '+result.delivered+'개 연결에 호출 메시지를 보냈습니다. 실제 음성 재생 여부는 현장에서 확인하세요.':destinationName+' 수신 연결 대기 · 최근 10분 내 미응답 호출은 재접속 시 복구됩니다.'),!result.replayed&&!result.delivered);
+- }catch(e){if(e.status>=400&&e.status<500&&![408,429].includes(e.status))deskCallRetry=null;
++ }catch(e){if(!e.callOutcomeUnknown&&e.status>=400&&e.status<500&&e.status!==408)deskCallRetry=null;
+  if(deskCallRetry&&!general)send.textContent='전송 결과 확인';throw e;}finally{send.disabled=false;}
+ }
+ function deskCallNoticeText(data,privacy){return window.PTCallReply.noticeMessage(data,privacy,'desk-call');}
+--- a/src/staff-tools.js
++++ b/src/staff-tools.js
+@@ -2,13 +2,18 @@
+ function rememberStaffMessage(msg){staffMessageHistory.push(msg);if(staffMessageHistory.length>50)staffMessageHistory.shift();}
+ function staffMessageHistoryHTML(){return `<details><summary>이번 로그인 메시지 ${staffMessageHistory.length}건</summary><div class="staff-message-history">${staffMessageHistory.slice().reverse().map(m=>`<article class="staff-message-entry"><strong>${esc(m.sender)}</strong> · ${esc(time(m.at))}<p>${esc(m.message)}</p></article>`).join('')||'받거나 보낸 메시지가 없습니다.'}</div><small>최근 50건 · 로그아웃/새로고침 시 사라집니다. 오프라인 메시지는 보관하지 않습니다.</small></details>`;}
+ function userCan(scope){if(!authenticatedMode())return true;if(!currentUser)return false;if(currentUser.role==='owner')return true;const defaults={staff:['view','edit','call','message'],viewer:['view'],caller:['view','call'],radiology:['view','call']};return (currentUser.permissions||defaults[currentUser.role]||[]).includes(scope);}
++function quickWorkLaunch(suffix=''){
++ const source=currentUser?.role==='radiology'?'radiology':callWorkplace();
++ const target=source==='frontdesk'&&['therapy','manual','radiology'].includes(frontdeskTarget)?frontdeskTarget:'';
++ return '/fix67/index.html?view=quick'+suffix+'&source='+encodeURIComponent(source)+(target?'&target='+encodeURIComponent(target):'')+(workPrefs.privacy?'&privacy=1':'');
++}
+ function renderAccessControls(){
+  const edit=userCan('edit'),view=userCan('view');document.body.dataset.canEdit=String(edit);
+  const quickEntry=$('#fix67QuickEntry');
+  if(quickEntry){
+   quickEntry.hidden=!(config.mode==='local-secure'&&config.fix67QuickWork&&view&&userCan('call'));
+   const updateQuickLink=()=>{
+-   quickEntry.href='/fix67/index.html?view=quick'+(workPrefs.privacy?'&privacy=1':'');
++   quickEntry.href=quickWorkLaunch();
+   };
+   updateQuickLink();
+   quickEntry.onclick=updateQuickLink;
+@@ -288,7 +293,7 @@
+    input.value='';resetChoices();
+    w.status.textContent=result.replayed?'이미 처리된 호출입니다.':result.delivered?'호출을 보냈습니다.':'호출을 기록했습니다. 수신 PC 연결을 확인하세요.';
+   }catch(error){
+-   if(error.status>=400&&error.status<500&&![408,429].includes(error.status)){pending=null;resetChoices();}
++   if(!error.callOutcomeUnknown&&error.status>=400&&error.status<500&&error.status!==408){pending=null;resetChoices();}
+    if(staffChatCurrent(w))w.status.textContent=pending&&!error.status?'호출 결과 미확인 · 같은 입력으로 재시도하세요.':error.message||'호출에 실패했습니다.';
+   }finally{busy=false;input.readOnly=choice.disabled=false;update();}
+  });
+@@ -587,7 +592,8 @@
+  if(!frame)return;
+  const allowed=config.mode==='local-secure'&&config.fix67QuickWork&&userCan('view')&&userCan('call');
+  // Never carry work across account/permission/privacy or login transitions.
+- const scope=JSON.stringify([sessionEpoch,currentUser?.id,currentUser?.role,workPrefs.privacy,allowed,...['view','edit','call','message'].map(userCan)]);
++ const entry=quickWorkLaunch('&mode=all&embedded=1&layout=flow-sidebar');
++ const scope=JSON.stringify([sessionEpoch,currentUser?.id,currentUser?.role,entry,allowed,...['view','edit','call','message'].map(userCan)]);
+  if(scope!==flowQuickScope){
+   flowQuickScope=scope;
+   if(frame.hasAttribute('src')){
+@@ -598,7 +604,7 @@
+  const open=allowed&&panelOpen('quick');
+  const wasHidden=frame.hidden;
+  frame.hidden=!open;$('#flowQuickFallback').hidden=Boolean(allowed);
+- if(open&&!frame.hasAttribute('src'))frame.src='/fix67/index.html?view=quick&mode=all&embedded=1&layout=flow-sidebar'+(workPrefs.privacy?'&privacy=1':'');
++ if(open&&!frame.hasAttribute('src'))frame.src=entry;
+  else if(open&&wasHidden)frame.contentWindow?.refoumFlowQuickActivated?.();
+ }
+ function paintFlowQuick(){
+@@ -737,7 +743,7 @@
+  else if(config.mode==='local-secure'&&config.fix67QuickWork&&userCan('call'))
+   choice('팝업으로 열기',()=>{
+    if(window.__REFOUM_UNIFIED_CONTEXT__&&window.chrome?.webview)window.chrome.webview.postMessage('mini');
+-   else window.open('/fix67/index.html?view=quick&mode=all'+(workPrefs.privacy?'&privacy=1':''),'_blank','popup,noopener,width=460,height=640');
++   else window.open(quickWorkLaunch('&mode=all'),'_blank','popup,noopener,width=460,height=640');
+   });
+  if(typeof menu.showPopover==='function'){menu.setAttribute('popover','manual');menu.showPopover();}
+  positionFlowChoice(menu,el);menu.firstElementChild.focus();return true;

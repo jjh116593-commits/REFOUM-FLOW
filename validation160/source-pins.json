@@ -1,0 +1,48 @@
+{
+  "payload": {
+    "public/fix67/quick.js": {
+      "before": "4a644a5994860d97709c1edf99f45cfeeff1fbeff78b55a26e14799dcf5621c0",
+      "after": "0f2f5e01e366560772217acfdfde8341663294f79b53a031f24613e70fd020ff"
+    },
+    "public/fix67/transport.js": {
+      "before": "2db869a4512f1f15afd07953d4be3e71d29a4983d3c14a7e5b7e12883ac6bd3b",
+      "after": "9ceae222d85af433804c1f3f3366974576beef44be6e5361d7582917965e7545"
+    },
+    "public/reception.js": {
+      "before": "02c1f581dd5b784fee95f7aa7288d6551004454410175ba4b17db8928f90eb5d",
+      "after": "7fcae5791d898393ef9e8b62688ed19352e193bcb0a3e08c7338d16f1f55c565"
+    },
+    "server/call-registration.cjs": {
+      "before": "87db2b20b12d064abb62a4c8f5e3be9db8c17100928264cc2a576cbd21104c26",
+      "after": "f258df9808604fb3739b75ff0125ec269d438e1753a98e7527a389cbb9c55213"
+    },
+    "server/fix67-quick.cjs": {
+      "before": "b1402a4e1602efbc3a6d2f50971ea473b307661668e18ea9550006bbeb69baae",
+      "after": "a668622522462f3056700abe91aebb6fc124690058964559cb3a86b121756d49"
+    },
+    "src/app.js": {
+      "before": "ebbab110b27aa9ed8e4649f7f790ca1107b3b6753fe0d38ac18b0ec593f54dff",
+      "after": "cf6977a4265ae64a240602d3ca021f3e29c0a29195172ac4ee0f5ad270d27293"
+    },
+    "src/frontdesk-ui.js": {
+      "before": "8239aaaad2197a17027268882cd3762a54b3a87a8563d072fa529d4f63aa0d12",
+      "after": "7934a29ff178636fa8b928e73560a788c9e07f9d87ed5ee089970279bc6a931a"
+    },
+    "src/interaction-r9.js": {
+      "before": "f1f0b3b9292ab31cfbc545c16b6dcf449b587b502bd507e1ea411bcabfd60688",
+      "after": "b5aab81a1d3da2f5a8b4f50c5ac60a9c1f65a3a5a5aaba2d3a7c033fa14a456a"
+    },
+    "src/queue-call-ui.js": {
+      "before": "028c60304e7de614d5ea4a99413d84d6b99c90440e52388de09aad8393c7ceaf",
+      "after": "4a961e112816b22042fb9df88ed079b77321abfb061229f3c694711db6a75bee"
+    },
+    "src/staff-tools.js": {
+      "before": "f604bc75b04f3cc388fd1a1d6e7c0d69f0299a08cf0da30f7890ebc05d815517",
+      "after": "90935f8bcb2044d81caca92deff5db914f345bbaeb124aee2567fc80e873ca21"
+    }
+  },
+  "appError": {
+    "before": "let body;try{body=await response.json();}catch{throw new Error('서버 응답을 읽을 수 없습니다.');}",
+    "after": "let body;try{body=await response.json();}catch{throw Object.assign(Error('서버 응답을 읽을 수 없습니다.'),{status:response.ok?502:response.status});}"
+  }
+}
