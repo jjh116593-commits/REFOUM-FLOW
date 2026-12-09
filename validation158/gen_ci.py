@@ -14,6 +14,9 @@ for name in ('functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
   materialize="shutil.copytree(payload,target,dirs_exist_ok=True)"
   assert s.count(materialize)==1
   s=s.replace(materialize,materialize+"\nsubprocess.run(['git','apply','--whitespace=nowarn',str(root/'validation158/build.patch'),str(root/'validation158/form-fixture.patch')],cwd=target,check=True)",1)
+  log="log=out/'server-web-regression.txt'"
+  assert s.count(log)==1
+  s=s.replace(log,"subprocess.run(['node',str(root/'validation158/check-preflight.cjs'),str(extract/'FLOW_1.9.157/files'),str(extract/'FLOW_1.9.158'),str(extract/'SIGNAL_1.9.158'),str(target)],cwd=target,check=True)\n"+log,1)
   hook="fixture=target/'tests/quick-retry-v141.test.cjs'"
   assert s.count(hook)==1
   s=s.replace(hook,"shutil.copyfile(root/'validation158/dock-call-receipt-v158.test.cjs',target/'tests/dock-call-receipt-v158.test.cjs')\n"+hook)

@@ -258,6 +258,13 @@ def prepare(release_dir, dest, source_repo, local_runtime):
         old_control = digest(old / "controllers/current.cjs")
         controllers = [flow / "controllers/current.cjs",
                        native / "WindowsApp/server-start.cjs", staff / "WindowsApp/server-start.cjs"]
+        # Keep the exact prior product in all explicit runtime allowlists.
+        # The bulk version advance above moved the prior list tail to the new
+        # version; this gap otherwise blocks the *verified* v157 before hashes
+        # and rollback integrity checks can run.
+        for entry in (flow / "inspect.cjs", *controllers):
+            replace_one(entry, "'1.9.156','1.9.158'].includes(pkg.version)",
+                        "'1.9.156','1.9.157','1.9.158'].includes(pkg.version)")
         update_controller_pins(controllers, current)
         manifest_update(manifest, prior, current, old_control, digest(controllers[0]))
         json_write(flow / "manifest.json", manifest)
