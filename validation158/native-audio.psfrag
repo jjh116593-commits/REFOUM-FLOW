@@ -1,0 +1,29 @@
+ # Run real managed production dispatch logic with a synthetic boundary, then probe native WinMM independently.
+ $nativeSrc=Join-Path $staff 'WindowsApp/src'
+ $audioStage=Join-Path $sandbox 'native-audio158';New-Item -ItemType Directory $audioStage -Force|Out-Null
+ python (Join-Path $root 'validation158/native-audio.py') $nativeSrc $audioStage
+ if($LASTEXITCODE -ne 0){throw 'Synthetic WinMM boundary preparation failed'}
+ $audioArgs=@('/nologo','/target:exe','/platform:x64','/langversion:5','/codepage:65001','/r:System.dll','/r:System.Core.dll')
+ $contractArgs=$audioArgs+@('/out:'+(Join-Path $audioStage 'NativeAudioContract.exe'),
+   (Join-Path $audioStage 'NativeAudioContract.cs'),(Join-Path $audioStage 'AudioOutputSyntheticBoundary.cs'),
+   (Join-Path $nativeSrc 'CustomSound.cs'))
+ foreach($sample in @('call','call-soft','call-ding','general','manual')){
+  $contractArgs+=('/resource:'+(Join-Path $staff ('WindowsApp/sounds/'+$sample+'.wav'))+',sound-'+$sample+'.wav')
+ }
+ & $compiler @contractArgs
+ if($LASTEXITCODE -ne 0){throw 'Synthetic native audio contract compile failed'}
+ & (Join-Path $audioStage 'NativeAudioContract.exe') 2>&1 | Tee-Object -FilePath (Join-Path $report 'dock-native-audio-contract.log')
+ if($LASTEXITCODE -ne 0){throw 'Synthetic native audio contract failed'}
+ $probe=(Join-Path $audioStage 'WindowsAudioDispatchProbe.exe')
+ & $compiler @audioArgs ('/out:'+$probe) (Join-Path $nativeSrc 'AudioOutput.cs') (Join-Path $root 'validation158/WindowsAudioDispatchProbe.cs')
+ if($LASTEXITCODE -ne 0){throw 'Real Windows dispatch probe compile failed'}
+ & $probe --play | Tee-Object -FilePath (Join-Path $report 'dock-native-audio-endpoint.log')
+ $endpointResult=$LASTEXITCODE
+ $env:REFOUM_DOCK_REAL_AUDIO=if($endpointResult -eq 0){'yes'}else{'unavailable'}
+ @{
+  passed=$true
+  syntheticDispatchContract=$true
+  windowsEndpointVerified=($endpointResult -eq 0)
+  windowsEndpointExitCode=$endpointResult
+  physicalAudibilityVerified=$false
+ } | ConvertTo-Json | Set-Content (Join-Path $report 'dock-native-audio.json') -Encoding UTF8

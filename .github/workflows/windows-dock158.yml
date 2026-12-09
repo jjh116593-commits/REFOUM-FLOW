@@ -1,0 +1,66 @@
+name: FLOW and SIGNAL 1.9.158 Windows acceptance
+on:
+  push:
+    branches: ['verify/v1.9.158-dock-sidebar']
+    paths: ['validation158/**', '.github/workflows/windows-dock158.yml']
+concurrency:
+  group: refoum-windows-v158-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PYTHONUTF8: 1
+permissions:
+  contents: read
+jobs:
+  functional:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: python validation158/gen_ci.py
+      - run: python validation158/functional.py "$RUNNER_TEMP/runtime158" reports/functional
+      - name: Synthetic two-station browser checks
+        run: |
+          python -m venv "$RUNNER_TEMP/browser158"
+          "$RUNNER_TEMP/browser158/bin/pip" -q install playwright==1.55.0
+          if ! fc-list :lang=ko | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk; fi
+          "$RUNNER_TEMP/browser158/bin/python" -m playwright install --with-deps chromium
+          REFOUM_RUNTIME="$RUNNER_TEMP/runtime158" REFOUM_PROOF_DIR=reports/browser "$RUNNER_TEMP/browser158/bin/python" validation158/check_browser.py all
+      - uses: actions/upload-artifact@v4
+        with: {name: functional158, path: reports/functional/functional-evidence.json, if-no-files-found: error}
+  install:
+    needs: functional
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with: {name: functional158, path: reports/v158}
+      - run: python validation158/gen_ci.py
+      - shell: powershell
+        run: ./validation158/test.ps1
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with: {name: REFOUM-1.9.158-verified-packages, path: final158, if-no-files-found: error}
+  publish:
+    needs: install
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: REFOUM-1.9.158-verified-packages, path: releases/v1.9.158}
+      - run: |
+          set -e
+          test "$(git ls-remote origin "refs/heads/verify/v1.9.158-dock-sidebar" | cut -f1)" = "$GITHUB_SHA"
+          cd releases/v1.9.158
+          sha256sum -c SHA256SUMS.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f REFOUM_FLOW_v1.9.158_Update.zip REFOUM_SIGNAL_v1.9.158_Install_Update.zip SHA256SUMS.txt
+          git commit -m 'Publish Windows-tested FLOW and SIGNAL 1.9.158 packages'
+          git push origin HEAD:refs/heads/verify/v1.9.158-dock-sidebar

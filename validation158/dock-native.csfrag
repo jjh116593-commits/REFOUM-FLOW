@@ -1,0 +1,90 @@
+  // Run the exact lower-bar WebView on the installed host, not a simulated/API call button.
+  var dockRolePath=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"role.txt");
+  bool dockStaff=File.Exists(dockRolePath)&&File.ReadAllText(dockRolePath).Trim()=="staff";
+  string dockSource=dockStaff?"frontdesk":"therapy",dockTarget=dockStaff?"therapy":"frontdesk";
+  string dockRoute=dockStaff?"안내데스크 → 물리치료실":"물리치료실 → 안내데스크";
+  string dockName=dockStaff?"합성데스크하단호출":"합성치료실하단호출", dockChart=dockStaff?"000581":"000582";
+  bool expectDevice=Environment.GetEnvironmentVariable("REFOUM_DOCK_REAL_AUDIO")=="yes";
+  using(var dockFront=new MainWindow(true)){
+   try{
+    var frontOpts=(Options)Field(dockFront,"options"); frontOpts.Device=Guid.NewGuid().ToString();
+    ((CheckBox)Field(dockFront,"remember")).Checked=false;
+    ((CheckBox)Field(dockFront,"privacy")).Checked=false;
+    ((CheckBox)Field(dockFront,"sound")).Checked=false;
+    ((CheckBox)Field(dockFront,"voice")).Checked=false;
+    ((CheckBox)Field(dockFront,"endSound")).Checked=false;
+    ((CheckBox)Field(dockFront,"endVoice")).Checked=false;
+    ((CheckBox)Field(dockFront,"treatment")).Checked=false;
+    frontOpts.LargePopup=true;
+    dockFront.Show();Pump();
+    ((TextBox)Field(dockFront,"server")).Text=args[0];
+    ((TextBox)Field(dockFront,"username")).Text="owner";
+    ((TextBox)Field(dockFront,"password")).Text="Synthetic144-Only!";
+    ((ComboBox)Field(dockFront,"station")).SelectedIndex=1;
+    Wait((Task)Call(dockFront,"Login",true));
+    Until(()=>(bool)Field(dockFront,"connected")&&(bool)Field(main,"connected"),"Both actual native station receivers must be connected");
+    var dockSender=dockStaff?dockFront:main;
+    var dockReceiver=dockStaff?main:dockFront;
+    var receiving=(Options)Field(dockReceiver,"options");
+    var senderOptions=(Options)Field(dockSender,"options");
+    bool savedSound=receiving.Sound,savedVoice=receiving.Voice,savedLarge=receiving.LargePopup;
+    int savedVolume=receiving.Volume;
+    receiving.Sound=expectDevice;receiving.Voice=false;receiving.Volume=30;receiving.LargePopup=true;
+    Check(senderOptions.Station==dockSource&&receiving.Station==dockTarget&&!senderOptions.Privacy&&!receiving.Privacy,
+     "Selected native stations match installed roles and synthetic data is not privacy-masked");
+    var dockWeb=web;
+    if(dockStaff){
+     Wait((Task)Call(dockFront,"ShowUnifiedFlow",false));
+     var dockUnified=(UnifiedWindow)Field(dockFront,"unified");
+     dockWeb=(WebView2)Field(dockUnified,"web");
+     Until(()=>dockWeb.CoreWebView2!=null,"Frontdesk FLOW WebView initialized");
+    }
+    var dockSer=new JavaScriptSerializer();
+    var dockPop=(Popup)Field(dockReceiver,"popup");
+    string dockNameLiteral=dockSer.Serialize(dockName),dockChartLiteral=dockSer.Serialize(dockChart);
+    string dockRouteLiteral=dockSer.Serialize(dockRoute);
+    string stationLiteral=dockSer.Serialize(dockSource);
+    string routeJs="document.querySelector('#flowDockRoute')?.textContent==="+dockRouteLiteral+
+     "&&window.__REFOUM_UNIFIED_CONTEXT__?.station==="+stationLiteral+
+     "&&window.__REFOUM_UNIFIED_CONTEXT__?.privacy===false&&JSON.parse(localStorage.getItem('pt-board-work-v3')||'{}').privacy===false";
+    Until(()=>Js(dockWeb,"Boolean(document.querySelector('#flowDockCall:not([hidden]) input'))&&("+routeJs+")"),
+     "WebView lower call bar exposes correct opposite default station");
+    var dockOpen=dockWeb.CoreWebView2.ExecuteScriptAsync("(()=>{const f=document.querySelector('#flowDockCall');const i=f.querySelector('input');i.value="+dockNameLiteral+";i.dispatchEvent(new Event('input',{bubbles:true}));f.querySelector('button[type=submit]').click();return true;})()");
+    Wait(dockOpen);
+    string dockDialog="document.querySelector('dialog.chart-choice[open]')";
+    Until(()=>Js(dockWeb,"Boolean(("+dockDialog+")?.querySelector('input[aria-label=차트번호]'))&&("+dockDialog+").textContent.includes("+dockRouteLiteral+")"),
+      "Actual lower call bar opens chart confirmation with the intended station");
+    Check(!((IEnumerable<Notice>)Field(dockReceiver,"pending")).Any(n=>n.Text.Contains(dockName)),"No native call before explicit chart confirmation");
+    var dockSubmit=dockWeb.CoreWebView2.ExecuteScriptAsync("(()=>{const d="+dockDialog+";const i=d.querySelector('input[aria-label=차트번호]');i.value="+dockChartLiteral+";[...d.querySelectorAll('button')].find(b=>b.textContent==='확인 후 호출').click();return true;})()");
+    Wait(dockSubmit);
+    Until(()=>dockPop.OnDesktop&&dockPop.CurrentNotice!=null&&dockPop.CurrentNotice.TargetStation==dockTarget&&dockPop.CurrentNotice.SourceStation==dockSource&&
+     ((TextBox)Field(dockPop,"message")).Text.Replace("\r","").Replace("\n","").Contains(dockName),
+     "The opposite station shows the synthetic lower-bar call in a genuine native popup");
+    string dockId=dockPop.CurrentNotice.Id;
+    Check(!((IEnumerable<Notice>)Field(dockSender,"pending")).Any(n=>n.Id==dockId),
+     "The sending station does not receive its own opposite-station call");
+    var dockApi=(ReceiverApi)Field(dockSender,"api");
+    var dockState=dockApi.Json("/api/state",null,CancellationToken.None);Wait(dockState);
+    var boardState=(Dictionary<string,object>)dockState.Result["state"];
+    var dockQueues=((System.Collections.IEnumerable)boardState["queue"]).Cast<Dictionary<string,object>>();
+    Check(dockQueues.Count(row=>Protocol.Str(row,"name")==dockName&&Protocol.Str(row,"chart")==dockChart&&Protocol.Str(row,"status")=="waiting")==1,
+     "Explicit leading-zero chart reached the persisted synthetic waiting queue");
+    var dockRows=((System.Collections.IEnumerable)boardState["deskCallStatuses"]).Cast<Dictionary<string,object>>();
+    Check(dockRows.Count(r=>Protocol.Str(r,"callName")==dockName)==1&&dockRows.Any(r=>Protocol.Str(r,"id")==dockId&&
+     Protocol.Str(r,"sourceStation")==dockSource&&Protocol.Str(r,"targetStation")==dockTarget),"Exactly one persisted default lower-bar call");
+    Until(()=>Js(dockWeb,"document.querySelector('#flowDockCall output')?.dataset.state==='received'"),"Sender UI reads positive receipt, not merely a save");
+    if(expectDevice)Until(()=>((HashSet<string>)Field(dockReceiver,"audioHandled")).Contains(dockId),"Windows endpoint accepted the actual native lower-bar call waveform");
+    else Check(!((HashSet<string>)Field(dockReceiver,"audioHandled")).Contains(dockId),"Endpoint not verified; don't claim native audio");
+    var dockRecovery=Stopwatch.StartNew();
+    while(dockRecovery.ElapsedMilliseconds<3200)Pump();
+    var afterRecovery=((IEnumerable<Notice>)Field(dockReceiver,"pending")).Where(n=>n.Name==dockName).ToArray();
+    Check(afterRecovery.Length==1&&afterRecovery[0].Id==dockId&&dockPop.OnDesktop&&dockPop.CurrentNotice.Id==dockId,
+     "Live pickup plus periodic recovery still shows one lower-bar call, not a replay");
+    Capture(dockPop,Path.Combine(dir,"dock-native-popup.png"));
+    File.WriteAllText(Path.Combine(dir,"dock-result.json"),dockSer.Serialize(new{passed=true,chartConfirmed=true,
+     source=dockSource,target=dockTarget,popupReceived=true,noDuplicateAfterRecovery=true,windowsAudioDispatched=expectDevice,physicalAudibilityVerified=false}));
+    var finishedDock=new[]{dockPop.CurrentNotice};
+    Call(dockReceiver,"DismissLocally",finishedDock,true);Call(dockReceiver,"SafePresent");
+    receiving.Sound=savedSound;receiving.Voice=savedVoice;receiving.Volume=savedVolume;receiving.LargePopup=savedLarge;
+   }finally{Call(dockFront,"CloseApp");}
+  }

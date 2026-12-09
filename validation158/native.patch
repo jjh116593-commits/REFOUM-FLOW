@@ -1,0 +1,221 @@
+--- a/AudioOutput.cs
++++ b/AudioOutput.cs
+@@ -20,10 +20,10 @@
+   public static List<string> Names(){var a=new List<string>();for(uint i=0;i<waveOutGetNumDevs();i++){Caps c;if(waveOutGetDevCaps(new UIntPtr(i),out c,(uint)Marshal.SizeOf(typeof(Caps)))==0)a.Add(c.Name);}return a;}
+   static uint Resolve(string name){if(String.IsNullOrEmpty(name))return UInt32.MaxValue;uint result=0;int found=0;for(uint i=0;i<waveOutGetNumDevs();i++){Caps c;if(waveOutGetDevCaps(new UIntPtr(i),out c,(uint)Marshal.SizeOf(typeof(Caps)))==0&&c.Name==name){result=i;found++;}}if(found!=1)throw new IOException(found==0?"지정한 스피커가 연결되어 있지 않습니다.":"같은 이름의 스피커가 여러 개입니다. 출력 장치를 구분해 주세요.");return result;}
+   static void Check(uint code){if(code!=0)throw new IOException("알림 출력 장치 오류: "+code);}
+-  public static void Play(byte[] wav,string device,Func<bool> cancelled,int speechVolume=-1){
++  public static void Play(byte[] wav,string device,Func<bool> cancelled,int speechVolume=-1,Action submitted=null){
+    if(wav.Length<44)throw new IOException("음원 형식 오류");Format f=new Format();int data=0,length=0;
+    for(int p=12;p+8<=wav.Length;){uint size=BitConverter.ToUInt32(wav,p+4);if((long)p+8+size>wav.Length)throw new IOException("음원 길이 오류");string tag=Encoding.ASCII.GetString(wav,p,4);if(tag=="fmt "&&size>=16){f.Tag=BitConverter.ToUInt16(wav,p+8);f.Channels=BitConverter.ToUInt16(wav,p+10);f.Rate=BitConverter.ToUInt32(wav,p+12);f.Bytes=BitConverter.ToUInt32(wav,p+16);f.Align=BitConverter.ToUInt16(wav,p+20);f.Bits=BitConverter.ToUInt16(wav,p+22);}if(tag=="data"){data=p+8;length=(int)size;}p=checked(p+8+(int)size+(int)(size%2));}
+-   if(f.Tag!=1||length<=0||f.Bytes==0)throw new IOException("PCM 출력 형식 오류");if(cancelled())return;
++   if(f.Tag!=1||length<=0||f.Bytes==0)throw new IOException("PCM 출력 형식 오류");if(cancelled()||speechVolume==0)return;
+    if(speechVolume>=0){
+     // SAPI normally supplies 16-bit PCM. Respect volume even for its 8-bit PCM fallback.
+     if(f.Bits!=16&&f.Bits!=8)throw new IOException("지원하지 않는 음성 PCM 형식입니다.");
+@@ -41,8 +41,18 @@
+      wav[i]=(byte)(sample&255);wav[i+1]=(byte)((sample>>8)&255);
+     }
+    }
++   // Silent PCM cannot provide positive dispatch evidence, even if an endpoint accepts it.
++   if(f.Bits==8||f.Bits==16){
++    byte silence=(byte)(f.Bits==8?128:0);
++    int end=data+length,i=data;
++    while(i<end&&wav[i]==silence)i++;
++    if(i==end)return;
++   }
+    IntPtr h=IntPtr.Zero,buffer=IntPtr.Zero,header=IntPtr.Zero;bool prepared=false;uint hs=(uint)Marshal.SizeOf(typeof(Header));
+-   try{Check(waveOutOpen(out h,Resolve(device),ref f,IntPtr.Zero,IntPtr.Zero,0));buffer=Marshal.AllocHGlobal(length);Marshal.Copy(wav,data,buffer,length);header=Marshal.AllocHGlobal((int)hs);Marshal.StructureToPtr(new Header{Data=buffer,Length=(uint)length},header,false);Check(waveOutPrepareHeader(h,header,hs));prepared=true;Check(waveOutWrite(h,header,hs));var until=DateTime.UtcNow.AddSeconds(length/(double)f.Bytes+10);
++   try{Check(waveOutOpen(out h,Resolve(device),ref f,IntPtr.Zero,IntPtr.Zero,0));buffer=Marshal.AllocHGlobal(length);Marshal.Copy(wav,data,buffer,length);header=Marshal.AllocHGlobal((int)hs);Marshal.StructureToPtr(new Header{Data=buffer,Length=(uint)length},header,false);Check(waveOutPrepareHeader(h,header,hs));prepared=true;if(cancelled())return;Check(waveOutWrite(h,header,hs));
++    // This is Windows acceptance of non-muted PCM, not proof that a person heard it.
++    if(submitted!=null)submitted();
++    var until=DateTime.UtcNow.AddSeconds(length/(double)f.Bytes+10);
+     while((((Header)Marshal.PtrToStructure(header,typeof(Header))).Flags&1)==0){if(cancelled()){waveOutReset(h);return;}if(DateTime.UtcNow>until)throw new IOException("음원 출력 응답 시간 초과");Thread.Sleep(15);}
+    }finally{if(h!=IntPtr.Zero){waveOutReset(h);if(prepared)waveOutUnprepareHeader(h,header,hs);waveOutClose(h);}if(header!=IntPtr.Zero)Marshal.FreeHGlobal(header);if(buffer!=IntPtr.Zero)Marshal.FreeHGlobal(buffer);}
+   }
+--- a/ReceiverApp.cs
++++ b/ReceiverApp.cs
+@@ -159,12 +159,47 @@
+   public bool HasVoice {get{return speech!=null;}}
+   void CancelVoice(){if(speech!=null)try{speechType.GetMethod("SpeakAsyncCancelAll").Invoke(speech,null);}catch{}}
+   public void Stop(){Interlocked.Increment(ref epoch);CancelVoice();}
++  static void Notify(Action<bool> callback,bool submitted){
++   if(callback!=null)try{callback(submitted);}catch(Exception ex){Program.Record("AUDIO_CALLBACK_FAILED",ex);}
++  }
+   public void Play(string text,int volume,bool voice,Action<bool> done=null,string pattern="call",string custom="",string key=""){
+-   if(key.Length==0)key="preview:"+Guid.NewGuid().ToString();int ticket=epoch;string device=Device;lock(gate){if(volume<=0||queued.Count>=200||key.Length>0&&!queued.Add(key))return;
+-    tail=tail.ContinueWith(prior=>{try{if(ticket!=epoch||cancelledKeys.ContainsKey(key))return;bool spokenCall=pattern=="call"&&voice&&speech!=null&&SpeechPercent>0;int bellVolume=volume*TonePercent/100;if(spokenCall)bellVolume=(int)Math.Round(bellVolume*0.45);if(pattern!="speech-only"&&bellVolume>0)AudioOutput.Play(Wave(bellVolume,pattern=="call"?CallPreset:pattern,custom),device,()=>ticket!=epoch||cancelledKeys.ContainsKey(key));if(ticket!=epoch||cancelledKeys.ContainsKey(key))return;if(done!=null)done(true);
+-     if(voice&&speech!=null&&SpeechPercent>0){using(var stream=new MemoryStream()){speechType.GetProperty("Volume").SetValue(speech,spokenCall?100:volume*SpeechPercent/100,null);speechType.GetMethod("SetOutputToWaveStream",new[]{typeof(Stream)}).Invoke(speech,new object[]{stream});speechType.GetMethod("Speak",new[]{typeof(string)}).Invoke(speech,new object[]{text});speechType.GetMethod("SetOutputToNull",Type.EmptyTypes).Invoke(speech,null);if(ticket==epoch)AudioOutput.Play(stream.ToArray(),device,()=>ticket!=epoch||cancelledKeys.ContainsKey(key),spokenCall?volume*SpeechPercent/100:-1);}}
+-    }catch(Exception ex){Program.Record("AUDIO_FAILED",ex);if(done!=null&&ticket==epoch)done(false);}finally{lock(gate){if(key.Length>0)queued.Remove(key);}}},System.Threading.Tasks.TaskScheduler.Default);
+-   }
++   if(key.Length==0)key="preview:"+Guid.NewGuid().ToString();
++   int ticket=Volatile.Read(ref epoch),tone=TonePercent,speechPercent=SpeechPercent;
++   string device=Device,preset=CallPreset;
++   lock(gate){
++    if(volume>0&&queued.Count<200&&queued.Add(key)){
++     tail=tail.ContinueWith(prior=>{
++      bool reported=false;
++      Func<bool> cancelled=()=>ticket!=Volatile.Read(ref epoch)||cancelledKeys.ContainsKey(key);
++      Action submitted=()=>{if(!reported){reported=true;Notify(done,true);}};
++      try{
++       if(cancelled())return;
++       int speechVolume=volume*speechPercent/100;
++       bool speak=voice&&speech!=null&&speechVolume>0&&!String.IsNullOrWhiteSpace(text);
++       bool spokenCall=pattern=="call"&&speak;
++       int toneVolume=volume*tone/100;
++       if(spokenCall)toneVolume=(int)Math.Round(toneVolume*0.45);
++       if(pattern!="speech-only"&&toneVolume>0)try{
++        AudioOutput.Play(Wave(toneVolume,pattern=="call"?preset:pattern,custom),device,cancelled,-1,submitted);
++       }catch(Exception ex){Program.Record("AUDIO_FAILED",ex);}
++       if(speak&&!cancelled())try{
++        using(var stream=new MemoryStream()){
++         speechType.GetProperty("Volume").SetValue(speech,spokenCall?100:speechVolume,null);
++         speechType.GetMethod("SetOutputToWaveStream",new[]{typeof(Stream)}).Invoke(speech,new object[]{stream});
++         try{speechType.GetMethod("Speak",new[]{typeof(string)}).Invoke(speech,new object[]{text});}
++         finally{speechType.GetMethod("SetOutputToNull",Type.EmptyTypes).Invoke(speech,null);}
++         if(!cancelled())AudioOutput.Play(stream.ToArray(),device,cancelled,spokenCall?speechVolume:-1,submitted);
++        }
++       }catch(Exception ex){Program.Record("AUDIO_FAILED",ex);}
++      }finally{
++       lock(gate){queued.Remove(key);}
++       if(!reported)Notify(done,false);
++      }
++     },System.Threading.Tasks.TaskScheduler.Default);
++     return;
++    }
++   }
++   Notify(done,false);
+   }
+   static byte[] Wave(int volume,string pattern,string custom){
+    if(!String.IsNullOrEmpty(custom))try{return CustomSound.Scale(CustomSound.Read(custom),volume);}catch(Exception ex){Program.Record("CUSTOM_SOUND_FALLBACK",ex);}
+@@ -385,9 +420,9 @@
+    if(!options.TreatmentEnabled)return;var data=await active.Json("/api/treatment-notices?station="+options.Station,null,token);object rows;if(!data.TryGetValue("events",out rows))return;var notices=new List<Notice>();foreach(var item in (System.Collections.IEnumerable)rows){var e=item as Dictionary<string,object>;object raw;if(e==null||!e.TryGetValue("data",out raw))continue;var n=Protocol.Parse("treatment-end",new JavaScriptSerializer().Serialize(raw),options.Station,options.Privacy);if(n!=null)notices.Add(n);}
+    Ui(()=>{if(epoch!=generation||!options.TreatmentEnabled)return;var current=pending.Count>0?pending[Math.Min(selected,pending.Count-1)]:null;var ids=new HashSet<string>(notices.Select(n=>n.Id));pending.RemoveAll(n=>n.Treatment&&!n.Demo&&!ids.Contains(n.Id));if(current!=null&&pending.Contains(current))selected=pending.IndexOf(current);else selected=0;foreach(var n in notices){var existing=pending.FirstOrDefault(x=>x.Id==n.Id);if(existing!=null)existing.Text=n.Text;AddNotice(n);}if(pending.Count==0)popup.Clear();});
+   }
+-  async Task ConfirmTreatments(Notice[] notices){if(responding)return;responding=true;SafePresent();try{var real=notices.Where(n=>!n.Demo).ToArray();if(real.Length>0){if(api==null)throw new Exception("서버에 연결한 후 확인하세요.");int epoch=generation;await api.Json("/api/treatment-notices/ack",new {station=options.Station,ids=real.Select(n=>n.Id).ToArray()},connection.Token);if(epoch!=generation)return;}foreach(var n in notices){pending.Remove(n);audioHandled.Remove(n.Id);}bell.Stop();selected=0;}catch(Exception ex){Program.Record("END_CONFIRM_FAILED",ex);Problem(new Exception("종료 알림 확인을 저장하지 못했습니다. 연결 후 다시 확인하세요."));}finally{responding=false;SafePresent();}}
++  async Task ConfirmTreatments(Notice[] notices){if(responding)return;responding=true;SafePresent();try{var real=notices.Where(n=>!n.Demo).ToArray();if(real.Length>0){if(api==null)throw new Exception("서버에 연결한 후 확인하세요.");int epoch=generation;await api.Json("/api/treatment-notices/ack",new {station=options.Station,ids=real.Select(n=>n.Id).ToArray()},connection.Token);if(epoch!=generation)return;}foreach(var n in notices){pending.Remove(n);audioHandled.Remove(n.Id);bell.Cancel(n.Id);}if(pending.Count==0)bell.Stop();selected=0;}catch(Exception ex){Program.Record("END_CONFIRM_FAILED",ex);Problem(new Exception("종료 알림 확인을 저장하지 못했습니다. 연결 후 다시 확인하세요."));}finally{responding=false;SafePresent();}}
+   readonly Dictionary<string,Notice> retryReceipts=new Dictionary<string,Notice>();
+-  async void Receipt(Notice n,bool played){if(n.Demo||api==null)return;var active=api;int epoch=generation;try{await active.Json("/api/calls/received",new {client=recoveryClient,station=options.Station,ids=new[]{n.Id},receiverDevice=options.Device,popupShown=n.PopupShown,audioOk=played},connection.Token);if(epoch==generation){retryReceipts.Remove(n.Id);Program.Record("RECEIPT_OK");}}catch(Exception ex){if(epoch==generation)retryReceipts[n.Id]=n;Program.Record("RECEIPT_RETRY",ex);}}
++  async void Receipt(Notice n,bool played){if(n.Demo||api==null)return;var active=api;int epoch=generation;bool shown=n.PopupShown;Func<bool> current=()=>epoch==generation&&shown==n.PopupShown&&played==audioHandled.Contains(n.Id);try{await active.Json("/api/calls/received",new {client=recoveryClient,station=options.Station,ids=new[]{n.Id},receiverDevice=options.Device,popupShown=shown,audioOk=played,audioDispatched=played},connection.Token);if(current()){retryReceipts.Remove(n.Id);Program.Record("RECEIPT_OK");}}catch(Exception ex){if(current())retryReceipts[n.Id]=n;Program.Record("RECEIPT_RETRY",ex);}}
+   static string ProblemVersion(string value){
+    Version result;return Version.TryParse(value,out result)?result.ToString():"미확인";
+   }
+@@ -400,6 +435,7 @@
+      "연결: "+(connected?"연결됨":"미확인"),"화면: "+(locked?"잠금":popup.Visible?"호출창":liveDock!=null&&liveDock.Visible?"간편업무":"트레이"),"최근 10분 · 최대 30건"};
+     var labels=new Dictionary<string,string>{{"CALL_CONNECTED","호출 연결됨"},{"CALL_DISCONNECTED","호출 연결 중단"},
+       {"CALL_QUEUED","호출 수신 목록 추가"},{"CALL_POPUP_VISIBLE","호출창 실제 표시"},{"POPUP_FAILED","호출창 표시 실패"},
++      {"CALL_AUDIO_DISPATCHED","Windows가 호출 음원 출력 요청 수락"},{"AUDIO_FAILED","Windows 호출 음원 출력 실패"},
+       {"RECEIPT_OK","수신 확인 저장"},{"RECEIPT_RETRY","수신 확인 재시도"},{"ERROR","앱 오류"},{"REPLY_RECOVERY_FAILED","답신 조회 실패"}};
+     string log=Path.Combine(Storage.Dir,"startup.log");
+     var observed=new Queue<string>();
+@@ -432,28 +468,58 @@
+    if(locked||!connected||String.IsNullOrEmpty(lastCallVoice))return;
+    bell.Play(options.Privacy?"환자 안내가 도착했습니다.":lastCallVoice,options.Volume,true,null,"speech-only","","local-replay");
+   }
+-  void PlayNotice(Notice n){bool manual=n.Treatment&&Protocol.ManualTherapy(n.Therapy,options.ManualKeywords);bool enabled=n.Treatment?options.EndSound:options.Sound;int level=n.Treatment?(manual?(options.ManualVolume<0?options.EndVolume:options.ManualVolume):options.EndVolume):options.Volume;if(!enabled||level<=0)return;int epoch=generation;bell.Play((n.Treatment?(manual?(n.Estimated?"도수치료 예상 마감. ":"도수치료 종료. "):(n.Estimated?"일반 물리치료 예상 마감. ":"일반 물리치료 종료. ")):"")+n.Text,level,n.Treatment?options.EndVoice:options.Voice,ok=>Ui(()=>{if(epoch!=generation||locked)return;if(ok&&!locked){audioHandled.Add(n.Id);Receipt(n,true);}else {audioHandled.Remove(n.Id);SetStatus("호출 소리 재생 실패 · Windows 출력 장치를 확인하세요.");}}),n.Treatment?(manual?"manual":"general"):"call",n.Treatment?(manual?options.ManualFile:options.GeneralFile):options.CallFile,n.Id);}
++  void PlayNotice(Notice n){
++   bool manual=n.Treatment&&Protocol.ManualTherapy(n.Therapy,options.ManualKeywords);
++   bool tone=n.Treatment?options.EndSound:options.Sound,voice=n.Treatment?options.EndVoice:options.Voice;
++   int level=n.Treatment?(manual?(options.ManualVolume<0?options.EndVolume:options.ManualVolume):options.EndVolume):options.Volume;
++   if(level<=0||((!tone||bell.TonePercent<=0)&&(!voice||bell.SpeechPercent<=0)))return;
++   int epoch=generation;
++   string prefix=n.Treatment?(manual?(n.Estimated?"도수치료 예상 마감. ":"도수치료 종료. "):(n.Estimated?"일반 물리치료 예상 마감. ":"일반 물리치료 종료. ")):"";
++   bell.Play(prefix+n.Text,level,voice,ok=>Ui(()=>{
++    if(epoch!=generation||locked||!pending.Contains(n))return;
++    if(ok){audioHandled.Add(n.Id);Program.Record("CALL_AUDIO_DISPATCHED");Receipt(n,true);}
++    else SetStatus("호출 소리 재생 실패 · Windows 출력 장치를 확인하세요.");
++   }),!tone?"speech-only":n.Treatment?(manual?"manual":"general"):"call",
++      n.Treatment?(manual?options.ManualFile:options.GeneralFile):options.CallFile,n.Id);
++  }
+   void AddNotice(Notice n){if(!noticeSession.Accept(DismissScope,n)||IsLocallyDismissed(n.Id))return;ApplyClinical(n);if(n.NeedsPatientName && !options.Privacy && String.IsNullOrWhiteSpace(n.AnnouncedName)){
+     if(String.IsNullOrWhiteSpace(n.Name))return;
+     n.AnnouncedName=n.Name;
+-   }if(n.CancelledIn(liveCalls,liveQueues))return;Dictionary<string,object> change;if(teamChanges.TryGetValue(n.Id,out change)){if(Protocol.Str(change,"closed").Length>0)return;n.ClaimId=Protocol.Str(change,"claimId");n.ClaimName=Protocol.Str(change,"claimName");}if(seen.Contains(n.Id)){if(pending.Any(x=>x.Id==n.Id&&x.AwaitingPresentation))return;if(!locked&&(!pending.Any(x=>x.Id==n.Id)||SafePresent()))Receipt(n,audioHandled.Contains(n.Id)&&(!n.Treatment||options.EndSound&&(Protocol.ManualTherapy(n.Therapy,options.ManualKeywords)?(options.ManualVolume<0?options.EndVolume:options.ManualVolume):options.EndVolume)>0));return;}
++   }if(n.CancelledIn(liveCalls,liveQueues))return;Dictionary<string,object> change;if(teamChanges.TryGetValue(n.Id,out change)){if(Protocol.Str(change,"closed").Length>0)return;n.ClaimId=Protocol.Str(change,"claimId");n.ClaimName=Protocol.Str(change,"claimName");}if(seen.Contains(n.Id)){if(!locked)PresentWaitingCall();return;}
+    if(pending.Count>=200){overflow++;SetStatus(connectionText);return;}
+    n.AwaitingPresentation=true;pending.Add(n);
+-   if(!locked&&!n.ResponseOnly&&!n.Treatment)lastCallVoice=options.Privacy?"환자 안내가 도착했습니다.":n.Text;
+    seen.Add(n.Id);seenOrder.Enqueue(n.Id);while(seenOrder.Count>5000){string old=seenOrder.Dequeue();seen.Remove(old);audioHandled.Remove(old);}
+    Program.Record("CALL_QUEUED");PresentWaitingCall();
+   }
+   void PresentWaitingCall(){
+-   if(locked||responding)return;
++   if(locked)return;
++   // Deliver each accepted notice once, even if a reply is in flight or the popup cannot open.
++   foreach(var n in pending.Where(x=>!x.AudioAttempted).ToArray()){
++    n.AudioAttempted=true;
++    if(!n.ResponseOnly&&!n.Treatment)lastCallVoice=options.Privacy?"환자 안내가 도착했습니다.":n.Text;
++    Receipt(n,false);
++    PlayNotice(n);
++   }
++   if(responding)return;
+    int index=pending.FindIndex(x=>x.AwaitingPresentation);if(index<0)return;
+-   var notice=pending[index];selected=index;
+-   if(!SafePresent())return;
+-   if(options.LargePopup && (!popup.OnDesktop || popup.CurrentNotice!=notice))return;
+-   notice.AwaitingPresentation=false;
+-   if(popup.OnDesktop && popup.CurrentNotice==notice){notice.PopupShown=true;Program.Record("CALL_POPUP_VISIBLE");}
+-   Receipt(notice,false);PlayNotice(notice);
+-  }
+-  void ShowPending(bool manual=false){try{RefreshAlertList();PaintLiveDock();SetStatus(connectionText);}catch(Exception ex){Program.Record("AUX_REFRESH_FAILED",ex);}if(!options.LargePopup&&!manual&&!popup.Visible){popup.Clear();return;}if(pending.Count==0||locked){popup.Clear();return;}selected=Math.Min(selected,pending.Count-1);var chosen=pending[selected];var display=chosen;RefreshReplyPhrases();popup.Present(display,pending.Count,options,responding?"응답 전송 중…":!LiveFresh&&chosen.ClinicalKey.Length>0?"현황 갱신 지연 · 입실/베드 상태를 다시 확인하세요.":connected?"":"서버 미연결 · 응답 전송 불가",(connected||LiveFresh),responding,pending.Count(CanBatchConfirm));}
++   selected=index;
++   if(SafePresent()&&!options.LargePopup)pending[index].AwaitingPresentation=false;
++  }
++  void ShowPending(bool manual=false){
++   try{RefreshAlertList();PaintLiveDock();SetStatus(connectionText);}catch(Exception ex){Program.Record("AUX_REFRESH_FAILED",ex);}
++   if(!options.LargePopup&&!manual&&!popup.Visible){popup.Clear();return;}
++   if(pending.Count==0||locked){popup.Clear();return;}
++   selected=Math.Min(selected,pending.Count-1);
++   var chosen=pending[selected];
++   RefreshReplyPhrases();
++   popup.Present(chosen,pending.Count,options,responding?"응답 전송 중…":!LiveFresh&&chosen.ClinicalKey.Length>0?"현황 갱신 지연 · 입실/베드 상태를 다시 확인하세요.":connected?"":"서버 미연결 · 응답 전송 불가",(connected||LiveFresh),responding,pending.Count(CanBatchConfirm));
++   if(popup.OnDesktop&&popup.CurrentNotice==chosen){
++    chosen.AwaitingPresentation=false;
++    if(!chosen.PopupShown){
++     chosen.PopupShown=true;Program.Record("CALL_POPUP_VISIBLE");Receipt(chosen,audioHandled.Contains(chosen.Id));
++    }
++   }
++  }
+   string replyPhraseScope="";
+   DateTime replyPhraseRefresh=DateTime.MinValue;
+   bool fetchingReplyPhrases;
+@@ -522,7 +588,7 @@
+    finally{responding=false;if(epoch==generation)ShowPending();}}
+   void Disconnect(bool forget){lastCallVoice=null;authoritativeReplyEvents145=false;CloseFix67Quick();ClearDismissUndo();if(!preserveUnifiedWorkspace)SuspendUnified();if(liveChat!=null){liveChat.Shutdown();liveChat=null;}staffNoteUnread=-1;staffNoteRefresh=false;if(liveDock!=null&&!liveDock.IsDisposed)liveDock.SetStaffNoteUnread(-1);receivedChatIds.Clear();receivedChatOrder.Clear();ClearLiveData();teamChanges.Clear();sentCalls.Clear();teamMissing=false;myId="";if(alertList!=null)alertList.ClearItems();generation++;connected=false;responding=false;if(connection!=null){connection.Cancel();connection.Dispose();connection=null;}if(api!=null){api.Dispose();api=null;}bell.Stop();popup.Clear();pending.Clear();seen.Clear();seenOrder.Clear();audioHandled.Clear();overflow=0;server.Enabled=username.Enabled=station.Enabled=login.Enabled=true;if(forget)try{Storage.Forget();}catch{}SetStatus("연결 종료");}
+   async Task Logout(){stationCookies=null;autoBlocked=true;remember.Checked=false;options.Remember=false;options.AutoStart=false;Storage.Startup(false);Storage.Save(options);if(api==null){Disconnect(true);return;}var active=api;try{await active.Json("/api/auth/logout",new {},CancellationToken.None);}catch{}Disconnect(true);password.Clear();SetStatus("로그아웃 완료 · 다시 로그인해야 호출을 받습니다.");}
+-  void SessionChanged(object sender,SessionSwitchEventArgs e){Ui(()=>{if(e.Reason==SessionSwitchReason.SessionLock){lastCallVoice=null;locked=true;CloseFix67Quick();ClearFinishWindow();ClearStaffPopup();ClearDismissUndo();Hide();if(unified!=null)unified.HideSensitive();if(liveChat!=null)liveChat.Hide();if(liveDock!=null)liveDock.ClearAndHide();if(alertList!=null){alertList.Hide();alertList.ClearItems();}popup.Clear();bell.Stop();}else if(e.Reason==SessionSwitchReason.SessionUnlock){locked=false;if(pending.Any(x=>x.AwaitingPresentation))PresentWaitingCall();else if(pending.Count>0){SafePresent();PlayNotice(pending[selected]);}}});}
++  void SessionChanged(object sender,SessionSwitchEventArgs e){Ui(()=>{if(e.Reason==SessionSwitchReason.SessionLock){lastCallVoice=null;locked=true;CloseFix67Quick();ClearFinishWindow();ClearStaffPopup();ClearDismissUndo();Hide();if(unified!=null)unified.HideSensitive();if(liveChat!=null)liveChat.Hide();if(liveDock!=null)liveDock.ClearAndHide();if(alertList!=null){alertList.Hide();alertList.ClearItems();}popup.Clear();bell.Stop();}else if(e.Reason==SessionSwitchReason.SessionUnlock){locked=false;if(pending.Any(x=>x.AwaitingPresentation||!x.AudioAttempted))PresentWaitingCall();else if(pending.Count>0){SafePresent();if(pending[selected].Treatment)PlayNotice(pending[selected]);}}});}
+   readonly NoticeSession noticeSession=new NoticeSession();
+   async Task BeginNoticeSession(ReceiverApi active,int epoch,CancellationToken token){
+    string scope=DismissScope;if(noticeSession.HasScope(scope))return;
+@@ -546,7 +612,7 @@
+     pending.Remove(n);audioHandled.Remove(n.Id);retryReceipts.Remove(n.Id);
+     bell.Cancel(n.Id);
+    }
+-   if(stopAll)bell.Stop();
++   if(stopAll&&pending.Count==0)bell.Stop();
+    selected=current!=null&&pending.Contains(current)?pending.IndexOf(current):0;
+    SaveDismissals();popup.Clear();RefreshAlertList();SetStatus(connectionText);
+   }
+--- a/ReceiverCore.cs
++++ b/ReceiverCore.cs
+@@ -42,7 +42,7 @@
+   }
+  }
+  public sealed class Notice {
+-  public string Id, QueueId, Text, Therapy, Name, SourceStation,TargetStation,BedId,ClaimId="",ClaimName="",ClinicalState="",ClinicalKey="",ClinicalName="",ClinicalChart="";public string WorkReplyDraft,WorkReplySelection,WorkReplyError;public int ReplyCaret145,ReplyLength145,MessageLine145;public bool? PopupReplies145,PopupDirect145,PopupTools145;public Dictionary<string,object> WorkReplyRequest145;public bool WorkReadSaved,WorkReadPending;public string AnnouncedName=""; public bool NeedsPatientName; public bool PopupShown; public bool AwaitingPresentation; public bool PatientInactive; public Dictionary<string,object> RegistrationRequest,ActionRequest,ResponseRequest; public bool RegistrationDone; public long At; public bool Demo,SystemNotice,ResponseOnly,Treatment,Estimated;
++  public string Id, QueueId, Text, Therapy, Name, SourceStation,TargetStation,BedId,ClaimId="",ClaimName="",ClinicalState="",ClinicalKey="",ClinicalName="",ClinicalChart="";public string WorkReplyDraft,WorkReplySelection,WorkReplyError;public int ReplyCaret145,ReplyLength145,MessageLine145;public bool? PopupReplies145,PopupDirect145,PopupTools145;public Dictionary<string,object> WorkReplyRequest145;public bool WorkReadSaved,WorkReadPending;public string AnnouncedName=""; public bool NeedsPatientName; public bool PopupShown; public bool AwaitingPresentation,AudioAttempted; public bool PatientInactive; public Dictionary<string,object> RegistrationRequest,ActionRequest,ResponseRequest; public bool RegistrationDone; public long At; public bool Demo,SystemNotice,ResponseOnly,Treatment,Estimated;
+   public bool CancelledIn(IEnumerable<Dictionary<string,object>> calls,IEnumerable<Dictionary<string,object>> queues) {
+    if(Demo||SystemNotice||ResponseOnly||Treatment)return false;
+    foreach(var call in calls)
+--- a/Workflow.cs
++++ b/Workflow.cs
+@@ -603,7 +603,7 @@
+      if(epoch!=generation||locked)return;object v;if(!capability.TryGetValue("atomicAction",out v)||Convert.ToInt32(v)!=1)throw new Exception("서버 시그널 확장 버전을 확인하세요.");
+      if(n.ActionRequest==null){var body=n.Response(q.Status=="none"?"acknowledged":q.Status);body["status"]=q.Status;body["calledAt"]=n.At;body["requestId"]=Guid.NewGuid().ToString();body["template"]=q.Template;body["targetStation"]=q.Target;n.ActionRequest=body;}
+      result=await active.Json("/api/signal/action",n.ActionRequest,token);object ok;if(!result.TryGetValue("atomic",out ok)||!Object.Equals(ok,true))throw new Exception("서버 저장 결과를 확인하지 못했습니다.");
+-     if(epoch==generation){string savedStatus=Protocol.Str(n.ActionRequest,"status");n.ActionRequest=null;if(savedStatus!="none")DismissLocally(new[]{n});bell.Stop();}
++     if(epoch==generation){string savedStatus=Protocol.Str(n.ActionRequest,"status");n.ActionRequest=null;if(savedStatus!="none")DismissLocally(new[]{n});else bell.Cancel(n.Id);}
+     }else result=await active.Json("/api/desk/announce",new {name=n.Name,template=q.Template,targetStation=q.Target,callKind="general"},token);
+     if(epoch!=generation)return;object replay;bool replayed=result.TryGetValue("replayed",out replay)&&Object.Equals(replay,true);
+     MessageBox.Show(popup,replayed?"이전 요청이 정상 저장된 것을 확인했습니다. 중복 호출하지 않았습니다.":atomic?"처리 상태와 호출 문구를 함께 저장했습니다.":"추가 호출을 저장했습니다. 원래 호출 상태는 유지됩니다.","처리 완료");
