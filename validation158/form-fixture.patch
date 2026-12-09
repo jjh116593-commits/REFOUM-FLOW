@@ -1,0 +1,36 @@
+--- a/tests/frontdesk-dirty-v1959.test.cjs
++++ b/tests/frontdesk-dirty-v1959.test.cjs
+@@ -1,4 +1,30 @@
+ const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+-function fixture(){const handlers={},input={value:''},b={C:{uuid:()=> 'test'},$:()=>input,document:{addEventListener:(k,f)=>handlers[k]=f},IS_TRAINING:true};vm.createContext(b);const src=fs.readFileSync(__dirname+'/../src/operations-ui-v18.js','utf8');vm.runInContext(src.slice(0,src.indexOf('async function showSafeUpdate')),b);vm.runInContext("var modalKind='';",b);return {b,input,handlers,dirty:()=>vm.runInContext('clientDirty',b)};}
+-test('quick-call typing does not leave clinical dirty flag; remaining draft is still detected',()=>{const f=fixture(),t={id:'fdQuickName',closest:()=>({id:'frontdeskQuickForm'})};f.input.value='가상환자';f.handlers.input({target:t});f.handlers.change({target:t});assert.equal(f.dirty(),false);assert(f.b.hasFrontdeskCallDraft());f.input.value='';assert(!f.b.hasFrontdeskCallDraft());});
+-test('clinical edits still block transitions and quick calls cannot clear unrelated dirty edits',()=>{const f=fixture();f.handlers.input({target:{id:'noteInput',closest:()=>null}});assert(f.dirty());f.handlers.input({target:{id:'fdQuickName',closest:()=>({id:'frontdeskQuickForm'})}});assert(f.dirty());assert(f.b.dirtyFormTarget({id:'reportVisitNote',closest:()=>({id:'reportVisitNoteForm'})}));});
++function fixture(){
++ const handlers={},input={value:''},dock={value:''},chart={open:false};
++ const selectors={'#fdQuickName':input,'#flowDockCall input':dock};
++ const document={
++  addEventListener:(key,callback)=>handlers[key]=callback,
++  querySelector:selector=>{assert.equal(selector,'dialog.chart-choice[open] .chart-choice-route');return chart.open?{}:null;}
++ };
++ const b={C:{uuid:()=> 'test'},$:selector=>selectors[selector]||null,document,IS_TRAINING:true};
++ vm.createContext(b);
++ const src=fs.readFileSync(__dirname+'/../src/operations-ui-v18.js','utf8');
++ vm.runInContext(src.slice(0,src.indexOf('async function showSafeUpdate')),b);
++ vm.runInContext("var modalKind='';",b);
++ return {b,input,dock,chart,handlers,dirty:()=>vm.runInContext('clientDirty',b)};
++}
++const form=(id,chart=false)=>({id,matches:selector=>selector.split(',').some(s=>s==='#'+id||(chart&&s==='dialog.chart-choice:has(.chart-choice-route) form'))});
++test('quick-call typing does not leave clinical dirty flag; remaining draft is still detected',()=>{const f=fixture(),t={id:'fdQuickName',closest:()=>form('frontdeskQuickForm')};f.input.value='가상환자';f.handlers.input({target:t});f.handlers.change({target:t});assert.equal(f.dirty(),false);assert(f.b.hasFrontdeskCallDraft());f.input.value='';assert(!f.b.hasFrontdeskCallDraft());});
++test('clinical edits still block transitions and quick calls cannot clear unrelated dirty edits',()=>{const f=fixture();f.handlers.input({target:{id:'noteInput',closest:()=>null}});assert(f.dirty());f.handlers.input({target:{id:'fdQuickName',closest:()=>form('frontdeskQuickForm')}});assert(f.dirty());assert(f.b.dirtyFormTarget({id:'reportVisitNote',closest:()=>form('reportVisitNoteForm')}));});
++
++test('lower dock input and its chart confirmation use live warnings, not the clinical dirty flag',()=>{
++ const f=fixture(),dockInput={id:'',closest:()=>form('flowDockCall')},chartInput={id:'',closest:()=>form('',true)};
++ assert.equal(f.b.hasFrontdeskCallDraft(),false);
++ f.dock.value=' Synthetic query ';f.handlers.input({target:dockInput});
++ assert.equal(f.dirty(),false);assert.equal(f.b.hasFrontdeskCallDraft(),true);
++ f.chart.open=true;f.dock.value='';f.handlers.input({target:chartInput});
++ assert.equal(f.dirty(),false);assert.equal(f.b.hasFrontdeskCallDraft(),true);
++ f.chart.open=false;assert.equal(f.b.hasFrontdeskCallDraft(),false);
++ f.handlers.input({target:{id:'noteInput',closest:()=>null}});f.handlers.change({target:dockInput});
++ assert.equal(f.dirty(),true);assert.equal(f.b.hasFrontdeskCallDraft(),false);
++});

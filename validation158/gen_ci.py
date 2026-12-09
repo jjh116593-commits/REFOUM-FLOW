@@ -13,7 +13,7 @@ for name in ('functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
   s=s.replace("shutil.copyfile(root/'validation158/call-recovery-v157.test.cjs',", "shutil.copyfile(root/'validation157/call-recovery-v157.test.cjs',")
   materialize="shutil.copytree(payload,target,dirs_exist_ok=True)"
   assert s.count(materialize)==1
-  s=s.replace(materialize,materialize+"\nsubprocess.run(['git','apply','--whitespace=nowarn',str(root/'validation158/build.patch')],cwd=target,check=True)",1)
+  s=s.replace(materialize,materialize+"\nsubprocess.run(['git','apply','--whitespace=nowarn',str(root/'validation158/build.patch'),str(root/'validation158/form-fixture.patch')],cwd=target,check=True)",1)
   hook="fixture=target/'tests/quick-retry-v141.test.cjs'"
   assert s.count(hook)==1
   s=s.replace(hook,"shutil.copyfile(root/'validation158/dock-call-receipt-v158.test.cjs',target/'tests/dock-call-receipt-v158.test.cjs')\n"+hook)
