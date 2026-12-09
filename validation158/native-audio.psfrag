@@ -4,18 +4,30 @@
  python (Join-Path $root 'validation158/native-audio.py') $nativeSrc $audioStage
  if($LASTEXITCODE -ne 0){throw 'Synthetic WinMM boundary preparation failed'}
  $audioArgs=@('/nologo','/target:exe','/platform:x64','/langversion:5','/codepage:65001','/r:System.dll','/r:System.Core.dll')
- $contractArgs=$audioArgs+@('/out:'+(Join-Path $audioStage 'NativeAudioContract.exe'),
-   (Join-Path $audioStage 'NativeAudioContract.cs'),(Join-Path $audioStage 'AudioOutputSyntheticBoundary.cs'),
-   (Join-Path $nativeSrc 'CustomSound.cs'))
+ $contract=(Join-Path $audioStage 'NativeAudioContract.exe')
+ # Use individually parenthesized arguments for Windows PowerShell 5; the plus/comma
+ # precedence in an array literal must not join all source paths into /out.
+ $contractArgs=@($audioArgs)
+ $contractArgs+=('/out:'+$contract)
+ $contractArgs+=(Join-Path $audioStage 'NativeAudioContract.cs')
+ $contractArgs+=(Join-Path $audioStage 'AudioOutputSyntheticBoundary.cs')
+ $contractArgs+=(Join-Path $nativeSrc 'CustomSound.cs')
  foreach($sample in @('call','call-soft','call-ding','general','manual')){
-  $contractArgs+=('/resource:'+(Join-Path $staff ('WindowsApp/sounds/'+$sample+'.wav'))+',sound-'+$sample+'.wav')
+  $soundFile=Join-Path $staff ('WindowsApp/sounds/'+$sample+'.wav')
+  $contractArgs+=('/resource:'+$soundFile+',sound-'+$sample+'.wav')
  }
+ if($contractArgs.Count -ne 16 -or $contractArgs[7] -cne ('/out:'+$contract)){throw 'Synthetic compiler arguments are not isolated'}
  & $compiler @contractArgs
  if($LASTEXITCODE -ne 0){throw 'Synthetic native audio contract compile failed'}
  & (Join-Path $audioStage 'NativeAudioContract.exe') 2>&1 | Tee-Object -FilePath (Join-Path $report 'dock-native-audio-contract.log')
  if($LASTEXITCODE -ne 0){throw 'Synthetic native audio contract failed'}
  $probe=(Join-Path $audioStage 'WindowsAudioDispatchProbe.exe')
- & $compiler @audioArgs ('/out:'+$probe) (Join-Path $nativeSrc 'AudioOutput.cs') (Join-Path $root 'validation158/WindowsAudioDispatchProbe.cs')
+ $probeArgs=@($audioArgs)
+ $probeArgs+=('/out:'+$probe)
+ $probeArgs+=(Join-Path $nativeSrc 'AudioOutput.cs')
+ $probeArgs+=(Join-Path $root 'validation158/WindowsAudioDispatchProbe.cs')
+ if($probeArgs.Count -ne 10 -or $probeArgs[7] -cne ('/out:'+$probe)){throw 'Windows audio probe compiler arguments are not isolated'}
+ & $compiler @probeArgs
  if($LASTEXITCODE -ne 0){throw 'Real Windows dispatch probe compile failed'}
  & $probe --play | Tee-Object -FilePath (Join-Path $report 'dock-native-audio-endpoint.log')
  $endpointResult=$LASTEXITCODE
