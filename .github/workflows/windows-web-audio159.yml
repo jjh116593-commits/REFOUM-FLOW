@@ -40,9 +40,7 @@ jobs:
     needs: functional
     runs-on: windows-latest
     timeout-minutes: 135
-    # The installer isolates LOCALAPPDATA. Keep the CI browser binaries outside it.
-    env:
-      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/refoum-playwright159
+    # The installer isolates LOCALAPPDATA; share the browser path through GITHUB_ENV.
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
@@ -51,9 +49,14 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: |
+      - shell: powershell
+        run: |
+          $env:PLAYWRIGHT_BROWSERS_PATH=Join-Path $env:RUNNER_TEMP "refoum-playwright159"
+          "PLAYWRIGHT_BROWSERS_PATH=$env:PLAYWRIGHT_BROWSERS_PATH" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           python -m pip -q install playwright==1.55.0
+          if($LASTEXITCODE -ne 0){throw "Playwright install failed"}
           python -m playwright install chromium
+          if($LASTEXITCODE -ne 0){throw "Chromium install failed"}
       - uses: actions/download-artifact@v4
         with: {name: functional159, path: reports/v159}
       - run: python validation159/gen_ci.py
