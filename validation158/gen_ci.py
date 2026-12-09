@@ -68,9 +68,16 @@ for name in ('functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
   int[] measuredZooms={100,125,150};
   string sidebarVisible="(()=>{const p=document.querySelector('#flowToolsSide'),d=document.querySelector('#flowDockCall'),g=document.querySelector('#flowToolSplit'),c=p?.querySelector('#staffChatWindow form[data-chat-form=chat] textarea');if(!p||!d||!g||!c||p.hidden||g.hidden)return false;const a=p.getBoundingClientRect(),b=d.getBoundingClientRect(),r=c.getBoundingClientRect();return p.querySelectorAll('#staffChatWindow').length===1&&a.top>=0&&a.bottom<=innerHeight+1&&(a.right<=b.left||a.left>=b.right||a.bottom<=b.top+1)&&c.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})()";
   try{
+   Action<int> geometryLog=percent=>{
+    var witness=web.CoreWebView2.ExecuteScriptAsync("(()=>{const q=s=>document.querySelector(s);const r=(e)=>e?.getBoundingClientRect();const boxes=s=>{const a=r(q(s));return a?[a.x,a.y,a.width,a.height]:null};const input=q('#flowChatSide form[data-chat-form=chat] textarea'),area=r(input),hit=area?document.elementFromPoint(area.x+area.width/2,area.y+area.height/2):null;const v=visualViewport,d=q('#flowToolLayout')?.dataset;return {css:[innerWidth,innerHeight,devicePixelRatio],visual:[v?.width,v?.height,v?.offsetTop],aside:boxes('#flowToolsSide'),masthead:boxes('.flow-tools-header'),dock:boxes('#flowDockCall'),quick:boxes('#flowQuickSide'),chat:boxes('#flowChatSide'),split:boxes('#flowToolSplit'),composer:boxes('#flowChatSide form[data-chat-form=chat] textarea'),hit:hit?.tagName,hitInside:Boolean(input?.contains(hit)),receipts:q('#flowDockCall output')?.dataset.state,openAlerts:document.querySelectorAll('#queueCallNotices .queue-call-card').length,tight:d?.toolsTight,peek:d?.toolsPeek};})()");
+    Wait(witness);
+    Console.WriteLine("WebView "+percent+"% actual="+web.ZoomFactor+" native="+web.ClientSize.Width+"x"+web.ClientSize.Height+" syntheticGeometry="+witness.Result);
+   };
    foreach(var percent in measuredZooms){
     web.ZoomFactor=percent/100.0;
-    Until(()=>Math.Abs(web.ZoomFactor-percent/100.0)<.01&&Js(web,sidebarVisible),"Attached WebView sidebar, single chat and composer clear the lower bar at "+percent+"%");
+    try{
+     Until(()=>Math.Abs(web.ZoomFactor-percent/100.0)<.01&&Js(web,sidebarVisible),"Attached WebView sidebar, single chat and composer clear the lower bar at "+percent+"%");
+    }finally{geometryLog(percent);}
    }
    var splitBasis=web.CoreWebView2.ExecuteScriptAsync("(()=>{const g=document.querySelector('#flowToolSplit');g.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true}));const k=Object.keys(localStorage).find(x=>x.startsWith('refoum-flow-tools:'));return k?JSON.parse(localStorage.getItem(k)).split:null;})()");Wait(splitBasis);
    Check(splitBasis.Result!="null","WebView height proportion saved for its actor");

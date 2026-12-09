@@ -293,7 +293,7 @@
  #flowDockCall output{display:block;text-align:center;font-size:11px;line-height:1.5;word-break:keep-all;color:var(--muted,#53685f);letter-spacing:normal}
  #flowDockCall output:empty{display:none}
  #flowDockCall output[data-receipt]{white-space:nowrap}
-@@ -127,40 +122,93 @@
+@@ -127,40 +122,114 @@
  html[data-theme] body #equipmentDock .equipment-utilities button.btn[data-action=care-hub] {margin-left:auto;flex:none;color:var(--accent-text,var(--text));background:transparent!important;border:1px solid var(--line)!important;box-shadow:none!important}
  html body #equipmentDock .equipment-count {font-variant-numeric:tabular-nums}
  
@@ -404,11 +404,32 @@
 + position:absolute;z-index:2;bottom:100%;left:auto;right:0;width:min(258px,72vw);
 + max-height:min(160px,24dvh);overflow:auto;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--surface-raised,var(--surface));
 +}
++
++/* An unusually shallow viewport switches between the same two live panes rather
++   than cropping controls or overwriting the saved height. Normal mode still splits. */
++html body #flowToolLayout[data-tools-tight=true]>#flowToolsSide:not([hidden]){padding-bottom:4px!important}
++html body #flowToolLayout[data-tools-peek=true] #flowToolStack{grid-template-rows:minmax(0,1fr)}
++html body #flowToolLayout[data-tools-tight=true] #flowToolsSide>.flow-tools-header{
++ position:relative;grid-template-columns:minmax(0,1fr);margin-bottom:2px;padding:0 34px 2px 0;
++}
++#flowToolLayout[data-tools-tight=true] .flow-tools-title{display:block;position:absolute;top:0;right:0}
++#flowToolLayout[data-tools-tight=true] :is(#flowToolTitle,.flow-tools-section-title){
++ position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;margin:0;
++}
++html body #flowToolLayout[data-tools-peek=true] #staffChatWindow[data-embedded]{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
++html body #flowToolLayout[data-tools-tight=true] #staffChatWindow nav{gap:2px;margin-bottom:0}
++html body #flowToolLayout[data-tools-tight=true] #staffChatWindow [data-chat-tab]{padding:2px 3px}
++#flowToolLayout[data-tools-peek=true] #staffChatWindow [data-chat-page=chat]:not([hidden]){display:contents}
++html body #flowToolLayout[data-tools-peek=true] #staffChatWindow .staff-chat-history{flex:1 0 28px;min-height:28px}
++#flowToolLayout[data-tools-peek=true] #staffChatWindow [data-chat-form=chat]{
++ position:sticky;bottom:0;z-index:1;flex:none;background:var(--surface-raised,var(--surface));padding-top:2px;
++}
++#flowToolLayout[data-tools-peek=true] #staffChatWindow [data-chat-page=notes]:not([hidden]){flex:1 0 auto}
 +@media(max-width:500px){html body #flowToolsSide:not([hidden]){--tools-inset:10px}}
  
  #equipmentDock .touch-help {display:none}
  @media(pointer:coarse){#equipmentDock .pointer-help {display:none}#equipmentDock .touch-help {display:inline}}
-@@ -168,16 +216,10 @@
+@@ -168,16 +237,10 @@
  #flowToolButtons,#flowNavFooter,#flowOpenChoices:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;grid-column:1/-1}
  #flowToolButtons .btn,#flowNavFooter .btn,#flowOpenChoices .btn{min-width:0;width:100%;padding:5px 2px;white-space:nowrap;font-size:12px;border-radius:10px}
  #flowNavFooter{margin-top:auto;padding:8px 4px}#flowNavFooter #practiceEntry{display:inline-flex;justify-content:center;font-size:11px}
@@ -433,7 +454,7 @@
  function closeFlowPanel(kind){showFlowTools(flowToolsTab==='both'?(kind==='quick'?'chat':'quick'):'',null);}
 -let flowToolsTab='',flowToolsOpener=null,flowToolsKey='',flowToolsWidth=360;
 +let flowToolsTab='',flowToolsOpener=null,flowToolsKey='',flowToolsWidth=360,flowToolsSplit=.36;
-+let flowQuickScope='',flowToolsFrameRequest=0;
++let flowQuickScope='',flowToolsFrameRequest=0,flowToolsPeek='chat';
  const flowToolsLayout=typeof document!=='undefined'?document.getElementById?.('flowToolLayout'):null;
 -let flowToolsMainScroll=0;
 +
@@ -447,7 +468,7 @@
  }
  function sizeFlowTools(width){
   const bounds=$('#flowToolLayout');
-@@ -518,18 +519,67 @@
+@@ -518,18 +519,87 @@
   fitFlowTools();
  }
  function fitFlowTools(){
@@ -478,7 +499,27 @@
 - const wasInert=main.inert;
 - main.inert=false;
 - if(!main.inert&&wasInert&&flowToolsTab)main.scrollTop=flowToolsMainScroll;
++ fitFlowPanels();
 + fitFlowSplit();
++}
++function fitFlowPanels(){
++ const layout=flowToolsLayout,side=$('#flowToolsSide'),quick=$('#flowQuickSide'),chat=$('#flowChatSide');
++ const compactHeight=side.clientHeight<340,peek=flowToolsTab==='both'&&side.clientHeight<230;
++ layout.dataset.toolsTight=String(compactHeight);
++ // A very short window cannot expose both work surfaces at once. Keep the user's
++ // saved split/mode and both live instances; only the temporarily visible pane changes.
++ if(peek&&layout.dataset.toolsPeek!=='true'){
++  if(quick.contains(document.activeElement))flowToolsPeek='quick';
++  else if(chat.contains(document.activeElement))flowToolsPeek='chat';
++ }
++ layout.dataset.toolsPeek=String(peek);
++ quick.hidden=!panelOpen('quick')||(peek&&flowToolsPeek!=='quick');
++ chat.hidden=!panelOpen('chat')||(peek&&flowToolsPeek!=='chat');
++ $('#flowToolSplit').hidden=flowToolsTab!=='both'||peek;
++ for(const name of ['quick','chat']){
++  const local=$(`[data-action="split-sidebar-${name}"]`);
++  local.setAttribute('aria-pressed',String(peek?flowToolsPeek===name:panelOpen(name)));
++ }
 +}
 +function scheduleFlowTools(){
 + if(flowToolsFrameRequest||!flowToolsTab)return;
@@ -489,7 +530,7 @@
 + if(!stack||!grip||grip.hidden)return null;
 + const total=stack.clientHeight-grip.offsetHeight;
 + if(total<=0)return null;
-+ const chatMin=Math.min(176,Math.ceil(total*.65));
++ const chatMin=Math.min(total,176,Math.max(flowToolsLayout.dataset.toolsTight==='true'?145:0,Math.ceil(total*.65)));
 + const min=Math.min(118,Math.floor(total*.35),total-chatMin);
 + return {stack,grip,total,min,max:total-chatMin};
 +}
@@ -525,22 +566,28 @@
  }
  function paintFlowQuick(){
   const panel=$('#flowQuickResults');if(!panel||!panelOpen('quick'))return;
-@@ -552,12 +602,12 @@
+@@ -552,16 +622,16 @@
   const side=$('#flowToolsSide'),layout=$('#flowToolLayout');if(!side||!layout)return;
   if(panelOpen('chat',tab)&&!staffChatAllowed())tab=tab==='both'?'quick':'';
   if(panelOpen('quick',tab)&&!userCan('view'))tab=tab==='both'?'chat':'';
 - const old=flowToolsTab;if(!old&&tab)flowToolsMainScroll=$('#flowToolMain').scrollTop;
 + const old=flowToolsTab;
   flowToolsTab=tab;if(opener)flowToolsOpener=opener;
++ if(old!==tab)flowToolsPeek=old==='quick'?'quick':'chat';
   layout.dataset.tools=tab;
   if(old!==tab&&!frontdeskMode&&booted)applyPresentation();
   side.hidden=!tab;$('#flowToolGrip').hidden=!tab;
 - $('#flowQuickSide').hidden=!panelOpen('quick');$('#flowChatSide').hidden=!panelOpen('chat');
-+ $('#flowQuickSide').hidden=!panelOpen('quick');$('#flowChatSide').hidden=!panelOpen('chat');$('#flowToolSplit').hidden=tab!=='both';
-  fitFlowTools();
+- fitFlowTools();
++ if(tab)fitFlowTools();else{fitFlowPanels();layout.dataset.toolsTight='false';}
   for(const name of ['quick','chat']){
    const on=String(panelOpen(name)),entry=$(`[data-action="split-tools-${name}"]`),local=$(`[data-action="split-sidebar-${name}"]`);
-@@ -569,14 +619,15 @@
+-  entry.setAttribute('aria-pressed',on);local.setAttribute('aria-pressed',on);local.hidden=entry.hidden;
++  entry.setAttribute('aria-pressed',on);local.hidden=entry.hidden;
+  }
+  if(panelOpen('chat')&&!panelOpen('chat',old)){
+   const w=staffChatWindow||(staffChatWindow=makeStaffChat());
+@@ -569,14 +639,15 @@
    w.el.querySelector('[data-chat-tab="chat"]').hidden=!staffChatCanTalk();
    staffChatTab(w,staffChatCanTalk()?w.tab:'notes');
   }
@@ -563,7 +610,7 @@
   if(save)saveFlowTools();
  }
  function refreshFlowTools(){
-@@ -591,6 +642,7 @@
+@@ -591,6 +662,7 @@
    $('#flowQuickSearch').value='';
    const quickResults=$('#flowQuickResults');quickResults.replaceChildren();delete quickResults.dataset.markup;
    try{saved=key?JSON.parse(deviceStorage.getItem(key)||'null'):null;}catch{}
@@ -571,7 +618,7 @@
    sizeFlowTools(Number.isFinite(saved?.width)?saved.width:360);
    const savedQuick=!quick.hidden&&panelOpen('quick',saved?.tab||'');
    const savedChat=!chat.hidden&&panelOpen('chat',saved?.tab||'');
-@@ -598,7 +650,9 @@
+@@ -598,7 +670,9 @@
   }
   if(panelOpen('quick')&&quick.hidden)closeFlowPanel('quick');
   if(panelOpen('chat')&&chat.hidden)closeFlowPanel('chat');
@@ -581,7 +628,19 @@
  }
  let flowChoiceOpener=null;
  function dismissFlowChoice(restore=false){
-@@ -664,7 +718,41 @@
+@@ -629,6 +703,11 @@
+  if(a==='split-sidebar-quick'||a==='split-sidebar-chat'){
+   const kind=a.slice(14);
+   if(el.hidden)return true;
++  if(flowToolsLayout.dataset.toolsPeek==='true'&&flowToolsTab==='both'){
++   flowToolsPeek=kind;fitFlowPanels();
++   if(kind==='quick')$('#flowQuickFrame')?.contentWindow?.refoumFlowQuickActivated?.();
++   return true;
++  }
+   if(panelOpen(kind))closeFlowPanel(kind);
+   else showFlowTools(addPanel(kind),null);
+   return true;
+@@ -664,7 +743,41 @@
   positionFlowChoice(menu,el);menu.firstElementChild.focus();return true;
  }
  flowToolsLayout?.querySelector('#flowQuickSearch')?.addEventListener('input',paintFlowQuick);

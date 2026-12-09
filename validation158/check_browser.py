@@ -171,7 +171,8 @@ with tempfile.TemporaryDirectory(prefix='refoum-v158-synthetic-') as data:
     expect(th_in.filter(has_text='가상새로고침')).to_have_count(1)
     assert count('가상새로고침')==1 and len(reload_attempts)==1
     print('PASS configured route is shown; stale modal cancelled; committed interrupted send recovered after reload without duplicate or patient data persisted')
-    # Complete the call task before exercising adjacent pointer geometry.
+    assert dock.locator('output').get_attribute('data-state')=='received'
+    # Close inbound popups before measuring sender controls; keep the RECEIVED line in the dock.
     for notices in (th_in,de_in):
      for _ in range(notices.count()):
       notices.first.get_by_role('button',name='알림 닫기').click()
@@ -272,6 +273,62 @@ with tempfile.TemporaryDirectory(prefix='refoum-v158-synthetic-') as data:
        };
      }''')
      assert measure['sw']<=w+2 and measure['height']<=h and measure['top']>=0 and measure['bottom']<=h and measure['delta']<2 and measure['scroll']<=2 and measure['ch']>=150 and measure['qh']>=65 and measure['controls'] and measure['dockClear'],measure
+    # Follow the native-sized scale sequence in a fresh real sender tab; do not
+    # reuse previously interrupted request state or remove its resulting banner.
+    wc,wp=new_screen('therapy','manual')
+    wp.set_viewport_size({'width':1018,'height':679})
+    actual=wp.locator('#flowDockCall')
+    if scenario=='all':
+     actual.locator('input').fill('합성배율확인')
+     actual.locator('button[type=submit]').click()
+     cf=wp.get_by_role('dialog',name='환자 차트번호 확인')
+     cf.get_by_role('textbox',name='차트번호').fill('00462')
+     cf.get_by_role('button',name='확인 후 호출').click()
+     expect(de_in.filter(has_text='합성배율확인')).to_have_count(1,timeout=10000)
+     expect(actual.locator('output')).to_have_attribute('data-state','received',timeout=10000)
+    for kind in ('quick','chat'):
+     wp.locator(f'#flowToolButtons [data-action="split-tools-{kind}"]').evaluate('button=>button.click()')
+     wp.locator('#flowOpenChoices').get_by_role('button',name='사이드바로 열기').evaluate('button=>button.click()')
+    cdp=wc.new_cdp_session(wp)
+    for scale,w,h in [(1,1018,679),(1.25,814,543),(1.5,679,453),(1.5,620,410)]:
+     wp.set_viewport_size({'width':w,'height':h})
+     cdp.send('Emulation.setDeviceMetricsOverride',dict(width=w,height=h,deviceScaleFactor=scale,mobile=False))
+     wp.wait_for_function('''()=>{const p=document.querySelector('#flowToolsSide'),d=document.querySelector('#flowDockCall'),g=document.querySelector('#flowToolSplit'),c=p?.querySelector('#staffChatWindow form[data-chat-form=chat] textarea');if(!p||!d||!g||!c||p.hidden||g.hidden)return false;const a=p.getBoundingClientRect(),b=d.getBoundingClientRect(),r=c.getBoundingClientRect();return p.querySelectorAll('#staffChatWindow').length===1&&a.top>=0&&a.bottom<=innerHeight+1&&(a.right<=b.left||a.left>=b.right||a.bottom<=b.top+1)&&c.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}''',timeout=3500)
+     assert wp.evaluate('devicePixelRatio')==scale
+     assert wp.locator('#flowQuickSide').is_visible()
+     if scenario=='all': assert actual.locator('output').get_attribute('data-state')=='received'
+     if w==679:wp.locator('#flowToolsSide').screenshot(path=out/'sidebar-windows-150-158.png')
+    wc.close()
+    print('PASS native-sized 100/125/150 Chromium geometry with a positive receipt and both panes' if scenario=='all' else 'PASS native-sized 100/125/150 Chromium layout in one tab')
+    # Very short windows must keep a live composer and an accessible Quick view, not crop a double pane.
+    compose.fill('합성 좁은 창 채팅 초안')
+    tiny_draft='합성 좁은 창 검색 초안'
+    small_state=pg.evaluate("Object.entries(localStorage).filter(([k])=>k.startsWith('refoum-flow-tools:'))")
+    for w,h in [(460,300),(426,275),(400,250)]:
+     pg.set_viewport_size({'width':w,'height':h})
+     expect(grip).to_be_hidden()
+     expect(side.get_by_role('button',name='직원 채팅',exact=True)).to_have_attribute('aria-pressed','true')
+     result=side.evaluate('''e=>{const p=e.getBoundingClientRect(),a=e.querySelector('#flowChatSide'),b=e.querySelector('form[data-chat-form=chat] textarea'),d=document.querySelector('#flowDockCall'),dr=d.getBoundingClientRect(),s=b.getBoundingClientRect(),hit=document.elementFromPoint(s.x+s.width/2,s.y+s.height/2);return {h:innerHeight,p:p.toJSON(),chat:a.getBoundingClientRect().toJSON(),input:s.toJSON(),hit:hit?.tagName,hitClass:String(hit?.className||''),clickable:b.contains(hit),calldock:dr.toJSON(),separate:p.bottom<=dr.top+1||p.right<=dr.left||p.left>=dr.right}}''')
+     if not result['clickable'] or not result['separate']:pg.screenshot(path=out/f'short-webview-red-{w}.png')
+     assert result['clickable'] and result['separate'],result
+     expect(compose).to_have_value('합성 좁은 창 채팅 초안')
+     side.get_by_role('button',name='간편업무',exact=True).press('Enter')
+     expect(side.locator('#flowQuickSide')).to_be_visible()
+     expect(compose).to_be_hidden()
+     expect(quick_input).to_be_visible()
+     if w==460:quick_input.fill(tiny_draft)
+     else:expect(quick_input).to_have_value(tiny_draft)
+     side.get_by_role('button',name='직원 채팅',exact=True).press('Enter')
+     expect(compose).to_have_value('합성 좁은 창 채팅 초안')
+     assert pg.evaluate("Object.entries(localStorage).filter(([k])=>k.startsWith('refoum-flow-tools:'))")==small_state
+     assert side.locator('#staffChatWindow').count()==1
+    pg.set_viewport_size({'width':679,'height':453})
+    expect(grip).to_be_visible()
+    expect(quick_input).to_have_value(tiny_draft)
+    expect(compose).to_have_value('합성 좁은 창 채팅 초안')
+    assert pg.evaluate("Object.entries(localStorage).filter(([k])=>k.startsWith('refoum-flow-tools:'))")==small_state
+    print('PASS tiny-window keyboard panel switching, untouched drafts, saved mode and automatic split restoration')
+    pg.set_viewport_size({'width':340,'height':510})
     side.screenshot(path=out/'sidebar-compact-158.png')
     side.get_by_role('button',name='업무 패널 닫기').click()
     pg.locator('#workSidebarToggle').click()
@@ -284,8 +341,7 @@ with tempfile.TemporaryDirectory(prefix='refoum-v158-synthetic-') as data:
     # Simulate scaled desktop layout with matching CSS viewport and browser DPR, not Windows OS DPI.
     for scale in (1,1.25,1.5):
      width,height=round(1600/scale),round(980/scale)
-     scaled=browser.new_context(viewport={'width':width,'height':height},device_scale_factor=scale,locale='ko-KR',timezone_id='Asia/Seoul')
-     assert scaled.request.post(origin+'/api/auth/login',headers=headers,data={'email':'therapy-v158','password':'Synthetic-therapy-Only158!'}).ok
+     scaled=browser.new_context(viewport={'width':width,'height':height},device_scale_factor=scale,locale='ko-KR',timezone_id='Asia/Seoul',storage_state={'cookies':c.cookies(),'origins':[]})
      scaled.add_init_script("try{localStorage.setItem('pt-board-station-v1910','manual');if(!localStorage.getItem('pt-board-work-v3'))localStorage.setItem('pt-board-work-v3',JSON.stringify({privacy:false}));}catch{}")
      zp=scaled.new_page()
      zp.goto(origin,wait_until='domcontentloaded')
