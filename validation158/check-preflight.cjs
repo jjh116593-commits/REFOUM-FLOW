@@ -23,6 +23,9 @@ const hash=b=>require('node:crypto').createHash('sha256').update(b).digest('hex'
   fs.writeFileSync(path.join(testRoot,'.env'),`APP_MODE=local-secure\nHOST=127.0.0.1\nPORT=${port}\nPUBLIC_ORIGIN=http://127.0.0.1:${port}\nDATA_DIR=data-secure\n`);
   for(const source of sources){
    const inspect=require(source).inspect;
+   const sourceText=fs.readFileSync(source,'utf8');
+   assert.match(sourceText,/\$ProgressPreference='SilentlyContinue'/);
+   assert.match(sourceText,/stdio:\['ignore','pipe','pipe'\]/);
     const status=await inspect(testRoot);
     assert.equal(status.version,'1.9.157');assert.equal(status.running,false);
     console.log('PASS exact v1.9.157 preflight accepted by',path.relative(candidate,source));

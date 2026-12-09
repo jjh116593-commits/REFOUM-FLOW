@@ -265,6 +265,17 @@ def prepare(release_dir, dest, source_repo, local_runtime):
         for entry in (flow / "inspect.cjs", *controllers):
             replace_one(entry, "'1.9.156','1.9.158'].includes(pkg.version)",
                         "'1.9.156','1.9.157','1.9.158'].includes(pkg.version)")
+            # Do not forward PowerShell 5 EncodedCommand CLIXML progress through
+            # Node's stderr into the parent native-command stream.
+            query_start = "$ErrorActionPreference='Stop';"+chr(34)+"+query"
+            replace_one(entry, query_start, query_start.replace(";"+chr(34), ";$ProgressPreference='SilentlyContinue';"+chr(34)))
+            replace_one(entry, "encoding:'utf8',windowsHide:true,timeout:8000}",
+                        "encoding:'utf8',windowsHide:true,timeout:8000,stdio:['ignore','pipe','pipe']}")
+        launcher = flow / "launcher-state.cjs"
+        replace_one(launcher, "$ErrorActionPreference='Stop';$p=$env:REFOUM_CHECK_EXE;",
+                    "$ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue';$p=$env:REFOUM_CHECK_EXE;")
+        replace_one(launcher, "encoding:'utf8',windowsHide:true,timeout:15000}",
+                    "encoding:'utf8',windowsHide:true,timeout:15000,stdio:['ignore','pipe','pipe']}")
         update_controller_pins(controllers, current)
         manifest_update(manifest, prior, current, old_control, digest(controllers[0]))
         json_write(flow / "manifest.json", manifest)
