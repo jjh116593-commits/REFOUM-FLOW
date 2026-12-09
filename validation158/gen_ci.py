@@ -15,6 +15,16 @@ for name in ('functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
   assert s.count(hook)==1
   s=s.replace(hook,"shutil.copyfile(root/'validation158/dock-call-receipt-v158.test.cjs',target/'tests/dock-call-receipt-v158.test.cjs')\n"+hook)
  if name=='test.ps1':
+  mark=" $flow=Join-Path"
+  assert s.count(mark)==1
+  restore_156=r""" $flow156Archive=Resolve-Path 'releases/v1.9.156/REFOUM_FLOW_v1.9.156_Update.zip'
+ $staff156Archive=Resolve-Path 'releases/v1.9.156/REFOUM_SIGNAL_v1.9.156_Install_Update.zip'
+ if((Get-FileHash -LiteralPath $flow156Archive).Hash.ToLowerInvariant() -ne '6b1fc571cef21325f1c9afa272837d895246474820f5fe0bc972bb0daf450985'){throw 'Published v156 server archive hash mismatch'}
+ if((Get-FileHash -LiteralPath $staff156Archive).Hash.ToLowerInvariant() -ne '2df4d843da4e0592e0b79fff976512c55b214f2203d1c9a92cbea71d5f91de32'){throw 'Published v156 staff archive hash mismatch'}
+ Expand-Archive -LiteralPath $flow156Archive -DestinationPath $extract -Force
+ Expand-Archive -LiteralPath $staff156Archive -DestinationPath $extract -Force
+"""
+  s=s.replace(mark,restore_156+mark,1)
   a=s.index(" $prior156=");b=s.index(" $prior=Join-Path",a)
   original=s[a:b]
   # Keep exact predecessor 156 as a separate test, then clone the pinned v157 fixture path.
