@@ -40,6 +40,9 @@ jobs:
     needs: functional
     runs-on: windows-latest
     timeout-minutes: 135
+    # The installer isolates LOCALAPPDATA. Keep the CI browser binaries outside it.
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/refoum-playwright159
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
