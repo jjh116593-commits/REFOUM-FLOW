@@ -64,9 +64,14 @@ for name in ('functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
  $env:REFOUM_RUNTIME=$browserRuntime
  $env:NODE_PATH=Join-Path $root 'node_modules'
  foreach($case in @('gesture','lease','signal','muted','same-station','dismissed')){
-  python validation159/browser.py $env:REFOUM_RUNTIME $case | Tee-Object -FilePath $browserEvidence -Append
-  if($LASTEXITCODE -ne 0){throw ('Windows Chromium web call audio failed: '+$case)}
+  $browserOutput=@(python validation159/browser.py $env:REFOUM_RUNTIME $case)
+  $browserExit=$LASTEXITCODE
+  $browserOutput | Write-Output
+  if($browserExit -ne 0){throw ('Windows Chromium web call audio failed: '+$case)}
+  $browserOutput | Add-Content -LiteralPath $browserEvidence -Encoding UTF8
  }
+ python validation159/promote.py --check-web-evidence $browserEvidence
+ if($LASTEXITCODE -ne 0){throw 'Windows browser evidence is not readable or complete'}
  Remove-Item Env:REFOUM_RUNTIME
  """+s[pos:]
  if name=='cycle.cjs':
@@ -76,8 +81,26 @@ for name in ('functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
  if name in ('cycle.cjs','promote.py'):
   s=replace(s,'155,156,157]','155,156,157,158]')
  if name=='promote.py':
+  token="extracted,report,out="
+  early="""def check_web_evidence(path):
+    # Windows PowerShell 5.1 defaults to UTF-16LE for redirection and Tee-Object.
+    # The writer uses explicit UTF-8. Fail early unless the release reader sees all six cases.
+    raw=path.read_bytes()
+    text=raw.decode('utf-8-sig')
+    labels=['pending call bell once','other-station web SIGNAL','web SIGNAL restores',
+            'explicit browser mute','same-station tabs dispatch','dismissed call does not play']
+    for label in labels:
+        assert any(line.startswith('PASS '+label) for line in text.splitlines()),label
+    return hashlib.sha256(raw).hexdigest()
+
+if sys.argv[1:2]==['--check-web-evidence']:
+    print('PASS Windows browser evidence is UTF-8 and has all six checks: '+check_web_evidence(Path(sys.argv[2])))
+    raise SystemExit(0)
+
+"""
+  s=replace(s,token,early+token)
   token="checks='functional"
-  s=replace(s,token,"windows_browser=report/'web-call-audio-windows.txt'\nwindows_text=windows_browser.read_text(encoding='utf-8-sig')\nfor label in ['pending call bell once','other-station web SIGNAL','web SIGNAL restores','explicit browser mute','same-station tabs dispatch','dismissed call does not play']:\n    assert 'PASS '+label in windows_text,label\nproofs[windows_browser.name]=sha(windows_browser)\n"+token)
+  s=replace(s,token,"proofs['web-call-audio-windows.txt']=check_web_evidence(report/'web-call-audio-windows.txt')\n"+token)
   s=replace(s,"dock-bidirectional dock-audio-dispatch'.split()","dock-bidirectional dock-audio-dispatch web-call-audio'.split()")
  (out/name).write_text(s,encoding='utf-8-sig' if name.endswith('.ps1') else 'utf-8')
 q=(root/'validation158/check-preflight.cjs').read_text()
