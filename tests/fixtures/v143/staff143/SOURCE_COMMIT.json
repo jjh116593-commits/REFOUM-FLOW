@@ -1,0 +1,11 @@
+{
+  "baseCommit": "032c788fee68927cfbc87cf8cbe0f1dc1d420746",
+  "serverVersion": "1.9.142",
+  "nativeVersion": "1.9.143.0",
+  "source": "uploaded v1.9.142 and v1.9.143 popup packages",
+  "newGitHubCommit": null,
+  "installerBuild": "1.9.143-20261203-startup-integrity-repair",
+  "patchScope": "Previous launcher receipt repair plus canonical CLR assembly output and quick waiting-list cancellation (server payload)",
+  "windowsPretested": false,
+  "localChanges": "Previous AssemblyQueueRepair payload unchanged; synchronize all 92 server integrity pins in both launcher variants; add reversible controller-only startup repair."
+}

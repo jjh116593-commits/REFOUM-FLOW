@@ -8,7 +8,7 @@ for(const desk of [false,true])test('silent acknowledgement, actionable replies 
 });
 test('web silently consumes legacy acknowledgement but still displays actionable replies',()=>{
  const src=fs.readFileSync(__dirname+'/../src/queue-call-ui.js','utf8');const fn=src.slice(src.indexOf('function receiveCallResponse('),src.indexOf('// Reconcile against'));
- let popup=0,speech=0,receipt=0;const ctx={queueCallCanUse:()=>true,localClosedCall:()=>false,queueCallSeen:new Set(),queueCallStation:'frontdesk',currentUser:{id:'sender'},stationName:()=> '물리치료실',workPrefs:{privacy:false},time:()=>'',confirmCallArrival:()=>receipt++,showQueueCallNotice:()=>{popup++;return true},queueCallSpeech:()=>speech++};vm.createContext(ctx);vm.runInContext(fn,ctx);
+ let popup=0,speech=0,receipt=0;const ctx={queueCallCanUse:()=>true,localClosedCall:()=>false,queueCallSeen:new Set(),queueCallStation:'frontdesk',currentUser:{id:'sender'},stationName:()=> '물리치료실',workPrefs:{privacy:false},time:()=>'',confirmCallArrival:()=>receipt++,showQueueCallNotice:()=>{popup++;return true},queueCallSpeech:()=>speech++};ctx.window=require('./helpers/call-reply-v145.cjs');vm.createContext(ctx);vm.runInContext(fn,ctx);
  ctx.receiveCallResponse({id:'a',status:'acknowledged',sourceStation:'therapy'});assert.deepEqual([popup,speech,receipt],[0,0,1]);ctx.receiveCallResponse({id:'b',status:'ready',sourceStation:'therapy'});assert.deepEqual([popup,speech,receipt],[1,1,2]);ctx.receiveCallResponse({id:'b',status:'ready',sourceStation:'therapy'});assert.equal(popup,1);
 });
 test('transport receipt tracking remains, server emits no arrival toast event',()=>{

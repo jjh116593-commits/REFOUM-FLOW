@@ -1,0 +1,301 @@
+﻿using System;
+using System.Drawing;
+using System.IO;
+using System.Net;
+using System.Runtime.InteropServices;
+using System.Globalization;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using System.Collections.Generic;
+using System.Web.Script.Serialization;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+namespace RefoumReceiver {
+ sealed class StaffChatWindow : BrandWindow {
+  protected override bool UseLegacyRoundedRegion {get{return false;}}
+  readonly Options options;
+  readonly bool quick;
+  readonly Timer contentTimer=new Timer{Interval=155};
+  bool fitting,syncingViewport,userSizing,manualSize;
+  Size resizeStart;
+  public event Action OpenChat,OpenExistingWork;
+  public event Func<Task> OpenFlow;
+  bool openingFlow;
+  string PagePath {get{return quick?"/fix67/index.html?view=quick":"/fix67/index.html?view=chat";}}
+  [DllImport("user32.dll")] static extern bool ReleaseCapture();
+  [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
+  [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr hwnd,int msg,IntPtr wParam,IntPtr lParam);
+  protected override CreateParams CreateParams {
+   get{var value=base.CreateParams;if(!SystemInformation.HighContrast)value.Style&=~0x00C00000;return value;}
+  }
+  readonly WebView2 web=new WebView2{Dock=DockStyle.None,Visible=false};
+  readonly Label status=new Label{Dock=DockStyle.Top,Height=30,Text="직원 채팅 연결 중…"};
+  readonly Timer geometryTimer=new Timer{Interval=250};
+  public event Action NoteReadChanged;
+  Uri origin;
+  Task opening;
+  CoreWebView2Environment r9Environment;
+  readonly List<Form> r9Children=new List<Form>();
+  string initScriptId;
+  Rectangle floatingBounds;
+  bool docked;
+  bool wired,closing,loaded,requestedNotes,requestedTab;
+  public StaffChatWindow(Options options,bool quick=false){
+   this.options=options;this.quick=quick;
+   Text=quick?"RE:FOUM · 간편업무":"RE:FOUM · 직원 채팅";
+   AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
+   MinimumSize=quick?new Size(340,82):new Size(340,400);
+   StartPosition=FormStartPosition.Manual;
+   BackColor=Theme.WorkspacePaper;
+   SetStyle(ControlStyles.ResizeRedraw,true);
+   Controls.Add(web);Controls.Add(status);
+   web.DefaultBackgroundColor=Theme.WorkspacePaper;
+   status.VisibleChanged+=(s,e)=>SyncViewport();
+   web.VisibleChanged+=(s,e)=>SyncViewport();
+   TopMost=quick?options.DockTopMost:options.StaffChatTopMost??options.DockTopMost;
+   contentTimer.Tick+=(s,e)=>{contentTimer.Stop();FitQuickContent();};
+   if(quick)status.Text="간편업무 연결 중…";
+   status.Padding=new Padding(8,0,8,0);status.ForeColor=Theme.WorkspaceMuted;
+   Load+=(s,e)=>FitSaved();
+   FormClosing+=(s,e)=>{if(closing||e.CloseReason!=CloseReason.UserClosing)return;e.Cancel=true;RememberBounds();Hide();};
+   ResizeEnd+=(s,e)=>{RememberBounds();};
+   Resize+=(s,e)=>{SyncViewport();ScheduleGeometry();};
+   LocationChanged+=(s,e)=>ScheduleGeometry();
+   DpiChanged+=(s,e)=>{SyncViewport();ScheduleGeometry();};
+   geometryTimer.Tick+=(s,e)=>{geometryTimer.Stop();RecordGeometry();};
+  }
+  protected override void OnLayout(LayoutEventArgs e){base.OnLayout(e);SyncViewport();}
+  void SyncViewport(){
+   if(syncingViewport||closing||web==null||web.IsDisposed||status==null||WindowState==FormWindowState.Minimized)return;
+   syncingViewport=true;
+   try{
+    int top=status.Visible?status.Height:0;
+    var target=new Rectangle(0,top,Math.Max(0,ClientSize.Width),Math.Max(0,ClientSize.Height-top));
+    if(web.Bounds!=target)web.Bounds=target;
+   }finally{syncingViewport=false;}
+  }
+  void BeginCaptionDrag(){
+   if(closing||docked||(GetAsyncKeyState(1)&0x8000)==0)return;
+   var point=Cursor.Position;
+   var packed=new IntPtr(unchecked((point.Y<<16)|(point.X&0xffff)));
+   ReleaseCapture();SendMessage(Handle,0xA1,new IntPtr(2),packed);
+  }
+  void FitSaved(){
+   if(quick){
+    if(options.Fix67QuickPlaced||options.DockHasPlacement){
+     var old=options.Fix67QuickPlaced?new Rectangle(options.Fix67QuickX,options.Fix67QuickY,options.Fix67QuickWidth,options.Fix67QuickHeight):
+      new Rectangle(options.DockX,options.DockY,Math.Max(340,options.DockWidth),240);
+     FitToArea(old,DockLayout.WorkArea(old,true));return;
+    }
+    var quickArea=Screen.FromPoint(Cursor.Position).WorkingArea;
+    int width=Math.Min(quickArea.Width,(int)Math.Ceiling(380*DeviceDpi/96.0)),height=Math.Min(quickArea.Height,(int)Math.Ceiling(240*DeviceDpi/96.0));
+    FitToArea(new Rectangle(quickArea.Left+12,quickArea.Top+12,width,height),quickArea);return;
+   }
+   var raw=new Rectangle(options.StaffChatX,options.StaffChatY,Math.Max(340,options.StaffChatWidth),Math.Max(400,options.StaffChatHeight));
+   var area=DockLayout.WorkArea(raw,options.StaffChatPlaced);
+   if(!options.StaffChatPlaced)raw.Location=new Point(area.Left+(area.Width-raw.Width)/2,area.Top+(area.Height-raw.Height)/2);
+   FitToArea(raw,area);
+  }
+  void FitToArea(Rectangle bounds,Rectangle area){
+   int width=(int)Math.Ceiling(340*DeviceDpi/96.0),height=(int)Math.Ceiling((quick?82:400)*DeviceDpi/96.0);
+   MinimumSize=new Size(Math.Min(width,area.Width),Math.Min(height,area.Height));
+   Bounds=CompactTheme.Fit(new Rectangle(bounds.Location,new Size(Math.Max(width,bounds.Width),Math.Max(height,bounds.Height))),area);
+  }
+  protected override void WndProc(ref Message message){
+   bool displayChanged=message.Msg==0x007e;
+   if(message.Msg==0x0231){userSizing=true;resizeStart=Size;contentTimer.Stop();}
+   if(message.Msg==0x0232){userSizing=false;if(Size!=resizeStart)manualSize=true;SyncViewport();RememberBounds();}
+   base.WndProc(ref message);
+   if(displayChanged&&IsHandleCreated&&!closing)BeginInvoke((Action)(()=>{
+    if(closing||WindowState!=FormWindowState.Normal)return;
+    if(docked)DockToEdge();else FitToArea(Bounds,DockLayout.WorkArea(Bounds,true));
+   }));
+  }
+  void DockToEdge(){
+   WindowState=FormWindowState.Normal;
+   var area=DockLayout.WorkArea(Bounds,true);
+   int width=Math.Min(area.Width,Math.Max(MinimumSize.Width,floatingBounds.Width));
+   FitToArea(new Rectangle(area.Right-width,area.Top,width,area.Height),area);
+   ScheduleGeometry();
+  }
+  void RememberBounds(){
+   if(!loaded||docked)return;
+   var box=WindowState==FormWindowState.Normal?Bounds:RestoreBounds;
+   if(box.Width<1||box.Height<1)return;
+   if(quick){
+    options.Fix67QuickPlaced=true;options.Fix67QuickX=box.X;options.Fix67QuickY=box.Y;
+    options.Fix67QuickWidth=box.Width;options.Fix67QuickHeight=box.Height;
+    try{Storage.Save(options);}catch(Exception error){Program.Record("FIX67_QUICK_PLACEMENT",error);}return;
+   }
+   options.StaffChatPlaced=true;options.StaffChatX=box.X;options.StaffChatY=box.Y;
+   options.StaffChatWidth=box.Width;options.StaffChatHeight=box.Height;
+   try{Storage.Save(options);}catch(Exception error){Program.Record("STAFF_CHAT_PLACEMENT",error);}
+  }
+  public async Task Open(ReceiverApi api,string user,bool notes,bool incoming){
+   if(!incoming||!Visible){requestedNotes=notes;requestedTab=true;}
+   if(!Visible)Show();
+   if(!incoming&&WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;
+   if(!incoming)Activate();
+   if(loaded)ScheduleGeometry();
+   if(opening==null)opening=Initialize(api,user);
+   try{await opening;}
+   catch{opening=null;throw;}
+   await WakePage();
+  }
+  async void OpenQuickFlow(CoreWebView2 core){
+   if(openingFlow)return;
+   openingFlow=true;
+   try{if(OpenFlow!=null)await OpenFlow();}
+   catch(Exception error){Program.Record("QUICK_OPEN_FLOW",error);}
+   finally{openingFlow=false;}
+   if(closing||IsDisposed||web.CoreWebView2!=core)return;
+   try{await core.ExecuteScriptAsync("window.refoumFix67FlowOpening?.(false)");}
+   catch(InvalidOperationException){}catch(System.Runtime.InteropServices.COMException){}
+  }
+  async Task Initialize(ReceiverApi api,string user){
+   try{
+    origin=api.Server;
+    var profile=Path.Combine(Storage.Dir,"WebProfiles",UnifiedCore.ProfileKey(origin,user));
+    var env=await CoreWebView2Environment.CreateAsync(null,profile);r9Environment=env;
+    if(closing)return;
+    await web.EnsureCoreWebView2Async(env);
+    if(closing)return;
+    var core=web.CoreWebView2;
+    if(!wired){
+    core.Settings.AreDevToolsEnabled=false;core.Settings.IsStatusBarEnabled=false;
+    core.Settings.IsPasswordAutosaveEnabled=false;core.Settings.IsGeneralAutofillEnabled=false;
+    core.NavigationStarting+=(s,e)=>{if(!UnifiedCore.SameOrigin(origin,e.Uri)||new Uri(e.Uri).PathAndQuery!=PagePath)e.Cancel=true;};
+    core.NewWindowRequested+=(s,e)=>{e.Handled=true;if(quick&&UnifiedCore.SameOrigin(origin,e.Uri)&&new Uri(e.Uri).AbsolutePath=="/fix67/chat-shell.html"&&e.IsUserInitiated)OpenR9Popup(e);else if(e.IsUserInitiated&&LunchLink(e.Uri))WorkspaceWebPane.OpenExternal(e.Uri);};
+    core.WebMessageReceived+=(s,e)=>{
+     if(!UnifiedCore.SameOrigin(origin,e.Source)||new Uri(e.Source).PathAndQuery!=PagePath)return;
+     try{
+      string action=e.TryGetWebMessageAsString();
+      if(action=="chat-note-read"){if(NoteReadChanged!=null)NoteReadChanged();}
+      else if(action=="chat-ready"){ScheduleGeometry();if(quick)ScheduleContent();}
+      else if(action=="chat-pin"){
+       TopMost=!TopMost;if(quick)options.DockTopMost=TopMost;else options.StaffChatTopMost=TopMost;
+       try{Storage.Save(options);}catch(Exception error){Program.Record("FIX67_PIN",error);}
+       var update=core.ExecuteScriptAsync("window.refoumFix67Pin&&window.refoumFix67Pin("+(TopMost?"true":"false")+")");
+       update.ContinueWith(t=>{var ignored=t.Exception;},TaskContinuationOptions.OnlyOnFaulted);
+      }else if(action=="chat-minimize")WindowState=FormWindowState.Minimized;
+      else if(action=="chat-drag")BeginCaptionDrag();
+      else if(quick&&action=="quick-chat"){if(OpenChat!=null)OpenChat();}
+      else if(quick&&action=="quick-open-flow"){OpenQuickFlow(core);}
+      else if(quick&&action=="quick-original"){if(OpenExistingWork!=null)OpenExistingWork();}
+      else if(quick&&action=="quick-layout"){ScheduleContent();}
+      else if(quick&&action=="quick-auto-fit"){manualSize=false;ScheduleContent();}
+      else if(quick&&action=="quick-content"&&!manualSize)ScheduleContent();
+      else if(action=="chat-close"){RememberBounds();Hide();}
+      else if(action=="chat-dock"&&!docked){
+       RememberBounds();floatingBounds=WindowState==FormWindowState.Normal?Bounds:RestoreBounds;docked=true;
+       DockToEdge();
+      }else if(action=="chat-float"&&docked){
+       docked=false;FitToArea(floatingBounds,DockLayout.WorkArea(floatingBounds,true));ScheduleGeometry();
+      }
+     }catch(ArgumentException){}
+    };
+    core.NavigationCompleted+=async(s,e)=>{
+     if(closing)return;
+     loaded=e.IsSuccess;
+     status.Visible=!loaded;status.Text="채팅 화면에 연결하지 못했습니다. 서버 주소와 업데이트 상태를 확인하세요.";
+     if(loaded){
+      try{
+       var available=await core.ExecuteScriptAsync("!!document.querySelector('#work')");
+       if(closing)return;
+       if(available!="true"){
+        loaded=false;opening=null;status.Visible=true;
+        status.Text="서버에 Fix67 업무창이 없습니다. 검증용 서버 패치와 연결을 확인하세요.";
+        web.Visible=false;return;
+       }
+       web.Visible=true;SyncViewport();await WakePage();ScheduleGeometry();if(quick)ScheduleContent();
+      }catch(InvalidOperationException){}catch(System.Runtime.InteropServices.COMException){}
+     }
+     else opening=null;
+    };
+    wired=true;
+    }
+    int count=0;
+    foreach(Cookie cookie in api.Cookies.GetCookies(origin)){
+     if(cookie.Name!="pt_access"||cookie.Expired)continue;
+     var shared=core.CookieManager.CreateCookie(cookie.Name,cookie.Value,origin.Host,"/");
+     shared.IsHttpOnly=true;shared.IsSecure=origin.Scheme=="https";shared.SameSite=CoreWebView2CookieSameSiteKind.Strict;
+     if(cookie.Expires!=DateTime.MinValue)shared.Expires=cookie.Expires.ToUniversalTime();
+     core.CookieManager.AddOrUpdateCookie(shared);count++;
+    }
+    if(count==0)throw new InvalidOperationException("직원 로그인 세션을 확인하세요.");
+    if(initScriptId==null)initScriptId=await core.AddScriptToExecuteOnDocumentCreatedAsync(UnifiedCore.ChatHostScript(options.Station,requestedNotes,options,TopMost)+WindowHostScript.Source);
+    if(closing)return;
+    web.Source=new Uri(origin,PagePath);
+   }catch{
+    if(!closing){status.Visible=true;status.Text="직원 채팅을 열지 못했습니다. 서버 연결과 WebView2를 확인하세요.";}
+    throw;
+   }
+  }
+  async Task WakePage(){
+   if(quick||closing||!loaded||!Visible||web.CoreWebView2==null)return;
+   try{
+    var result=await web.CoreWebView2.ExecuteScriptAsync("window.refoumStaffChatOpen ? window.refoumStaffChatOpen("+(requestedNotes?"true":"false")+","+(requestedTab?"true":"false")+") : false");
+    if(result=="true")requestedTab=false;
+   }catch(InvalidOperationException){}catch(System.Runtime.InteropServices.COMException){}
+  }
+  internal static bool LunchLink(string value){
+   Uri uri;
+   if(!WorkspaceWebPane.SafeUrl(value,out uri)||uri.Scheme!="https"||!uri.IsDefaultPort||uri.Query.Length>0||uri.Fragment.Length>0)return false;
+   return uri.Host=="map.naver.com"&&uri.AbsolutePath.StartsWith("/p/search/",StringComparison.Ordinal)
+    ||uri.Host=="www.baemin.com"&&uri.AbsolutePath=="/";
+  }
+  async void OpenR9Popup(CoreWebView2NewWindowRequestedEventArgs request){
+   var deferred=request.GetDeferral();Form child=null;
+   try{
+    child=new Form{Text="RE:FOUM SIGNAL · 직원채팅",AutoScaleMode=AutoScaleMode.Dpi,BackColor=Theme.WorkspacePaper,MinimumSize=new Size(340,400),StartPosition=FormStartPosition.Manual,TopMost=options.StaffChatTopMost??false};
+    var saved=new Rectangle(options.StaffChatX,options.StaffChatY,Math.Max(360,options.StaffChatWidth),Math.Max(420,options.StaffChatHeight));
+    child.Bounds=CompactTheme.Fit(saved,DockLayout.WorkArea(saved,options.StaffChatPlaced));
+    var browser=new WebView2{Dock=DockStyle.Fill,DefaultBackgroundColor=Theme.WorkspacePaper};child.Controls.Add(browser);r9Children.Add(child);
+    var popup=child;
+    child.FormClosed+=(sender,args)=>{var bounds=popup.WindowState==FormWindowState.Normal?popup.Bounds:popup.RestoreBounds;options.StaffChatX=bounds.X;options.StaffChatY=bounds.Y;options.StaffChatWidth=bounds.Width;options.StaffChatHeight=bounds.Height;options.StaffChatPlaced=true;try{Storage.Save(options);}catch(Exception error){Program.Record("R9_CHAT_POPUP",error);}r9Children.Remove(popup);browser.Dispose();};
+    await browser.EnsureCoreWebView2Async(r9Environment);
+    if(closing){child.Dispose();return;}
+    browser.CoreWebView2.Settings.AreDevToolsEnabled=false;browser.CoreWebView2.Settings.IsStatusBarEnabled=false;
+    browser.CoreWebView2.NavigationStarting+=(sender,args)=>{if(args.Uri!="about:blank"&&(!UnifiedCore.SameOrigin(origin,args.Uri)||new Uri(args.Uri).AbsolutePath!="/fix67/chat-shell.html"))args.Cancel=true;};
+    browser.CoreWebView2.NewWindowRequested+=(sender,args)=>{args.Handled=true;if(args.IsUserInitiated&&LunchLink(args.Uri))WorkspaceWebPane.OpenExternal(args.Uri);};
+    browser.CoreWebView2.PermissionRequested+=(sender,args)=>{args.State=CoreWebView2PermissionState.Deny;};
+    request.NewWindow=browser.CoreWebView2;child.Show(this);
+   }catch(Exception error){if(child!=null){r9Children.Remove(child);child.Dispose();}Program.Record("R9_CHAT_POPUP",error);}
+   finally{deferred.Complete();}
+  }
+  void ScheduleContent(){if(closing||fitting)return;contentTimer.Stop();contentTimer.Start();}
+  async void FitQuickContent(){
+   if(closing||fitting||userSizing||manualSize||!loaded||!Visible||WindowState!=FormWindowState.Normal||web.CoreWebView2==null)return;
+   fitting=true;
+   try{
+    string value=await web.CoreWebView2.ExecuteScriptAsync("({width:window.refoumFix67QuickSize?window.refoumFix67QuickSize().width:innerWidth,height:window.refoumFix67QuickHeight?window.refoumFix67QuickHeight():null})");
+    if(closing||userSizing||manualSize||!Visible)return;
+    var geometry=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(value);
+    if(geometry==null||!geometry.ContainsKey("height")||geometry["height"]==null)return;
+    double css=Convert.ToDouble(geometry["height"],CultureInfo.InvariantCulture);
+    double cssWidth=geometry.ContainsKey("width")?Convert.ToDouble(geometry["width"],CultureInfo.InvariantCulture):ClientSize.Width*96.0/DeviceDpi;
+    if(css<40||css>10000||cssWidth<300||cssWidth>3000)return;
+    var area=DockLayout.WorkArea(Bounds,true);
+    int nextWidth=Math.Min(area.Width,Math.Max(MinimumSize.Width,(int)Math.Ceiling(cssWidth*DeviceDpi/96.0)+Width-ClientSize.Width));
+    if(Math.Abs(Width-nextWidth)>1)Width=nextWidth;
+    if(Right>area.Right)Left=Math.Max(area.Left,area.Right-Width);
+    int frame=Height-ClientSize.Height,desired=(int)Math.Ceiling(css*DeviceDpi/96.0)+frame;
+    int ceiling=Math.Max(MinimumSize.Height,area.Bottom-Top);
+    int next=Math.Min(ceiling,Math.Max(MinimumSize.Height,desired));
+    if(Math.Abs(Height-next)>1)Height=next;
+   }catch(InvalidOperationException){}catch(COMException){}
+   finally{fitting=false;}
+  }
+  void ScheduleGeometry(){if(closing||!loaded||WindowState==FormWindowState.Minimized)return;geometryTimer.Stop();geometryTimer.Start();}
+  async void RecordGeometry(){
+   if(closing||!loaded||!Visible||web.CoreWebView2==null)return;
+   try{
+    SyncViewport();
+    var result=await web.CoreWebView2.ExecuteScriptAsync("JSON.stringify({viewport:[innerWidth,innerHeight],root:(function(){var r=document.querySelector('#work');return r?[Math.round(r.getBoundingClientRect().width),Math.round(r.getBoundingClientRect().height)]:null;})(),scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],dpr:devicePixelRatio})");
+    if(!closing&&result!="null")Program.Record("FIX67_STAFF_R9 managedRegion="+(Region!=null)+" dpi="+DeviceDpi+" outer="+Width+"x"+Height+" client="+ClientSize.Width+"x"+ClientSize.Height+" webview="+web.Width+"x"+web.Height+" css="+result);
+   }catch(InvalidOperationException){}catch(System.Runtime.InteropServices.COMException){}
+  }
+  public void Shutdown(){foreach(var popup in r9Children.ToArray())popup.Close();RememberBounds();closing=true;geometryTimer.Stop();geometryTimer.Dispose();contentTimer.Stop();contentTimer.Dispose();Close();Dispose();}
+ }
+}

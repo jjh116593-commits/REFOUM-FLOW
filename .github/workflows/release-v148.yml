@@ -1,0 +1,120 @@
+name: Release 1.9.148 Windows acceptance
+on:
+  push:
+    branches: ['update/v1.9.148-queue']
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: '1'
+jobs:
+  functional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python scripts/materialize-build-assets.py
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/build.cjs
+      - name: Full functional regression
+        run: |
+          set -o pipefail
+          mkdir -p reports/v148-browser
+          node --test tests/*.test.cjs | tee reports/v148-browser/functional.txt
+      - name: Browser layout and workflow preservation
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          REFOUM_CHROMIUM: /usr/bin/google-chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" playwright@1.58.2
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          python tests/materialize-runtime144.py "$RUNNER_TEMP/runtime144"
+          node tests/browser-calls-v145.cjs "$RUNNER_TEMP/runtime144" reports/v148-browser/before --before
+          node tests/browser-calls-v145.cjs "$GITHUB_WORKSPACE" reports/v148-browser/after
+          node tests/browser-v142.cjs "$GITHUB_WORKSPACE" reports/v148-browser/workflow
+          node tests/browser-workflow-v146.cjs reports/v148-browser/staff-workflow
+          node tests/browser-workspace-v147.cjs reports/v148-browser/workspace
+          node tests/browser-queue-v148.cjs reports/v148-browser/queue
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v148-browser-evidence
+          path: reports/v148-browser
+  windows:
+    needs: functional
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Exact source packages and isolated GUI acceptance
+        shell: powershell
+        run: |
+          & tests/windows-v148.ps1
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+      - name: Collect same-run browser evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: v148-browser-evidence
+          path: reports/v148-browser
+      - name: Validate final archives and write report
+        shell: powershell
+        run: |
+          python scripts/report-v148.py
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v148-windows-evidence
+          path: |
+            reports/v148/**/*.png
+            reports/v148/**/*.txt
+            reports/v148/**/*.log
+            reports/v148/**/result.json
+            reports/v148/*.json
+            reports/v148/candidate-proof/**
+            native-results/**
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: v148-final-approved-packages
+          if-no-files-found: error
+          path: |
+            final148/*.zip
+            final148/*.json
+            final148/*.html
+            final148/*.md
+            final148/*.txt
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: REFOUM_FLOW_v1.9.148_Server_Update
+          path: final148/REFOUM_FLOW_v1.9.148_Update.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: REFOUM_SIGNAL_v1.9.148_Staff_Update
+          path: final148/REFOUM_SIGNAL_v1.9.148_Install_Update.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: REFOUM_v1.9.148_Verification_Report
+          path: |
+            final148/REFOUM_v1.9.148_Verification.zip
+            final148/*.html
+            final148/*.md
+            final148/*.txt
+            final148/*.json
+          if-no-files-found: error

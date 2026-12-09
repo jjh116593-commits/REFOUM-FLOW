@@ -1,0 +1,102 @@
+'use strict';
+
+const {has} = require('./permissions.cjs');
+const {snapshot} = require('./signal-team.cjs');
+const stations = ['therapy','frontdesk','manual','radiology'];
+const fail = (status, message) => Object.assign(new Error(message), {status});
+
+function routes(user) {
+  if (!has(user, 'view') || !has(user, 'call')) throw fail(403, '환자 조회 및 호출 권한이 필요합니다.');
+  // Fix67 uses department routes and authenticates the employee separately.
+  return {sources: user.role === 'radiology' ? ['radiology'] : stations, targets: stations};
+}
+
+function validateRoute(user, call) {
+  const allowed = routes(user);
+  if (!allowed.sources.includes(call.sourceMode) || !allowed.targets.includes(call.targetStation)) {
+    throw fail(403, '이 발신자 또는 수신 대상을 사용할 수 없습니다.');
+  }
+}
+
+function board(state, user, at) {
+  const {beds, queues} = snapshot(state, at);
+  const editable = has(user, 'edit');
+  for (const row of queues) {
+    const saved = state.queue.find(q => q.id === row.id);
+    row.cancellable = editable && row.status === 'waiting' && !!saved;
+    row.assignable = editable && row.status === 'waiting' && !!row.chart && !row.away && saved.identityStatus !== 'unresolved';
+  }
+  for (const bed of beds) {
+    const visit = state.visits.find(v => v.id === bed.visitId);
+    bed.free = visit?.isFree === true;
+    bed.memo = visit?.note || '';
+    const alertIds = bed.visitId ? state.alerts.filter(a => a.visitId === bed.visitId && !a.ackAt).map(a => a.id) : [];
+    bed.actions = {
+      assign: editable && !bed.visitId && bed.readiness === 'ready',
+      clean: editable && !bed.visitId && bed.readiness === 'cleaning',
+      acknowledge: editable && alertIds.length > 0
+    };
+  }
+  return {revision: state.revision, serverAt: at, beds, queues};
+}
+
+function command(state, user, input, C) {
+  if (!has(user, 'edit')) throw fail(403, '베드 및 치료 정보 수정 권한이 필요합니다.');
+  if (input.op === 'cancel-queue') {
+    if (input.revision !== state.revision) throw fail(409, '대기 현황이 변경되었습니다. 다시 확인하세요.');
+    if (typeof input.queueId !== 'string' || !input.queueId) throw fail(400, '대기 환자를 확인하세요.');
+    const queue = state.queue.find(q => q.id === input.queueId && q.status === 'waiting');
+    if (!queue) throw fail(409, '이미 입실했거나 취소된 대기입니다.');
+    const reason = typeof input.reason === 'string' ? input.reason.trim() : '';
+    if (!reason || reason.length > 200) throw fail(400, '대기 취소 사유를 200자 이내로 입력하세요.');
+    return {type:'QUEUE_CANCEL', queueId:queue.id, reason};
+  }
+  const bed = state.beds.find(b => b.id === input.bedId);
+  if (!bed) throw fail(409, '베드가 변경되었습니다. 다시 선택하세요.');
+  const expectedRevision = input.revision;
+  if (input.op === 'assign') {
+    if (bed.visitId) throw fail(409, '다른 직원이 이미 배정했거나 사용 중인 베드입니다.');
+    if ((bed.readiness || 'ready') !== 'ready') throw fail(409, '정리 완료된 베드만 배정할 수 있습니다.');
+    const queue = state.queue.find(q => q.id === input.queueId && q.status === 'waiting');
+    if (!queue || !queue.chart || queue.away || queue.identityStatus === 'unresolved') {
+      throw fail(409, '대기 환자 정보가 변경되었거나 환자 확인이 필요합니다.');
+    }
+    const therapies = (queue.plannedTherapies || []).map(id => state.therapies.find(t => t.id === id && t.active))
+      .filter(Boolean).map(t => ({therapyId:t.id, trackingMode:C.catalogMode(t)}));
+    return {type:'ADMIT', expectedRevision, queueId:queue.id, bedId:bed.id, name:queue.name,
+      chart:queue.chart, body:queue.body, note:queue.note, therapies};
+  }
+  if (input.op === 'clean') {
+    if (bed.visitId || bed.readiness !== 'cleaning') throw fail(409, '베드 상태가 변경되었습니다.');
+    return {type:'SET_BED_READY', bedId:bed.id, readiness:'ready'};
+  }
+  if (!input.visitId || bed.visitId !== input.visitId) throw fail(409, '이 베드의 환자가 변경되었습니다.');
+  if (input.op === 'acknowledge') {
+    const alertIds = state.alerts.filter(a => a.visitId === bed.visitId && !a.ackAt).map(a => a.id);
+    if (!alertIds.length) throw fail(409, '확인할 치료 종료 알림이 없습니다.');
+    return {type:'ACK_MANY', alertIds};
+  }
+  const session = state.sessions.find(t => t.id === input.sessionId && t.visitId === bed.visitId);
+  if (!session || session.trackingMode === 'check') throw fail(409, '조작 가능한 치료 타이머가 없습니다.');
+  if (input.op === 'start' && ['ready','paused'].includes(session.status)) return {type:'START', sessionId:session.id};
+  if (input.op === 'pause' && session.status === 'running') return {type:'PAUSE', sessionId:session.id};
+  throw fail(409, '치료 상태가 변경되었습니다. 다시 확인하세요.');
+}
+
+function waitingChartIdentity(state, input) {
+  const key=input.normalize('NFKC');
+  if (!/[0-9]/.test(key)) return null;
+  const chartMatches=row=>row.chart&&row.chart.normalize('NFKC').trim()===key;
+  const patients=state.patients.filter(chartMatches);
+  const waiting=state.queue.filter(q=>q.status==='waiting' && !!q.chart && chartMatches(q));
+  if (!waiting.length) return null;
+  if (waiting.length!==1 || patients.length>1 ||
+      patients.some(p=>p.name.normalize('NFC')!==waiting[0].name.normalize('NFC'))) {
+    throw fail(409, '같은 차트번호의 등록 정보가 일치하지 않습니다. 환자를 다시 확인하세요.');
+  }
+  const q=waiting[0];
+  if (q.away||q.identityStatus==='unresolved') throw fail(409,'임시 이탈 또는 확인이 필요한 대기 환자입니다.');
+  return {resolvedName:q.name,matches:[],queueMatches:[{id:q.id,chart:q.chart}]};
+}
+
+module.exports = {routes, validateRoute, board, command, waitingChartIdentity};

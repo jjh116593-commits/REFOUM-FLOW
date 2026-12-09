@@ -1,0 +1,20 @@
+{
+  "version": "1.9.139",
+  "repair": "launcher-integrity-1",
+  "controllers": [
+    {
+      "before": "b9a0d8ff195b5977643aa97496f20db305303f7e6efde3c18fdebc1f996b88e3",
+      "after": "968178a28165e4e64830e7445351153221a3b855f1c4d555b4d508a2158a2514",
+      "payload": "server-controller.cjs",
+      "receipt": "cumulative-verified-fix66-r5.json",
+      "release": "Fix66-R5-Workflow"
+    },
+    {
+      "before": "35d795e0120575a03e1fed6d3eb07ea23834e418e0744564df924cd4d4c0fcba",
+      "after": "d099d2e6060c4d704d7771992e35b9196cd9e20b04be4dc65e948ead657874ba",
+      "payload": "native-controller.cjs",
+      "receipt": "fix67-staff-r10.json",
+      "release": "1.9.139"
+    }
+  ]
+}

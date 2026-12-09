@@ -1,0 +1,56 @@
+name: FLOW and SIGNAL 1.9.153 Windows acceptance
+on:
+  push:
+    branches: ['verify/v1.9.153-hotfix']
+    paths: ['validation153/**', '.github/workflows/windows-hotfix153.yml']
+env:
+  PYTHONUTF8: 1
+permissions:
+  contents: read
+jobs:
+  functional:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: python validation153/functional.py "$RUNNER_TEMP/runtime153" reports/functional
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: functional153, path: reports/functional}
+  install:
+    needs: functional
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with: {name: functional153, path: reports/v153}
+      - shell: powershell
+        run: ./validation153/test.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: windows-results153, path: reports/v153}
+      - uses: actions/upload-artifact@v4
+        with: {name: REFOUM-1.9.153-verified-packages, path: final153}
+
+  publish:
+    needs: install
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: REFOUM-1.9.153-verified-packages, path: releases/v1.9.153}
+      - run: |
+          cd releases/v1.9.153
+          sha256sum -c SHA256SUMS.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f REFOUM_*.zip SHA256SUMS.txt
+          git commit -m 'Publish Windows-tested FLOW and SIGNAL 1.9.153 packages'
+          git push origin HEAD:refs/heads/verify/v1.9.153-hotfix

@@ -24,6 +24,7 @@ export function callBody(row, preset, station, requestId) {
   return {name:row.name, template:preset.template, targetStation:preset.targetStation, sourceMode:station,
     requestId, callKind:'patient', matchedOnly:true, ...(row.queue ?
       {queueId:row.id, queueChart:row.chart || ''} :
+      row.unresolved ? {identityStatus:'unresolved'} :
       {identityStatus:'confirmed', patientId:row.id, chart:row.chart})};
 }
 
@@ -53,9 +54,16 @@ export function connect() {
     host, station,
     async init() {
       const config = await json('/api/config');
-      if (config.version!=='1.9.132') throw Error('이 업무창은 FLOW 1.9.132 서버에서만 검증할 수 있습니다.');
+      // Product releases may change without changing the quick-work API contract.
+      // Older servers predate the explicit protocol field; only known legacy releases qualify.
+      const legacy = ['1.9.132','1.9.133','1.9.134','1.9.135'];
+      const versionValid = typeof config.version === 'string' && /^\d+\.\d+\.\d+$/.test(config.version);
+      const compatible = config.fix67QuickProtocol === 1 ||
+        (config.fix67QuickProtocol === undefined && legacy.includes(config.version));
+      if (!versionValid || !compatible) throw Error('간편업무 API 호환성을 확인할 수 없습니다. 서버와 앱 업데이트 상태를 확인하세요.');
       release = config.version;
       mode = config.mode;
+      this.lunch = config.lunch===true&&mode==='local-secure';
       if (mode === 'shared-demo') throw Error('교육용 독립 미리보기를 사용하세요.');
       return json('/api/me');
     },

@@ -18,3 +18,12 @@
 .inbox .room-reply-more { flex-basis:100%; }
 .inbox .room-reply-more summary { cursor:pointer; padding:6px; }
 .inbox .room-batch-confirm { margin-block:4px 8px; font-weight:700; }
+/* v145 shared call composition: equal section controls and bounded input growth. */
+.rf145-toggle-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:stretch;margin:4px 0}
+html body .call-notice .call-reply-compose .rf145-toggle-row>button{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:0;min-height:36px;height:36px;max-height:36px;margin:0;padding:4px 6px;font:600 13px/1.25 system-ui,"Malgun Gothic",sans-serif;text-align:center;width:100%;white-space:nowrap}
+.call-reply-compose textarea{box-sizing:border-box;width:100%;max-height:140px;overflow-y:auto;min-height:38px}
+.call-reply-default{font-size:13px;line-height:1.5;margin:5px 0;overflow-wrap:anywhere}
+.call-reply-footer{flex-shrink:0}.call-reply-footer>button{min-height:38px}
+.call-notice-message{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+
+html body .call-reply-presets[data-columns="2"]>button:last-child:nth-child(odd){grid-column:auto}

@@ -1,0 +1,117 @@
+name: Release 1.9.145 Windows acceptance
+on:
+  push:
+    branches: ['update/v1.9.145-calls']
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: '1'
+jobs:
+  functional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python scripts/materialize-build-assets.py
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/build.cjs
+      - name: Full functional regression
+        run: |
+          set -o pipefail
+          mkdir -p reports/v145-browser
+          node --test tests/*.test.cjs | tee reports/v145-browser/functional.txt
+      - name: Browser layout and workflow preservation
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          REFOUM_CHROMIUM: /usr/bin/google-chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" playwright@1.58.2
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          python tests/materialize-runtime144.py "$RUNNER_TEMP/runtime144"
+          node tests/browser-calls-v145.cjs "$RUNNER_TEMP/runtime144" reports/v145-browser/before --before
+          node tests/browser-calls-v145.cjs "$GITHUB_WORKSPACE" reports/v145-browser/after
+          node tests/browser-v142.cjs "$GITHUB_WORKSPACE" reports/v145-browser/workflow
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v145-browser-evidence
+          path: reports/v145-browser
+  windows:
+    needs: functional
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Exact source packages and isolated GUI acceptance
+        shell: powershell
+        run: |
+          & tests/windows-v145.ps1
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+      - name: Collect same-run browser evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: v145-browser-evidence
+          path: reports/v145-browser
+      - name: Validate final archives and write report
+        shell: powershell
+        run: |
+          python scripts/report-v145.py
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v145-windows-evidence
+          path: |
+            reports/v145/**/*.png
+            reports/v145/**/*.txt
+            reports/v145/**/*.log
+            reports/v145/**/result.json
+            reports/v145/*.json
+            reports/v145/candidate-proof/**
+            native-results/**
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: v145-final-approved-packages
+          if-no-files-found: error
+          path: |
+            final145/*.zip
+            final145/*.json
+            final145/*.html
+            final145/*.md
+            final145/*.txt
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: REFOUM_FLOW_v1.9.145_Server_Update
+          path: final145/REFOUM_FLOW_v1.9.145_Update.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: REFOUM_SIGNAL_v1.9.145_Staff_Update
+          path: final145/REFOUM_SIGNAL_v1.9.145_Install_Update.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: REFOUM_v1.9.145_Verification_Report
+          path: |
+            final145/REFOUM_v1.9.145_Verification.zip
+            final145/*.html
+            final145/*.md
+            final145/*.txt
+            final145/*.json
+          if-no-files-found: error

@@ -1,0 +1,15 @@
+{
+  "baseCommit": "032c788fee68927cfbc87cf8cbe0f1dc1d420746",
+  "baseCommitMeaning": "v1.9.142 repository commit, not the v1.9.146 commit",
+  "previousFlowArchive": "REFOUM_FLOW_v1.9.143_StartupIntegrityRepair.zip",
+  "previousFlowSha256": "a6dc1e0913884a3823997dd2e37461912db2680cc720f2e18ebeeaa4defe10a3",
+  "previousStaffArchive": "REFOUM_SIGNAL_v1.9.143_StartupIntegrityRepair.zip",
+  "previousStaffSha256": "34d94e72d0c2db5e30ed62354db7cab1644dd65cb52629f5ac38982689a86951",
+  "newGitHubCommit": null,
+  "serverVersion": "1.9.146",
+  "nativeVersion": "1.9.146.0",
+  "installerBuild": "1.9.146-candidate-20261203",
+  "windowsPretested": false,
+  "operationalDeploymentApproved": false,
+  "scope": "header expanded height, native popup layouts and profiles, Korean wrap, web calls and settings, preserve cumulative baseline"
+}

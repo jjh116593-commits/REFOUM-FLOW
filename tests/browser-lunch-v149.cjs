@@ -1,0 +1,63 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),net=require('node:net'),assert=require('node:assert/strict'),{spawn}=require('node:child_process'),{chromium}=require('playwright');
+const root=path.resolve(__dirname,'..'),out=path.resolve(process.argv[2]);
+(async()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rf147-'));
+ const A=require('../server/local-auth.cjs'),C=require('../src/core.js'),password='Synthetic146-Only!',version=require('../package.json').version;
+ fs.mkdirSync(out,{recursive:true});let proc,browser;
+ try{
+  const vault=await A.createVault(dir,'owner',password),at=Date.now(),day=n=>C.day(at+n*86400000);
+  const board=C.createState(at,false);
+  fs.writeFileSync(path.join(dir,'board.enc'),JSON.stringify(A.seal(board,vault.key)));
+  const socket=net.createServer();await new Promise(r=>socket.listen(0,'127.0.0.1',r));const port=socket.address().port;await new Promise(r=>socket.close(r));
+  const origin='http://127.0.0.1:'+port;
+  proc=spawn(process.execPath,['server/server.cjs'],{cwd:root,env:{...process.env,APP_MODE:'local-secure',HOST:'127.0.0.1',PORT:String(port),PUBLIC_ORIGIN:origin,DATA_DIR:dir,REFOUM_LUNCH_ROAD:'가상 사업장로 1',LOCAL_AUTH_FILE:path.join(dir,'accounts.json'),PT_DATA_KEY:vault.key.toString('base64')},stdio:'ignore'});
+  for(let i=0;i<100;i++){try{if((await fetch(origin+'/api/config')).ok)break;}catch{}await new Promise(r=>setTimeout(r,40));}
+  browser=await chromium.launch({headless:true,executablePath:process.env.REFOUM_CHROMIUM,args:['--no-sandbox']});
+  const context=await browser.newContext({viewport:{width:1440,height:960}});
+  assert.equal((await context.request.post(origin+'/api/auth/login',{headers:{Origin:origin,'X-Care-Version':version},data:{email:'owner',password}})).status(),200);
+  const a=await context.newPage(),errors=[];
+  a.on('pageerror',e=>errors.push(e.message));
+  await a.goto(origin+'/fix67/index.html?view=chat');
+  const lunch=a.getByRole('button',{name:'오늘 뭐 먹지?'});
+  await lunch.waitFor();
+  const composer=a.getByRole('textbox',{name:'메시지',exact:true});
+  await composer.fill('작업 중이던 가상 채팅 초안');
+  assert.equal(await a.evaluate(()=>performance.getEntriesByName(location.origin+'/lunch.js').length),0);
+  await lunch.click();
+  const popup=a.getByRole('dialog',{name:'오늘 뭐 먹지?'});
+  await popup.getByText('지도에서 확인한 매장명과 지점을 아래에 입력하세요.').waitFor();
+  assert.equal(await popup.locator('[data-search]').count(),0);
+  await popup.getByRole('combobox',{name:'음식 종류'}).selectOption('김밥');
+  assert.match(await popup.getByRole('link',{name:'네이버 지도에서 검색 ↗'}).getAttribute('href'),/^https:\/\/map.naver.com\/p\/search\//);
+  await popup.getByRole('textbox',{name:'확인할 매장명'}).fill('테스트 가상 매장');
+  await popup.getByRole('textbox',{name:'지점·주소'}).fill('가상 지점');
+  await popup.getByRole('button',{name:'공유 문구 미리보기'}).click();
+  const message=popup.locator('[data-message]');
+  assert(!(await message.textContent()).includes('테스트 가상 매장'));
+  await popup.getByRole('checkbox',{name:'지도에서 매장과 지점을 확인했습니다'}).check();
+  await popup.getByRole('combobox',{name:'현재 배달·결제 상태'}).selectOption('delivery');
+  await popup.getByRole('button',{name:'공유 문구 미리보기'}).click();
+  assert(!(await message.textContent()).includes('테스트 가상 매장'));
+  await popup.getByRole('combobox',{name:'현재 배달·결제 상태'}).selectOption('card');
+  await popup.getByRole('button',{name:'공유 문구 미리보기'}).click();
+  assert((await message.textContent()).includes('테스트 가상 매장'));
+  await a.screenshot({path:path.join(out,'lunch-chat.png')});
+  const request=a.waitForResponse(r=>r.url().endsWith('/api/signal/chat')&&r.request().method()==='POST');
+  await popup.getByRole('button',{name:'공용 채팅에 보내기'}).click();
+  assert.equal((await request).status(),200);
+  await popup.getByText('기존 채팅을 통해 공유했습니다.').waitFor();
+  await popup.getByRole('button',{name:'점심 추천 닫기'}).click();
+  assert.equal(await composer.inputValue(),'작업 중이던 가상 채팅 초안');
+  await a.setViewportSize({width:360,height:650});
+  await lunch.click();assert((await popup.boundingBox()).width<=360);
+  await a.keyboard.press('Escape');await popup.waitFor({state:'detached'});
+  await a.goto(origin+'/');await a.locator('#board [data-bed]').first().waitFor();
+  await a.locator('[data-action="split-tools-chat"]:not([hidden])').click();
+  await a.getByRole('button',{name:'오늘 뭐 먹지?'}).click();await popup.waitFor();
+  assert.deepEqual(errors,[]);
+  fs.writeFileSync(path.join(out,'result.json'),JSON.stringify({passed:true,checks:['lazy module','regular and FLOW chat popup','Naver link fallback','only currently confirmed card option becomes final','real chat share with draft preservation','narrow rendering and Escape'],fakeProvider:false},null,2));
+ }finally{
+  if(browser)await browser.close();if(proc)proc.kill('SIGTERM');fs.rmSync(dir,{recursive:true,force:true});
+ }
+})().catch(err=>{console.error(err);process.exitCode=1;});

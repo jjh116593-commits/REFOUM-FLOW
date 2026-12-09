@@ -1,0 +1,53 @@
+name: FLOW 1.9.151 Windows installation
+on:
+  push:
+    branches: ['verify/v1.9.151-install']
+    paths: ['validation151/**']
+permissions:
+  contents: read
+jobs:
+  functional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python validation151/functional.py "$RUNNER_TEMP/runtime151" reports/functional
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-web-evidence
+          path: reports/functional
+  install:
+    needs: functional
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: server-web-evidence
+          path: reports/v151
+      - shell: powershell
+        run: ./validation151/test.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-install-evidence
+          path: reports/v151
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: REFOUM-1.9.151-verified-packages
+          path: final151/
+          if-no-files-found: error

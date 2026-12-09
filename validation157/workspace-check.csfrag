@@ -1,0 +1,20 @@
+  try {
+   Until(()=>Js(web,"Boolean(document.querySelector('#flowToolButtons [data-action=split-tools-chat]:not([hidden])'))"),"session did not expose permitted staff chat");
+  }catch(Exception){
+   // Capture only synthetic status and element geometry; never serialize cookies, secrets or clinical content.
+   var detail=web.CoreWebView2.ExecuteScriptAsync("(()=>{const b=document.querySelector('#flowToolButtons [data-action=split-tools-chat]');return {path:location.pathname,mode:document.querySelector('meta[name=pt-server-mode]')?.content||'',webVersion:document.querySelector('meta[name=refoum-release]')?.content||'',screen:document.readyState,boot:document.documentElement.dataset.flowBoot||'inline-app-not-started',rawChat:!!document.querySelector('[data-action=split-tools-chat]'),chatExists:!!b,hidden:b?.hidden,bodyMode:document.body.className,login:!!document.querySelector('#loginForm'),status:document.getElementById('workConnectionState')?.textContent}})()");
+   Wait(detail);
+   try{
+    var diagnosticLog=web.CoreWebView2.GetDevToolsProtocolEventReceiver("Log.entryAdded");
+    diagnosticLog.DevToolsProtocolEventReceived+=(sender,entry)=>{
+     var latest=entry.ParameterObjectAsJson;
+     if(latest.IndexOf("Content Security Policy",StringComparison.OrdinalIgnoreCase)>=0)Console.WriteLine("Synthetic WebView engine rejected a script under Content Security Policy");
+    };
+    Wait(web.CoreWebView2.CallDevToolsProtocolMethodAsync("Log.enable","{}"));
+   }catch(InvalidOperationException){}
+   var network=web.CoreWebView2.ExecuteScriptAsync("(()=>{window.__refoumSyntheticHttp={};Promise.all(['/api/me','/api/config'].map(path=>fetch(path,{cache:'no-store'}).then(r=>{window.__refoumSyntheticHttp[path]=r.status;}).catch(()=>{window.__refoumSyntheticHttp[path]='network-error';})));return true;})()");Wait(network);
+   for(int i=0;i<18;i++)Pump();
+   var result=web.CoreWebView2.ExecuteScriptAsync("JSON.stringify(window.__refoumSyntheticHttp||{})");Wait(result);Console.WriteLine("Synthetic API response statuses: "+result.Result);
+   Console.WriteLine("Synthetic workspace diagnostic: "+detail.Result);
+   throw;
+  }

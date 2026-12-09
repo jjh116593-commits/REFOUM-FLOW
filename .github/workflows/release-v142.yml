@@ -1,0 +1,113 @@
+name: Release 1.9.142 acceptance
+on:
+  push:
+    branches: ['update/v1.9.142']
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: '1'
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python scripts/materialize-build-assets.py
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/build.cjs
+      - name: Full functional and extracted package regression
+        run: node --test tests/*.test.cjs
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" playwright@1.58.2
+          test -x /usr/bin/google-chrome
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          fc-match :lang=ko
+      - name: Capture before and verify after with synthetic data
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          REFOUM_CHROMIUM: /usr/bin/google-chrome
+        run: |
+          python tests/materialize-ui-before.py "$RUNNER_TEMP/ui141"
+          node tests/browser-v142.cjs "$RUNNER_TEMP/ui141" reports/v142-browser/before --before
+          node tests/browser-v142.cjs "$GITHUB_WORKSPACE" reports/v142-browser/after
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v142-browser-results
+          path: reports/v142-browser
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build final ZIPs from this source commit
+        shell: powershell
+        run: |
+          python scripts/package-v1.9.142.py --commit $env:GITHUB_SHA --output dist142
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          Expand-Archive dist142/REFOUM_FLOW_v1.9.142_Update.zip extracted142-flow
+          Expand-Archive dist142/REFOUM_SIGNAL_v1.9.142_Install_Update.zip extracted142-staff
+          node extracted142-flow/FLOW_1.9.142/VERIFY_PACKAGE.cjs
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+      - name: Check apply run reapply rollback the exact final ZIP
+        shell: powershell
+        run: |
+          $env:REFOUM_TEST_PACKAGES=Join-Path $pwd 'dist142'
+          node --test tests/release-v142.test.cjs
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          & tests/native-reapply-v142.ps1
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+      - name: Build previous v141 and exact extracted current employee package
+        shell: powershell
+        run: |
+          $prior=Join-Path $env:RUNNER_TEMP 'native141-source'
+          python tests/materialize-staff141.py $prior
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          & (Join-Path $prior 'SIGNAL_1.9.141/STAFF_FIX67_QUICK_WORK.ps1') -Mode BuildIntegrated -BuildOutput (Join-Path $env:RUNNER_TEMP 'native141')
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          & extracted142-staff/SIGNAL_1.9.142/STAFF_FIX67_QUICK_WORK.ps1 -Mode BuildIntegrated -BuildOutput (Join-Path $env:RUNNER_TEMP 'native142')
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+      - name: Actual Windows layout WebView popup and employee update regression
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $stage=Join-Path $env:RUNNER_TEMP 'native142'
+          $compiler=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          $priorStage=Join-Path $env:RUNNER_TEMP 'native141'
+          $priorTest=Join-Path $priorStage 'Header142.exe'
+          & $compiler /nologo /target:exe /platform:x64 ('/out:'+$priorTest) /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/r:'+(Join-Path $priorStage 'REFOUM-Flow-Unified.exe')) ('/r:'+(Join-Path $priorStage 'Microsoft.Web.WebView2.Core.dll')) ('/r:'+(Join-Path $priorStage 'Microsoft.Web.WebView2.WinForms.dll')) (Join-Path $pwd 'tests/windows-header-v142.cs')
+          if($LASTEXITCODE -ne 0){throw 'Before UI harness compile failed'}
+          & $priorTest (Join-Path $pwd 'reports/v142-windows/Header141-before') 'before'
+          if($LASTEXITCODE -ne 0){throw 'Before UI harness failed'}
+          foreach($item in @(@('windows-header-v142.cs','Header142'),@('minimized-call-popup.cs','MinimizedCall'),@('native-startup-v141.cs','Startup141'))){
+            $test=Join-Path $stage ($item[1]+'.exe')
+            & $compiler /nologo /target:exe /platform:x64 ('/out:'+$test) /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/r:'+(Join-Path $stage 'REFOUM-Flow-Unified.exe')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.Core.dll')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.WinForms.dll')) (Join-Path $pwd ('tests/'+$item[0]))
+            if($LASTEXITCODE -ne 0){throw ('Harness compile failed '+$item[0])}
+            $result=Join-Path $pwd ('reports/v142-windows/'+$item[1])
+            if($item[1] -eq 'Startup141'){& $test 'after' $result}else{& $test $result}
+            if($LASTEXITCODE -ne 0){throw ('Native test failed '+$item[0])}
+          }
+          & tests/windows-staff-update-v142.ps1 -CurrentBuild $stage -PreviousBuild (Join-Path $env:RUNNER_TEMP 'native141') -PackageRoot (Join-Path $pwd 'extracted142-staff/SIGNAL_1.9.142')
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          Copy-Item (Join-Path $stage 'staff-update-result.json') reports/v142-windows/
+          Copy-Item native-results/reapply-result.txt reports/v142-windows/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v142-windows-packages-and-results
+          path: |
+            dist142/*.zip
+            dist142/PACKAGES_SHA256.json
+            reports/v142-windows/**/*.png
+            reports/v142-windows/**/*.txt
+            reports/v142-windows/*.json
+            native-results/*.txt

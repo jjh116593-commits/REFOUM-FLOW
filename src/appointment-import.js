@@ -75,14 +75,15 @@ function readText(value,delimiter){
   return lines.map(cells).filter(row=>!row.every(cell=>/^:?-{3,}:?$/.test(cell)));
  }
  if(delimiter||first.includes('\t')||/^["\d가-힣. /:-]*,/.test(first))return csvRows(value,delimiter||sepFor(value));
- return lines.map(line=>line.split(/\s+/));
+ return lines.map(line=>line.split(/\s+\/\s+|\s+/));
 }
 function identity(raw){
  const m=/^([A-Za-z0-9_-]*\d[A-Za-z0-9_-]*)[\s|]+([^\s|]+)(?:[\s|]+(.+))?$/.exec(raw);
  return m?{chart:m[1],name:m[2],rawTherapy:m[3]||''}:{chart:'',name:'',rawTherapy:'',inputIssue:'차트번호·이름 경계를 확인하세요.'};
 }
 function parseHospital(sheet,{baseDate='',year=''}={}){
- const rows=sheet.rows||[],out=[];let blank=0,contextDate=baseDate;
+ const rows=sheet.rows||[],out=[];let blank=0,headerDate='';
+ year=year||baseDate.slice(0,4);
  if(rows.length>MAX_ROWS+30)throw Error('예약표는 최대 1,200행까지 불러올 수 있습니다.');
  const hdr=detectHeaders(rows);
  const clock=value=>/^(?:0(?:\.\d+)?|(?:(?:오전|오후|AM|PM)\s*)?\d{1,2}[:시]\s*\d{1,2}(?::00)?(?:분)?|\d{3,4})$/i.test(value||'')?(value==='0'?'00:00':timeText(value)):'';
@@ -91,9 +92,9 @@ function parseHospital(sheet,{baseDate='',year=''}={}){
  const monthCell=value=>/^(?:(\d{4})[.년/ -]+)?(\d{1,2})\s*월$/.exec(value||'');
  const endHeader=rows.findIndex(r=>r&&clock(r[0]));
  const matrix=hdr.score<8&&endHeader>=1&&endHeader<=3&&rows.slice(0,endHeader).some(r=>r.slice(1).some(v=>monthCell(v)||/^\d{1,2}일$/.test(v)||dateCell(v)))&&rows.slice(0,endHeader).some(r=>r.slice(1).filter(v=>/^\d{1,2}일?$/.test(v)||dateCell(v)).length>=1);
- function add(date,time,rowNumber,fields,sourceCell=''){
+ function add(date,time,rowNumber,fields,sourceCell='',dateSource='row',rawDate=''){
   if(out.length>=MAX_ROWS)throw Error('한 번에 최대 1,200건을 분석할 수 있습니다.');
-  out.push({date,time,rowNumber,sourceCell,body:'',note:'',...fields});
+  out.push({date,time,rowNumber,sourceCell,dateSource,rawDate,body:'',note:'',...fields});
  }
  if(matrix){
   const headers=rows.slice(0,endHeader).map(r=>r.slice()), columns=Math.max(...rows.map(r=>r.length));
@@ -140,10 +141,14 @@ function parseHospital(sheet,{baseDate='',year=''}={}){
    fields={chart:r[start+1]||'',name:r[start+2]||'',rawTherapy:r.slice(start+3).filter(Boolean).join(' ')};
    if(!fields.name&&/\s/.test(fields.chart))fields={...fields,...identity(fields.chart)};
   }
-  if(rawDate)contextDate=date(rawDate);
+  const explicitDate=rawDate?date(rawDate):'';
+  let mergedDate='';
+  if(!rawDate&&columns&&columns.date!==undefined){for(const range of sheet.merges||[]){const m=/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/i.exec(range);if(m&&colNum(m[1])===columns.date&&colNum(m[3])===columns.date&&i+1>Number(m[2])&&i+1<=Number(m[4]))mergedDate=date(rows[Number(m[2])-1]?.[columns.date]||'');}}
   if(clock(rawTime)&&!fields.chart&&!fields.name&&!fields.rawTherapy&&!fields.note&&!fields.body&&!fields.inputIssue){blank++;continue;}
-  if(rawDate&&r.filter(Boolean).length===1)continue;
-  add(contextDate,clock(rawTime),i+1,fields);
+  if(rawDate&&r.filter(Boolean).length===1){headerDate=explicitDate;continue;}
+  const applied=rawDate?explicitDate:mergedDate||baseDate||headerDate;
+  const source=rawDate?(explicitDate?'row':'invalid'):mergedDate?'merged':baseDate?'registration':headerDate?'header':'missing';
+  add(applied||'',clock(rawTime),i+1,fields,'',source,rawDate||'');
  }
  return {rows:out,blank};
 }

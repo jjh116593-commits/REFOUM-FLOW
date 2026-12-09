@@ -11,8 +11,8 @@ test('CSV quotations, BOM, Korean column aliases, dates and empty headers',()=>{
 test('Excel times, Korean clock values, serial date and invalid date',()=>{
  assert.equal(A.dateText('46237'),'2026-08-03');assert.equal(A.timeText('0.5'),'12:00');assert.equal(A.timeText('46237.3680555555'),'08:50');assert.equal(A.timeText('오후 1:05'),'13:05');assert.equal(A.dateText('2026-02-30'),'');
 });
-test('Sheet importer parses XLSX ZIP: multiple sheets and a real hospital record',async()=>{
- const b=fs.readFileSync(path.join(__dirname,'fixtures/reservations-demo.xlsx'));
+test('Sheet importer parses XLSX ZIP: multiple sheets and a generated synthetic record',async()=>{
+ const b=await require('./synthetic-reservation.cjs')();
  const sheets=await A.fromFile({name:'예약표.xlsx',size:b.length,arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)});
  assert.ok(sheets.length>=2);const h=A.detectHeaders(sheets[0].rows);assert.equal(h.rowIndex,1);assert.equal(h.mapping.chart,2);assert.equal(h.mapping.name,3);const r=A.mapRows(sheets[0],h,h.mapping,today);assert.equal(r[0].date,'2026-10-11');assert.equal(r[0].chart,'000123');
 });

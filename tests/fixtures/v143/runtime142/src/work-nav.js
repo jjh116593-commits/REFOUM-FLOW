@@ -1,0 +1,620 @@
+// REFOUM_PRESCRIPTION_QUEUE_V1
+// Visible, shared entry points for both workstation roles. Existing domain actions remain authoritative.
+// REFOUM_COMPACT_UI_FIX5
+const WORK_MENU_GROUPS=[
+ {
+  "id": "work",
+  "label": "치료실 현황",
+  "icon": "grid",
+  "items": [],
+  "sections": [
+   {
+    "label": "베드·치료",
+    "items": [
+     [
+      "work-board",
+      "현황판"
+     ],
+     [
+      "flow-availability",
+      "베드 상세 현황"
+     ],
+     [
+      "templates",
+      "치료 프리셋"
+     ],
+     [
+      "bed-qr",
+      "베드 QR · NFC"
+     ],
+     [
+      "temp-away-list",
+      "임시 이탈 · 복귀"
+     ]
+    ]
+   },
+   {
+    "label": "업무·관리",
+    "items": [
+     [
+      "next-tasks",
+      "처리할 일 - 우선 순위"
+     ],
+     [
+      "work-hub",
+      "주요 업무 모아보기"
+     ],
+     [
+      "next-undo",
+      "직전 작업 되돌리기"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "waiting",
+  "label": "대기·예약",
+  "icon": "users",
+  "items": [],
+  "sections": [
+   {
+    "label": "입실 대기",
+    "items": [
+     [
+      "queue",
+      "입실 대기"
+     ],
+     [
+      "batch-queue",
+      "일괄 등록"
+     ],
+     [
+      "work-queue-nav",
+      "대기목록 조작"
+     ]
+    ]
+   },
+   {
+    "label": "예약 관리",
+    "items": [
+     ['today-bookings','오늘 예약','view'],
+     [
+      "appointments",
+      "예약 확인"
+     ]
+    ]
+   },
+   {
+    "label": "환자 안내",
+    "items": [
+     [
+      "patient-translation",
+      "환자 안내 · 번역"
+     ]
+    ]
+   },
+   {
+    "label": "환자·관리",
+    "items": [
+     ['sheet-manage','치료 횟수·Free 관리','view'],
+     [
+      "patient-directory-hub",
+      "환자 목록 및 이력"
+     ],
+     [
+      "policy-center",
+      "보험 · 횟수 관리"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "records",
+  "label": "일지·통계",
+  "icon": "sheet",
+  "items": [],
+  "sections": [
+   {
+    "label": "일일 일지",
+    "items": [
+     [
+      "report",
+      "일일 치료 일지"
+     ],
+     [
+      "work19-compare",
+      "두 날짜 일일 기록 비교"
+     ],
+     [
+      "chart-copy",
+      "차트 복사"
+     ],
+     [
+      "record-export",
+      "처방 전송대기"
+     ],
+     [
+      "closing",
+      "일일 마감 점검"
+     ],
+     [
+      "timeline-view",
+      "과거 현황판 조회"
+     ]
+    ]
+   },
+   {
+    "label": "통계",
+    "items": [
+     [
+      "statistics",
+      "치료 통계"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "communication",
+  "label": "호출·소통",
+  "icon": "message",
+  "items": [],
+  "sections": [
+   {
+    "label": "환자·부서 호출",
+    "items": [
+     [
+      "flow-calls",
+      "호출 응답 확인"
+     ],
+     ["reply-operations","답신 관리·기록"]
+    ]
+   },
+   {
+    "label": "직원 메시지",
+    "items": [
+     [
+      "staff-message",
+      "쪽지"
+     ]
+    ]
+   },
+   {
+    "label": "수신·알림",
+    "items": [
+     [
+      "team",
+      "담당자 · 알림 분담"
+     ],
+     [
+      "work-notification-settings",
+      "알림 설정"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "settings",
+  "label": "운영·설정",
+  "icon": "settings",
+  "items": [],
+  "sections": [
+   {
+    "label": "화면·연결",
+    "items": [
+     [
+      "display-settings",
+      "화면 설정"
+     ],
+     [
+      "appearance",
+      "색상 · 다크 모드"
+     ],
+     [
+      "clinic",
+      "병원명 · 로고"
+     ],
+     [
+      "storage",
+      "백업 · 저장 · 연결"
+     ],
+     [
+      "work-external-settings",
+      "외부 링크 · 광고"
+     ]
+    ]
+   },
+   {
+    "label": "팀 운영",
+    "items": [
+     [
+      "mgmt-checklists",
+      "체크리스트"
+     ],
+     [
+      "mgmt-shifts",
+      "근무·휴가 캘린더"
+     ],
+     [
+      "mgmt-notices",
+      "업무 공지"
+     ],
+     [
+      "mgmt-handovers",
+      "인수인계"
+     ],
+     [
+      "mgmt-overview",
+      "운영 요약"
+     ]
+    ]
+   },
+   {
+    "label": "물품·장비",
+    "items": [
+     [
+      "mgmt-inventory",
+      "소모품 재고 · 주문"
+     ],
+     [
+      "mgmt-equipment",
+      "장비 점검 이력"
+     ]
+    ]
+   },
+   {
+    "label": "치료실 설정",
+    "items": [
+     [
+      "care-areas",
+      "베드·구역 관리"
+     ],
+     [
+      "therapies",
+      "치료 항목"
+     ],
+     [
+      "flow-settings",
+      "업무 편의 설정"
+     ],
+     [
+      "automation-rules",
+      "업무 자동화 규칙"
+     ]
+    ]
+   },
+   {
+    "label": "계정·사용 편의",
+    "items": [
+     [
+      "staff-accounts",
+      "직원 계정"
+     ],
+     [
+      "work-shortcuts",
+      "키보드 단축키"
+     ],
+     [
+      "logout",
+      "로그아웃"
+     ]
+    ]
+   },
+   {
+    "label": "AI·도움말·점검",
+    "items": [
+     [
+      "ai-input",
+      "AI 업무 입력"
+     ],
+     [
+      "ai-search",
+      "AI 현황 검색"
+     ],
+     [
+      "ai-analysis",
+      "AI 지연 분석"
+     ],
+     [
+      "ai-beta",
+      "AI 베타 설정"
+     ],
+     [
+      "user-guide",
+      "기능 설명서"
+     ],
+     [
+      "health",
+      "저장 · 알람 점검"
+     ],
+     [
+      "training",
+      "직원 연습"
+     ]
+    ]
+   }
+  ]
+ }
+];
+function workMenuButton([action,label,permission]){return `<button type="button" class="work-menu-link" data-action="${action}" title="${label}" ${action==='staff-message'?'data-work-permission="message"':action==='staff-accounts'?'data-work-owner="true"':permission?`data-work-permission="${permission}"`:''}>${action==='staff-message'?icon('message'):action==='staff-accounts'?icon('account'):''}<span class="work-menu-label">${label}</span></button>`;}
+function workMenuContents(g){
+ return g.items.map(workMenuButton).join('')+(g.sections||[]).map((section,i)=>`<details class="work-submenu" ${i===0?'open':''}><summary>${section.label}</summary><div>${section.items.map(workMenuButton).join('')}</div></details>`).join('');
+}
+function mountWorkNav(){let el=$('#workNavSurface');if(el?.dataset.mounted)return el;if(!el){el=document.createElement('nav');el.id='workNavSurface';document.body.append(el);}const brand=el.querySelector('.brand');el.className='sidebar unified-sidebar';el.setAttribute('aria-label','업무 모드와 주 메뉴');
+ el.innerHTML=`<div class="work-sidebar-quick"><a id="fix67QuickEntry" class="btn soft" href="/fix67/index.html?view=quick&amp;privacy=1" target="_blank" rel="noopener" hidden>새 간편업무 열기</a><details class="work-mode-picker" id="workModePicker"><summary aria-label="업무 모드 선택"><span class="work-control-caption">업무 모드</span><span id="workModeLabel">물리치료실 모드</span></summary><div class="work-mode-switch" role="group" aria-label="업무 모드 선택"><button type="button" data-action="work-mode" data-mode="frontdesk" id="workFrontdeskMode">안내데스크 모드</button><button type="button" data-action="work-mode" data-mode="board" id="workTherapyMode">물리치료실 모드</button><button type="button" data-action="work-mode" data-mode="manual" id="workManualMode">도수치료실 모드</button><button type="button" data-action="work-mode" data-mode="radiology" id="workRadiologyMode">방사선실 모드</button></div></details><button type="button" class="work-call-launch" data-action="work-call">${icon('bell')}환자 호출</button><details class="work-call-options"><summary>수신 설정</summary><div class="work-station-section"><span>이 PC 수신 장소</span><div class="work-station-buttons" role="group" aria-label="이 PC 호출 수신 장소">${[['therapy','물치'],['manual','도수'],['frontdesk','접수']].map(([id,label])=>`<button type="button" data-action="call-station" data-station="${id}" id="workStation-${id}" aria-label="${esc(stationName(id))} 호출 수신" title="${esc(stationName(id))}">${label}</button>`).join('')}</div></div></details><button type="button" class="btn small work-chat-launch" data-action="staff-chat" hidden>${icon('message')} 직원 채팅</button><div class="work-personal-tools" aria-label="내 업무 바로가기" hidden><button type="button" class="text-btn" data-action="work19-recent">내 최근 작업</button><button type="button" class="text-btn" data-action="work19-draft-open" disabled>접어둔 등록</button><button type="button" class="text-btn speed-launch" data-action="work-palette" aria-label="기능 찾기 · 빠른 실행" title="기능 찾기 · 빠른 실행">기능 찾기</button></div></div>
+ <div class="work-nav-groups">${WORK_MENU_GROUPS.map(g=>`<details class="work-menu-group" data-work-group="${g.id}" ${g.id==='work'?'open':''}><summary><span class="work-group-title">${icon(g.icon)}<span>${g.label}</span></span></summary><div class="work-group-panel" role="group" aria-label="${g.label}">${g.id==='communication'?'<div id="workTreatmentSignals"></div><div class="work-sidebar-audio"><button type="button" class="work-receiver" data-action="toggle-call-voice" id="workReceiverButton" title="환자 호출벨·음성 수신 켜기/끄기">호출 OFF</button><button type="button" class="work-receiver" data-action="enable-call-desktop" id="workDesktopButton" title="바탕화면 호출 알림 허용 상태">팝업 허용</button><button type="button" class="work-receiver" data-action="work-call-settings">알림설정</button></div>':''}${workMenuContents(g)}</div></details>`).join('')}</div>`;
+ const externalSide=document.createElement('div');externalSide.id='workExternalSide';externalSide.setAttribute('aria-label','외부 바로가기와 광고');el.append(externalSide);if(brand){
+  const logo=document.createElement('button');
+  logo.type='button';logo.className=brand.className+' work-away-logo';logo.id='workAwayLogo';
+  logo.dataset.action='work19-away';logo.setAttribute('aria-label','리포움 · 자리비움 설정');logo.title='리포움 · 자리비움 설정';
+  while(brand.firstChild)logo.append(brand.firstChild);
+  el.prepend(logo);
+ }el.dataset.mounted='true';mountWorkStatus();syncSidebarAccess();return el;
+}
+function placeWorkStatusMessages(){const root=$('#workStatusSurface');if(!root)return;
+ const alerts=$('#workConnectionAlerts'),details=$('#workConnectionDetails');
+ for(const id of ['connectionAlert','maintenanceBanner','trainingGuide']){const el=$('#'+id);if(el&&el.parentElement!==alerts)alerts.append(el);}
+ const banner=$('#storageBanner');if(banner&&banner.parentElement!==details)details.append(banner);
+ const legacy=$('#workLegacyControls'),fdNav=$('#frontdeskSurface .fd-header nav');if(legacy&&fdNav)legacy.append(fdNav);
+ const fd=$('#fdConnection'),fdSlot=$('#workFrontdeskConnection');if(fd&&fd.parentElement!==fdSlot)fdSlot.append(fd);
+}
+function mountWorkStatus(){let el=$('#workStatusSurface');if(el)return el;el=document.createElement('header');el.id='workStatusSurface';el.setAttribute('aria-label','연결과 수신 상태');document.body.insertBefore(el,document.body.firstChild);
+ el.innerHTML=`<div class="work-status-top"><div class="work-status-line"><button type="button" id="workSidebarToggle" data-action="work-sidebar-toggle" aria-controls="workNavSurface" aria-expanded="false">☰ 메뉴</button><button type="button" class="btn small" id="mobileInboxShortcut" data-action="mobile-inbox" hidden>알림함</button><span id="workConnectionState" role="status" aria-live="polite"></span><span id="workModeStatus"></span><span id="workCallStatus"></span><details class="work-connection-details"><summary>연결 상세</summary><div id="workConnectionDetails"><p id="workReleaseStatus" class="small" role="status"></p></div></details></div><nav id="workExternalTop" aria-label="외부 사이트 바로가기"></nav><nav id="workMiniMenu" aria-label="자주 사용하는 메뉴"></nav><button type="button" id="dailyStaffGuide" class="external-shortcut" data-action="work19-rules" hidden>일일 근무 안내</button><button type="button" id="workCloudSync" class="external-shortcut" data-action="backup-center" aria-haspopup="dialog" title="백업 · 복구 선택"><span aria-hidden="true">↥</span><span>백업</span></button></div><div id="workConnectionAlerts"></div><div id="workFrontdeskConnection"></div><div class="work-route-line" id="workRouteLine"></div>`;
+ const legacy=document.createElement('div');legacy.id='workLegacyControls';document.body.append(legacy);
+ for(const selector of ['.display-options','.workflow-bar','.save-strip','.mobile-controls','#mobileNav','#mobileStorageSummary']){const node=$(selector);if(node)legacy.append(node);}
+ for(const id of ['deviceRouteLabel','unassignedLabel','privacyHint','lastSavedAt']){const node=$('#'+id);if(node)$('#workRouteLine').append(node);}
+ const route=$('#workRouteLine');if(route)$('#workConnectionDetails').append(route);
+ const signals=$('#workTreatmentSignals');for(const selector of ['#soundButton','.top-actions .alert-badge']){const node=$(selector);if(node&&signals)signals.append(node);}
+ for(const node of $$('.top-actions>.btn:not(#largeViewExit):not(#practiceEntry)'))legacy.append(node);
+ const practice=$('#practiceEntry'),statusTop=$('#workStatusSurface .work-status-top');if(practice&&statusTop)statusTop.append(practice);
+ const shade=document.createElement('button');shade.id='workSidebarBackdrop';shade.type='button';shade.dataset.action='work-sidebar-close';shade.setAttribute('aria-label','좌측 메뉴 닫기');document.body.append(shade);
+ placeWorkStatusMessages();if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>queueFitEightSizing()).observe(el);return el;
+}
+function workReleaseLabel(serverPatch,mode){
+ const client='1.9.142';
+ if(IS_TRAINING||mode==='training')return '화면 '+client+' · 교육 화면 · 운영 서버 미연결';
+ if(mode==='local')return '화면 '+client+' · 로컬 데모';
+ const safe=/^(?:[0-9]+\.[0-9]+\.[0-9]+|Fix[0-9]{1,4}(?:-R[0-9]{1,2})?)$/.test(serverPatch||'')?serverPatch:'확인 불가';
+ return '화면 '+client+' · 서버 '+safe+(safe===client?' · 버전 일치':' · 업데이트 적용 상태를 확인하세요');
+}
+function updateWorkStatus(){if(!$('#workStatusSurface'))return;placeWorkStatusMessages();const release=$('#workReleaseStatus');if(release){release.textContent=workReleaseLabel(config.patch,config.mode);release.title=location.origin;}const server=config.mode!=='local'&&!IS_TRAINING,stale=server&&(!online||!lastSync||Date.now()-lastSync>15000),login=authenticatedMode()&&!currentUser;
+ const label=IS_TRAINING?'교육 화면 · 운영 서버 미연결':login?'직원 로그인 필요':maintenanceStatus.active||versionMismatch?'업데이트 점검 중':storageFailure?'저장 실패 · 확인 필요':stale?'연결 · 동기화 확인 필요':busy?'변경 저장 중':server?'서버 연결 정상':'로컬 데모 · 이 브라우저에 저장';
+ $('#workCloudSync').hidden=login||!canManageStaff();
+ const mobileShortcut=$('#mobileInboxShortcut');
+ if(mobileShortcut)mobileShortcut.hidden=typeof mobileInboxAllowed!=='function'||!mobileInboxAllowed();
+ const node=$('#workConnectionState');if(node.textContent!==label)node.textContent=label;node.className=storageFailure||stale||maintenanceStatus.active||versionMismatch?'warning':'connected';
+ $('#workModeStatus').textContent=frontdeskMode?'안내데스크 → '+stationName(frontdeskTarget)+' 호출':stationName(queueCallStation)+' · 수신';
+ $('#workCallStatus').textContent='호출 '+callVolume+'% · '+(queueCallVoiceEnabled?(callBell&&callBell.context?.state!=='running'?'소리 ON · 화면을 클릭해 활성화':'벨·음성 수신 ON'):'소리 수신 OFF');$('#workFrontdeskConnection').hidden=!frontdeskMode;
+}
+function paintWorkNav(){
+ applyWorkspaceBranding();if(!booted)return;mountWorkNav();const front=frontdeskMode,readonly=nextReceptionMode&&!front;work19PaintShortcuts();
+ $('#workTherapyMode').textContent=stationName('therapy')+' 모드';$('#workManualMode').textContent=stationName('manual')+' 모드';
+ for(const id of ['therapy','manual','frontdesk']){const el=$('#workStation-'+id),on=queueCallStation===id;el.classList.toggle('active',on);el.setAttribute('aria-pressed',String(on));el.title=stationName(id);el.setAttribute('aria-label',stationName(id)+' 호출 수신'+(on?' · 선택됨':''));el.disabled=!queueCallCanUse()&&!IS_TRAINING;}
+ for(const [id,on] of [['workFrontdeskMode',front],['workTherapyMode',!front&&!readonly&&!manualWorkMode],['workManualMode',!front&&!readonly&&manualWorkMode]]){const el=$('#'+id);el.classList.toggle('active',on);el.setAttribute('aria-pressed',String(on));}
+ $('#workModeLabel').textContent=front?'안내데스크 모드':stationName(manualWorkMode?'manual':'therapy')+' 모드';
+ const allowed=queueCallCanUse()&&userCan('call');$('#workNavSurface .work-call-launch').hidden=mainCallShortcutHidden();$('#workNavSurface .work-call-launch').disabled=!allowed&&!IS_TRAINING;$('#workReceiverButton').disabled=!queueCallCanUse();
+ $('#workReceiverButton').textContent=queueCallVoiceEnabled?'호출 ON':'호출 OFF';$('#workReceiverButton').setAttribute('aria-pressed',String(queueCallVoiceEnabled));
+ const desktop=$('#workDesktopButton');desktop.disabled=!queueCallCanUse()||queueCallDesktopEnabled;desktop.textContent=queueCallDesktopEnabled?'팝업 ON':'팝업 허용';
+ for(const el of $$('#workNavSurface [data-work-permission]'))el.hidden=authenticatedMode()&&!userCan(el.dataset.workPermission);
+ for(const el of $$('#workNavSurface [data-work-owner]'))el.hidden=authenticatedMode()&&currentUser?.role!=='owner';
+ updateWorkStatus();syncSidebarAccess();paintMiniMenu();paintExternal();paintShortcutTitles();
+}
+
+// Navigation selection is presentational only; permission checks stay in the existing handlers.
+function markWorkMenuAction(action){
+ const entry=WORK_MENU_GROUPS.find(g=>g.items.some(x=>x[0]===action)||(g.sections||[]).some(s=>s.items.some(x=>x[0]===action)));
+ if(!entry)return;
+ for(const node of $$('#workNavSurface .work-menu-link')){
+  if(node.dataset.action===action)node.setAttribute('aria-current','page');else node.removeAttribute('aria-current');
+ }
+ const group=$('#workNavSurface [data-work-group="'+entry.id+'"]');
+ if(group){group.open=true;closeWorkMenus(group);}
+}
+
+function closeWorkMenus(except=null){for(const el of $$('#workNavSurface .work-menu-group'))if(el!==except)el.open=false;}
+function syncSidebarAccess(){const el=$('#workNavSurface');if(!el)return;const mobile=innerWidth<=760,open=mobile?document.body.classList.contains('work-sidebar-open'):!document.body.classList.contains('r9-drawer-closed');el.inert=!open;el.setAttribute('aria-hidden',String(!open));$('#workSidebarToggle')?.setAttribute('aria-expanded',String(open));}
+function setWorkSidebarOpen(on,restore=false){document.body.classList.toggle('work-sidebar-open',on&&innerWidth<=760);syncSidebarAccess();if(on&&innerWidth<=760){const nav=$('#workNavSurface');if(nav)nav.scrollTop=0;const groups=$('#workNavSurface .work-nav-groups');if(groups)groups.scrollTop=0;}if(on)$('#workNavSurface button')?.focus({preventScroll:true});else if(restore)$('#workSidebarToggle')?.focus({preventScroll:true});}
+// Both workspaces stay mounted: drafts, call cooldowns, audio and notices survive mode changes.
+const workModeScroll={frontdesk:0,board:0,manual:0};
+let workTransitionEpoch=0;
+async function switchWorkMode(mode){
+ if(mode==='radiology'){if(IS_TRAINING)throw Error('방사선실 모드는 운영 서버에서 사용하세요.');if(clientDirty||busy||drag)throw Error('작성 중인 내용을 저장하고 작업을 마친 후 모드를 바꾸세요.');if(authenticatedMode()&&!currentUser)throw Error('직원 계정으로 로그인하세요.');location.assign('/radiology.html');return;}
+ if(!['frontdesk','board','manual'].includes(mode))throw Error('업무 모드를 확인하세요.');
+ if(clientDirty)throw Error('작성 중인 내용을 저장하거나 닫은 후 모드를 바꾸세요.');
+ if(busy||drag)throw Error('현재 작업이 끝난 후 모드를 바꾸세요.');
+ if(authenticatedMode()&&!currentUser)throw Error('직원 계정으로 로그인한 후 모드를 바꾸세요.');
+ if(!nextReceptionMode&&frontdeskMode===(mode==='frontdesk')&&manualWorkMode===(mode==='manual'))return;
+ const oldMode=frontdeskMode?'frontdesk':manualWorkMode?'manual':'board';workModeScroll[oldMode]=window.scrollY||0;
+ // Changing only the URL does not navigate or unload the running page.
+ if(!IS_TRAINING){
+  history.replaceState(history.state,'',frontdeskUrl(mode));
+  try{deviceStorage.setItem(FRONTDESK_HOME_KEY,mode);}catch{toast('이 PC의 기본 모드 저장은 실패했습니다. 이번 화면만 전환합니다.',true);}
+ }
+ closeWorkMenus();closePanel();closeModal();
+ frontdeskMode=mode==='frontdesk';manualWorkMode=mode==='manual';nextReceptionMode=false;
+ document.querySelectorAll?.('.queue-call-confirm-row').forEach(root=>window.PTCallReply?.refreshMode(root));
+ document.body.classList.remove('next-reception-mode');
+ document.body.classList.toggle('frontdesk-mode',frontdeskMode);
+ // A large-view preference must not conceal the shared navigation in front desk.
+ if(largeView){largeView=false;document.body.classList.remove('large-view');$('#largeViewButton').textContent='큰 화면';}
+
+ if(frontdeskMode){$('#alarmModal')?.close();syncAlarm();}else processAlerts();
+ render();if(frontdeskMode)paintFrontdesk(true);paintWorkNav();
+
+ window.scrollTo({top:workModeScroll[mode],behavior:'auto'});
+ const surface=frontdeskMode?$('#frontdeskSurface'):$('.shell'),epoch=++workTransitionEpoch;
+ surface?.classList.remove('work-surface-enter');
+ requestAnimationFrame(()=>{if(epoch!==workTransitionEpoch)return;surface?.classList.add('work-surface-enter');});
+ $('#'+(frontdeskMode?'workFrontdeskMode':manualWorkMode?'workManualMode':'workTherapyMode'))?.focus({preventScroll:true});
+}
+function showWorkCallSettings(){openModal('환자 호출 소리 · 수신 설정',`<div class="settings-heading"><span class="settings-icon">${icon('bell')}</span><div><strong>환자 호출벨 + 음성 안내</strong><p>이 PC에서 받는 호출을 조절합니다. 치료 종료 알람과 별도입니다.</p></div></div>${callVolumeControls()}${queueCallControls(true)}${nativeReceiverControls()}<div class="notice">호출 소리 선택은 이 PC에 저장되어 재시작·로그인 후 복원됩니다. 바탕화면 팝업은 브라우저에서 한 번 허용하면 유지됩니다. 자동 재생이 제한되면 화면을 한 번 클릭하세요.<br>선택한 기본 호출음을 먼저 재생한 뒤 환자명과 문구를 안내합니다. 호출벨과 안내 음성 비율을 따로 조절하며, 음성 합성은 브라우저의 100% 상한을 사용합니다. PC·스피커의 실제 출력은 Windows 음량에도 영향을 받습니다.</div><div class="modal-footer"><button class="btn primary" data-action="work-call-max">호출음 최대 · 수신 켜기</button><button class="btn" data-action="close-modal">닫기</button></div>`,'work-call-settings');}
+async function workNavAction(a,el){if(await externalAction(a,el))return true;if(miniMenuAction(a,el))return true;if(a==='work-sidebar-toggle'){if(innerWidth>760)r9Drawer(document.body.classList.contains('r9-drawer-closed'));else setWorkSidebarOpen(!document.body.classList.contains('work-sidebar-open'));return true;}if(a==='work-sidebar-close'){setWorkSidebarOpen(false,true);return true;}if(el.closest?.('#workNavSurface'))setWorkSidebarOpen(false);
+ if(a==='record-export'){if(authenticatedMode()&&!currentUser)throw Error('직원 계정으로 로그인하세요.');window.open('/record-export','_blank','noopener');return true;}
+ if(a==='work-notification-settings'){showNotificationSettings();return true;}
+ if(a==='work-board'){if(clientDirty)throw Error('작성 중인 내용을 저장하거나 닫은 후 이동하세요.');await switchWorkMode(manualWorkMode?'manual':'board');closeModal();closePanel();window.scrollTo({top:0,behavior:'auto'});return true;}
+ if(a==='work-mode'){await switchWorkMode(el.dataset.mode);$('#workModePicker').open=false;$('#workModePicker summary').focus({preventScroll:true});return true;}
+ if(a==='work-call-defaults'){showWorkplaceCallDefaults();return true;}
+ if(a==='work-call-defaults-save'||a==='work-call-defaults-reset'){updateWorkplaceCallDefaults(a.endsWith('reset'));return true;}
+ if(a==='work-call'){if(frontdeskMode){const name=$('#fdQuickName');name?.scrollIntoView({block:'center',behavior:'smooth'});name?.focus();}else showDeskCall();return true;}
+ if(a==='work-call-settings'){showWorkCallSettings();return true;}
+ if(a==='work-call-max'){setMaxCallVolume();paintWorkNav();if(modalKind==='work-call-settings')showWorkCallSettings();return true;}
+ return false;
+}
+window.addEventListener('resize',()=>{if(innerWidth>760)setWorkSidebarOpen(false);else syncSidebarAccess();});
+document.addEventListener('click',e=>{const button=e.target.closest?.('#workNavSurface .work-menu-link');if(button&&!button.disabled)markWorkMenuAction(button.dataset.action);});
+document.addEventListener('toggle',e=>{if(e.target.matches?.('#workNavSurface .work-menu-group')&&e.target.open)closeWorkMenus(e.target);},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#workModePicker')?.open){$('#workModePicker').open=false;$('#workModePicker summary').focus({preventScroll:true});}if(e.key==='Escape'&&document.body.classList.contains('work-sidebar-open'))setWorkSidebarOpen(false,true);if(e.key==='Tab'&&document.body.classList.contains('work-sidebar-open')&&!$('#modal').open&&!$('#alarmModal').open){const list=[...$('#workNavSurface').querySelectorAll('button:not(:disabled),summary,a[href]')].filter(x=>!x.hidden&&x.getClientRects().length);const first=list[0],last=list.at(-1);if(list.length&&((e.shiftKey&&(document.activeElement===first||!$('#workNavSurface').contains(document.activeElement)))||(!e.shiftKey&&(document.activeElement===last||!$('#workNavSurface').contains(document.activeElement))))){e.preventDefault();(e.shiftKey?last:first).focus();}}});
+
+// Browser-local preferences contain only menu identifiers and counters.
+const MINI_MENU_ITEMS=[['today-bookings','오늘 예약','view'],['sheet-manage','치료 횟수·Free 관리','view'],['mgmt-overview','운영 요약','view'],['mgmt-inventory','소모품 재고','view'],['mgmt-equipment','장비 점검','view'],['mgmt-checklists','체크리스트','view'],['mgmt-handovers','휴가 인수인계','view'],['work-call','환자 호출','call'],['queue','입실 대기','edit'],['appointments','예약표','view'],['patients','환자 목록','view'],['work-hub','주요 업무 모아보기','view'],['staff-message','직원 메시지','message'],['report','일일 기록','view'],['templates','치료 프리셋','edit'],['flow-availability','베드 상세 현황','view'],['next-tasks','처리할 일','view'],['closing','마감 점검','view'],['statistics','통계','view'],['history','환자 이력','view'],['patient-translation','환자 안내','view'],['work-call-settings','호출 설정','call'],['display-settings','화면 설정','view'],['mobile','모바일 알림','view']];
+const MINI_DEFAULT=['work-call','queue','appointments','work-hub'];
+let miniCacheKey='',miniPrefs=null;
+function miniKey(){return 'care-board-mini-v1:'+ (authenticatedMode()?(currentUser?.id||'signed-out'):'local');}
+function normalizeMiniPrefs(raw){const known=new Set(MINI_MENU_ITEMS.map(x=>x[0])),r=raw&&typeof raw==='object'?raw:{};const pins=Array.isArray(r.pins)?[...new Set(r.pins.filter(x=>known.has(x)))].slice(0,6):MINI_DEFAULT.slice();const counts={};for(const id of known)counts[id]=Number.isSafeInteger(r.counts?.[id])?Math.max(0,Math.min(1000000,r.counts[id])):0;return {mode:r.mode==='auto'?'auto':'manual',limit:[3,4,5,6].includes(r.limit)?r.limit:4,pins,counts};}
+function readMiniPrefs(){const key=miniKey();if(!miniPrefs||miniCacheKey!==key){miniCacheKey=key;let raw;try{raw=JSON.parse(deviceStorage.getItem(key)||'null');}catch{}miniPrefs=normalizeMiniPrefs(raw);}return miniPrefs;}
+function saveMiniPrefs(p){const clean=normalizeMiniPrefs(p);try{deviceStorage.setItem(miniKey(),JSON.stringify(clean));}catch{throw Error('미니 메뉴 설정을 저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.');}miniCacheKey=miniKey();miniPrefs=clean;}
+function allowedMiniItems(){if(authenticatedMode()&&!currentUser)return [];return MINI_MENU_ITEMS.filter(x=>userCan(x[2])&&(!largeView||x[0].startsWith('work-')||x[0]==='display-settings'));}
+function chooseMiniItems(p,items){if(p.mode==='manual')return p.pins.map(id=>items.find(x=>x[0]===id)).filter(Boolean).slice(0,p.limit);return [...items].sort((a,b)=>(p.counts[b[0]]||0)-(p.counts[a[0]]||0)||MINI_MENU_ITEMS.findIndex(x=>x[0]===a[0])-MINI_MENU_ITEMS.findIndex(x=>x[0]===b[0])).slice(0,p.limit);}
+function paintMiniMenu(){const root=$('#workMiniMenu');if(!root)return;root.hidden=authenticatedMode()&&!currentUser;if(root.hidden){root.innerHTML='';delete root.dataset.signature;return;}const p=readMiniPrefs(),items=chooseMiniItems(p,allowedMiniItems().filter(x=>x[0]!=='work-call'||!mainCallShortcutHidden())),html=`<span class="mini-caption">${p.mode==='auto'?'자주 사용':'바로가기'}</span><div class="mini-shortcuts">${items.map(([a,label])=>`<button type="button" data-action="${a}" title="${esc(label)}">${esc(label)}</button>`).join('')}${items.length?'':'<span class="mini-empty">메뉴를 선택하세요</span>'}</div><button type="button" class="mini-service" data-action="service-links" aria-haspopup="dialog" title="리포움 서비스 선택">리포움 서비스</button><button type="button" class="mini-config" data-action="work-mini-settings" title="미니 메뉴 설정" aria-label="미니 메뉴 설정">⚙ 설정</button>`;if(root.dataset.signature!==html){root.innerHTML=html;root.dataset.signature=html;}}
+function recordMiniUse(a){const item=allowedMiniItems().find(x=>x[0]===a);if(!item)return;const p=readMiniPrefs();const next={...p,counts:{...p.counts,[a]:Math.min(1000000,(p.counts[a]||0)+1)}};try{saveMiniPrefs(next);}catch{}paintMiniMenu();}
+function showMiniSettings(tab='mini'){if(tab==='links'){showExternalSettings();return;}const p=readMiniPrefs(),items=allowedMiniItems();openModal('미니 메뉴 · 바로가기 설정',`${shortcutSettingsTabs('mini')}<p>우측 상단에 표시할 메뉴를 선택하세요. 변경 즉시 이 브라우저의 현재 계정에 저장됩니다.</p><div class="mini-options" role="group" aria-label="표시 방식">${[['manual','사용자 지정'],['auto','자동 추천']].map(([v,l])=>`<button class="btn ${p.mode===v?'primary':''}" data-action="work-mini-mode" data-value="${v}" aria-pressed="${p.mode===v}">${l}</button>`).join('')}</div><p>표시 개수</p><div class="mini-options">${[3,4,5,6].map(n=>`<button class="btn ${p.limit===n?'primary':''}" data-action="work-mini-limit" data-value="${n}" aria-pressed="${p.limit===n}">${n}개</button>`).join('')}</div>${p.mode==='auto'?'<div class="notice">메뉴 사용 횟수가 높은 순으로 표시합니다. 기록이 없으면 기본 순서를 사용합니다. 환자 정보는 수집하지 않으며 다른 PC와 공유하지 않습니다.</div><button class="btn" data-action="work-mini-reset">사용 횟수 초기화</button>':`<p>최대 6개를 고정할 수 있습니다. 현재 설정에서는 앞의 ${p.limit}개가 표시됩니다.</p><div class="mini-pin-list">${p.pins.map((id,i)=>{const it=items.find(x=>x[0]===id);return it?`<div><strong>${i+1}. ${esc(it[1])}</strong><button class="btn" data-action="work-mini-up" data-value="${id}" ${i===0?'disabled':''} aria-label="${esc(it[1])} 위로">↑</button><button class="btn" data-action="work-mini-remove" data-value="${id}" aria-label="${esc(it[1])} 고정 해제">해제</button></div>`:'';}).join('')}</div><div class="mini-options">${items.filter(x=>!p.pins.includes(x[0])).map(([id,l])=>`<button class="btn" data-action="work-mini-add" data-value="${id}" ${p.pins.length>=6?'disabled':''}>＋ ${esc(l)}</button>`).join('')}</div>`}<div class="modal-footer"><button class="btn primary" data-action="close-modal">완료</button></div>`,'mini-menu-settings');}
+function miniMenuAction(a,el){if(!a.startsWith('work-mini-'))return false;if(a==='work-mini-settings'){showMiniSettings(el.dataset.tab);return true;}const p=structuredClone(readMiniPrefs()),v=el.dataset.value;if(a==='work-mini-mode')p.mode=v;else if(a==='work-mini-limit')p.limit=Number(v);else if(a==='work-mini-reset')p.counts={};else if(a==='work-mini-remove')p.pins=p.pins.filter(x=>x!==v);else if(a==='work-mini-add'&&allowedMiniItems().some(x=>x[0]===v)&&!p.pins.includes(v)&&p.pins.length<6)p.pins.push(v);else if(a==='work-mini-up'){const i=p.pins.indexOf(v);if(i>0)[p.pins[i-1],p.pins[i]]=[p.pins[i],p.pins[i-1]];}saveMiniPrefs(p);paintMiniMenu();showMiniSettings();return true;}
+// External links are never fetched by the server and carry no patient data.
+const EXTERNAL_DEFAULT=[{id:'parking',title:'주차등록',url:'http://kmp0001451.iptime.org/cooperators/home',place:'top',target:'window',enabled:true,image:''}];
+function externalKey(){return 'care-board-links-v1:'+(authenticatedMode()?(currentUser?.id||'signed-out'):'local');}
+function externalURL(value){let u;try{u=new URL(String(value).trim());}catch{throw Error('http:// 또는 https://로 시작하는 주소를 입력하세요.');}if(!['http:','https:'].includes(u.protocol)||u.username||u.password)throw Error('아이디·비밀번호가 포함되지 않은 HTTP/HTTPS 주소만 사용할 수 있습니다.');return u.href;}
+function normalizeExternal(raw){if(!Array.isArray(raw))return structuredClone(EXTERNAL_DEFAULT);const seen=new Set();return raw.slice(0,12).flatMap(x=>{try{if(!x||typeof x.id!=='string'||!/^[-\w]{1,80}$/.test(x.id)||seen.has(x.id))return [];const url=externalURL(x.url),title=String(x.title||'').trim().slice(0,30);if(!title)return [];seen.add(x.id);return [{id:x.id,title,url,place:['top','side','banner'].includes(x.place)?x.place:'top',target:x.target==='tab'?'tab':'window',enabled:x.enabled!==false,image:typeof x.image==='string'&&x.image.length<420000&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(x.image)?x.image:''}];}catch{return [];}});}
+function readExternal(){try{return normalizeExternal(JSON.parse(deviceStorage.getItem(externalKey())||'null'));}catch{return structuredClone(EXTERNAL_DEFAULT);}}
+function saveExternal(rows){const clean=normalizeExternal(rows),text=JSON.stringify(clean);if(text.length>1500000)throw Error('배너 이미지 용량이 너무 큽니다. 이미지 크기를 줄여주세요.');try{deviceStorage.setItem(externalKey(),text);}catch{throw Error('링크 설정 저장에 실패했습니다. 이미지 용량 또는 브라우저 저장 공간을 확인하세요.');}}
+function externalAnchor(x){return `<a class="external-shortcut ${x.place==='banner'?'external-banner':''}" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-external-open="${x.target}" title="${esc(x.title)} · 외부 사이트 새 창">${x.place==='banner'&&x.image?`<img src="${x.image}" alt="${esc(x.title)}">`:''}<span>${esc(x.title)} ↗</span></a>`;}
+function paintExternal(){const top=$('#workExternalTop'),side=$('#workExternalSide');if(!top||!side)return;const rows=authenticatedMode()&&!currentUser?[]:readExternal().filter(x=>x.enabled);for(const [node,items] of [[top,rows.filter(x=>x.place==='top')],[side,rows.filter(x=>x.place!=='top')]]){const sidebar=node===side,canConfigure=sidebar&&(!authenticatedMode()||!!currentUser);const html=items.map(externalAnchor).join('')+(canConfigure?'<button type="button" class="btn small" data-action="work-mini-settings" data-tab="links">＋ 바로가기 설정</button>':'');if(node.dataset.signature!==html){node.innerHTML=html;node.dataset.signature=html;}node.hidden=!html;}}
+function showExternalSettings(){const rows=readExternal();openModal('미니 메뉴 · 바로가기 설정',`${shortcutSettingsTabs('links')}<p>이 브라우저의 현재 계정에 저장됩니다. 다른 PC에는 각각 등록하세요. 최대 12개까지 사용할 수 있습니다.</p><button class="btn primary" data-action="work-external-edit">＋ 링크·광고 추가</button> <button class="btn" data-action="work-external-kakao">카카오톡 채팅 링크 추가</button><div class="external-list">${rows.map(x=>`<div><strong>${esc(x.title)}</strong><small>${esc(x.url)}</small><span>${x.place==='top'?'우측 상단':x.place==='side'?'좌측 메뉴':'좌측 광고 배너'} · ${x.enabled?'표시 중':'숨김'}</span><div class="mini-options"><button class="btn" data-action="work-external-edit" data-id="${x.id}">수정</button><button class="btn" data-action="work-external-toggle" data-id="${x.id}">${x.enabled?'숨기기':'표시하기'}</button><button class="btn" data-action="work-external-delete" data-id="${x.id}">삭제</button></div></div>`).join('')||'<p>등록된 링크가 없습니다.</p>'}</div><div class="notice">링크는 외부 사이트를 열기만 합니다. 환자·차트 정보는 전달하지 않습니다. 광고는 자동으로 열리지 않습니다.</div><div class="modal-footer"><button class="btn" data-action="close-modal">닫기</button></div>`,'external-settings');}
+function showExternalEditor(id,kakao=false){const x=readExternal().find(x=>x.id===id)||{id:'',title:kakao?'카카오톡 채팅':'',url:'',place:'side',target:'tab',enabled:true};openModal(x.id?'링크·광고 수정':'링크·광고 추가',`<div id="externalEditor" data-id="${x.id}"><div class="field"><label for="externalTitle">버튼 이름</label><input id="externalTitle" maxlength="30" value="${esc(x.title)}"></div><div class="field"><label for="externalUrl">연결 주소</label><input id="externalUrl" type="url" value="${esc(x.url)}" placeholder="${kakao?'https://open.kakao.com/...':'https://...'}"></div><div class="field"><label for="externalPlace">표시 위치</label><select id="externalPlace">${[['top','우측 미니 메뉴 옆'],['side','좌측 메뉴'],['banner','좌측 광고 배너']].map(([v,l])=>`<option value="${v}" ${x.place===v?'selected':''}>${l}</option>`).join('')}</select></div><div class="field"><label for="externalTarget">열기 방식</label><select id="externalTarget"><option value="window" ${x.target==='window'?'selected':''}>별도 창</option><option value="tab" ${x.target==='tab'?'selected':''}>새 탭</option></select></div><div class="field"><label for="externalImage">광고 이미지 (선택 · PNG/JPG/WebP · 최대 300KB)</label><input id="externalImage" type="file" accept="image/png,image/jpeg,image/webp"></div>${x.image?'<label><input type="checkbox" id="externalRemoveImage"> 기존 이미지 제거</label>':''}<p>이미지는 광고 배너 위치에서만 표시됩니다. 별도 창도 브라우저 설정에 따라 탭으로 열릴 수 있습니다.</p><div class="modal-footer"><button class="btn" data-action="work-external-settings">취소</button><button class="btn primary" data-action="work-external-save">저장</button></div></div>`,'external-editor');}
+async function externalAction(a,el){if(!a.startsWith('work-external-'))return false;if(a==='work-external-settings'){showExternalSettings();return true;}if(a==='work-external-kakao'){showExternalEditor('',true);return true;}if(a==='work-external-edit'){showExternalEditor(el.dataset.id);return true;}const rows=readExternal(),id=el.dataset.id,index=rows.findIndex(x=>x.id===id);if(a==='work-external-toggle'&&index>=0)rows[index].enabled=!rows[index].enabled;else if(a==='work-external-delete'&&index>=0){if(!confirm('이 링크를 삭제할까요?'))return true;rows.splice(index,1);}else if(a==='work-external-save'){const editor=$('#externalEditor');if(!editor)return true;const key=externalKey(),eid=editor.dataset.id,old=rows.find(x=>x.id===eid),title=$('#externalTitle').value.trim();if(!title)throw Error('버튼 이름을 입력하세요.');if(!old&&rows.length>=12)throw Error('링크는 최대 12개까지 등록할 수 있습니다.');const item={id:eid||'link-'+crypto.randomUUID(),title,url:externalURL($('#externalUrl').value),place:$('#externalPlace').value,target:$('#externalTarget').value,enabled:old?.enabled!==false,image:$('#externalRemoveImage')?.checked?'':old?.image||''},file=$('#externalImage').files[0];if(file){if(IS_TRAINING)throw Error('교육 화면에서는 실제 이미지를 가져오지 않습니다.');if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>300*1024)throw Error('300KB 이하 PNG/JPG/WebP 이미지를 선택하세요.');item.image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('이미지를 읽지 못했습니다.'));reader.readAsDataURL(file);});}if(key!==externalKey()||$('#externalEditor')!==editor)throw Error('설정 화면이 변경되었습니다. 다시 시도하세요.');const i=rows.findIndex(x=>x.id===eid);if(i>=0)rows[i]=item;else rows.push(item);}else return true;saveExternal(rows);paintExternal();showExternalSettings();return true;}
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[data-external-open]');if(!a||a.dataset.externalOpen!=='window'||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();if(authenticatedMode()&&!currentUser)return;window.open(externalURL(a.href),'_blank','popup,width=1100,height=800,resizable=yes,scrollbars=yes,noopener,noreferrer');});
+
+function showNotificationSettings(){openModal('알림 설정',`<p class="small">알림 종류를 선택해 설정하세요. 단순 수신·확인은 소리나 팝업 없이 상태만 갱신합니다.</p><div class="settings-hub-grid">${[
+ ['alarm-settings','치료 종료 알람','종료음 · 음량 · 반복 · 미리듣기'],
+ ['desktop-settings','바탕화면 종료 알람','다른 창을 사용할 때 종료 알림 표시'],
+ ['mobile','모바일 푸시','아이폰 · 안드로이드 알림 수신'],
+ ['next-near-settings','종료 임박 기준','종료 예정으로 표시할 시간 기준'],
+ ['desk-call-open','맞춤 음성 안내','환자 안내 문구 작성 · 음성 호출'],
+ ['work-call-settings','환자 호출 설정','호출 소리 · 수신 장소 · 중복 소리 방지']
+ ].map(([action,title,description])=>`<button type="button" class="btn settings-hub-card" data-action="${action}"><strong>${title}</strong><span>${description}</span></button>`).join('')}</div><div class="modal-footer"><button class="btn" data-action="close-modal">닫기</button></div>`,'notification-settings');}
+
+// REFOUM_ROLE_RELEASE_20261107
+function receptionSearchNormalize(value){
+ return String(value??'').normalize('NFKC').replace(/[ᄀ-ᄒ]/g,receptionSearchInitials).replace(/\s+/g,'').toLowerCase();
+}
+function receptionSearchInitials(value){
+ const initials='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+ return Array.from(value,c=>{
+  const code=c.charCodeAt(0),syllable=code-0xac00;
+  if(code>=0x1100&&code<=0x1112)return initials[code-0x1100];
+  return syllable>=0&&syllable<11172?initials[Math.floor(syllable/588)]:c;
+ }).join('');
+}
+function matchesReceptionText(label,query){
+ const letters=Array.from(receptionSearchNormalize(label)),tokens=Array.from(receptionSearchNormalize(query));
+ return tokens.length>0&&letters.some((_,i)=>tokens.every((token,j)=>{
+  const letter=letters[i+j];
+  return letter&&(token===letter||/^[ㄱ-ㅎ]$/.test(token)&&receptionSearchInitials(letter)===token);
+ }));
+}
+const ROUTINE_TREATMENT_IDS=['heat','deep','laser','ion'];
+const ROUTINE_TREATMENT_SUFFIXES=[
+ ['도수치료','manual'],['신장분사치료','spray'],['체외충격파치료','shockwave']
+];
+function receptionSearchPrefix(label,tokens){
+ const letters=Array.from(receptionSearchNormalize(label));
+ return tokens.length<=letters.length&&tokens.every((token,i)=>token===letters[i]||token===receptionSearchInitials(letters[i]));
+}
+function receptionBundleMatches(templates,q){
+ return templates.filter(t=>t.active&&receptionSearchNormalize(t.name)===q);
+}
+function receptionRoutineShortcut(q){
+ const parts=Array.from(q);
+ if(parts.length<4||!receptionSearchPrefix('표심재이',parts.slice(0,4)))return null;
+ const tail=parts.slice(4);
+ if(!tail.length)return {name:'표심재이',ids:ROUTINE_TREATMENT_IDS};
+ // A routine's final token denotes a specific treatment, even when another
+ // catalog item shares its initial. Keep the fixed bundle ahead of fuzzy matching.
+ const kind=ROUTINE_TREATMENT_SUFFIXES.find(([name])=>receptionSearchPrefix(name,tail));
+ return kind?{name:'표심재이 · '+kind[0],ids:[...ROUTINE_TREATMENT_IDS,kind[1]]}:null;
+}
+function findReceptionTherapies(therapies,query,templates=[]){
+ const rows=therapies.filter(t=>t.active),q=receptionSearchNormalize(query);
+ if(!q)return rows.map(t=>t.id);
+ const onlyActive=ids=>ids.filter(id=>rows.some(t=>t.id===id));
+ const parts=Array.from(q);
+ const routine=parts.length>=4&&receptionSearchPrefix('표심재이',parts.slice(0,4));
+ const shortcut=receptionRoutineShortcut(q);
+ if(shortcut)return onlyActive(shortcut.ids);
+ const bundles=receptionBundleMatches(templates,q);
+ if(bundles.length)return bundles.length===1?onlyActive([...new Set(bundles[0].items.map(item=>item.therapyId))]):[];
+ const tokens=String(query).trim().split(/[\s,;+]+/).filter(Boolean);
+ if(tokens.length>1){const sets=tokens.map(token=>findReceptionTherapies(rows,token,templates));return sets.every(x=>x.length)?[...new Set(sets.flat())]:[];}
+ if(routine)return [];
+ const direct=rows.filter(t=>[t.name,...(t.aliases||[])].some(label=>matchesReceptionText(label,q)));
+ if(direct.length)return direct.map(t=>t.id);
+ if(!/^[가-힣ㄱ-ㅎ]{2,12}$/.test(q))return [];
+ const sets=parts.map(token=>rows.filter(t=>matchesReceptionText(Array.from(receptionSearchNormalize(t.name))[0],token)).map(t=>t.id));
+ return sets.every(x=>x.length)?[...new Set(sets.flat())]:[];
+}
+function therapyPicker(id,title,name='',flow=false){
+ return `<fieldset id="${id}" class="therapy-selection fix13-picker"><legend>${title} · 여러 개 선택</legend><div class="therapy-search-row"><input id="${id==='receptionTherapies'?'receptionTherapySearch':id+'Search'}" data-therapy-search type="search" aria-label="치료 검색" placeholder="치료명·초성·묶음 이름 검색" autocomplete="off"><button type="button" class="btn small" data-action="reception-therapy-add" disabled>검색 결과 모두 선택</button><button type="button" class="text-btn" data-action="reception-therapy-clear">선택 초기화</button></div><p data-therapy-results class="small" aria-live="polite">치료를 선택하세요. 타이머는 자동 시작하지 않습니다.</p><div class="therapy-choice-grid">${state.therapies.filter(t=>t.active).map(t=>`<label class="therapy-choice" style="--therapy-choice-color:${/^#[0-9a-f]{6}$/i.test(t.color)?t.color:'#2877b2'}"><input type="checkbox" ${name?'name="'+name+'"':''} value="${esc(t.id)}" ${flow?'data-seconds="'+t.seconds+'" data-mode="'+C.catalogMode(t)+'"':''}><span class="therapy-choice-icon" aria-hidden="true">${icon(t.icon||'cross')}</span><span><span data-therapy-name>${esc(t.name)}</span>${flow?` <small data-flow-item="${esc(t.id)}">${C.catalogMode(t)==='check'?'체크':t.seconds/60+'분'}</small>`:''}</span></label>`).join('')}</div><p data-therapy-selected class="small" aria-live="polite" tabindex="0">최종 선택 · 치료 없음</p></fieldset>`;
+}
+function receptionTherapyPicker(){return therapyPicker('receptionTherapies','오늘 접수 치료');}
+function updateReceptionTherapySearch(box=$('#receptionTherapies')){
+ if(!box)return;
+ const query=box.querySelector('[data-therapy-search]').value.trim();
+ const key=receptionSearchNormalize(query),shortcut=receptionRoutineShortcut(key);
+ const bundleMatches=query&&!shortcut?receptionBundleMatches(state.templates||[],key):[];
+ const bundle=bundleMatches.length===1?bundleMatches[0]:null;
+ const ids=new Set(findReceptionTherapies(state.therapies,query,state.templates||[])),selected=[];
+ for(const label of box.querySelectorAll('.therapy-choice')){const check=label.querySelector('input');label.hidden=!ids.has(check.value);if(check.checked)selected.push(label.querySelector('[data-therapy-name]').textContent);}
+ const result=box.querySelector('[data-therapy-results]');
+ if(shortcut||bundle){
+  const expected=shortcut?.ids||bundle.items.map(item=>item.therapyId);
+  const omitted=[...new Set(expected)].filter(id=>!ids.has(id)).map(id=>state.therapies.find(t=>t.id===id)?.name||id);
+  result.textContent=(shortcut?.name||bundle.name)+' · 포함 치료 '+ids.size+'개'+(omitted.length?' · 사용 중지 또는 미등록: '+omitted.join(', '):'');
+ }else result.textContent=query?(ids.size?`검색 결과 ${ids.size}개`:(bundleMatches.length>1?'같은 이름의 치료 프리셋이 있습니다. 묶음 이름을 구분해 주세요.':'검색 결과 없음 · 치료명, 초성 또는 묶음 이름을 확인하세요.')):'치료를 선택하세요. 타이머는 자동 시작하지 않습니다.';
+ box.querySelector('[data-action="reception-therapy-add"]').disabled=!query||!ids.size;
+ const preview=box.querySelector('[data-therapy-selected]');
+ preview.textContent=selected.length?`최종 선택 ${selected.length}개 · ${selected.join(' · ')}`:'최종 선택 · 치료 없음';
+ preview.title=preview.textContent;
+}
+document.addEventListener('input',e=>{if(e.target.matches?.('[data-therapy-search]'))updateReceptionTherapySearch(e.target.closest('.fix13-picker'));});
+document.addEventListener('change',e=>{if(e.target.matches?.('.fix13-picker input[type=checkbox]'))updateReceptionTherapySearch(e.target.closest('.fix13-picker'));});
+document.addEventListener('keydown',e=>{if(e.target.matches?.('[data-therapy-search]')&&e.key==='Enter'&&!e.isComposing){e.preventDefault();e.target.closest('.fix13-picker')?.querySelector('[data-action="reception-therapy-add"]')?.click();}});
+
+function therapyStatisticsFilters(){const known=new Map(state.therapies.map(t=>[t.id,t.name]));for(const t of state.sessions)if(!known.has(t.therapyId))known.set(t.therapyId,t.label);return `<fieldset id="statsTherapyFilter" class="therapy-selection"><legend>통계에 포함할 치료</legend><div class="backup-grid">${[['all','전체'],['manual','도수만'],['shockwave','체외충격파만'],['none','선택 해제']].map(([id,label])=>`<button type="button" class="btn" data-action="stats-therapy-preset" data-preset="${id}">${label}</button>`).join('')}</div><div class="therapy-choice-grid">${[...known].map(([id,name])=>`<label class="therapy-choice"><input type="checkbox" value="${esc(id)}" ${statsTherapyIds===null||statsTherapyIds.includes(id)?'checked':''}><span>${esc(name)}</span></label>`).join('')}</div><p class="small">여러 치료를 선택할 수 있습니다. 선택 후 위의 ‘조회 · 새로고침’을 누르세요. Excel과 복사에도 같은 조건을 적용합니다.</p></fieldset>`;}
+async function integrationSevenAction(a,el){
+ if(a==='patient-directory-hub'){
+  if(!userCan('view'))throw Error('조회 권한이 필요합니다.');
+  openModal('환자 목록 및 이력',`<div class="settings-hub-grid"><button class="btn primary" data-action="patients">환자 목록</button><button class="btn" data-action="history">환자 이력</button></div>`,'patient-directory-hub');
+  return true;
+ }
+ if(a==='room-display-tab'){showDisplaySettings(el.dataset.room);return true;}
+ if(a==='reception-therapy-add'||a==='reception-therapy-clear'){
+  const box=el.closest('.fix13-picker');if(!box)return true;
+  const search=box.querySelector('[data-therapy-search]');
+  if(a==='reception-therapy-add'&&!search.value.trim())return true;
+  const ids=new Set(findReceptionTherapies(state.therapies,search.value,state.templates||[]));
+  for(const check of box.querySelectorAll('.therapy-choice input')){
+   if(a==='reception-therapy-clear')check.checked=false;
+   else if(ids.has(check.value))check.checked=true;
+  }
+  if(a==='reception-therapy-clear')search.value='';
+  updateReceptionTherapySearch(box);return true;
+ }
+
+ if(a==='stats-therapy-preset'){const kind=el.dataset.preset;for(const box of $$('#statsTherapyFilter input')){const t=state.therapies.find(t=>t.id===box.value);box.checked=kind==='all'||kind!=='none'&&(t?.serviceKind||box.value)===kind;}return true;}
+ if(a==='service-links'){openOfficeLinks(el);return true;}
+ if(a==='office-admit-reload'){await reloadQuickAdmission(el);return true;}
+ if(a==='backup-center'){if(!canManageStaff())throw Error('관리자만 백업·복구를 관리합니다.');openModal('백업 · 복구',`<div class="backup-shortcuts"><button type="button" class="btn" data-action="flow-save-detail">저장 · 동기화 상태</button><a class="btn" href="${config.mode==='local-secure'?'/cloud-sync.html':'/sync-manage'}" target="_blank" rel="noopener">클라우드 동기화 설정</a></div><ol class="backup-steps"><li><strong>기록 보관</strong><p>환자·방문·치료 기록 전체를 비밀번호로 암호화해 파일로 저장합니다.</p><button class="btn primary full" data-action="encrypted-backup">암호화 기록 백업</button></li><li><strong>백업 검사 · 복구</strong><p>백업 파일과 비밀번호로 내용과 기록 수를 먼저 확인합니다. 확인 전에는 현재 자료가 바뀌지 않습니다.</p><button type="button" id="backupRestorePick" class="btn full">백업 파일 선택</button><input id="backupRestoreFile" type="file" accept=".json" hidden></li><li><strong>서버 자동 백업</strong><p>외부 백업 상태와 최근 파일 검사를 확인합니다.</p><button class="btn full" data-action="backup-status">자동 백업 상태</button></li></ol><p class="small">백업 비밀번호는 별도로 보관하세요. 시그널 문구·소리 설정은 시그널 설정의 내보내기/가져오기를 사용합니다. 복원은 관리자 확인 후 현재 기록을 교체합니다.</p>`,'backup-center',true);$('#backupRestorePick').onclick=()=>$('#backupRestoreFile').click();$('#backupRestoreFile').onchange=async e=>{try{const f=e.target.files[0];if(f)await previewBackup(f)}catch(err){toast(err.message,true)}};return true;}
+ return false;
+}

@@ -1,0 +1,50 @@
+name: Native startup 141 regression
+on:
+  push:
+    branches: ['fix/v1.9.141-native-startup']
+permissions:
+  contents: read
+jobs:
+  startup:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore pinned build assets
+        shell: powershell
+        run: python scripts/materialize-build-assets.py
+      - name: Reproduce original and validate corrected Windows startup
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $src=Join-Path $pwd 'windows/signal/WindowsApp/src/ReceiverApp.cs'
+          $fixed=Get-Content -LiteralPath $src -Raw -Encoding UTF8
+          $compiler=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          foreach($mode in @('before','after')){
+            if($mode -eq 'before'){Copy-Item tests/fixtures/native-141-before.cs $src -Force}else{[IO.File]::WriteAllText($src,$fixed,(New-Object Text.UTF8Encoding($false)))}
+            $root=Join-Path $pwd 'windows/signal'
+            $sums=Join-Path $root 'SHA256SUMS.txt'
+            $lines=@(Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object {$_.FullName -ne $sums} | Sort-Object FullName | ForEach-Object { $name=$_.FullName.Substring($root.Length+1).Replace('\','/');(Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()+'  '+$name })
+            [IO.File]::WriteAllLines($sums,$lines,(New-Object Text.UTF8Encoding($false)))
+            $stage=Join-Path $env:RUNNER_TEMP ('native141-'+$mode)
+            & windows/signal/STAFF_FIX67_QUICK_WORK.ps1 -Mode BuildIntegrated -BuildOutput $stage
+            if($LASTEXITCODE -ne 0){throw 'Native compile failed'}
+            $test=Join-Path $stage 'Startup141.exe'
+            & $compiler /nologo /target:exe /platform:x64 ('/out:'+$test) /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ('/r:'+(Join-Path $stage 'REFOUM-Flow-Unified.exe')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.Core.dll')) ('/r:'+(Join-Path $stage 'Microsoft.Web.WebView2.WinForms.dll')) (Join-Path $pwd 'tests/native-startup-v141.cs')
+            if($LASTEXITCODE -ne 0){throw 'Regression harness compile failed'}
+            & $test $mode (Join-Path $pwd ('native-results/'+$mode))
+            if($LASTEXITCODE -ne 0){throw ('Native regression failed: '+$mode)}
+          }
+      - name: Repair the installed v141 fixture and preserve settings and backups
+        shell: powershell
+        run: |
+          & tests/native-repair-v141.ps1 -BeforeBuild (Join-Path $env:RUNNER_TEMP 'native141-before') -AfterBuild (Join-Path $env:RUNNER_TEMP 'native141-after')
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          $deliver=Join-Path $pwd 'native-results/STARTUP_1.9.141'
+          Copy-Item windows/signal $deliver -Recurse
+          Compress-Archive -Path $deliver -DestinationPath (Join-Path $pwd 'native-results/REFOUM_v1.9.141_Startup_Repair.zip')
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-startup-v141-results
+          path: native-results

@@ -1,0 +1,22 @@
+const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),crypto=require('crypto'),assert=require('assert/strict');
+const root=path.resolve(__dirname,'..'),work=path.resolve(root,'../..'),d=work+'/deliverables/FLOW_1.9.141',report=require(work+'/upload/compatibility-2026-12-02T01-06-53-956Z.json'),m=require(d+'/manifest.json'),hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+const baseline=m.baselines.find(b=>b.id==='v1.9.140-installed-20261202');for(const f of m.files)assert.equal(baseline.hashes[f.path],report.trackedFileHashes[f.path],f.path);console.log('PASS: supplied inventory matches exact installed-v140 baseline.');
+function run(mode,s,a,ok=true){const r=cp.spawnSync(process.execPath,[d+'/patch-server.cjs',mode,s,a],{encoding:'utf8',timeout:15000});if(ok)assert.equal(r.status,0,mode+': '+r.stdout+r.stderr);else assert.notEqual(r.status,0);return r;}
+(async()=>{for(const receiptName of ['cumulative-verified-fix66-r5.json','fix67-staff-r10.json']){
+ const temp=fs.mkdtempSync(path.join(os.tmpdir(),'refoum-141-')),s=temp+'/server',a=temp+'/launcher';let proc;
+ try{fs.cpSync(work+'/baseline140',s,{recursive:true});fs.copyFileSync(work+'/recovered140/public/radiology.css',s+'/public/radiology.css');
+ // Historical test bytes unavailable: validate their reported hashes above,
+ // and exercise the supported omitted development-file path in the actual cycle.
+ for(const n of [...report.omittedDevelopmentFiles,'tests/workhub-v1941.test.cjs','tests/fix65-treatment-card.test.cjs'])fs.rmSync(s+'/'+n,{force:true});
+ for(const [n,h] of Object.entries(report.trackedFileHashes))if(fs.existsSync(s+'/'+n))assert.equal(hash(fs.readFileSync(s+'/'+n)),h,n);
+ fs.cpSync(root+'/node_modules',s+'/node_modules',{recursive:true});fs.mkdirSync(a+'/App',{recursive:true});fs.mkdirSync(a+'/OneClick');fs.writeFileSync(a+'/OneClick/server-profile.json',JSON.stringify({folder:s}));
+ const controller=fs.readFileSync(root+'/updates/v1.9.140/controllers/current.cjs');assert.equal(hash(controller),report.launcher.controllerHash);fs.writeFileSync(a+'/App/server-start.cjs',controller);
+ const exe=Buffer.from('Synthetic EXE fixture only');fs.writeFileSync(a+'/App/REFOUM-Flow-Unified.exe',exe);const receipt=Buffer.from(JSON.stringify({release:receiptName.startsWith('cumulative')?'Fix66-R5-Workflow':'1.9.140',controller:hash(controller),exe:hash(exe)}));fs.writeFileSync(a+'/App/'+receiptName,receipt);
+ const data=s+'/data-secure',account=fs.readFileSync(data+'/accounts.json'),board=fs.readFileSync(data+'/board.enc');assert.equal(JSON.parse(run('check',s,a).stdout).matchedBaseline,'v1.9.140-installed-20261202');
+ fs.appendFileSync(a+'/App/server-start.cjs','tamper');run('check',s,a,false);fs.writeFileSync(a+'/App/server-start.cjs',controller);fs.appendFileSync(a+'/App/REFOUM-Flow-Unified.exe','tamper');run('check',s,a,false);fs.writeFileSync(a+'/App/REFOUM-Flow-Unified.exe',exe);
+ run('apply',s,a);assert.deepEqual(fs.readFileSync(data+'/board.enc'),board);assert.deepEqual(fs.readFileSync(data+'/accounts.json'),account);require(a+'/App/server-start.cjs').assertQuickWork(s);
+ const A=require(root+'/server/local-auth.cjs'),key=A.unlockVault(JSON.parse(account),'Synthetic-141-Only!');proc=cp.spawn(process.execPath,['server/server.cjs'],{cwd:s,env:{...process.env,APP_MODE:'local-secure',DATA_DIR:data,LOCAL_AUTH_FILE:data+'/accounts.json',PT_DATA_KEY:key.toString('base64'),HOST:'127.0.0.1',PORT:'18741',PUBLIC_ORIGIN:'http://127.0.0.1:18741'},stdio:'ignore'});key.fill(0);
+ let ready=false;for(let i=0;i<100;i++){try{ready=(await (await fetch('http://127.0.0.1:18741/api/config')).json()).version==='1.9.141';if(ready)break;}catch{}await new Promise(r=>setTimeout(r,30));}assert(ready);run('verify',s,a);await new Promise(r=>{proc.once('exit',r);proc.kill()});proc=null;run('apply',s,a);run('rollback',s,a);
+ assert.deepEqual(fs.readFileSync(a+'/App/server-start.cjs'),controller);assert.deepEqual(fs.readFileSync(a+'/App/'+receiptName),receipt);assert.deepEqual(fs.readFileSync(data+'/accounts.json'),account);console.log('PASS: '+receiptName+' check/apply/start/verify/reapply/rollback; tampered controller/EXE rejected; account bytes preserved.');
+ }finally{if(proc&&proc.exitCode===null)await new Promise(r=>{proc.once('exit',r);proc.kill()});fs.rmSync(temp,{recursive:true,force:true});}
+}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,81 @@
+--- a/ReceiverCore.cs
++++ b/ReceiverCore.cs
+@@ -116,6 +116,38 @@
+      return new JavaScriptSerializer{MaxJsonLength=16777216}.Deserialize<Dictionary<string,object>>(await ReadBounded(stream,timeout.Token).ConfigureAwait(false));
+     }
+    }}finally{Done(req);}}
++  static bool CouldHaveStoredCall(Exception ex){var e=ex as ApiException;return e==null||e.Status==408||e.Status==500||e.Status==502||e.Status==503||e.Status==504;}
++  static Dictionary<string,object> PreviouslyStoredCall(){return new Dictionary<string,object>{{"ok",true},{"replayed",true}};}
++  public async Task<Dictionary<string,object>> PatientCall(string path,Dictionary<string,object> body,CancellationToken token){
++   string id=Protocol.Str(body,"requestId"); Guid nonce;
++   if(!Guid.TryParseExact(id,"D",out nonce))return await Json(path,body,token).ConfigureAwait(false);
++   System.Runtime.ExceptionServices.ExceptionDispatchInfo failure;
++   try{return await Json(path,body,token).ConfigureAwait(false);}
++   catch(Exception original){
++    token.ThrowIfCancellationRequested();
++    if(!CouldHaveStoredCall(original))throw;
++    failure=System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(original);
++   }
++   string receipt="/api/desk/call-receipt?id="+Uri.EscapeDataString(id);
++   var first=await TryCallReceipt(receipt,token).ConfigureAwait(false);
++   object found;
++   if(first==null||!first.TryGetValue("found",out found)||!(found is bool)){failure.Throw();return null;}
++   if((bool)found)return PreviouslyStoredCall();
++   token.ThrowIfCancellationRequested();
++   try{return await Json(path,body,token).ConfigureAwait(false);}
++   catch(Exception retry){
++    token.ThrowIfCancellationRequested();
++    if(!CouldHaveStoredCall(retry))throw;
++    failure=System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(retry);
++   }
++   var stored=await TryCallReceipt(receipt,token).ConfigureAwait(false);
++   if(stored!=null&&stored.TryGetValue("found",out found)&&Object.Equals(found,true))return PreviouslyStoredCall();
++   failure.Throw();return null;
++  }
++  async Task<Dictionary<string,object>> TryCallReceipt(string path,CancellationToken token){
++   try{return await Json(path,null,token).ConfigureAwait(false);}
++   catch{token.ThrowIfCancellationRequested();return null;}
++  }
+   public async Task<Dictionary<string,object>> Verify(CancellationToken token){var cfg=await Json("/api/config",null,token).ConfigureAwait(false);Protocol.CheckConfig(cfg);Version=Protocol.Str(cfg,"version");var user=await Json("/api/me",null,token).ConfigureAwait(false);if(!Protocol.Can(user,"call")||!Protocol.Can(user,"view"))throw new ApiException(403,"직원 계정에 호출·조회 권한이 필요합니다.");return user;}
+   public async Task<Dictionary<string,object>> Authenticate(string username,string suppliedPassword,bool restored,Func<string> readSaved,CancellationToken token){
+    if(String.IsNullOrEmpty(suppliedPassword)&&restored){try{var prior=await Verify(token).ConfigureAwait(false);if(Protocol.Str(prior,"username")==username)return prior;}catch(ApiException ex){if(ex.Status!=401)throw;}Cookies=new CookieContainer();}
+--- a/TeamTools.cs
++++ b/TeamTools.cs
+@@ -47,7 +47,7 @@
+    }
+    if(inlineRetry!=null){if(epoch!=generation||locked)return false;var result=await SubmitPatientCall(active,epoch,token,inlineRetry);object ok;if(!result.TryGetValue("ok",out ok)||!Object.Equals(ok,true))throw new Exception("전송 완료를 확인하지 못했습니다. 같은 이름으로 재확인하세요.");inlineRetries.Remove(scope);inlineRetry=null;if(epoch!=generation)return false;sent=true;}
+    if(epoch==generation&&sent){liveRevision=-1;SetStatus("대기등록·호출 전송 완료");}
+-  }catch(ArgumentException){inlineRetries.Remove(scope);throw;}catch(ApiException ex){if(ex.Status>=400&&ex.Status<500&&ex.Status!=429)inlineRetries.Remove(scope);throw;}catch(Exception){if(inlineRetry!=null)throw new Exception("전송 결과를 확인하지 못했습니다. 같은 이름으로 재확인하세요.");throw;}finally{if(epoch==generation){responding=false;PaintLiveDock();if(popup.Visible)SafePresent();}}
++  }catch(ArgumentException){inlineRetries.Remove(scope);throw;}catch(ApiException ex){if(ex.Status>=400&&ex.Status<500&&ex.Status!=408&&ex.Status!=429)inlineRetries.Remove(scope);throw;}catch(Exception){if(inlineRetry!=null)throw new Exception("전송 결과를 확인하지 못했습니다. 같은 이름으로 재확인하세요.");throw;}finally{if(epoch==generation){responding=false;PaintLiveDock();if(popup.Visible)SafePresent();}}
+    if(advanced&&epoch==generation)await StartPatientAdvanced();return sent;
+   }
+   void OpenPatientSettings(IWin32Window owner){if(locked)return;try{PatientCallSettings(owner);}catch(Exception ex){MessageBox.Show(owner,ex.Message,"호출 설정 오류");}}
+@@ -59,8 +59,8 @@
+    foreach(var entry in new[]{mainNameEntry,popup.NameEntry,liveDock==null?null:liveDock.NameEntry})
+     if(entry!=null&&!entry.IsDisposed)entry.ReloadPhrases();
+   }
+-  async Task<Dictionary<string,object>> SubmitPatientCall(ReceiverApi active,int epoch,CancellationToken token,Dictionary<string,object> body){if(epoch!=generation||locked)throw new Exception("연결이 변경되었습니다.");if(!QuickPatientRequest.CheckChart(body))throw new ArgumentException("차트번호 확인을 취소했습니다.");string mode=Protocol.Str(body,"mode");if(mode.Length==0||mode=="both")return await active.Json("/api/desk/announce",body,token);
+-   Dictionary<string,object> caps=null;try{caps=await active.Json("/api/signal/capabilities",null,token);}catch(ApiException ex){if(ex.Status==404)throw new ApiException(404,"등록만/호출만은 서버 확장 v3가 필요합니다. 대기등록 후 호출은 사용할 수 있습니다.");throw;}object team;if(!caps.TryGetValue("team",out team)||Convert.ToInt32(team)<3)throw new Exception("등록만/호출만에는 서버 확장 v3가 필요합니다. 대기등록·호출은 기본 서버에서도 사용할 수 있습니다.");if(epoch!=generation||locked)throw new Exception("연결이 변경되었습니다.");return await active.Json("/api/signal/team",body,token);
++  async Task<Dictionary<string,object>> SubmitPatientCall(ReceiverApi active,int epoch,CancellationToken token,Dictionary<string,object> body){if(epoch!=generation||locked)throw new Exception("연결이 변경되었습니다.");if(!QuickPatientRequest.CheckChart(body))throw new ArgumentException("차트번호 확인을 취소했습니다.");string mode=Protocol.Str(body,"mode");if(mode.Length==0||mode=="both")return await active.PatientCall("/api/desk/announce",body,token);
++   Dictionary<string,object> caps=null;try{caps=await active.Json("/api/signal/capabilities",null,token);}catch(ApiException ex){if(ex.Status==404)throw new ApiException(404,"등록만/호출만은 서버 확장 v3가 필요합니다. 대기등록 후 호출은 사용할 수 있습니다.");throw;}object team;if(!caps.TryGetValue("team",out team)||Convert.ToInt32(team)<3)throw new Exception("등록만/호출만에는 서버 확장 v3가 필요합니다. 대기등록·호출은 기본 서버에서도 사용할 수 있습니다.");if(epoch!=generation||locked)throw new Exception("연결이 변경되었습니다.");return await active.PatientCall("/api/signal/team",body,token);
+   }
+   async Task StartPatient(){if(responding||locked)return;bool detailed;using(var chooser=new CallModeDialog(options.DockTopMost)){var result=chooser.ShowDialog(liveDock!=null&&liveDock.Visible?(IWin32Window)liveDock:this);if(result!=DialogResult.Yes&&result!=DialogResult.No)return;detailed=result==DialogResult.No;}await OpenPatientDialog(detailed);}
+   async Task StartPatientAdvanced(){await OpenPatientDialog(true);}
+--- a/Workflow.cs
++++ b/Workflow.cs
+@@ -801,3 +801,3 @@
+    sending=true;send.Enabled=false;Inputs(false);info.Text="서버에 처리 요청 중…";var result=await submit(request);object ok;if(!result.TryGetValue("ok",out ok)||!Object.Equals(ok,true))throw new Exception("전송 완료를 확인하지 못했습니다.");sending=false;DialogResult=DialogResult.OK;Close();
+-  }catch(Exception ex){if(IsDisposed)return;var api=ex as ApiException;if(api!=null&&api.Status>=400&&api.Status<500&&api.Status!=429){request=null;matchedName="";matches=null;Inputs(true);info.Text=ex.Message+" 차트를 다시 조회합니다.";debounce.Stop();debounce.Start();send.Enabled=false;}else if(request==null||ex is ArgumentException){request=null;Inputs(true);info.Text=ex.Message;UpdateSend();}else{info.Text=ex.Message+" 같은 요청으로 재확인하세요.";send.Text="이전 전송 결과 재확인";send.Enabled=true;}}finally{sending=false;}}
++  }catch(Exception ex){if(IsDisposed)return;var api=ex as ApiException;if(api!=null&&api.Status>=400&&api.Status<500&&api.Status!=408&&api.Status!=429){request=null;matchedName="";matches=null;Inputs(true);info.Text=ex.Message+" 차트를 다시 조회합니다.";debounce.Stop();debounce.Start();send.Enabled=false;}else if(request==null||ex is ArgumentException){request=null;Inputs(true);info.Text=ex.Message;UpdateSend();}else{info.Text=ex.Message+" 같은 요청으로 재확인하세요.";send.Text="이전 전송 결과 재확인";send.Enabled=true;}}finally{sending=false;}}
+   protected override void Dispose(bool disposing){if(disposing){lookupEpoch++;debounce.Stop();debounce.Dispose();}base.Dispose(disposing);}
+--- a/UnifiedWindow.cs
++++ b/UnifiedWindow.cs
+@@ -98,4 +98,8 @@
+     core.CookieManager.DeleteAllCookies();int count=0;foreach(Cookie cookie in api.Cookies.GetCookies(origin)){if(cookie.Name!="pt_access"||cookie.Expired)continue;var shared=core.CookieManager.CreateCookie(cookie.Name,cookie.Value,origin.Host,"/");shared.IsHttpOnly=true;shared.IsSecure=origin.Scheme=="https";shared.SameSite=CoreWebView2CookieSameSiteKind.Strict;if(cookie.Expires!=DateTime.MinValue)shared.Expires=cookie.Expires.ToUniversalTime();core.CookieManager.AddOrUpdateCookie(shared);count++;}
+     if(count==0)throw new InvalidOperationException("유효한 직원 로그인 세션이 없습니다. 연결 설정에서 다시 로그인하세요.");
++    // Verify the authenticated cookie has reached the browser profile before navigation.
++    var stagedCookies=await core.CookieManager.GetCookiesAsync(origin.AbsoluteUri);
++    if(!WorkspaceAlive(opening,current))return;
++    if(!System.Linq.Enumerable.Any(stagedCookies,c=>c.Name=="pt_access"&&!String.IsNullOrEmpty(c.Value)))throw new InvalidOperationException("전체 화면의 직원 세션을 확인하지 못했습니다. 다시 연결하세요.");
+     web.Source=new Uri(origin,UnifiedCore.EntryPath(route));Show();if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;Activate();
+    }catch{SuspendSession();throw;}finally{initializing=false;}

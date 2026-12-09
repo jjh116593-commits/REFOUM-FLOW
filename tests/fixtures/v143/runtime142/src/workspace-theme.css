@@ -1,0 +1,240 @@
+/* R5: shared radiology design system across therapy, manual therapy and reception.
+   Paint only: geometry, hit targets, control order and status meaning stay in existing CSS. */
+:root{--rf-canvas:var(--bg,#eef1f5);--rf-face:var(--surface,#eef1f5);--rf-well:var(--surface-raised,#f5f7fa);--rf-edge:var(--line,#d9e1e9);--rf-light:#fff;--rf-shade:#d0d8e2;--rf-lift:8px 8px 22px var(--rf-shade),-7px -7px 20px var(--rf-light);--rf-button:3px 3px 8px var(--rf-shade),-3px -3px 8px var(--rf-light);--rf-inset:inset 3px 3px 7px var(--rf-shade),inset -3px -3px 7px var(--rf-light)}
+html[data-theme=dark]{--rf-light:#2a3542;--rf-shade:#171e26}
+html:not([data-appearance-preset=radiology]){--rf-light:color-mix(in srgb,var(--surface) 95%,#fff);--rf-shade:color-mix(in srgb,var(--text) 16%,var(--surface))}
+html body{background:var(--rf-canvas)!important;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo','Malgun Gothic',sans-serif;-webkit-font-smoothing:antialiased}
+html body :is(button,input,select,textarea){font-family:inherit}
+html body #workNavSurface.unified-sidebar,html body #workStatusSurface{background:var(--rf-canvas)!important;border-color:var(--rf-edge)!important;box-shadow:none}
+html body :is(.topbar h1,.fd-header h1,#modalTitle){color:var(--text)!important;font-weight:650;letter-spacing:-.035em}
+html body :is(.topbar .eyebrow,.fd-eyebrow,.board-heading h2,.reference-area-title,.fd-area-title){color:var(--accent-text)!important}
+html body #workNavSurface :is(.speed-launch,.work-mode-picker>summary,.work-call-options>summary,.work-menu-group>summary){background:var(--rf-face)!important;color:var(--text)!important;border-color:var(--rf-edge)!important;border-radius:13px!important;box-shadow:var(--rf-button)!important;font-weight:600}
+html body #workNavSurface :is(.work-menu-group[open]>summary,.work-menu-link[aria-current=page]){background:var(--surface-soft)!important;color:var(--accent-text)!important;border-color:var(--accent-border)!important;box-shadow:var(--rf-inset)!important}
+html body #workNavSurface .work-menu-link{color:var(--text);border-radius:12px}
+/* Primary actions use deep green. Destructive actions and clinical status retain their meaning. */
+html body :is(button.btn.primary,.btn.primary,.work-call-launch,.fd-general-call,.fd-name-send,.fd-patient-call,.fd-register-primary,.stepper .add,.round-btn.play){background:var(--hy-main-bg,var(--blue))!important;color:var(--hy-main-ink,#fff)!important;border-color:var(--hy-main-border,var(--blue))!important;border-radius:var(--hy-control-radius,13px)!important;box-shadow:var(--hy-control-shadow,var(--rf-button))!important;text-shadow:none}
+html body :is(.fd-general-call,.fd-patient-call) small{color:#fff!important}
+html body .fd-call-icon{color:#fff;background:#ffffff25}
+html body :is(button.btn.primary,.work-call-launch,.fd-general-call,.fd-name-send,.fd-patient-call,.fd-register-primary,.round-btn.play):hover:not(:disabled){background:var(--hy-main-hover,var(--blue-dark))!important}
+/* Ordinary controls include embedded treatment controls that previously retained square styling. */
+html body :is(.btn,.text-btn,.round-btn,.mode-switch,.free-mini,.reference-edit,.reference-more,.reference-note-button,.stepper button,.check-record,.chip,.mobile-nav button,.work-station-buttons button,.work-sidebar-audio button,.work-mode-switch button,.segmented button,.side-panel-choices button):not(.primary):not(.danger):not(.green):not(.play):not(.stop):not(.active):not(.checked):not(.is-checked):not(.has-note):not(.discharge-bed):not(.fd-register-primary):not(.add):not(.check-mode){background:var(--hy-normal,var(--rf-face))!important;color:var(--hy-normal-ink,var(--text))!important;border-color:var(--hy-border,var(--rf-edge))!important;border-radius:var(--hy-control-radius,13px)!important;box-shadow:var(--hy-control-shadow,var(--rf-button))!important;text-shadow:none}
+html body :is(.btn.danger,.round-btn.stop,.discharge-bed){background:var(--danger-bg)!important;color:var(--red)!important;border-color:var(--danger-line)!important;border-radius:13px!important;box-shadow:var(--rf-button)!important}
+html body :is(.btn.green,.btn.checked,.check-record.checked){background:var(--good-bg)!important;color:var(--green)!important;border-color:var(--good-line)!important;border-radius:13px!important;box-shadow:var(--rf-inset)!important}
+html body :is(.btn.active,.chip.active,.segmented button.active,.mode-switch.check-mode,.work-mode-switch button.active,.work-station-buttons button.active,.side-panel-choices label:has(input:checked)){background:var(--surface-soft)!important;color:var(--accent-text)!important;border-color:var(--accent-border)!important;border-radius:13px!important;box-shadow:var(--rf-inset)!important}
+html body :is(.btn,.text-btn,.round-btn,.mode-switch,.free-mini,.reference-edit,.reference-more,.reference-note-button,.stepper button,.chip,.work-call-launch,.fd-general-call,.fd-name-send,.fd-patient-call,.fd-register-primary):active:not(:disabled){box-shadow:var(--rf-inset)!important}
+html body :is(.segmented,.side-panel-choices,.work-mode-switch,.stepper){background:var(--rf-well)!important;border-color:var(--rf-edge)!important;border-radius:15px!important;box-shadow:var(--rf-inset)!important}
+/* Same raised surface for beds, waiting panels, reception forms and drawers. */
+html body :is(#waitingDock.waiting-dock,#sidePanelList>.box,#sidePanelList .side-panel-toolbar,.fd-box,.fd-quick-form,.fd-stats,.panel,#modal,.tools-popover,.screen-settings-group){background:var(--rf-face)!important;color:var(--text)!important;border-color:var(--rf-edge)!important;border-radius:24px!important;box-shadow:var(--rf-lift)!important}
+html body #board>.bed-card,html.fit-eight body #board>.bed-card.reference-card{background:var(--rf-face)!important;border-radius:24px!important;box-shadow:var(--rf-lift)!important}
+html body #board>.bed-card:not(.selected):not(.near):not(.drop-target):not(.queue-drop-target){border-color:var(--rf-edge)!important}
+html body #board>.bed-card.selected,html.fit-eight body #board>.bed-card.reference-card.selected{border-color:var(--accent-border)!important;box-shadow:0 0 0 1px var(--accent-border),var(--rf-lift)!important}
+html body #board>.bed-card.near,html.fit-eight body #board>.bed-card.reference-card.near{border-color:var(--danger-line)!important}
+html body #board>.bed-card:is(.drop-target,.queue-drop-target){background:var(--surface-soft)!important}
+html body :is(.box-head,.panel-header,.modal-head,.reference-bed-head,.reference-patient-row,.bed-top,.fd-box-title){background:transparent!important;color:var(--text)!important;border-color:var(--rf-edge)!important}
+html body :is(.panel-body,.modal-body){background:var(--rf-face)!important;color:var(--text)}
+html body #board :is(.reference-patient-copy strong,.patient-name-text){color:var(--text)!important;font-weight:650;letter-spacing:-.025em}
+html body :is(.reference-avatar,.mini-bed,.empty-bed>.icon){background:var(--surface-soft)!important;color:var(--accent-text)!important}
+/* Modality hues and completion/pause/near-end indicators remain distinct. */
+html body #board .therapy-row{background:var(--rf-well)!important;border-color:var(--rf-edge)!important;border-radius:13px!important;box-shadow:var(--rf-inset)!important}
+html body #board .therapy-row.manual-done{background:var(--good-bg)!important;border-color:var(--good-line)!important}
+html body #board .reference-chip{border-radius:13px!important;text-shadow:none;box-shadow:var(--rf-button)!important}
+html body #board .reference-chip.is-checked{box-shadow:var(--rf-inset)!important}
+html body #board .timer:not(.near):not(.paused):not(.completed):not(.stopped):not(.cancelled){background:var(--rf-well)!important;color:var(--text)!important;border-color:var(--rf-edge)!important;border-radius:10px!important;box-shadow:var(--rf-inset)!important}
+html body :is(.pill,.reference-status,.fd-bed-status){border-radius:50px!important}
+/* Same inset input wells, with existing sizes and spacing. */
+html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){background:var(--rf-face)!important;color:var(--text)!important;border-color:var(--rf-edge)!important;border-radius:13px!important;box-shadow:var(--rf-inset)!important;accent-color:var(--blue)}
+html body :is(input,textarea)::placeholder{color:var(--muted)}
+html body .fd-header p,html body :is(.fd-quick-form p,.fd-patient-copy p,.fd-bed span,.fd-room-box details p,.fd-footer,.fd-empty,.fd-box-title>span){color:var(--muted)!important}
+html body :is(.fd-quick-form h2,.fd-patient-copy strong,.fd-stats b,.fd-box h2){color:var(--text)!important}
+html body .fd-order{background:var(--surface-soft)!important;color:var(--accent-text)!important;box-shadow:var(--rf-inset)}
+html body #frontdeskSurface .fd-bed{border-radius:13px!important;box-shadow:var(--rf-inset)!important}
+html body #frontdeskSurface .fd-bed:not(.available):not(.pending){background:var(--rf-well)!important;border-color:var(--rf-edge)!important}
+html body :is(.data-table th,.journal-column-head){background:var(--rf-well)!important;color:var(--muted)!important;border-color:var(--rf-edge)!important}
+html body :is(.data-table td,.journal-date-fields label,.journal-title){color:var(--text)}
+html:is([data-card-style=flat],[data-card-style=outline],[data-contrast=high]){--rf-lift:none;--rf-button:none;--rf-inset:none}
+@media(forced-colors:active){html body :is(.bed-card,.fd-box,.fd-bed,.btn,#workNavSurface summary,#modal,.therapy-row){box-shadow:none!important;border-color:CanvasText!important}html body{background:Canvas!important;color:CanvasText!important}html body :is(input,select,textarea){background:Field!important;color:FieldText!important}}
+/* Cloud's separate manual workspace uses the same surfaces and action paint. */
+html body #manualWorkspace :is(.manual-bed-card,.manual-work-actions,.care-section){background:var(--rf-face)!important;color:var(--text)!important;border-color:var(--rf-edge)!important;border-radius:24px!important;box-shadow:var(--rf-lift)!important}
+html body #manualWorkspace .manual-bed-card.occupied{border-color:var(--accent-border)!important}
+html body #manualWorkspace .manual-treatment-list>div{background:var(--rf-well)!important;border-color:var(--rf-edge)!important;border-radius:13px!important;box-shadow:var(--rf-inset)!important}
+html body #manualWorkspace :is(h1,h2,h3,strong){color:var(--text)!important;font-weight:650}
+html body #manualWorkspace .manual-work-head>div>small{color:var(--accent-text)!important}
+html body #frontdeskSurface :is(.fd-general-call,.fd-name-send,.fd-patient-call,.fd-register-primary){background:var(--blue)!important;color:#fff!important;border-color:var(--blue)!important;border-radius:13px!important;box-shadow:var(--rf-button)!important}
+/* Existing cloud workspace kept an obsolete 180px offset beneath the 238px menu. */
+html body #manualWorkspace{margin-left:var(--flow-nav-width,238px)}
+@media(max-width:760px){html body #manualWorkspace{margin-left:0}}
+/* R5 common material rules. Radiology and the other modes use these SAME declarations. */
+html body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans KR','Malgun Gothic',sans-serif}
+html body :is(button,input,select,textarea,.button){font-family:inherit}
+html body :is(#board>.bed-card,#manualWorkspace .manual-bed-card,#manualWorkspace .care-section,#manualWorkspace .manual-work-actions,#waitingDock,#sidePanelList>.box,.fd-box,.fd-quick-form,.fd-stats,.fd-general-call),html[data-refoum-radiology] body :is(.panel,.bed){background:var(--rf-face)!important;color:var(--text)!important;border-color:var(--rf-edge)!important;border-radius:24px!important;box-shadow:var(--rf-lift)!important}
+html body :is(.btn,.work-call-launch,.round-btn,.mode-switch,.check-record,.fd-name-send,.fd-patient-call,.fd-register-primary),html[data-refoum-radiology] body :is(button,.button){font-weight:600;font-size:calc(13px * var(--font-scale,1));border-radius:var(--hy-control-radius,13px)!important;box-shadow:var(--hy-control-shadow,var(--rf-button))!important;text-shadow:none}
+html[data-refoum-radiology] body :is(button,.button){background:var(--rf-face)!important;color:var(--text)!important;border-color:var(--rf-edge)!important}
+html body :is(.btn.primary,.fd-name-send,.fd-patient-call,.work-call-launch),html[data-refoum-radiology] body .primary{background:var(--hy-main-bg,var(--blue))!important;color:var(--hy-main-ink,#fff)!important;border-color:var(--hy-main-border,var(--blue))!important}
+html body :is(.btn.primary,.fd-name-send,.fd-patient-call,.work-call-launch):hover:not(:disabled),html[data-refoum-radiology] body .primary:hover:not(:disabled){background:var(--hy-main-hover,var(--blue-dark))!important}
+html body :is(.btn,.round-btn,.mode-switch,.fd-name-send,.fd-patient-call,.work-call-launch):active:not(:disabled),html[data-refoum-radiology] body :is(button,.button):active:not(:disabled){box-shadow:var(--rf-inset)!important}
+html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,select){background:var(--rf-face)!important;color:var(--text)!important;border-color:var(--rf-edge)!important;border-radius:13px!important;box-shadow:var(--rf-inset)!important;font-weight:400}
+html body #frontdeskSurface :is(input,select,textarea){font-size:calc(15px * var(--font-scale,1))}
+html body :is(.topbar h1,.fd-header h1,.manual-work-head h1),html[data-refoum-radiology] body h1{font-size:calc(28px * var(--font-scale,1));font-weight:650;letter-spacing:-.035em;color:var(--text)!important}
+html body :is(.fd-box h2,.fd-quick-form h2,.manual-room h2,.box-head h2,.panel-header h2),html[data-refoum-radiology] body h2{font-size:calc(18px * var(--font-scale,1));font-weight:650;letter-spacing:-.025em;color:var(--text)!important}
+html body :is(.fd-quick-form label,.fd-target-picker label),html[data-refoum-radiology] body label{font-size:calc(13px * var(--font-scale,1));font-weight:600}
+/* Large desk hit area is retained; it is a raised action surface rather than a flat green tile. */
+html body #frontdeskSurface .fd-general-call{background:var(--rf-face)!important;color:var(--text)!important;border-color:var(--rf-edge)!important;border-radius:24px!important;box-shadow:var(--rf-lift)!important}
+html body #frontdeskSurface .fd-general-call:hover:not(:disabled){background:var(--surface-raised)!important}
+html body #frontdeskSurface .fd-general-call strong{font-size:calc(22px * var(--font-scale,1));font-weight:650;color:var(--rf-accent)!important}
+html body #frontdeskSurface .fd-general-call>span:not(.fd-call-icon){font-size:calc(15px * var(--font-scale,1));font-weight:500;color:var(--text)!important}
+html body #frontdeskSurface .fd-general-call small{font-size:calc(12px * var(--font-scale,1));font-weight:400;color:var(--muted)!important}
+html body #frontdeskSurface .fd-call-icon{background:var(--surface-soft)!important;color:var(--rf-accent)!important;box-shadow:var(--rf-inset)}
+html body #frontdeskSurface .fd-register-primary{background:var(--rf-face)!important;color:var(--text)!important;border-color:var(--rf-edge)!important;font-size:calc(13px * var(--font-scale,1));font-weight:600;box-shadow:var(--rf-button)!important}
+html body #frontdeskSurface .fd-name-send,html body #frontdeskSurface .fd-patient-call{font-size:calc(13px * var(--font-scale,1));font-weight:600}
+html body #frontdeskSurface .fd-patient-copy strong{font-size:calc(21px * var(--font-scale,1));font-weight:600}
+html[data-refoum-radiology] body .pill{background:var(--surface-soft)!important;color:var(--rf-accent)!important}
+html[data-refoum-radiology] body .preview{background:var(--rf-well)!important;color:var(--text)!important}
+html[data-refoum-radiology] body .bed.active{border-top-color:var(--rf-accent)!important}
+html[data-refoum-radiology] body :is(.muted,.intro){color:var(--muted)!important}
+html[data-refoum-radiology] body .bed .patient{font-size:calc(21px * var(--font-scale,1));font-weight:500}
+html body :is(button:disabled,select:disabled){opacity:.5}
+html[data-refoum-radiology] body .rf-theme-control{display:flex;align-items:center;gap:8px;margin-left:auto}
+html[data-refoum-radiology] body .rf-theme-control label{margin:0}
+html[data-refoum-radiology] body .rf-theme-control select{margin:0;font-size:13px}
+/* Win over legacy nested overrides: the same control material must survive every mode selector. */
+html[data-theme] body{font-size:calc(15px * var(--font-scale,1))}
+html[data-theme] body :is(#frontdeskSurface,#manualWorkspace,#board,#sidePanelList,#workNavSurface) :is(.btn,.round-btn,.mode-switch,.check-record,.work-call-launch,.work-receiver,.fd-name-send,.fd-patient-call,.fd-register-primary),html[data-refoum-radiology] body :is(button,.button){font-size:calc(13px * var(--font-scale,1))!important;font-weight:600!important;border-radius:13px!important;box-shadow:var(--rf-button)!important}
+html[data-theme] body :is(#frontdeskSurface,#manualWorkspace,#board,#sidePanelList,#workNavSurface) :is(.btn,.round-btn,.mode-switch,.check-record,.work-call-launch,.work-receiver,.fd-name-send,.fd-patient-call,.fd-register-primary):is(:active,.active,.checked,.check-mode):not(:disabled),html[data-refoum-radiology] body :is(button,.button):active:not(:disabled){box-shadow:var(--rf-inset)!important}
+html[data-theme] body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea):not(.flow-prominent-select){font-size:calc(15px * var(--font-scale,1))!important}
+
+/* 20261107: large, grouped choices without changing clinical commands */
+.therapy-selection{border:1px solid var(--border);border-radius:16px;padding:16px;margin:16px 0}.therapy-choice-grid,.flow-therapy-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.therapy-choice,.flow-therapy-options .checkbox-line{display:flex;align-items:center;gap:10px;min-height:62px;padding:14px;border:1px solid var(--border);border-radius:12px;cursor:pointer;background:var(--surface);margin:0!important}.therapy-choice:has(input:checked),.flow-therapy-options label:has(input:checked){border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}.therapy-choice input,.flow-therapy-options input{width:22px;height:22px;flex-shrink:0}.therapy-choice span{overflow-wrap:anywhere}.service-launch-grid{display:grid;gap:14px}.service-launch-grid a{display:flex;justify-content:space-between;min-height:62px}.backup-steps{padding-left:24px}.backup-steps li{padding:10px 0 20px}@media(max-width:700px){.therapy-choice-grid,.flow-therapy-options{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:380px){.therapy-choice-grid,.flow-therapy-options{grid-template-columns:1fr}}
+
+/* REFOUM_COMPACT_UI_FIX5: compact spacing, consistent action alignment. */
+html body :is(.btn,.text-btn,.external-shortcut){align-items:center;justify-content:center;text-align:center;gap:6px;line-height:1.4}
+html body .text-btn{padding:6px 10px}
+html body #workMiniMenu .mini-service{flex:0 0 auto;min-height:34px;padding:7px 10px;white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:11px;cursor:pointer}
+html body #workNavSurface :is(.work-menu-group,.work-submenu,.work-mode-picker,.work-call-options)>summary{position:relative;box-sizing:border-box;list-style:none;padding:10px 32px 10px 14px!important;line-height:1.4;min-height:42px;cursor:pointer}
+html body #workNavSurface :is(.work-menu-group,.work-submenu,.work-mode-picker,.work-call-options)>summary::-webkit-details-marker{display:none}
+html body #workNavSurface :is(.work-menu-group,.work-submenu,.work-mode-picker,.work-call-options)>summary::after{content:'⌄';position:absolute;inset-inline-end:13px;top:50%;transform:translateY(-50%);width:12px;text-align:center;font-size:14px;line-height:1;color:var(--muted);margin:0}
+html body #workNavSurface :is(.work-menu-group,.work-submenu,.work-mode-picker,.work-call-options)[open]>summary::after{transform:translateY(-50%) rotate(180deg)}
+html body #workNavSurface :is(.work-menu-link,.work-receiver){display:flex;align-items:center;justify-content:flex-start;text-align:start;gap:8px;padding:9px 12px;box-sizing:border-box}
+html body #workNavSurface .work-group-title{min-width:0;display:flex;align-items:center;gap:8px}
+html body #workNavSurface .work-mode-picker>summary>span{display:block}
+html body #workStatusSurface .work-status-top{gap:8px;flex-wrap:wrap}
+html body #workStatusSurface #workMiniMenu{min-width:0;max-width:100%}
+html body #workStatusSurface #workCloudSync{min-height:36px;padding:7px 12px;white-space:nowrap}
+html body .backup-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+html body #receptionTherapies{padding:10px 12px;margin:10px 0;border:1px solid var(--line);border-radius:12px;min-width:0}
+html body #receptionTherapies .therapy-search-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+html body #receptionTherapySearch{flex:1 1 190px;min-width:0;height:36px;margin:0;padding:7px 10px;font-size:13px!important}
+html body #receptionTherapies .therapy-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:5px}
+html body #receptionTherapies .therapy-choice{min-height:36px!important;padding:6px 8px!important;gap:6px;border-radius:8px;line-height:1.3;font-size:13px;box-sizing:border-box;justify-content:flex-start;cursor:pointer}
+html body #receptionTherapies .therapy-choice input{width:17px;height:17px;margin:0;flex:0 0 17px}
+html body #receptionTherapies .therapy-choice[hidden]{display:none!important}
+html body #receptionTherapies .small{margin:5px 0;line-height:1.4;font-size:12px}
+html body #receptionTherapySelected{color:var(--accent-text);overflow-wrap:anywhere}
+html:not(.fit-eight)[data-theme] body #board .bed-card.empty-card{align-self:start;min-height:0!important;height:auto!important}
+html:not(.fit-eight)[data-theme] body #board .bed-card .empty-bed{display:grid!important;grid-template-columns:repeat(2,minmax(0,max-content));justify-content:center!important;align-content:start!important;align-items:center!important;min-height:0!important;flex:0 0 auto!important;gap:6px 8px!important;padding:8px 0!important}
+html:not(.fit-eight)[data-theme] body #board .empty-bed>.icon{grid-column:1/-1;justify-self:center;width:32px!important;height:32px!important;margin:0!important;background:transparent!important}
+html:not(.fit-eight)[data-theme] body #board .empty-bed>p{grid-column:1/-1;text-align:center;margin:0 0 3px!important;line-height:1.4}
+html:not(.fit-eight)[data-theme] body #board .empty-bed>.text-btn{grid-column:1/-1;justify-self:center;display:inline-flex!important;align-items:center;justify-content:center;min-height:30px;padding:5px 12px!important;margin:0!important;width:auto!important;text-align:center;line-height:1.4}
+html[data-theme] body #board .bed-card.empty-card .flow-bed-tools:has([data-action="flow-next-patient"]){margin:0 10px 8px!important;padding:0!important;min-height:34px!important;flex:0 0 auto!important}
+html[data-theme] body #board .bed-card.empty-card .flow-bed-tools [data-action="flow-next-patient"]{text-align:center!important;justify-content:center!important;padding:6px 12px!important;line-height:1.4!important}
+html body #equipmentDock{padding:10px 12px}
+html body #equipmentDock .equipment-content{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px 12px}
+html body #equipmentDock .equipment-idle{align-content:start;align-items:center;min-height:0;padding:5px 0;gap:6px}
+html body #equipmentDock .equipment-utilities{display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:230px;padding:5px 0}
+html body #equipmentDock .care-stopped{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;margin:0;padding:0;font-size:12px}
+html body #equipmentDock .equipment-utilities .btn{min-height:32px;padding:5px 9px;white-space:normal;line-height:1.4}
+html body #equipmentDock>p.small{margin:3px 0 0;line-height:1.4;font-size:11px}
+@media(max-width:640px){html body #equipmentDock .equipment-content{grid-template-columns:1fr}html body #equipmentDock .equipment-utilities{max-width:none;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:0}html body #receptionTherapies .therapy-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}html body #workMiniMenu{flex-wrap:wrap}}
+@media(pointer:coarse){html body #receptionTherapies .therapy-choice{min-height:44px!important}html body #receptionTherapies .therapy-search-row .btn{min-height:44px}}
+
+html.fit-eight[data-theme] body #board>.bed-card.reference-card.empty-card{min-height:150px!important;align-self:start!important;height:auto!important}
+html.fit-eight[data-theme] body #board .bed-card.empty-card .reference-empty{flex:0 0 auto!important;min-height:0!important;padding:10px 8px!important;gap:6px!important}
+html body #receptionTherapies .therapy-choice{border:1px solid var(--line)!important;background:var(--surface)!important}
+html body #receptionTherapies .therapy-choice:has(input:checked){border-color:var(--accent-border)!important;background:var(--surface-soft)!important;box-shadow:inset 0 0 0 1px var(--accent-border)}
+
+/* Fix5 edge finish: child paint stays inside each rounded outer surface. */
+html[data-theme] body :is(#board>.bed-card,#sidePanelList>.box,#waitingDock,#equipmentDock,.fd-box,.manual-bed-card){overflow:hidden!important;isolation:isolate;background-clip:padding-box!important}
+html[data-theme] body #board>.bed-card{border-radius:24px!important}
+html[data-theme] body #board .reference-bed-head{border-start-start-radius:23px;border-start-end-radius:23px;background-clip:padding-box}
+html[data-theme] body :is(.box,.fd-box)>:is(.box-head,.panel-header){border-start-start-radius:23px;border-start-end-radius:23px;background-clip:padding-box}
+html body :is(.btn,.text-btn,summary,.work-menu-link){background-clip:padding-box}
+html body #workNavSurface :is(.work-menu-group,.work-mode-picker,.work-call-options){border-radius:14px;background-clip:padding-box}
+
+
+/* Shared notification card, also bundled into SIGNAL and the reception rooms. */
+.call-notice{
+ --notice-face:var(--surface,#eff3f5);
+ --notice-well:var(--surface-soft,#e5efed);
+ --notice-text:var(--text,#26343c);
+ --notice-muted:var(--muted,#50616d);
+ --notice-accent:var(--accent-text,#236456);
+ --notice-edge:var(--line,#cad9da);
+}
+html body :is(.queue-call-notices,.inbox) .call-notice{
+ display:grid;gap:12px;min-width:0;padding:14px;margin:0;
+ border:1px solid var(--notice-edge);border-radius:20px;color:var(--notice-text);
+ background:var(--notice-face);box-shadow:0 5px 16px #233f4a20,inset 0 1px 0 #fff8;
+}
+html body .queue-call-notices:has(.call-notice){width:min(414px,calc(100vw - 24px));max-width:none;right:12px;padding:5px;box-sizing:border-box}
+.call-notice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:var(--notice-accent)}
+.call-notice-header strong{min-width:0;font-size:14px;overflow-wrap:anywhere}
+.call-notice-header time{flex:none;font-size:12px;color:var(--notice-muted);font-variant-numeric:tabular-nums}
+html body .call-notice .call-notice-message{
+ margin:0;padding:11px 12px;border-radius:13px;background:var(--notice-well);
+ color:var(--notice-text);font-size:15px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere;
+}
+html body :is(.call-notice .call-notice-actions,#flowReplyDialog){display:grid;gap:8px;min-width:0;margin:0}
+.call-reply-compose{display:grid;gap:8px;min-width:0}
+.call-reply-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:6px}
+.call-reply-compose{container-type:inline-size}
+.call-reply-title{white-space:nowrap;justify-self:start;color:var(--notice-accent,#236456);font-size:13px}
+.call-reply-presets button:last-child:nth-child(odd){grid-column:1/-1}
+@container (max-width:305px){.call-reply-presets{grid-template-columns:minmax(0,1fr)}}
+.call-reply-default{margin:0;font-size:12px;color:var(--notice-muted,#50616d);overflow-wrap:anywhere}
+.call-notice-close{min-width:32px;min-height:32px;margin:0!important;padding:0!important;font-size:19px!important;flex:none}
+.call-notice-header strong{white-space:normal;word-break:keep-all}
+.call-notice-header time{margin-inline-start:auto}
+html body .call-notice-actions :is(.btn,button){margin:0;min-width:0;min-height:36px;height:auto;border-radius:12px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+html body .call-reply-presets button{display:grid;place-items:center;min-height:44px;height:100%;padding:5px 8px;font-size:13px;text-align:center;word-break:keep-all;overflow-wrap:anywhere;box-sizing:border-box}
+.call-reply-presets button span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+html body .call-reply-presets button[aria-pressed=true]{outline:2px solid var(--accent-border,#7ba89f);outline-offset:-2px}
+html body .call-reply-compose textarea{box-sizing:border-box;width:100%;min-width:0;min-height:40px;max-height:96px;margin:0;padding:8px 10px;border-radius:12px;resize:none;overflow:auto}
+.call-reply-status{margin:0;font-size:12px;overflow-wrap:anywhere}
+.call-reply-status:empty{display:none}
+.call-reply-footer{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px}
+.call-reply-footer:has(>button:only-child){grid-template-columns:minmax(0,1fr)}
+html body .call-reply-footer button{min-height:42px;font-weight:700}
+html body .call-notice-actions :is(button,input):focus-visible{outline:2px solid var(--accent-text,#236456);outline-offset:2px}
+@media(forced-colors:active){html body :is(.queue-call-notices,.inbox) .call-notice{box-shadow:none;border-color:CanvasText}}
+html body .call-reply-footer button.primary{background:var(--rf-accent,#246e62);color:#fff;border-color:transparent}
+html body :is(.call-notice-actions,.call-reply-footer,.call-notice-header) button:disabled{
+ opacity:1;color:var(--notice-muted,#50616d);background:var(--notice-well,#e6efef);border-color:var(--notice-line,#cad9da);
+}
+@media(forced-colors:active){
+ html body :is(.call-notice-actions,.call-reply-footer,.call-notice-header) button:disabled{color:GrayText;background:ButtonFace;border-color:GrayText}
+}
+.reply-operations{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:18px;border:1px solid var(--line,#cad9da);border-radius:20px;background:var(--surface,#eff3f5);color:var(--text,#26343c);overflow:auto;box-shadow:0 8px 24px #263d4b44}
+.reply-operations::backdrop{background:#20313c70}
+.reply-operations h2{margin:0 0 10px}
+.reply-operations section{margin:12px 0}
+.reply-ops-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-block:8px}
+.reply-ops-actions button[aria-pressed=true]{outline:2px solid var(--accent-border,#7ba89f)}
+.reply-ops-list{display:grid;gap:7px;margin-top:8px}
+.reply-ops-phrase{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:5px}
+.reply-ops-phrase input{min-width:0;width:100%}
+.reply-ops-record{padding:12px;margin:8px 0;border:1px solid var(--line,#cad9da);border-radius:12px;overflow-wrap:anywhere}
+.reply-ops-record p{margin:4px 0}
+.reply-ops-message{font-weight:600}
+.reply-ops-status:empty,.call-reply-presets[hidden]{display:none}
+.call-notice-header{flex-wrap:wrap}
+.call-notice-header .call-mark-read{font-size:11px;min-height:28px;padding:4px 8px;margin:0}
+
+html body .call-notice .call-notice-message{max-height:32dvh;overflow:auto}
+html body .call-reply-footer button{white-space:nowrap;text-align:center}
+.call-notice.treatment-notice{padding:10px;gap:7px}
+.call-notice.treatment-notice .call-notice-message{padding:7px 9px}
+
+#alarmModal .treatment-notice{display:grid;gap:7px;margin:6px 0;border:1px solid var(--line);border-radius:15px;background:var(--surface-raised);box-shadow:0 3px 10px #233f4a14}
+#alarmModal .modal-head h2{word-break:keep-all}
+
+#mobileTreatmentNotice{display:grid;gap:7px;border:1px solid var(--line);border-radius:15px;background:var(--surface-raised)}
+#mobileTreatmentNotice .call-notice-actions>button{justify-self:start}

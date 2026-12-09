@@ -138,6 +138,7 @@ function reduce(input,c,now=Date.now(),actor='local'){
  case 'SET_CHECK_ESTIMATE':case 'SET_FLOW_SETTINGS':case 'SET_AI_BETA':case 'APPEND_FLOW_NOTE':assert(c.expectedRevision===input.revision,'최신 화면에서 다시 확인하세요.');changed=FLOW.apply(s,c,now,actor);break;
  case 'DESK_CALL_RECORD':case 'DESK_CALL_RESPOND':case 'QUEUE_RESPOND':case 'ACK_VISIBLE_CALLS':changed=FLOW.apply(s,c,now,actor);break;
  case 'SET_EQUIPMENT_COUNTS':case 'MOVE_EQUIPMENT':case 'SET_TODAY_TAGS':case 'SET_PATIENT_TAGS':case 'UNDO_LAST':assert(c.expectedRevision===input.revision,'최신 화면에서 다시 확인하세요.');changed=NEXT.apply(s,c,now,actor,{uuid,validate});break;
+ case 'BOOKING_WAIT_SAVE':case 'BOOKING_WAIT_END':case 'BOOKING_WAIT_CLAIM':case 'BOOKING_WAIT_RELEASE':case 'BOOKING_WAIT_CONFIRM':
  case 'RESCHEDULE_APPOINTMENT':case 'ADD_HANDOVER':case 'ACK_HANDOVER':case 'CLOSE_HANDOVER':assert(c.expectedRevision===input.revision,'최신 화면에서 다시 확인하세요.');changed=OPS.apply(s,c,now,actor);break;
  case 'TICK':changed=BOOK.autoQueue(s,now,actor)||changed;break;
  case 'SET_AUTO_APPOINTMENT_QUEUE':case 'IMPORT_PASTED_APPOINTMENTS':case 'RESOLVE_APPOINTMENT_IDENTITY':case 'CANCEL_PENDING_APPOINTMENT':changed=BOOK.apply(s,c,now,actor);break;
@@ -739,7 +740,7 @@ function reduce(input,c,now=Date.now(),actor='local'){
  case 'QUEUE_ADD_BATCH':{
   assert(c.expectedRevision===input.revision,'미리보기 이후 현황이 변경되었습니다. 다시 검토하세요.');
   assert(Array.isArray(c.rows)&&c.rows.length>0&&c.rows.length<=50,'한 번에 1~50명까지 등록하세요.');
-  let draft=s;for(const row of c.rows){assert(row&&typeof row.chart==='string'&&row.chart.trim().length<=40&&typeof row.name==='string'&&row.name.trim().length<=50,'차트번호·이름 길이를 확인하세요.');const previous=row.copyVisitId?recentTreatment(draft,row.chart,row.name):null;if(row.copyVisitId)assert(previous&&previous.visitId===row.copyVisitId&&previous.items.length,'이전 치료 기록이 변경되었습니다. 다시 검토하세요.');draft=reduce(draft,{type:'QUEUE_ADD',chart:row.chart,name:row.name,body:previous?.body||''},now,actor);if(previous){const q=draft.queue[draft.queue.length-1];q.previousTreatment={visitId:previous.visitId,at:previous.at,items:copy(previous.items)};}}
+  let draft=s;for(const row of c.rows){assert(row&&typeof row.chart==='string'&&row.chart.trim().length<=40&&typeof row.name==='string'&&row.name.trim().length<=50,'차트번호·이름 길이를 확인하세요.');const previous=row.copyVisitId?recentTreatment(draft,row.chart,row.name):null;if(row.copyVisitId)assert(previous&&previous.visitId===row.copyVisitId&&previous.items.length,'이전 치료 기록이 변경되었습니다. 다시 검토하세요.');draft=reduce(draft,{type:'QUEUE_ADD',expectedPatientId:row.expectedPatientId,chart:row.chart,name:row.name,body:previous?.body||''},now,actor);if(previous){const q=draft.queue[draft.queue.length-1];q.previousTreatment={visitId:previous.visitId,at:previous.at,items:copy(previous.items)};}}
   s.queue=draft.queue;auditDetail={count:c.rows.length,queueIds:s.queue.slice(-c.rows.length).map(q=>q.id)};changed=true;break;
  }
 
@@ -946,7 +947,13 @@ function validateLegacyJournalBatch(b){
  assert(Array.isArray(b.rows)&&b.rows.length>0&&b.rows.length<=500&&JSON.stringify(b.rows).length<=40000,'한 번에 최대 500행 또는 40,000자까지 가져올 수 있습니다.');
  assert(b.rows.every(r=>r&&validDate(r.date)&&Array.isArray(r.cells)&&r.cells.length===b.headers.length&&r.cells.every(x=>validText(x,500))&&r.cells.some(x=>x.trim())),'과거 일지의 날짜 또는 셀 값을 확인하세요.');
 }
+function normalizeState(input){
+ const s=copy(input);validate(s);if(s.queue===undefined)s.queue=[];if(s.templates===undefined)s.templates=[];return s;
+}
 function validate(s){
+ assert(s&&typeof s==='object'&&!Array.isArray(s),'백업 형식 오류');
+ for(const key of ['queue','templates'])assert(s[key]===undefined||Array.isArray(s[key]),'추가 기능 백업 형식 오류: '+key);
+ s={...s,queue:s.queue===undefined?[]:s.queue,templates:s.templates===undefined?[]:s.templates};
  if(s.legacyJournal!==undefined){
   assert(Array.isArray(s.legacyJournal),'과거 일지 저장 형식 오류');
   let count=0;
@@ -1043,6 +1050,6 @@ function recentTreatment(s,chart,name){
  const seen=new Set(),items=s.sessions.filter(t=>t.visitId===v.id&&!['removed','cancelled'].includes(t.status)&&(t.startedAt!=null||checked(t))&&!t.parentId&&s.therapies.some(th=>th.id===t.therapyId&&th.active)).filter(t=>{if(seen.has(t.therapyId))return false;seen.add(t.therapyId);return true;}).map(t=>({therapyId:t.therapyId,seconds:t.plannedSec,trackingMode:trackingMode(t),label:t.label}));
  return {visitId:v.id,at:v.admittedAt,body:v.body||'',items};
 }
-const api={appointmentOverlap,canRemoveTreatment,recentTreatment,CARE_AREAS,bedArea,areaName,alertBed,alertBedLabel,nearEnd:NEXT.near,services:SV,workflow:W,policy:POL,TRACKING_MODES,trackingMode,catalogMode,checked,sessionDay,RECORD_KINDS,JOURNAL_ABBREVIATIONS,defaultRecordTemplate,validateRecordTemplate,VERSION,DEFAULT_THERAPIES,ICONS,bedLabel,therapyInitial,copy,uuid,day,createState,reduce,remaining,elapsed,validate,staffName,maskName,maskChart,alertStaffId,normalizeRoute,shouldNotify,validDate,closingReview};
+const api={normalizeState,appointmentOverlap,canRemoveTreatment,recentTreatment,CARE_AREAS,bedArea,areaName,alertBed,alertBedLabel,nearEnd:NEXT.near,services:SV,workflow:W,policy:POL,TRACKING_MODES,trackingMode,catalogMode,checked,sessionDay,RECORD_KINDS,JOURNAL_ABBREVIATIONS,defaultRecordTemplate,validateRecordTemplate,VERSION,DEFAULT_THERAPIES,ICONS,bedLabel,therapyInitial,copy,uuid,day,createState,reduce,remaining,elapsed,validate,staffName,maskName,maskChart,alertStaffId,normalizeRoute,shouldNotify,validDate,closingReview};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PTCore=api;
 })(typeof window!=='undefined'?window:globalThis);

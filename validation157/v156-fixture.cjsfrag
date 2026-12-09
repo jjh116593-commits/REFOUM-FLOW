@@ -1,0 +1,16 @@
+ // v156's published ZIP contains verified runtime assets. Rebuilding from its mixed historical
+ // development tree creates a different index from the one the old launcher is pinned to.
+ if(baseline===156){
+  const manifest=JSON.parse(fs.readFileSync(path.join(delivery,'manifest.json'),'utf8'));
+  const prior=manifest.baselines.find(x=>x.id==='1.9.156-approved');
+  assert(prior&&prior.hashes&&prior.hashes['public/index.html']==='d85fa0bfbd46f5f35d0a0cb411015ccd079a619afbc3742bc5c48c4df951b265','Pinned v1.9.156 published baseline');
+  for(const [name,expected] of Object.entries(prior.hashes)){
+   const original=path.join(runtime,name),target=path.join(server,name);
+   assert.equal(sha(fs.readFileSync(original)),expected,'Pinned published v1.9.156 file: '+name);
+   fs.mkdirSync(path.dirname(target),{recursive:true});
+   fs.copyFileSync(original,target);
+   assert.equal(sha(fs.readFileSync(target)),expected,'Staged published v1.9.156 file: '+name);
+  }
+ }else{
+  const built=spawnSync(process.execPath,['scripts/build.cjs'],{cwd:server,encoding:'utf8'});assert.equal(built.status,0,built.stdout+built.stderr);
+ }

@@ -1,0 +1,31 @@
+name: Publish verified 1.9.151 packages
+on:
+  push:
+    branches: ['verify/v1.9.151-install']
+    paths: ['.github/workflows/publish-verified-151.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 47664768131
+          name: REFOUM-1.9.151-verified-packages
+          github-token: ${{ github.token }}
+          path: releases/v1.9.151
+      - working-directory: releases/v1.9.151
+        run: |
+          echo 'acb0bfe6e2e0aadfe863edef7da86032fba0664344e4a8150b7b5c4a42d20936  REFOUM_FLOW_v1.9.151_Update.zip' | sha256sum -c
+          echo '1ba94f6b939368de7738978aa264d1a4991ce5682e3e8976e85d1a3d605406a5  REFOUM_SIGNAL_v1.9.151_Install_Update.zip' | sha256sum -c
+          sha256sum -c SHA256SUMS.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f REFOUM_FLOW_v1.9.151_Update.zip REFOUM_SIGNAL_v1.9.151_Install_Update.zip SHA256SUMS.txt
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish Windows-verified FLOW and SIGNAL v1.9.151 archives'
+            git push origin HEAD:refs/heads/verify/v1.9.151-install
+          fi

@@ -12,7 +12,8 @@
 .quick-green :is(button,input,select):focus-visible { outline:2px solid #117d68;outline-offset:2px; }
 .quick-green .titlebar { min-height: 40px; padding: 6px 8px 6px 11px; display: flex; align-items: center; justify-content: space-between; gap: 7px; background: #f5f8f5; border-bottom: 1px solid var(--line); }
 .quick-green .identity { display: flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 12px; font-weight: 740; }
-.quick-green .title-tools { display: flex; gap: 4px; }
+.quick-green .title-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.quick-green .title-tools .open-flow { white-space: nowrap; padding: 0 8px; font-size: 11px; font-weight: 740; color: #155649; }
 .quick-green .icon-btn { height: 26px; min-width: 27px; padding: 0 5px; display: grid; place-items: center; background: transparent; border: 1px solid transparent; border-radius: 5px; line-height: 1; font-size: 15px; color: var(--subtle); }
 .quick-green .icon-btn:hover { border-color: var(--line); background: #fff; }
 .quick-green .chat-icon { display: block; width: 12px; height: 9px; border: 1.5px solid currentColor; border-radius: 3px; position: relative; }

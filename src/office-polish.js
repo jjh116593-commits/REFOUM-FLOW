@@ -80,6 +80,9 @@ async function reloadQuickAdmission(button) {
   const before = initial?.queue;
   const bedId = form.elements.bedId?.value;
   const beforeBed = initial?.beds.get(bedId);
+  const draft={body:form.elements.body.value,note:form.elements.note.value,
+    bundle:form.querySelector('#flowTemplate').value,
+    picks:new Map([...form.querySelectorAll('input[name="therapy"]:checked')].map(x=>[x.value,{seconds:x.dataset.seconds,mode:x.dataset.mode}]))};
   button.disabled = true;
   try {
     if (config.mode === 'local' && !IS_TRAINING) {
@@ -106,13 +109,31 @@ async function reloadQuickAdmission(button) {
     if (before && (before.chart !== after.chart || before.name !== after.name)) changes.push('환자 식별 정보');
     if (before && (before.body !== after.body || before.note !== after.note)) changes.push('치료 부위·메모');
     if (before && JSON.stringify(before.plannedTherapies ?? before.previousTreatment) !== JSON.stringify(after.plannedTherapies ?? after.previousTreatment)) changes.push('예정 치료');
-    showFlowAdmission(after.id,changes.includes('선택 베드 사용 상태')?'':bedId);
+    const lostBed=changes.includes('선택 베드 사용 상태');
+    const same=before&&['chart','name','identityStatus','identityPatientId'].every(key=>before[key]===after[key]);
+    showFlowAdmission(after.id,lostBed?'':bedId);
     const next = $('#flowAdmitForm');
     if (next) {
+      if(lostBed)next.elements.bedId.value='';
+      if(same){
+        next.elements.body.value=draft.body;next.elements.note.value=draft.note;
+        next.querySelector('#flowTemplate').value=draft.bundle;
+        const choices=[...next.querySelectorAll('input[name="therapy"]')];
+        for(const check of choices){
+          const value=draft.picks.get(check.value);
+          check.checked=!!value;
+          if(!value)continue;
+          check.dataset.seconds=value.seconds;check.dataset.mode=value.mode;
+          const text=check.closest('label')?.querySelector('[data-flow-item]');
+          if(text)text.textContent=value.mode==='check'?'체크':Number(value.seconds)/60+'분';
+        }
+        if([...draft.picks.keys()].some(id=>!choices.some(check=>check.value===id)))changes.push('사용 중지 치료 선택 해제');
+        updateReceptionTherapySearch(next.querySelector('.fix13-picker'));
+      }
       const status = document.createElement('p');
       status.className = 'notice';
       status.setAttribute('role','status');
-      status.textContent = changes.length ? '다시 확인할 항목: '+changes.join(' · ') : '최신 상태를 불러왔습니다. 선택 항목을 다시 확인하세요.';
+      status.textContent=(lostBed?'선택한 베드를 사용할 수 없습니다. 다른 베드를 선택하세요. ':'')+(same?'작성한 내용을 유지했습니다. ':'환자 정보가 바뀌어 입력을 다시 확인하세요. ')+changes.join(' · ');
       next.prepend(status);
     }
   } finally {

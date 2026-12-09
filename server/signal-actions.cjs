@@ -21,7 +21,11 @@ function prepare(previous,input,user,C,at=Date.now()){
  payload.id='signal:'+input.requestId;
  let next;
  try{next=input.status==='none'?C.copy(previous):C.reduce(previous,desk?{type:'DESK_CALL_RESPOND',callId:input.callId,status:input.status}:{type:'QUEUE_RESPOND',queueId:input.queueId,calledAt:input.calledAt,status:input.status},at,user.id);
- next=C.reduce(next,{type:'DESK_CALL_RECORD',callId:payload.id,targetStation:payload.targetStation,callText:payload.text,callName:payload.name},at,user.id);
+ next=C.reduce(next,{type:'DESK_CALL_RECORD',callId:payload.id,targetStation:payload.targetStation,callText:payload.text,callName:payload.name,sourceMode:desk?row.targetStation:row.callStation||'therapy'},at,user.id);
+ // The named announcement is the one notification for this atomic response.
+ // Keep the clinical response status; do not synthesize a second generic popup during recovery.
+ if(input.status!=='none'){const original=desk?next.deskCallStatuses.find(r=>r.id===input.callId):next.queue.find(r=>r.id===input.queueId);original.responseAnnouncementId=payload.id;}
+ next.deskCallStatuses.find(r=>r.id===payload.id).responseOrigin={kind:desk?'desk':'queue',id:row.id,calledAt:input.calledAt};
  next.deskCallStatuses.find(r=>r.id===payload.id).mobileOrigin=origin;}catch(e){throw fail(e.message,409);}
  next.callRegistrationReceipts=[...(next.callRegistrationReceipts||[]).filter(r=>at-r.at<86400000),{id:input.requestId,actor:user.id,at,fingerprint,result:{...payload,registration:input.queueId?{queueId:input.queueId}:require('./signal-team.cjs').callLink(previous,input.callId)}}].slice(-2000);
  C.validate(next);

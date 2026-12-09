@@ -702,8 +702,8 @@ html[data-contrast=high] body :is(#modal,#sidePanelList,#workNavSurface) :is(but
 .call-mode-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.call-mode-tabs [aria-pressed=true]{box-shadow:var(--relief-inset)!important;border-color:var(--accent-border)!important;color:var(--accent-text)!important}#deskCallForm [data-call-detail][hidden]{display:none!important}#deskCallForm[data-call-mode=simple]>.form-two{grid-template-columns:1fr}#deskCallForm[data-call-mode=simple] #deskCallName{min-height:44px;font-size:17px}#deskCallForm .desk-call-preview{margin:12px 0}
 .saved-call-section>.between{gap:10px;margin-bottom:10px}.saved-call-section strong{font-size:13px;font-weight:600}.saved-call-section .desk-call-preset-grid{gap:8px;margin-bottom:12px}.saved-call-section .flex{gap:8px;flex-wrap:wrap}.saved-call-section .btn{white-space:normal;min-height:34px}.saved-call-section p{line-height:1.6}
 /* 1.9.108: one type scale and control system for all right-panel views. */
+html body :is(#sidePanelList.bottom-grid,#equipmentDock){--work-title:calc(var(--panel-text-title,20px) * .75)}
 html body #sidePanelList.bottom-grid{
- --work-title:calc(var(--panel-text-title,20px) * .75);
  --work-body:calc(var(--panel-text-body,16px) * .8125);
  --work-small:calc(var(--panel-text-body,16px) * .6875);
  --work-control:calc(var(--panel-text-body,16px) * .75);
@@ -985,3 +985,5 @@ html body #modal .saved-call-section>.flex{gap:8px;flex-wrap:wrap}
 html[data-card-style=flat] body #workNavSurface .work-submenu>div>button,html[data-card-style=outline] body #workNavSurface .work-submenu>div>button,html[data-contrast=high] body #workNavSurface .work-submenu>div>button{box-shadow:none!important}
 @media(forced-colors:active){html body #workNavSurface .work-submenu>div>button{box-shadow:none!important;border:1px solid ButtonText!important}}
 html body #workNavSurface .work-group-panel button[hidden]{display:none!important}
+
+html body #equipmentDock .equipment-heading button.equipment-toggle{font-size:var(--work-title,15px)!important;font-weight:600!important;line-height:1.4!important;letter-spacing:-.02em}

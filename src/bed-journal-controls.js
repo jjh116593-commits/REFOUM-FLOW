@@ -75,3 +75,19 @@ document.addEventListener('contextmenu',openBedSummaryMenu);
 document.addEventListener('keydown',event=>{
  if(event.key==='ContextMenu'||event.shiftKey&&event.key==='F10')openBedSummaryMenu(event);
 });
+
+// v1.9.144: number gestures open the existing, server-validated transfer flow.
+const bed139Selector='.bed-number[data-action="select-bed"],.rb-bed-name[data-action="select-bed"],.reference-number[data-action="select-bed"]';
+let bed139Click=null;
+function bed139Snapshot(el){const b=state.beds.find(b=>b.id===el.dataset.id);return b?{id:b.id,visit:b.visitId,epoch:sessionEpoch}:null;}
+function bed139Valid(x){return x&&x.epoch===sessionEpoch&&state.beds.some(b=>b.id===x.id&&b.visitId===x.visit);}
+function bed139Transfer(x){if(!bed139Valid(x))throw Error('환자가 변경되었습니다. 베드를 다시 확인하세요.');showTransfer(x.id);}
+document.addEventListener('click',e=>{
+ const el=e.target.closest?.(bed139Selector);if(!el||e.detail===0||r9Prefs.bedNumberAction==='detail'||largeView||!userCan('edit')||!state.beds.find(b=>b.id===el.dataset.id)?.visitId)return;
+ e.preventDefault();e.stopImmediatePropagation();clearTimeout(bed139Click);if(e.detail>1)return;
+ const x=bed139Snapshot(el);bed139Click=setTimeout(()=>{if(bed139Valid(x)&&!$('#modal')?.open)selectBed(x.id);},480);
+},true);
+document.addEventListener('dblclick',e=>{const el=e.target.closest?.(bed139Selector);if(!el||r9Prefs.bedNumberAction==='detail'||largeView||!userCan('edit'))return;e.preventDefault();e.stopImmediatePropagation();clearTimeout(bed139Click);try{bed139Transfer(bed139Snapshot(el));}catch(err){fail(err);}},true);
+function bed139Context(e){const el=e.target.closest?.(bed139Selector);if(!el)return;e.preventDefault();e.stopImmediatePropagation();clearTimeout(bed139Click);try{const b=state.beds.find(b=>b.id===el.dataset.id);if(b?.visitId&&userCan('edit')&&!largeView){const x=bed139Snapshot(el);openModal('베드 이동',`<p>${esc(bedTitle(b))}</p><button type="button" class="btn primary" data-action="bed-quick-move" data-id="${esc(x.id)}" data-visit="${esc(x.visit)}">베드 이동</button><p class="small">대상 베드와 실제 장비 연결을 확인한 뒤 이동합니다.</p>`,'bed-move-menu');}else showBedQuick(el.dataset.id);}catch(err){fail(err);}}
+document.addEventListener('contextmenu',bed139Context,true);
+document.addEventListener('keydown',e=>{if(e.key==='ContextMenu'||e.key==='F10'&&e.shiftKey)bed139Context(e);},true);
