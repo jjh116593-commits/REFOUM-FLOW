@@ -1,5 +1,6 @@
 name: FLOW and SIGNAL 1.9.159 Windows web call audio
 on:
+  workflow_dispatch:
   push:
     branches: ['verify/v1.9.159-web-call-audio']
     paths: ['validation159/**', '.github/workflows/windows-web-audio159.yml']
@@ -60,6 +61,7 @@ jobs:
         with: {name: REFOUM-1.9.159-verified-packages, path: final159, if-no-files-found: error}
   publish:
     needs: install
+    if: github.ref == 'refs/heads/verify/v1.9.159-web-call-audio'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions: {contents: write}
