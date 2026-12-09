@@ -12,7 +12,8 @@ permissions:
   contents: read
 jobs:
   functional:
-    runs-on: ubuntu-latest
+    # The pinned Playwright browser supports the Ubuntu 24.04 runner.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
