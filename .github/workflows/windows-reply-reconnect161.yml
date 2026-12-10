@@ -1,4 +1,4 @@
-name: FLOW and SIGNAL 1.9.161 Windows reply reconnect
+name: REFOUM 1.9.161 Windows reconnect and reply recovery
 on:
   workflow_dispatch:
   push:
