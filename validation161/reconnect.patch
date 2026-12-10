@@ -1,0 +1,94 @@
+--- a/src/ReceiverApp.cs
++++ b/src/ReceiverApp.cs
+@@ -363,7 +363,7 @@
+   void StartBackground(Func<Task> work,int epoch){Task.Run(work).ContinueWith(t=>{var ignored=t.Exception;Ui(()=>{if(epoch==generation){connected=false;SetStatus("수신 처리 오류 · 로그아웃 후 다시 연결하세요.");WarnDisconnected();}});},TaskContinuationOptions.OnlyOnFaulted);}
+   async Task Login(bool restore){if(loggingIn||api!=null)return;loggingIn=true;login.Enabled=false;string supplied=password.Text;password.Clear();try{SaveOptions();if(String.IsNullOrEmpty(options.Server))throw new ArgumentException("현황판 주소를 입력하세요.");var candidate=new ReceiverApi(Protocol.Origin(options.Server));api=candidate;connection=new CancellationTokenSource();int epoch=++generation;SetStatus("서버 연결 확인 중…");bool restored=options.Remember&&Storage.Restore(candidate);if(stationCookies!=null){candidate.Cookies=stationCookies;stationCookies=null;restored=true;}
+     var chatUser=await candidate.Authenticate(options.User,supplied,restored,()=>options.Remember?Storage.ReadCredential(candidate.Server.AbsoluteUri,options.User):null,connection.Token);
+-    if(epoch!=generation)return;myId=Protocol.Str(chatUser,"id");dockPermissionUser=chatUser;await BeginNoticeSession(candidate,epoch,connection.Token);if(epoch!=generation)return;teamMissing=false;teamChanges.Clear();if(options.Remember){if(!String.IsNullOrEmpty(supplied))Storage.SaveCredential(candidate.Server.AbsoluteUri,options.User,supplied);Storage.SaveSession(candidate);Storage.Startup(true);}autoBlocked=false;if(epoch!=generation)return;server.Enabled=username.Enabled=false;SetStatus(Storage.HasCredential()?"자동 로그인 저장 완료 · 호출 연결 중…":"로그인 완료 · 다음 날 자동 로그인은 비밀번호 입력 후 설정 저장이 필요합니다.");var token=connection.Token;StartBackground(()=>ReceiveLoop(candidate,options.Station,epoch,token),epoch);StartBackground(()=>Monitor(candidate,epoch,token),epoch);if(dockPermissionUser!=null&&Protocol.Can(dockPermissionUser,"view")&&Protocol.Can(dockPermissionUser,"call"))OpenFix67Quick();if(openWorkspaceOnLogin){openWorkspaceOnLogin=false;await ShowUnifiedFlow();}
++    if(epoch!=generation)return;myId=Protocol.Str(chatUser,"id");dockPermissionUser=chatUser;await BeginNoticeSession(candidate,epoch,connection.Token);if(epoch!=generation)return;teamMissing=false;teamChanges.Clear();if(options.Remember){if(!String.IsNullOrEmpty(supplied))Storage.SaveCredential(candidate.Server.AbsoluteUri,options.User,supplied);Storage.SaveSession(candidate);Storage.Startup(true);}autoBlocked=false;if(epoch!=generation)return;server.Enabled=username.Enabled=false;SetStatus(Storage.HasCredential()?"자동 로그인 저장 완료 · 호출 연결 중…":"로그인 완료 · 다음 날 자동 로그인은 비밀번호 입력 후 설정 저장이 필요합니다.");var token=connection.Token;var recoveryPulse=new CallRecoveryPulse();StartBackground(()=>ReceiveLoop(candidate,options.Station,epoch,token,recoveryPulse),epoch);StartBackground(()=>Monitor(candidate,epoch,token,recoveryPulse),epoch);if(dockPermissionUser!=null&&Protocol.Can(dockPermissionUser,"view")&&Protocol.Can(dockPermissionUser,"call"))OpenFix67Quick();if(openWorkspaceOnLogin){openWorkspaceOnLogin=false;await ShowUnifiedFlow();}
+    }catch(Exception ex){var auth=ex as ApiException;bool invalid=auth!=null&&(auth.Status==401||auth.Status==403);Disconnect(invalid);autoBlocked=invalid||ex is ArgumentException;SetStatus(Friendly(ex)+(autoBlocked?"":" · 자동 재시도 대기"));if(!restore)Problem(new Exception(Friendly(ex)));else if(autoBlocked)OpenSettings();}finally{supplied=null;loggingIn=false;login.Enabled=api==null;PaintStation();}}
+   async void AuthenticationLost(int epoch,int status){if(epoch!=generation)return;Disconnect(status==403);if(status==401&&options.Remember&&Storage.HasCredential()){await Login(true);}else{autoBlocked=true;SetStatus("로그인 또는 호출 권한을 확인하세요.");OpenSettings();}}
+   string Friendly(Exception ex){var a=ex as ApiException;if(a!=null)return a.Message;if(ex is ArgumentException)return ex.Message;return "연결 실패: 서버 실행·병원 네트워크·주소·인증서를 확인하세요. 브라우저에서 같은 주소가 정상 연결되는지 확인해 주세요.";}
+@@ -389,12 +389,35 @@
+     }
+    }catch(Exception ex){if(epoch==generation&&!token.IsCancellationRequested)SetStatus("시험 호출 확인 실패 · "+Friendly(ex));}
+   }
+-  async Task ReceiveLoop(ReceiverApi active,string route,int epoch,CancellationToken token){int delay=1000;while(!token.IsCancellationRequested){try{await active.Verify(token);await active.Events(route,(kind,json)=>Ui(()=>{if(epoch!=generation)return;if(kind=="receiver-connected"){connected=true;lostWarned=false;SetStatus("호출 수신 중 · "+StationName(route));Program.Record("CALL_CONNECTED");RefreshStaffNoteUnread();if(pending.Count>0)SafePresent();return;}if(kind=="fix34-call-test"){ReceiveFix34Test(active,json,epoch,token);return;}if(kind=="staff-message"){RefreshStaffNoteUnread();var note=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(json);if(Protocol.Str(note,"target")=="station:frontdesk")ReceiveStaffPopup(json);else if(options.SmallNotifications&&!locked&&!exiting&&(liveChat==null||!liveChat.ContainsFocus))tray.ShowBalloonTip(4000,"리포움 시그널 · 업무 메시지","새 쪽지가 도착했습니다.",ToolTipIcon.Info);return;}if(kind=="signal-chat"){ReceiveLiveChat(json);return;}if(kind=="signal-change"){ApplyTeamChange(new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(json));return;}if(kind=="maintenance"){SetStatus("서버 점검 안내 · 현황판의 점검 상태를 확인하세요.");return;}try{var n=Protocol.Parse(kind,json,route,options.Privacy);if(n!=null)AddNotice(n);}catch{SetStatus("일부 호출 형식을 확인하지 못했습니다. 현황판을 확인하세요.");}}),token);delay=1000;}
+-    catch(ApiException ex){if(ex.Status==401||ex.Status==403){Ui(()=>AuthenticationLost(epoch,ex.Status));return;}Ui(()=>{if(epoch==generation){connected=false;Program.Record("CALL_DISCONNECTED");SetStatus("서버 연결 중단 · 자동 재연결 중. 중단 중 호출은 대기 현황에서 확인하세요.");WarnDisconnected();}});}
+-    catch(Exception){if(token.IsCancellationRequested)return;Ui(()=>{if(epoch==generation){connected=false;Program.Record("CALL_DISCONNECTED");SetStatus("서버 연결 중단 · 자동 재연결 중. 중단 중 호출은 대기 현황에서 확인하세요.");WarnDisconnected();}});}
++  async Task ReceiveLoop(ReceiverApi active,string route,int epoch,CancellationToken token,CallRecoveryPulse recoveryPulse){
++   int delay=1000;bool openedBefore=false;
++   while(!token.IsCancellationRequested){
++    var streamTime=new System.Diagnostics.Stopwatch();
++    try{await active.Verify(token);await active.Events(route,(kind,json)=>{
++     if(kind=="receiver-connected"){
++      streamTime.Start();
++      if(openedBefore&&!token.IsCancellationRequested)recoveryPulse.Reconnected();
++      openedBefore=true;
++     }
++     Ui(()=>{if(epoch!=generation||token.IsCancellationRequested)return;if(kind=="receiver-connected"){connected=true;lostWarned=false;SetStatus("호출 수신 중 · "+StationName(route));Program.Record("CALL_CONNECTED");RefreshStaffNoteUnread();if(pending.Count>0)SafePresent();return;}if(kind=="fix34-call-test"){ReceiveFix34Test(active,json,epoch,token);return;}if(kind=="staff-message"){RefreshStaffNoteUnread();var note=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(json);if(Protocol.Str(note,"target")=="station:frontdesk")ReceiveStaffPopup(json);else if(options.SmallNotifications&&!locked&&!exiting&&(liveChat==null||!liveChat.ContainsFocus))tray.ShowBalloonTip(4000,"리포움 시그널 · 업무 메시지","새 쪽지가 도착했습니다.",ToolTipIcon.Info);return;}if(kind=="signal-chat"){ReceiveLiveChat(json);return;}if(kind=="signal-change"){ApplyTeamChange(new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(json));return;}if(kind=="maintenance"){SetStatus("서버 점검 안내 · 현황판의 점검 상태를 확인하세요.");return;}try{var n=Protocol.Parse(kind,json,route,options.Privacy);if(n!=null)AddNotice(n);}catch{SetStatus("일부 호출 형식을 확인하지 못했습니다. 현황판을 확인하세요.");}});},token);}
++    catch(ApiException ex){
++     if(token.IsCancellationRequested)return;
++     if(ex.Status==401||ex.Status==403){Ui(()=>AuthenticationLost(epoch,ex.Status));return;}
++     SignalConnectionLost(epoch,token,ex);
++    }
++    catch(Exception ex){if(token.IsCancellationRequested)return;SignalConnectionLost(epoch,token,ex);}
++    if(streamTime.ElapsedMilliseconds>=15000)delay=1000;
+     try{await Task.Delay(delay,token);}catch(OperationCanceledException){return;}delay=Math.Min(15000,delay*2);
+    }}
+-  async Task Monitor(ReceiverApi active,int epoch,CancellationToken token){
++  void SignalConnectionLost(int epoch,CancellationToken token,Exception error){
++   Ui(()=>{if(epoch!=generation||token.IsCancellationRequested)return;
++    connected=false;
++    Program.Record("CALL_DISCONNECTED",error);
++    SetStatus("서버 연결 중단 · 자동 재연결 중. 중단 중 호출은 대기 현황에서 확인하세요.");
++    WarnDisconnected();
++   });
++  }
++  async Task Monitor(ReceiverApi active,int epoch,CancellationToken token,CallRecoveryPulse recoveryPulse){
+    while(!token.IsCancellationRequested){
+     try{await Recover(active,epoch,token);await RecoverTreatments(active,epoch,token);await SyncTeam(active,epoch,token);Ui(()=>{if(epoch==generation)foreach(var n in retryReceipts.Values.ToArray())Receipt(n,audioHandled.Contains(n.Id));});}
+     catch(ApiException e){
+@@ -406,9 +429,9 @@
+      Program.Record("RECOVERY_FAILED",ex);
+      Ui(()=>{if(epoch==generation)SetStatus("누락 조회 지연 · 자동 재시도 중 / 실시간 연결 "+(connected?"유지":"확인 필요"));});
+     }
+-    // C# 5: await is not permitted in a catch/finally body.
+-    // Both successful polls and transient failures use the same cancellable delay.
+-    try{await Task.Delay(2000,token);}catch(OperationCanceledException){return;}
++    // A new stream wakes the same consumer; keep one pending recovery request
++    // if it reconnects mid-cycle instead of starting concurrent catch-up work.
++    try{await recoveryPulse.WaitAsync(2000,token);}catch(OperationCanceledException){return;}
+    }
+   }
+   void WarnDisconnected(){if(pending.Count>0){ShowPending();return;}if(lostWarned||locked)return;lostWarned=true;popup.Present(new Notice{Text="호출 연결이 끊겼습니다. 자동 재연결 중입니다. 중단 중 호출은 현황판에서 확인하세요.",SystemNotice=true},0,options,"서버와 병원 네트워크를 확인하세요.",false,false);}
+--- a/src/ReceiverCore.cs
++++ b/src/ReceiverCore.cs
+@@ -159,7 +159,7 @@
+   public async Task Events(string station,Action<string,string> emit,CancellationToken token){var req=Request("/api/events?fix34=native&station="+station,false);try{using(var timeout=CancellationTokenSource.CreateLinkedTokenSource(token))using(timeout.Token.Register(()=>req.Abort())){timeout.CancelAfter(12000);HttpWebResponse response;
+     try{response=(HttpWebResponse)await req.GetResponseAsync().ConfigureAwait(false);}catch(WebException ex){var failed=ex.Response as HttpWebResponse;if(failed==null)throw;int status=(int)failed.StatusCode;failed.Dispose();throw new ApiException(status,"호출 연결에 실패했습니다.");}
+     using(var res=response){if(res.StatusCode!=HttpStatusCode.OK||!res.ContentType.StartsWith("text/event-stream"))throw new InvalidDataException("호출 스트림 형식 오류");timeout.CancelAfter(Timeout.Infinite);emit("receiver-connected","");
+-     using(var stream=res.GetResponseStream()){byte[] buf=new byte[4096];char[] chars=new char[4096];var decoder=Encoding.UTF8.GetDecoder();var line=new StringBuilder();var sse=new SseDecoder();while(!token.IsCancellationRequested){var read=stream.ReadAsync(buf,0,buf.Length,token);if(await Task.WhenAny(read,Task.Delay(45000,token)).ConfigureAwait(false)!=read){req.Abort();token.ThrowIfCancellationRequested();throw new IOException("호출 연결 응답이 지연됩니다.");}int n=await read.ConfigureAwait(false);if(n==0)return;int count=decoder.GetChars(buf,0,n,chars,0);for(int i=0;i<count;i++){char c=chars[i];if(c=='\n'){sse.Line(line.ToString().TrimEnd('\r'),emit);line.Clear();}else{line.Append(c);if(line.Length>16384)throw new InvalidDataException("호출 행 크기 오류");}}}}
++     using(var stream=res.GetResponseStream()){byte[] buf=new byte[4096];char[] chars=new char[4096];var decoder=Encoding.UTF8.GetDecoder();var line=new StringBuilder();var sse=new SseDecoder();while(!token.IsCancellationRequested){var read=stream.ReadAsync(buf,0,buf.Length,token);if(await Task.WhenAny(read,Task.Delay(45000,token)).ConfigureAwait(false)!=read){req.Abort();token.ThrowIfCancellationRequested();throw new IOException("호출 연결 응답이 지연됩니다.");}int n=await read.ConfigureAwait(false);if(n==0){token.ThrowIfCancellationRequested();throw new IOException("호출 알림 연결이 종료되었습니다.");}int count=decoder.GetChars(buf,0,n,chars,0);for(int i=0;i<count;i++){char c=chars[i];if(c=='\n'){sse.Line(line.ToString().TrimEnd('\r'),emit);line.Clear();}else{line.Append(c);if(line.Length>16384)throw new InvalidDataException("호출 행 크기 오류");}}}}
+     }
+    }}finally{Done(req);}}
+   public void Dispose(){lock(gate){disposed=true;foreach(var req in active)req.Abort();active.Clear();}}
+--- /dev/null
++++ b/src/CallRecoveryPulse.cs
+@@ -0,0 +1,16 @@
++using System.Threading;
++using System.Threading.Tasks;
++
++namespace RefoumReceiver {
++ // Per login. Wake the existing recovery loop once; do not add another poller.
++ internal sealed class CallRecoveryPulse {
++  readonly SemaphoreSlim ready=new SemaphoreSlim(0,1);
++  readonly object gate=new object();
++  public void Reconnected(){
++   lock(gate){if(ready.CurrentCount==0)ready.Release();}
++  }
++  public Task<bool> WaitAsync(int intervalMilliseconds,CancellationToken token){
++   return ready.WaitAsync(intervalMilliseconds,token);
++  }
++ }
++}

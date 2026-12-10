@@ -1,0 +1,88 @@
+name: FLOW and SIGNAL 1.9.161 Windows reply reconnect
+on:
+  workflow_dispatch:
+  push:
+    branches: ['verify/v1.9.161-reply-reconnect']
+    paths: ['validation161/**', '.github/workflows/windows-reply-reconnect161.yml']
+concurrency:
+  group: refoum-windows-v161
+  cancel-in-progress: true
+env:
+  PYTHONUTF8: 1
+permissions:
+  contents: read
+jobs:
+  functional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python validation161/gen_ci.py
+      - run: python validation161/functional.py "$RUNNER_TEMP/runtime161" reports/functional
+      - name: Test web audio playback readiness without a physical output claim
+        run: |
+          python -m venv "$RUNNER_TEMP/browser159"
+          "$RUNNER_TEMP/browser159/bin/pip" -q install playwright==1.55.0
+          if ! fc-list :lang=ko | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk; fi
+          "$RUNNER_TEMP/browser159/bin/python" -m playwright install --with-deps chromium
+          "$RUNNER_TEMP/browser159/bin/python" validation160/cases.py "$RUNNER_TEMP/runtime161"
+          for case in gesture lease signal muted same-station dismissed; do
+            "$RUNNER_TEMP/browser159/bin/python" validation159/browser.py "$RUNNER_TEMP/runtime161" "$case"
+          done
+          REFOUM_RUNTIME="$RUNNER_TEMP/runtime161" REFOUM_PROOF_DIR=reports/browser "$RUNNER_TEMP/browser159/bin/python" validation158/check_browser.py all
+      - uses: actions/upload-artifact@v4
+        with: {name: functional161, path: reports/functional/functional-evidence.json, if-no-files-found: error}
+  install:
+    needs: functional
+    runs-on: windows-latest
+    timeout-minutes: 150
+    # The installer isolates LOCALAPPDATA; share the browser path through GITHUB_ENV.
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - shell: powershell
+        run: |
+          $env:PLAYWRIGHT_BROWSERS_PATH=Join-Path $env:RUNNER_TEMP "refoum-playwright159"
+          "PLAYWRIGHT_BROWSERS_PATH=$env:PLAYWRIGHT_BROWSERS_PATH" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip -q install playwright==1.55.0
+          if($LASTEXITCODE -ne 0){throw "Playwright install failed"}
+          python -m playwright install chromium
+          if($LASTEXITCODE -ne 0){throw "Chromium install failed"}
+      - uses: actions/download-artifact@v4
+        with: {name: functional161, path: reports/v161}
+      - run: python validation161/gen_ci.py
+      - shell: powershell
+        run: ./validation161/test.ps1
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with: {name: REFOUM-1.9.161-verified-packages, path: final161, if-no-files-found: error}
+  publish:
+    needs: install
+    if: github.ref == 'refs/heads/verify/v1.9.161-reply-reconnect'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: REFOUM-1.9.161-verified-packages, path: releases/v1.9.161}
+      - run: |
+          set -euo pipefail
+          test "$(git ls-remote origin "refs/heads/verify/v1.9.161-reply-reconnect" | cut -f1)" = "$GITHUB_SHA"
+          cd releases/v1.9.161
+          sha256sum -c SHA256SUMS.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f REFOUM_FLOW_v1.9.161_Update.zip REFOUM_SIGNAL_v1.9.161_Install_Update.zip SHA256SUMS.txt
+          git commit -m 'Publish Windows-tested FLOW and SIGNAL 1.9.161 packages'
+          git push origin HEAD:refs/heads/verify/v1.9.161-reply-reconnect
