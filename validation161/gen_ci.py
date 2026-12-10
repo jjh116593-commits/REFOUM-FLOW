@@ -19,7 +19,7 @@ for name in ('functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
   # The exact previous ZIP contains three archived test files. Restore the
   # verified suite versions before the already-pinned fixture patches run.
   s=one(s,"shutil.copytree(payload,target,dirs_exist_ok=True)","""shutil.copytree(payload,target,dirs_exist_ok=True)
-for name in ('launcher-integrity-v139.test.cjs','menu-v132.test.cjs','popup-r7.test.cjs'):
+for name in ('launcher-integrity-v139.test.cjs','popup-r7.test.cjs'):
     committed=subprocess.check_output(['git','show','ee15a12602182643555338d4923c9cb9f2025073:tests/'+name],cwd=root)
     (target/'tests'/name).write_bytes(committed)
 """)
