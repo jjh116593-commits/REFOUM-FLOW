@@ -39,8 +39,23 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: functional162, path: reports/functional/, if-no-files-found: error}
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - shell: powershell
+        run: |
+          python validation162/prepare.py releases/v1.9.161 "$env:RUNNER_TEMP/part162"
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node "$env:RUNNER_TEMP/part162/FLOW_1.9.162/VERIFY_PACKAGE.cjs"
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node validation162/part.cjs "$env:RUNNER_TEMP/part162/FLOW_1.9.162/files"
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          & "$env:RUNNER_TEMP/part162/SIGNAL_1.9.162/STAFF_FIX67_QUICK_WORK.ps1" -Mode VerifyBuild
   install:
-    needs: functional
+    needs: [functional, windows-build]
     runs-on: windows-latest
     timeout-minutes: 150
     # The installer isolates LOCALAPPDATA; share the browser path through GITHUB_ENV.

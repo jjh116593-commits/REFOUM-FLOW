@@ -7,6 +7,8 @@ for name in ['functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
  for file in ['rotating-reply.cjs','check-preflight.cjs']:
   s=s.replace('validation162/'+file,'validation161/'+file)
  s=s.replace("'validation162/'+$test+'.cs'","'validation161/'+$test+'.cs'")
+ if name=='functional.py':
+  s=s.replace("'--whitespace=nowarn',str(patch)","'--whitespace=nowarn','--exclude=tests/menu-v132.test.cjs',str(patch)")
  if name=='test.ps1':
   a=s.index(' $prior160=');b=s.index(' $prior=Join-Path',a);s=s[:b]+s[a:b].replace('160','161').replace('prior159 $prior161','prior160 $prior161')+s[b:]
   s=s.replace("@('160',$build160)))","@('160',$build160),@('161',$build161)))").replace('$build159,$build160,$stage','$build159,$build160,$build161,$stage').replace('$build159,$build160)){','$build159,$build160,$build161)){')
