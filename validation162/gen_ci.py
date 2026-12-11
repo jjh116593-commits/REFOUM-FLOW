@@ -41,3 +41,8 @@ s=p.read_text()
 old="!document.querySelector('#flowChatSide .chat-quick-call').getBoundingClientRect().height"
 assert old in s
 p.write_text(s.replace(old,"!document.querySelector('#flowChatSide .chat-quick-call')?.getBoundingClientRect().height"),encoding='utf8')
+p=out/'cycle.cjs'
+s=p.read_text()
+a="const original=path.join(runtime,name),target=path.join(server,name);"
+assert s.count(a)==1
+p.write_text(s.replace(a,a+"\n   if(expected===null){assert(!fs.existsSync(original),'New file absent from original: '+name);assert(!fs.existsSync(target),'New file absent before install: '+name);continue;}"),encoding='utf8')
