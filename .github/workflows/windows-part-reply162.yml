@@ -31,7 +31,7 @@ jobs:
           "$RUNNER_TEMP/browser159/bin/pip" -q install playwright==1.55.0
           if ! fc-list :lang=ko | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk; fi
           "$RUNNER_TEMP/browser159/bin/python" -m playwright install --with-deps chromium
-          "$RUNNER_TEMP/browser159/bin/python" validation160/cases.py "$RUNNER_TEMP/runtime162"
+          "$RUNNER_TEMP/browser159/bin/python" validation162/cases.py "$RUNNER_TEMP/runtime162"
           for case in gesture lease signal muted same-station dismissed; do
             "$RUNNER_TEMP/browser159/bin/python" validation159/browser.py "$RUNNER_TEMP/runtime162" "$case"
           done

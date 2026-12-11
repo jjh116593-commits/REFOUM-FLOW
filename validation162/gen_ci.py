@@ -18,3 +18,14 @@ for name in ['functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
   with zipfile.ZipFile(next(out.glob('REFOUM_FLOW*.zip'))) as z:m=json.loads(z.read('FLOW_1.9.162/manifest.json'))
   pin=next(b['hashes']['public/index.html'] for b in m['baselines'] if b['id']=='1.9.161-approved');s=s.replace("160:'74b5","161:'"+pin+"',160:'74b5")
  (out/name).write_text(s,encoding='utf-8-sig' if name.endswith('.ps1') else 'utf8')
+
+browser=Path('validation160/cases.py').read_text().replace("dock.locator('button')","dock.locator('button[type=submit]')")
+browser=browser.replace("    select(pane,'동명이인','00055')",'''    dock=fresh.locator('#flowDockCall')
+    expect(pane.locator('.query')).to_be_hidden()
+    pane.locator('.queue li').filter(has_text='00042').get_by_role('button',name='호출바에 입력').click()
+    expect(dock.locator('input')).to_have_value('00042')
+    expect(count()).to_have_count(2)
+    chart_for(fresh,dock.locator('input'),dock.locator('button[type=submit]'),'동명이인','00055')''')
+(out/'cases.py').write_text(browser,encoding='utf8')
+p=out/'test.ps1'
+p.write_text(p.read_text(encoding='utf-8-sig').replace('validation160/cases.py','validation162/cases.py'),encoding='utf-8-sig')
