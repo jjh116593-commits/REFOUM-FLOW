@@ -36,3 +36,8 @@ browser=browser.replace("expect(frame.get_by_role('button',name='빠른 호출 �
 browser=browser.replace("quick_input=frame.locator('.query input')","quick_input=pg.locator('#flowDockCall input')")
 browser=browser.replace("expect(quick_input).to_have_value('')","expect(quick_input).to_be_hidden()")
 p.write_text(browser,encoding='utf8')
+p=out/'connected.cs'
+s=p.read_text()
+old="!document.querySelector('#flowChatSide .chat-quick-call').getBoundingClientRect().height"
+assert old in s
+p.write_text(s.replace(old,"!document.querySelector('#flowChatSide .chat-quick-call')?.getBoundingClientRect().height"),encoding='utf8')
