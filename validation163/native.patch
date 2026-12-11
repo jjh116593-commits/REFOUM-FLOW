@@ -1,0 +1,210 @@
+diff --git a/src/BrandWindow.cs b/src/BrandWindow.cs
+--- a/src/BrandWindow.cs
++++ b/src/BrandWindow.cs
+@@ -22,7 +22,10 @@
+    using(var line=Theme.Round(outer,8*scale))
+    using(var pen=new Pen(Color.White,scale))e.Graphics.DrawPath(pen,line);
+   }
+-  public BrandWindow(){HandleCreated+=(s,e)=>ApplyFrame();Shown+=(s,e)=>ApplyFrame();SizeChanged+=(s,e)=>RoundFallback();}
++  public BrandWindow(){HandleCreated+=(s,e)=>ApplyFrame();Shown+=(s,e)=>ApplyFrame();SizeChanged+=(s,e)=>RoundFallback();
++   if(!(this is Popup)&&!(this is MainWindow)&&!(this is UnifiedWindow))NativeGlassBeta.Register(this);
++  }
++  internal void ApplyGlassCaption(Color color){ApplyCompactCaptionColor(color);}
+   static int ColorRef(Color c){return c.R|(c.G<<8)|(c.B<<16);}
+   void ApplyFrame(){if(!IsHandleCreated)return;try{int round=2;nativeRound=DwmSetWindowAttribute(Handle,33,ref round,4)==0;if(!SystemInformation.HighContrast){int caption=ColorRef(Theme.Background),text=ColorRef(Theme.Green),border=ColorRef(WorkspaceFrame?Color.FromArgb(155,176,208):Theme.Border);DwmSetWindowAttribute(Handle,35,ref caption,4);DwmSetWindowAttribute(Handle,36,ref text,4);DwmSetWindowAttribute(Handle,34,ref border,4);}RoundFallback();}catch(DllNotFoundException){}catch(EntryPointNotFoundException){}catch(ExternalException){}}
+   void ClearRoundedRegion(){
+diff --git a/src/NativeGlassBeta.cs b/src/NativeGlassBeta.cs
+--- a/src/NativeGlassBeta.cs
++++ b/src/NativeGlassBeta.cs
+@@ -1,4 +1,7 @@
+ using System;
++using System.Drawing;
++using System.Runtime.CompilerServices;
++using System.Windows.Forms;
+ 
+ namespace RefoumReceiver {
+  public enum NativeGlassStyle { Baseline, Film, Opaque, HighContrast }
+@@ -11,12 +14,53 @@
+   public static bool Decode(string message,out bool on,out bool reduce){
+    on=reduce=false;
+    switch(message){
+-    case "refoum-liquid-glass-beta-v1:0:0":return true;
+-    case "refoum-liquid-glass-beta-v1:0:1":reduce=true;return true;
+-    case "refoum-liquid-glass-beta-v1:1:0":on=true;return true;
+-    case "refoum-liquid-glass-beta-v1:1:1":on=reduce=true;return true;
++    case "refoum-flow-glass-design-v2:0:0":return true;
++    case "refoum-flow-glass-design-v2:0:1":reduce=true;return true;
++    case "refoum-flow-glass-design-v2:1:0":on=true;return true;
++    case "refoum-flow-glass-design-v2:1:1":on=reduce=true;return true;
+     default:return false;
+    }
++  }
++  internal static Func<PopupView144> ActivePreference;
++  sealed class WindowPalette{public Color Original,Applied;public bool Changed;}
++  static readonly ConditionalWeakTable<Form,WindowPalette> palettes=new ConditionalWeakTable<Form,WindowPalette>();
++  internal static bool Chosen(PopupView144 v){return v!=null&&v.GlassDesignV2&&v.GlassBetaOn;}
++  internal static void RefreshWindows(){
++   var copy=new System.Collections.Generic.List<Form>();
++   WindowPalette state;
++   foreach(Form f in Application.OpenForms)if(palettes.TryGetValue(f,out state))copy.Add(f);
++   foreach(var f in copy)if(!f.IsDisposed)Apply(f);
++  }
++  static NativeGlassStyle Current {
++   get {
++    var v=ActivePreference==null?null:ActivePreference();
++    return Style(Chosen(v),v!=null&&v.GlassBetaReduce,SystemInformation.HighContrast);
++   }
++  }
++  internal static bool Apply(Form window){
++   var state=palettes.GetValue(window,w=>new WindowPalette());
++   var mode=Current;
++   var brand=window as BrandWindow;
++   if(mode==NativeGlassStyle.Baseline||mode==NativeGlassStyle.HighContrast){
++    if(state.Changed){
++     if(window.BackColor==state.Applied)window.BackColor=state.Original;
++     if(brand!=null)brand.ApplyGlassCaption(Theme.Background);
++     state.Changed=false;
++    }
++    return false;
++   }
++   if(!state.Changed)state.Original=window.BackColor;
++   if(state.Changed||window.BackColor==SystemColors.Control||window.BackColor==Theme.Background||window.BackColor==Theme.WorkspacePaper){
++    var next=mode==NativeGlassStyle.Film?Color.FromArgb(231,241,251):Color.FromArgb(246,249,253);
++    if(window.BackColor!=next)window.BackColor=next;
++    state.Applied=next;state.Changed=true;
++    if(brand!=null)brand.ApplyGlassCaption(next);
++   }
++   return true;
++  }
++  internal static void Register(Form window){
++   window.Shown+=(s,e)=>Apply(window);
++   window.SystemColorsChanged+=(s,e)=>{if(window.Visible&&!window.IsDisposed)Apply(window);};
+   }
+   public static bool FromActiveDocument(Uri active,string source){
+    Uri candidate;
+diff --git a/src/PopupView144.cs b/src/PopupView144.cs
+--- a/src/PopupView144.cs
++++ b/src/PopupView144.cs
+@@ -11,7 +11,9 @@
+   public string Preset="compact",Mode="fit",Align="center",Density="compact",PrimaryPhrases="";
+   public int Width=0,Height=520,Points=0,MaxPoints=48,PrimaryCount=3,Columns=0;
+   public bool Direct=true,Primary=false,Replies=false,Tools=false,GlassBetaOn=false,GlassBetaReduce=false;
++  public bool GlassDesignV2=false;
+   public PopupView144 Copy(){return (PopupView144)MemberwiseClone();}
++  public static PopupView144 Saved(Options o){PopupView144 result;return o!=null&&o.PopupViews144!=null&&o.PopupViews144.TryGetValue(Key(o),out result)?result:null;}
+   public static string Key(Options o){return (o.Server??"").Trim().TrimEnd('/')+"|"+(o.User??"").Trim();}
+   public static PopupView144 For(Options o){PopupView144 v;if(o.PopupViews144==null)o.PopupViews144=new Dictionary<string,PopupView144>();if(!o.PopupViews144.TryGetValue(Key(o),out v)||v==null){v=new PopupView144{Width=Math.Max(304,o.Width),Points=Math.Max(12,Math.Min(48,o.PopupMessagePoints))};o.PopupViews144[Key(o)]=v;}v.Width=Math.Max(304,Math.Min(1600,v.Width));v.Height=Math.Max(240,Math.Min(1800,v.Height));v.Points=Math.Max(12,Math.Min(48,v.Points));v.MaxPoints=Math.Max(v.Points,Math.Min(48,v.MaxPoints));v.PrimaryCount=Math.Max(0,Math.Min(12,v.PrimaryCount));return v;}
+   public static void PresetDefaults(PopupView144 v,string name){v.Preset=name;v.Direct=name!="message";v.Primary=name=="quick";v.Replies=false;v.Tools=false;}
+@@ -37,7 +39,7 @@
+   readonly NumericUpDown width=new NumericUpDown(),height=new NumericUpDown(),points=new NumericUpDown(),max=new NumericUpDown(),count=new NumericUpDown();
+   readonly CheckBox direct=new CheckBox(),primary=new CheckBox(),replies=new CheckBox(),tools=new CheckBox(),glassBeta=new CheckBox(),glassReduce=new CheckBox();readonly TextBox phrases=new TextBox();
+   readonly Options source;Popup preview;bool loading;readonly string[] presets={"compact","quick","message"},modes={"fit","zoom","fixed"},aligns={"center","left"},densities={"compact","standard","roomy"};
+-  public PopupViewDialog144(Options o){source=o;draft=PopupView144.For(o).Copy();Text="호출창 화면 설정";Size=new Size(520,720);MinimumSize=new Size(360,400);StartPosition=FormStartPosition.CenterParent;Font=new Font("Malgun Gothic",10);BackColor=Theme.Background;
++  public PopupViewDialog144(Options o){source=o;draft=PopupView144.For(o).Copy();Text="호출창 화면 설정";Size=new Size(520,720);MinimumSize=new Size(360,400);StartPosition=FormStartPosition.CenterParent;Font=new Font("Malgun Gothic",10);BackColor=Theme.Background;NativeGlassBeta.Register(this);
+    var root=new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoScroll=true,Padding=new Padding(12)};Controls.Add(root);
+    Combo(root,"화면 구성",preset,new[]{"초압축형","빠른 답신형","메시지 집중형"});Combo(root,"창 크기 방식",mode,new[]{"콘텐츠 자동 맞춤","메시지 확대","사용자 지정 고정"});Num(root,"창 너비",width,304,1600);Num(root,"높이 / 최대 높이",height,240,1800);Num(root,"기본 글자 (pt)",points,12,48);Num(root,"최대 글자 (pt)",max,12,48);Combo(root,"메시지 정렬",align,new[]{"가운데","왼쪽"});Combo(root,"밀도",density,new[]{"압축","표준","여유"});Combo(root,"빠른 답신 열 수",columns,new[]{"자동","1열","2열"});Num(root,"기본 노출 답신 개수",count,0,12);
+    foreach(var c in new[]{direct,primary,replies,tools,glassBeta,glassReduce}){c.AutoSize=true;root.Controls.Add(c);}
+@@ -54,8 +56,8 @@
+   static void Field(FlowLayoutPanel p,string text,Control c){var row=new FlowLayoutPanel{Width=425,AutoSize=true,WrapContents=false,Margin=new Padding(0,2,0,2)};row.Controls.Add(new Label{Text=text,Width=175,Height=29,TextAlign=ContentAlignment.MiddleLeft});c.Width=220;row.Controls.Add(c);p.Controls.Add(row);}
+   static int Index(string[] values,string val){return Math.Max(0,Array.IndexOf(values,val));}
+   static void Value(NumericUpDown n,int v){n.Value=Math.Max(n.Minimum,Math.Min(n.Maximum,v));}
+-  void LoadValues(PopupView144 v){loading=true;preset.SelectedIndex=Index(presets,v.Preset);mode.SelectedIndex=Index(modes,v.Mode);align.SelectedIndex=Index(aligns,v.Align);density.SelectedIndex=Index(densities,v.Density);columns.SelectedIndex=Math.Max(0,Math.Min(2,v.Columns));Value(width,v.Width);Value(height,v.Height);Value(points,v.Points);Value(max,v.MaxPoints);Value(count,v.PrimaryCount);direct.Checked=v.Direct;primary.Checked=v.Primary;replies.Checked=v.Replies;tools.Checked=v.Tools;glassBeta.Checked=v.GlassBetaOn;glassReduce.Checked=v.GlassBetaReduce;glassReduce.Enabled=glassBeta.Checked;phrases.Text=v.PrimaryPhrases??"";loading=false;}
+-  void Read(){draft.Preset=presets[Math.Max(0,preset.SelectedIndex)];draft.Mode=modes[Math.Max(0,mode.SelectedIndex)];draft.Align=aligns[Math.Max(0,align.SelectedIndex)];draft.Density=densities[Math.Max(0,density.SelectedIndex)];draft.Columns=Math.Max(0,columns.SelectedIndex);draft.Width=(int)width.Value;draft.Height=(int)height.Value;draft.Points=(int)points.Value;draft.MaxPoints=Math.Max(draft.Points,(int)max.Value);draft.PrimaryCount=(int)count.Value;draft.Direct=direct.Checked;draft.Primary=primary.Checked;draft.Replies=replies.Checked;draft.Tools=tools.Checked;draft.GlassBetaOn=glassBeta.Checked;draft.GlassBetaReduce=glassReduce.Checked;draft.PrimaryPhrases=phrases.Text;}
++  void LoadValues(PopupView144 v){loading=true;preset.SelectedIndex=Index(presets,v.Preset);mode.SelectedIndex=Index(modes,v.Mode);align.SelectedIndex=Index(aligns,v.Align);density.SelectedIndex=Index(densities,v.Density);columns.SelectedIndex=Math.Max(0,Math.Min(2,v.Columns));Value(width,v.Width);Value(height,v.Height);Value(points,v.Points);Value(max,v.MaxPoints);Value(count,v.PrimaryCount);direct.Checked=v.Direct;primary.Checked=v.Primary;replies.Checked=v.Replies;tools.Checked=v.Tools;glassBeta.Checked=v.GlassDesignV2&&v.GlassBetaOn;glassReduce.Checked=v.GlassBetaReduce;glassReduce.Enabled=glassBeta.Checked;phrases.Text=v.PrimaryPhrases??"";loading=false;}
++  void Read(){draft.Preset=presets[Math.Max(0,preset.SelectedIndex)];draft.Mode=modes[Math.Max(0,mode.SelectedIndex)];draft.Align=aligns[Math.Max(0,align.SelectedIndex)];draft.Density=densities[Math.Max(0,density.SelectedIndex)];draft.Columns=Math.Max(0,columns.SelectedIndex);draft.Width=(int)width.Value;draft.Height=(int)height.Value;draft.Points=(int)points.Value;draft.MaxPoints=Math.Max(draft.Points,(int)max.Value);draft.PrimaryCount=(int)count.Value;draft.Direct=direct.Checked;draft.Primary=primary.Checked;draft.Replies=replies.Checked;draft.Tools=tools.Checked;draft.GlassDesignV2=true;draft.GlassBetaOn=glassBeta.Checked;draft.GlassBetaReduce=glassReduce.Checked;draft.PrimaryPhrases=phrases.Text;}
+   void RefreshPreview(){if(loading||preview==null||preview.IsDisposed)return;Read();ShowPreview();}
+   void ShowPreview(){if(preview!=null){preview.Dispose();preview=null;}var o=new Options{Width=draft.Width,PopupMessagePoints=draft.Points,Sound=false,Voice=false,Station=source.Station,DockTopMost=false};o.PopupViews144[PopupView144.Key(o)]=draft.Copy();preview=new Popup();var msg=sample.SelectedIndex==0?"가상환자님 입실 부탁드립니다.":sample.SelectedIndex==2?"가상환자님 현재 도수치료 중입니다.\r\n치료 종료 후 3번 베드로 안내 부탁드립니다. 10분 후 확인해 주세요.":"가상환자님 물리치료실로 안내 부탁드립니다.";preview.Dismiss+=()=>preview.Hide();preview.Present(new Notice{Id="popup-view-preview",Text=msg,Demo=true,SourceStation="frontdesk",At=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()},1,o,"미리보기 · 실제 전송되지 않음",true,false);}
+   public void Apply(Options o){Read();if(o.PopupViews144==null)o.PopupViews144=new Dictionary<string,PopupView144>();o.PopupViews144[PopupView144.Key(o)]=draft.Copy();o.PopupMessagePoints=draft.Points;}
+diff --git a/src/ReceiverApp.cs b/src/ReceiverApp.cs
+--- a/src/ReceiverApp.cs
++++ b/src/ReceiverApp.cs
+@@ -278,7 +278,7 @@
+   readonly string recoveryClient=Guid.NewGuid().ToString();readonly HashSet<string> audioHandled=new HashSet<string>();readonly System.Windows.Forms.Timer reminder=new System.Windows.Forms.Timer();
+   readonly Bell bell=new Bell();int reminderKind;readonly Popup popup=new Popup();readonly List<Notice> pending=new List<Notice>();readonly HashSet<string> seen=new HashSet<string>();readonly Queue<string> seenOrder=new Queue<string>();int selected,overflow;string connectionText="연결 전";
+   readonly TextBox server=new TextBox(),username=new TextBox(),password=new TextBox();readonly ComboBox station=new ComboBox(),position=new ComboBox(),size=new ComboBox();readonly CheckBox sound=new CheckBox(),voice=new CheckBox(),privacy=new CheckBox(),remember=new CheckBox(),startup=new CheckBox();readonly CheckBox treatment=new CheckBox(),endSound=new CheckBox(),endVoice=new CheckBox(),endRepeat=new CheckBox();readonly NumericUpDown endVolume=new NumericUpDown(),manualVolume=new NumericUpDown();readonly TextBox manualKeywords=new TextBox();readonly NumericUpDown volume=new NumericUpDown();readonly Label status=new Label(),unread=new Label();readonly Button login=new SoftButton(),logout=new SoftButton();readonly NotifyIcon tray=new NotifyIcon();
+-  public MainWindow(bool background){bell.Device=options.AudioDevice;bell.CallPreset=options.CallPreset;bell.TonePercent=options.TonePercent;bell.SpeechPercent=options.SpeechPercent;openWorkspaceOnLogin=!background;
++  public MainWindow(bool background){NativeGlassBeta.ActivePreference=()=>PopupView144.Saved(options);bell.Device=options.AudioDevice;bell.CallPreset=options.CallPreset;bell.TonePercent=options.TonePercent;bell.SpeechPercent=options.SpeechPercent;openWorkspaceOnLogin=!background;
+    if(String.IsNullOrEmpty(options.Server)&&IsStaffInstallation())options.Station="frontdesk";selectedCall=options.CallFile;selectedGeneral=options.GeneralFile;selectedManual=options.ManualFile;callName=options.CallFileName;generalName=options.GeneralFileName;manualName=options.ManualFileName;WorkspaceFrame=true;Padding=new Padding(4);Text="RE:FOUM FLOW · 통합 설정";Size=new Size(760,800);MinimumSize=new Size(760,620);Font=new Font("Malgun Gothic",10);BackColor=Theme.Background;ForeColor=Theme.Ink;AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;StartPosition=FormStartPosition.CenterScreen;
+    if(options.EndByStation==null)options.EndByStation=new Dictionary<string,bool>();if(!options.EndByStation.ContainsKey(options.Station))options.EndByStation[options.Station]=options.TreatmentEnabled&&(options.TreatmentConfigured||options.Station!="frontdesk");
+    var shell=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=4,Padding=new Padding(14)};shell.RowStyles.Add(new RowStyle(SizeType.Absolute,76));shell.RowStyles.Add(new RowStyle(SizeType.Absolute,96));shell.RowStyles.Add(new RowStyle(SizeType.Percent,100));shell.RowStyles.Add(new RowStyle(SizeType.Absolute,120));Controls.Add(shell);
+@@ -308,7 +308,7 @@
+    var testManual=new SoftButton{Text="도수치료 종료 테스트",Width=230};Theme.Button(testManual);testManual.Click+=(sender,e)=>{try{SaveOptions();AddNotice(new Notice{Id=Guid.NewGuid().ToString(),Text="테스트 베드 · 도수치료 타이머 종료",Therapy="도수치료",At=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),Demo=true,Treatment=true,ResponseOnly=true});}catch(Exception ex){Problem(ex);}};alerts.Controls.Add(testManual);
+    var saveAlerts=new SoftButton{Text="알림 설정 저장",Width=210};Theme.Button(saveAlerts,true);saveAlerts.Click+=(sender,e)=>{try{SaveOptions();SetStatus("알림 설정을 저장했습니다.");}catch(Exception ex){Problem(ex);}};alerts.Controls.Add(saveAlerts);
+    BuildQuickCalls(responses);BuildTeam(root);BuildDevices(display);BuildProfiles(responses);
+-   Theme.Heading(display,"팝업 화면","지정한 모니터와 저장한 위치에 표시합니다. 미확인 팝업은 최상단 표시를 다시 요청합니다.");position.DropDownStyle=size.DropDownStyle=ComboBoxStyle.DropDownList;position.Items.AddRange(new object[]{"화면 중앙","우측 상단"});position.SelectedIndex=options.Position=="right"?1:0;size.Items.AddRange(new object[]{"작게 520","기본 700","크게 840","아주 크게 920"});size.SelectedIndex=PopupSizing.IndexFor(options.Width);size.SelectedIndexChanged+=(s,e)=>{options.HasPlacement=false;options.PopupHeight=options.PopupCompactHeight=0;PopupView144.For(options).Width=PopupSizing.WidthAt(size.SelectedIndex);};position.SelectedIndexChanged+=(s,e)=>{options.HasPlacement=false;};Field(display,"팝업 위치",position);Field(display,"팝업 크기",size);popupMessagePoints.Value=PopupView144.For(options).Points;Field(display,"호출 메시지 글자 크기 (pt · 기본 22)",popupMessagePoints);var messagePreview=new Label{Text="홍길동님 물리치료실로 들어오세요.",Width=620,Height=140,AutoEllipsis=true};Font ownedPreviewFont=null;Action previewMessage=()=>{var next=new Font("Malgun Gothic",(float)popupMessagePoints.Value,FontStyle.Bold);var previous=ownedPreviewFont;messagePreview.Font=next;ownedPreviewFont=next;if(previous!=null)previous.Dispose();};messagePreview.Disposed+=(s,e)=>{if(ownedPreviewFont!=null){ownedPreviewFont.Dispose();ownedPreviewFont=null;}};popupMessagePoints.ValueChanged+=(s,e)=>previewMessage();previewMessage();display.Controls.Add(messagePreview);var advancedPopup=new SoftButton{Text="호출창 화면 구성·크기 설정",Width=270,Height=38};Theme.Button(advancedPopup);advancedPopup.Click+=(s,e)=>{using(var dialog=new PopupViewDialog144(options)){if(dialog.ShowDialog(this)==DialogResult.OK){dialog.Apply(options);Storage.Save(options);popup.RefreshGlassBeta(options);popupMessagePoints.Value=options.PopupMessagePoints;}}};display.Controls.Add(advancedPopup);privacy.Text="환자 이름 가리기";privacy.AutoSize=true;privacy.Checked=options.Privacy;privacy.Margin=new Padding(4,15,4,10);display.Controls.Add(privacy);
++   Theme.Heading(display,"팝업 화면","지정한 모니터와 저장한 위치에 표시합니다. 미확인 팝업은 최상단 표시를 다시 요청합니다.");position.DropDownStyle=size.DropDownStyle=ComboBoxStyle.DropDownList;position.Items.AddRange(new object[]{"화면 중앙","우측 상단"});position.SelectedIndex=options.Position=="right"?1:0;size.Items.AddRange(new object[]{"작게 520","기본 700","크게 840","아주 크게 920"});size.SelectedIndex=PopupSizing.IndexFor(options.Width);size.SelectedIndexChanged+=(s,e)=>{options.HasPlacement=false;options.PopupHeight=options.PopupCompactHeight=0;PopupView144.For(options).Width=PopupSizing.WidthAt(size.SelectedIndex);};position.SelectedIndexChanged+=(s,e)=>{options.HasPlacement=false;};Field(display,"팝업 위치",position);Field(display,"팝업 크기",size);popupMessagePoints.Value=PopupView144.For(options).Points;Field(display,"호출 메시지 글자 크기 (pt · 기본 22)",popupMessagePoints);var messagePreview=new Label{Text="홍길동님 물리치료실로 들어오세요.",Width=620,Height=140,AutoEllipsis=true};Font ownedPreviewFont=null;Action previewMessage=()=>{var next=new Font("Malgun Gothic",(float)popupMessagePoints.Value,FontStyle.Bold);var previous=ownedPreviewFont;messagePreview.Font=next;ownedPreviewFont=next;if(previous!=null)previous.Dispose();};messagePreview.Disposed+=(s,e)=>{if(ownedPreviewFont!=null){ownedPreviewFont.Dispose();ownedPreviewFont=null;}};popupMessagePoints.ValueChanged+=(s,e)=>previewMessage();previewMessage();display.Controls.Add(messagePreview);var advancedPopup=new SoftButton{Text="호출창 화면 구성·크기 설정",Width=270,Height=38};Theme.Button(advancedPopup);advancedPopup.Click+=(s,e)=>{using(var dialog=new PopupViewDialog144(options)){if(dialog.ShowDialog(this)==DialogResult.OK){dialog.Apply(options);Storage.Save(options);popup.RefreshGlassBeta(options);NativeGlassBeta.RefreshWindows();popupMessagePoints.Value=options.PopupMessagePoints;}}};display.Controls.Add(advancedPopup);privacy.Text="환자 이름 가리기";privacy.AutoSize=true;privacy.Checked=options.Privacy;privacy.Margin=new Padding(4,15,4,10);display.Controls.Add(privacy);
+    var simpleFinish=new CheckBox{Text="종료 예정 시간 간단히 표시",AutoSize=true,Checked=options.SimpleFinishDisplay};
+    simpleFinish.CheckedChanged+=(sender,e)=>{options.SimpleFinishDisplay=simpleFinish.Checked;Storage.Save(options);};
+    display.Controls.Add(simpleFinish);
+@@ -481,7 +481,7 @@
+      copy.Click+=(s,e)=>{try{Clipboard.SetText(preview.Text);}catch(Exception){MessageBox.Show(form,"복사에 실패했습니다. 파일 저장을 사용하세요.");}};
+      save.Click+=(s,e)=>{using(var picker=new SaveFileDialog{Filter="텍스트 (*.txt)|*.txt",FileName="REFOUM_Problem_"+DateTime.Now.ToString("yyyyMMdd_HHmmss")+".txt"})if(picker.ShowDialog(form)==DialogResult.OK)
+       try{File.WriteAllText(picker.FileName,preview.Text,Encoding.UTF8);}catch(Exception){MessageBox.Show(form,"파일을 저장할 수 없습니다.");}};
+-     footer.Controls.Add(copy);footer.Controls.Add(save);form.Controls.Add(preview);form.Controls.Add(footer);form.ShowDialog();
++     footer.Controls.Add(copy);footer.Controls.Add(save);form.Controls.Add(preview);form.Controls.Add(footer);NativeGlassBeta.Register(form);form.ShowDialog();
+     }
+    }catch(Exception){MessageBox.Show("문제 기록을 열지 못했습니다. 기존 설치 진단을 사용하세요.","RE:FOUM");}
+   }
+diff --git a/src/UnifiedWindow.cs b/src/UnifiedWindow.cs
+--- a/src/UnifiedWindow.cs
++++ b/src/UnifiedWindow.cs
+@@ -46,7 +46,7 @@
+      var hide=new Button{Text="창만 닫기",DialogResult=DialogResult.Yes,Width=135};
+      var stop=new Button{Text="서버도 종료",DialogResult=DialogResult.No,Width=135};
+      var cancel=new Button{Text="취소",DialogResult=DialogResult.Cancel,Width=90};
+-     row.Controls.AddRange(new Control[]{hide,stop,cancel});dialog.Controls.Add(label);dialog.Controls.Add(row);dialog.AcceptButton=hide;dialog.CancelButton=cancel;
++     row.Controls.AddRange(new Control[]{hide,stop,cancel});dialog.Controls.Add(label);dialog.Controls.Add(row);dialog.AcceptButton=hide;dialog.CancelButton=cancel;NativeGlassBeta.Register(dialog);
+      var choice=dialog.ShowDialog(this);
+      if(choice==DialogResult.Yes){Hide();return;}
+      if(choice!=DialogResult.No)return;
+@@ -170,10 +170,10 @@
+   void SaveNativeGlassPreference(bool on,bool reduce){
+    if(locked||api==null||!connected||String.IsNullOrEmpty(myId))return;
+    var prefs=PopupView144.For(options);
+-   if(prefs.GlassBetaOn==on&&prefs.GlassBetaReduce==reduce)return;
+-   var before=prefs.Copy();prefs.GlassBetaOn=on;prefs.GlassBetaReduce=reduce;
+-   try{Storage.Save(options);}catch(Exception ex){prefs.GlassBetaOn=before.GlassBetaOn;prefs.GlassBetaReduce=before.GlassBetaReduce;Program.Record("NATIVE_GLASS_PREF_SAVE",ex);return;}
+-   popup.RefreshGlassBeta(options);
++   if(prefs.GlassDesignV2&&prefs.GlassBetaOn==on&&prefs.GlassBetaReduce==reduce)return;
++   var before=prefs.Copy();prefs.GlassDesignV2=true;prefs.GlassBetaOn=on;prefs.GlassBetaReduce=reduce;
++   try{Storage.Save(options);}catch(Exception ex){prefs.GlassDesignV2=before.GlassDesignV2;prefs.GlassBetaOn=before.GlassBetaOn;prefs.GlassBetaReduce=before.GlassBetaReduce;Program.Record("NATIVE_GLASS_PREF_SAVE",ex);return;}
++   popup.RefreshGlassBeta(options);NativeGlassBeta.RefreshWindows();
+   }
+   async Task ShowUnifiedFlow(bool radiology=false){if(locked)return;if(api==null||String.IsNullOrEmpty(myId)){OpenSettings();return;}try{if(unified==null||unified.IsDisposed){unified=new UnifiedWindow();unified.NativeGlassPreferenceChanged+=SaveNativeGlassPreference;unified.Command+=async action=>{try{if(action.StartsWith("privacy-",StringComparison.Ordinal)){privacy.Checked=action=="privacy-toggle"?!privacy.Checked:action=="privacy-on";SaveOptions();}else if(action=="settings")OpenSettings();else if(action=="sound-settings")OpenSoundSettings();else if(action=="mini")OpenFix67Quick();else if(action=="logout")await Logout();else if(action=="chat")OpenLiveChat();else if(action=="radiology")await ShowUnifiedFlow(true);else if(action=="flow"){await unified.NavigateTarget(new Dictionary<string,object>{{"mode",options.Station=="frontdesk"?"frontdesk":options.Station=="manual"?"manual":"board"}});}}catch(Exception ex){Problem(ex);}};unified.AuthenticationRequired+=async status=>{if(unifiedAuthenticationBusy||api==null)return;unifiedAuthenticationBusy=true;AuthenticationLost(generation,status);await Task.Delay(1500);unifiedAuthenticationBusy=false;};}
+     await unified.OpenWorkspace(api,myId,options.Device,radiology?"radiology":StationPackage.Reception?(options.Station=="radiology"?"radiology":"reception"):options.Station,options.Privacy);unified.UpdateConnection(connectionText);if(radiology&&unified.Visible&&!unified.IsRadiology)await unified.NavigateTarget(new Dictionary<string,object>{{"mode","radiology"}});
+diff --git a/src/Workflow.cs b/src/Workflow.cs
+--- a/src/Workflow.cs
++++ b/src/Workflow.cs
+@@ -221,7 +221,7 @@
+   }
+   void ApplyGlassBeta(){
+    if(view144==null)return;
+-   var style=NativeGlassBeta.Style(view144.GlassBetaOn,view144.GlassBetaReduce,SystemInformation.HighContrast);
++   var style=NativeGlassBeta.Style(view144.GlassDesignV2&&view144.GlassBetaOn,view144.GlassBetaReduce,SystemInformation.HighContrast);
+    if(glassStyle==style)return;
+    glassStyle=style;
+    bool contrast=style==NativeGlassStyle.HighContrast,film=style==NativeGlassStyle.Film,baseStyle=style==NativeGlassStyle.Baseline;
+@@ -713,7 +713,7 @@
+     var label=new Label{Text=Protocol.Str(body,"name")+"님 차트번호를 확인하고 입력하세요.",Left=12,Top=10,Width=320};
+     var input=new TextBox{Left=12,Top=38,Width=310,MaxLength=40};
+     var ok=new Button{Left=230,Top=72,Text="확인",DialogResult=DialogResult.OK};
+-    form.Controls.AddRange(new Control[]{label,input,ok});form.AcceptButton=ok;
++    form.Controls.AddRange(new Control[]{label,input,ok});form.AcceptButton=ok;NativeGlassBeta.Register(form);
+     if(form.ShowDialog()!=DialogResult.OK)return false;
+     string chart=input.Text.Trim();
+     if(chart.Length==0)throw new ArgumentException("선택한 환자의 차트번호를 다시 확인하세요.");
+diff --git a/src/unified-bridge.js b/src/unified-bridge.js
+--- a/src/unified-bridge.js
++++ b/src/unified-bridge.js
+@@ -4,9 +4,9 @@
+ if(!context||!window.chrome||!window.chrome.webview)return;
+ const host=window.chrome.webview,dirty=new Set();let manualAlarm=false;
+ function post(action){host.postMessage(action);}
+-window.refoumNativeGlassBeta=function(on,reduce){
++window.refoumNativeGlassDesignV2=function(on,reduce){
+  if(typeof on!=='boolean'||typeof reduce!=='boolean')return;
+- post('refoum-liquid-glass-beta-v1:'+(on?'1':'0')+':'+(reduce?'1':'0'));
++ post('refoum-flow-glass-design-v2:'+(on?'1':'0')+':'+(reduce?'1':'0'));
+ };
+ function store(key,value){try{localStorage.setItem(key,value);}catch{}}
+ store('refoum-native-device',context.device);
