@@ -34,7 +34,7 @@
     },
     "public/index.html": {
       "before": "59ba04e4ad97c01a25ae761e1c3923247ad1e2a605b26a2035e2a09e6988b4c0",
-      "after": "5f3b289d2e868b4c309acd2c74ea7f85313bbe6fd045bc7e077ebf389fe463f5"
+      "after": "398509dc55b4d4942388af29696bbc4ddc2ab55158649cba8afdddfd8704a919"
     },
     "public/radiology.html": {
       "before": "8024e22f2b4a1fed01c903b6e895ae17fe2c79d100eb07bc1089c3679e865016",
@@ -54,11 +54,11 @@
     },
     "public/training-board.html": {
       "before": "c879ff5f271faec9ac6abc73e9e0f51a72c3bda9e50cb85120107db3d8d9fe37",
-      "after": "1a5cfab4e4b229bf925f0c3124cbb6ba12a7b39c2f9dfe54d06fe1fa81830353"
+      "after": "8ae87758db2eed256ffaa7cc85b6a3f5234b5837b216e5365aaff5a29b6ea7bb"
     },
     "public/training.html": {
       "before": "bf62ee73d534cff60cc61da858f3beffc6548146e1715d57752cb09c882c96d0",
-      "after": "68c6184ee88adca2c7aa420ee56f3083984edf4c76347d5c0b841bbb1eae214f"
+      "after": "b76198e4b9d600108902338c40b0445012c4ab7fcaaf1914474b2d10d081eba0"
     },
     "public/ui-polish.css": {
       "before": null,
@@ -95,6 +95,10 @@
     "src/interaction-r9.js": {
       "before": "3af982ef8f8bd4015602d654371080539f718431a251f5bf2ed1008a3c86472e",
       "after": "163f2b22870631c53ee17ca75aa75de3cc99303cd62894f2afbc1ec81a88e7e3"
+    },
+    "src/operations-ui-v18.js": {
+      "before": "fa67ad0633544b6de9e7d8cf4eb3d5d0aab1fa70fec5b0685fae3b750c70d6cf",
+      "after": "b7ed2e4e68c22e1502343f2c797548adca674fad4bf3f01778d675ea7b9ecc08"
     },
     "src/template.html": {
       "before": "4779da3ef823ef46c0b27326a1fcf4b7c2c3379f12230d7e3e2b2008760aae07",

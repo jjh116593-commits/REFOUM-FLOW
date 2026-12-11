@@ -465,19 +465,7 @@ diff --git a/public/index.html b/public/index.html
   if(IS_TRAINING||mode==='training')return '화면 '+client+' · 교육 화면 · 운영 서버 미연결';
   if(mode==='local')return '화면 '+client+' · 로컬 데모';
   const safe=/^(?:[0-9]+\.[0-9]+\.[0-9]+|Fix[0-9]{1,4}(?:-R[0-9]{1,2})?)$/.test(serverPatch||'')?serverPatch:'확인 불가';
-@@ -14612,9 +14614,8 @@
- function applyMaintenance(m,version){if(m)maintenanceStatus=m;if(version&&version!==RELEASE_VERSION)versionMismatch=true;renderMaintenance();}
- function renderMaintenance(){const b=$('#maintenanceBanner');if(!b)return;const show=!IS_TRAINING&&(maintenanceStatus.active||versionMismatch);b.hidden=!show;if(!show)return;b.innerHTML=`<div><strong>${versionMismatch?'화면 업데이트 필요':'업데이트 점검 · 읽기 전용'}</strong><br>${versionMismatch?'현재 화면과 서버 버전이 다릅니다. 입력 초안을 확인한 뒤 이전 탭을 닫고 다시 접속하세요.':'임상 자료를 바꾸지 않습니다. 접속·버전·기존 자료 확인 후 관리자가 진료를 재개합니다.'}</div><button class="btn small" data-action="safe-update">상태 확인</button>`;}
- async function clientHeartbeat(force=false){if(IS_TRAINING||!authenticatedMode()||!currentUser||Date.now()-lastClientPing<8000&&!force)return;lastClientPing=Date.now();try{const r=await api('/api/client-status',{method:'POST',body:JSON.stringify({id:clientPageId,dirty:clientDirty||hasFrontdeskCallDraft()})});applyMaintenance(r.maintenance,r.version);}catch{/* The ordinary connection indicator handles network errors. */}}
--// Transient call drafts use their live values, not the clinical-edit latch.
--function hasFrontdeskCallDraft(){return ['#fdQuickName','#flowDockCall input'].some(s=>Boolean(String($(s)?.value||'').trim()))||Boolean(document.querySelector('dialog.chart-choice[open] .chart-choice-route'));}
--function dirtyFormTarget(t){const form=t?.closest?.('form');if(form?.matches('#frontdeskQuickForm,#flowDockCall,dialog.chart-choice:has(.chart-choice-route) form'))return false;if(['bodyInput','noteInput'].includes(t?.id))return true;if(!form)return false;return !['login','statistics','safe-update','appearance'].includes(modalKind);}
-+function hasFrontdeskCallDraft(){return !!String($('#fdQuickName')?.value||'').trim();}
-+function dirtyFormTarget(t){if(t?.closest?.('form')?.id==='frontdeskQuickForm')return false;if(['bodyInput','noteInput'].includes(t?.id))return true;if(!t?.closest?.('form'))return false;return !['login','statistics','safe-update','appearance'].includes(modalKind);}
- document.addEventListener('input',e=>{if(dirtyFormTarget(e.target)){clientDirty=true;void clientHeartbeat();}});
- document.addEventListener('change',e=>{if(dirtyFormTarget(e.target)){clientDirty=true;void clientHeartbeat();}});
- async function showSafeUpdate(){
-@@ -14974,7 +14975,7 @@
+@@ -14974,7 +14976,7 @@
   if(window.__REFOUM_UNIFIED_CONTEXT__?.chatHost&&new URLSearchParams(location.search).get("staffChat")==="window"){await initStaffChatHost();return;}
   document.documentElement.dataset.flowBoot='starting';
   if(!IS_TRAINING)void loadCustomAlarm();
@@ -486,7 +474,7 @@ diff --git a/public/index.html b/public/index.html
   document.documentElement.dataset.flowBoot='interface';
   loadBedBoard();mountWorkNav();initFitEight();initBedDesign();initAppearance();loadCallStationPrefs();drawIcons();wireSplitResize();try{const w=JSON.parse(deviceStorage.getItem('pt-board-work-v3')||'{}');workPrefs={privacy:w.privacy!==false,equipmentCollapsed:w.equipmentCollapsed===true,...C.normalizeRoute(w)};}catch{}try{const saved=deviceStorage.getItem('pt-board-alarm-v12');if(saved)alarmPrefs=PTAlarm.normalize(JSON.parse(saved));else{const old=JSON.parse(deviceStorage.getItem('pt-board-alarm-v2')||'null');alarmPrefs={sound:'clinic',volume:old?.volume===0?0:55};}}catch{}
   try{const savedSide=deviceStorage.getItem('pt-board-side-view-v196');if(['all','journal','appointments','alerts'].includes(savedSide))sidePanelMode=savedSide;}catch{}
-@@ -16554,8 +16555,26 @@
+@@ -16554,8 +16556,26 @@
  function work19EtaMarkup(visitId){
   return visitId?`<p class="bed-finish">${fix34Simple()?'':'<span>치료 종료 예정</span>'}<strong data-work19-eta="${esc(visitId)}">${esc(work19Eta(visitId))}</strong></p>`:'';
  }
@@ -513,7 +501,7 @@ diff --git a/public/index.html b/public/index.html
   for(const card of $$('#board > .bed-card,#manualWorkspace .manual-bed-card')){
    const bed=state.beds.find(row=>row.id===card.dataset.bed),visitId=bed?.visitId;
    const old=card.querySelector('.bed-finish');
-@@ -16894,7 +16913,7 @@
+@@ -16894,7 +16914,7 @@
  }
  
  // The board uses existing FLOW entities, action routing and timer updates.
@@ -522,7 +510,7 @@ diff --git a/public/index.html b/public/index.html
  const bedBoardOverrides=new Map();
  const bedBoardStatus={
   occupied:['사용 중','#F04444'],available:['사용 가능','#22B36D'],
-@@ -16914,7 +16933,13 @@
+@@ -16914,7 +16934,13 @@
  function loadBedBoard(){
   try{bedBoardPrefs=normalizeBedBoard(JSON.parse(deviceStorage.getItem(BED_BOARD_KEY)||'{}')||{});}catch{}
  }
@@ -537,7 +525,7 @@ diff --git a/public/index.html b/public/index.html
  function boardState(b,v,rows){
   if(!v)return b.readiness==='cleaning'?'cleaning':(b.readiness||'ready')==='ready'?'available':'inactive';
   if(state.alerts.some(a=>a.visitId===v.id&&!a.ackAt))return 'review';
-@@ -17018,7 +17043,7 @@
+@@ -17018,7 +17044,7 @@
   const [kind,value,hint,live]=boardTherapyState(t),name=String(t.label||'치료').replace(/\s*\([A-Za-z][A-Za-z0-9 -]*\)\s*$/,'');
   const status=`<span class="rb-treatment-status" data-rb-treatment-status="${kind}" ${live?`data-remain="${esc(t.id)}"`:''} aria-label="${esc(hint)}">${kind==='done'&&standard&&!collapsed?'✓ 완료':esc(standard&&!collapsed?rb65ClockText(t,value):value)}</span>`;
   const glyph=boardTreatmentGlyph(t),free=boardEffectiveFree(t),freeClass=free?' rb-free-applied':'',freeHint=free?' · Free 적용':'';
@@ -546,7 +534,7 @@ diff --git a/public/index.html b/public/index.html
   return rb65Standard(t,glyph,name,freeClass,freeHint,status,undefined,false,showBody);
  }
  // Fix63: independent read-only information, guarded edit commands, no patient data in menu preferences.
-@@ -17086,7 +17111,7 @@
+@@ -17086,7 +17112,7 @@
   await action(route,target);
  }
  let rbMenuDraft=null,rbMenuScopeDraft='',rbMenuView='summary';
@@ -555,7 +543,7 @@ diff --git a/public/index.html b/public/index.html
   $('#rbMenuView').value=rbMenuView;$('#rbMenuScope').value=rbMenuScopeDraft;
   const load=()=>{rbMenuView=$('#rbMenuView').value;rbMenuScopeDraft=$('#rbMenuScope').value;const store=boardMenuStore();rbMenuDraft=boardNormalizeMenu(store[rbMenuScopeDraft==='common'?'common|'+rbMenuView:boardMenuScope(rbMenuView)]||store['common|'+rbMenuView],rbMenuView);paintBoardMenuSettings();};
   $('#rbMenuView').addEventListener('change',load);$('#rbMenuScope').addEventListener('change',load);
-@@ -17106,7 +17131,7 @@
+@@ -17106,7 +17132,7 @@
   const warning=p?boardWarning(b,p):'';
   const commandRows=boardCommands(b,p,v,standard,prefs.mode==='legacy'?'legacy':standard?'standard':'summary',draft);
   const action=(kind,text,data='')=>`<button type="button" class="rb-control" data-action="${kind}" data-id="${id}" ${data}>${text}</button>`;
@@ -564,7 +552,7 @@ diff --git a/public/index.html b/public/index.html
   <header class="rb-head"><button class="rb-bed-name" data-action="select-bed" data-id="${id}" title="${esc(name)}">${esc(name)}</button>
   ${p?`<div class="rb-identity">${chart?`<small class="rb-chart" title="차트번호 ${esc(chart)}">${esc(chart)}</small>`:''}<button class="rb-patient" draggable="true" data-visit-drag="${id}" data-action="select-bed" data-id="${id}" title="${esc(displayName(p.name))}">${esc(displayName(p.name))}</button>${warning}${bodyInfo}</div>`:''}
   <button type="button" class="rb-status" style="--rb-status:${color}" data-action="board-state" data-id="${id}" title="${label}" aria-label="${label}"><span></span></button></header>
-@@ -17139,25 +17164,26 @@
+@@ -17139,25 +17165,26 @@
  function boardOverflowRows(rows,el){const footer=el.closest?.('.rb-card-tools'),overflow=new Set(Array.from(footer?.querySelectorAll('[data-rb-overflow=true]')||[]).map(x=>x.dataset.command));return rows.filter(x=>x.place==='more'||overflow.has(x.id));}
  function boardUpdateCollapsedTimers(){for(const el of $$('[data-rb-collapsed-session]')){const t=state.sessions.find(t=>t.id===el.dataset.rbCollapsedSession&&t.visitId===el.dataset.visit);if(!t)continue;const [kind,value,hint]=boardTherapyState(t),label=t.label+' · '+hint+' · '+value+(boardEffectiveFree(t)?' · Free 적용':'');el.dataset.rbTreatmentStatus=kind;el.title=label;el.setAttribute('aria-label',label);}}
  function paintBedBoard(board){
@@ -603,7 +591,7 @@ diff --git a/public/index.html b/public/index.html
   board.classList.remove('care-area-board');
   const strip=$('#bedStatusStrip');if(strip)strip.hidden=true;
   const beds=orderedAreaBeds();
-@@ -17165,12 +17191,17 @@
+@@ -17165,12 +17192,17 @@
   for(const key of bedBoardOverrides.keys())if(!valid.has(key))bedBoardOverrides.delete(key);
   board.innerHTML=careAreaOrder().map(area=>{
    const group=beds.filter(b=>C.bedArea(b)===area);
@@ -623,7 +611,7 @@ diff --git a/public/index.html b/public/index.html
  function formBedBoardPrefs(form){
   const values=Object.fromEntries(new FormData(form));
   return normalizeBedBoard({...values,chart:values.chart==='on',treatmentBody:values.treatmentBody==='on'});
-@@ -17200,14 +17231,15 @@
+@@ -17200,14 +17232,15 @@
   preview.replaceChildren(room.content);boardWatchFooters();
  }
  function showBedBoardSettings(){
@@ -642,7 +630,7 @@ diff --git a/public/index.html b/public/index.html
   <div class="rb-settings-actions"><button type="button" class="btn" data-action="board-menu-settings">베드 업무 메뉴 편집</button><button type="button" class="btn" data-action="board-therapy-settings">치료 버튼 표시 설정</button></div><section class="rb-settings-preview"><h3>미리보기</h3><p class="small">변경은 저장할 때 적용됩니다. 취소·닫기·Esc는 기존 설정을 유지합니다.</p><div id="rbSettingsPreview" class="rb-board" aria-label="가상 베드 미리보기"></div></section>
   <div class="modal-footer"><button type="button" class="btn" data-action="board-reset">기본값</button><button type="button" class="btn" data-action="close-modal">취소</button><button class="btn primary" type="submit">저장</button></div></form>`,'rb-settings');
   $('#rbSettings').addEventListener('input',renderBedBoardPreview);
-@@ -17229,7 +17261,7 @@
+@@ -17229,7 +17262,7 @@
   if(a==='board-menu-save'){const key=boardMenuStoreKey();if(!key)return true;const store=boardMenuStore();store[rbMenuScopeDraft==='common'?'common|'+rbMenuView:boardMenuScope(rbMenuView)]=boardNormalizeMenu(rbMenuDraft,rbMenuView);deviceStorage.setItem(key,JSON.stringify(store));closeModal();renderBoard();toast('베드 업무 메뉴를 저장했습니다.');return true;}
   if(a==='board-field-edit'){boardEditField(el);return true;}
   if(a==='board-command'){void boardRunCommand(el).catch(fail);return true;}
@@ -651,7 +639,7 @@ diff --git a/public/index.html b/public/index.html
   if(a==='board-settings'){showBedBoardSettings();return true;}
   if(a==='board-reset'){
    const f=$('#rbSettings');
-@@ -17269,7 +17301,7 @@
+@@ -17269,7 +17302,7 @@
    if(workPrefs.privacy){toast('환자정보 가림 상태입니다.');return true;}
    showReferenceNotes(b.id);return true;
   }
@@ -660,7 +648,7 @@ diff --git a/public/index.html b/public/index.html
   if(el.dataset.visit!==undefined&&((b.visitId||'')!==el.dataset.visit||(b.patientId||'')!==el.dataset.patient))return true;
   const rows=boardCommands(b,p,v,view==='standard',view);
   openModal(bedTitle(b)+' · 베드 업무',`<div class="rb-menu">${(view==='legacy'?rows.filter(x=>x.place!=='hidden'):boardOverflowRows(rows,el)).map(x=>boardCommandButton(x,b,p)).join('')}<button class="btn" data-action="board-menu-settings">${icon('settings')}메뉴 편집</button></div>`,'rb-bed-menu');return true;
-@@ -17789,7 +17821,7 @@
+@@ -17789,7 +17822,7 @@
   document.body.style.setProperty('--r91-access-reserve',Math.ceil(reserve)+'px');
  }
  window.addEventListener?.('refoum-liquid-layout',()=>{
@@ -763,19 +751,7 @@ diff --git a/public/training-board.html b/public/training-board.html
   if(IS_TRAINING||mode==='training')return '화면 '+client+' · 교육 화면 · 운영 서버 미연결';
   if(mode==='local')return '화면 '+client+' · 로컬 데모';
   const safe=/^(?:[0-9]+\.[0-9]+\.[0-9]+|Fix[0-9]{1,4}(?:-R[0-9]{1,2})?)$/.test(serverPatch||'')?serverPatch:'확인 불가';
-@@ -14612,9 +14614,8 @@
- function applyMaintenance(m,version){if(m)maintenanceStatus=m;if(version&&version!==RELEASE_VERSION)versionMismatch=true;renderMaintenance();}
- function renderMaintenance(){const b=$('#maintenanceBanner');if(!b)return;const show=!IS_TRAINING&&(maintenanceStatus.active||versionMismatch);b.hidden=!show;if(!show)return;b.innerHTML=`<div><strong>${versionMismatch?'화면 업데이트 필요':'업데이트 점검 · 읽기 전용'}</strong><br>${versionMismatch?'현재 화면과 서버 버전이 다릅니다. 입력 초안을 확인한 뒤 이전 탭을 닫고 다시 접속하세요.':'임상 자료를 바꾸지 않습니다. 접속·버전·기존 자료 확인 후 관리자가 진료를 재개합니다.'}</div><button class="btn small" data-action="safe-update">상태 확인</button>`;}
- async function clientHeartbeat(force=false){if(IS_TRAINING||!authenticatedMode()||!currentUser||Date.now()-lastClientPing<8000&&!force)return;lastClientPing=Date.now();try{const r=await api('/api/client-status',{method:'POST',body:JSON.stringify({id:clientPageId,dirty:clientDirty||hasFrontdeskCallDraft()})});applyMaintenance(r.maintenance,r.version);}catch{/* The ordinary connection indicator handles network errors. */}}
--// Transient call drafts use their live values, not the clinical-edit latch.
--function hasFrontdeskCallDraft(){return ['#fdQuickName','#flowDockCall input'].some(s=>Boolean(String($(s)?.value||'').trim()))||Boolean(document.querySelector('dialog.chart-choice[open] .chart-choice-route'));}
--function dirtyFormTarget(t){const form=t?.closest?.('form');if(form?.matches('#frontdeskQuickForm,#flowDockCall,dialog.chart-choice:has(.chart-choice-route) form'))return false;if(['bodyInput','noteInput'].includes(t?.id))return true;if(!form)return false;return !['login','statistics','safe-update','appearance'].includes(modalKind);}
-+function hasFrontdeskCallDraft(){return !!String($('#fdQuickName')?.value||'').trim();}
-+function dirtyFormTarget(t){if(t?.closest?.('form')?.id==='frontdeskQuickForm')return false;if(['bodyInput','noteInput'].includes(t?.id))return true;if(!t?.closest?.('form'))return false;return !['login','statistics','safe-update','appearance'].includes(modalKind);}
- document.addEventListener('input',e=>{if(dirtyFormTarget(e.target)){clientDirty=true;void clientHeartbeat();}});
- document.addEventListener('change',e=>{if(dirtyFormTarget(e.target)){clientDirty=true;void clientHeartbeat();}});
- async function showSafeUpdate(){
-@@ -14974,7 +14975,7 @@
+@@ -14974,7 +14976,7 @@
   if(window.__REFOUM_UNIFIED_CONTEXT__?.chatHost&&new URLSearchParams(location.search).get("staffChat")==="window"){await initStaffChatHost();return;}
   document.documentElement.dataset.flowBoot='starting';
   if(!IS_TRAINING)void loadCustomAlarm();
@@ -784,7 +760,7 @@ diff --git a/public/training-board.html b/public/training-board.html
   document.documentElement.dataset.flowBoot='interface';
   loadBedBoard();mountWorkNav();initFitEight();initBedDesign();initAppearance();loadCallStationPrefs();drawIcons();wireSplitResize();try{const w=JSON.parse(deviceStorage.getItem('pt-board-work-v3')||'{}');workPrefs={privacy:w.privacy!==false,equipmentCollapsed:w.equipmentCollapsed===true,...C.normalizeRoute(w)};}catch{}try{const saved=deviceStorage.getItem('pt-board-alarm-v12');if(saved)alarmPrefs=PTAlarm.normalize(JSON.parse(saved));else{const old=JSON.parse(deviceStorage.getItem('pt-board-alarm-v2')||'null');alarmPrefs={sound:'clinic',volume:old?.volume===0?0:55};}}catch{}
   try{const savedSide=deviceStorage.getItem('pt-board-side-view-v196');if(['all','journal','appointments','alerts'].includes(savedSide))sidePanelMode=savedSide;}catch{}
-@@ -16554,8 +16555,26 @@
+@@ -16554,8 +16556,26 @@
  function work19EtaMarkup(visitId){
   return visitId?`<p class="bed-finish">${fix34Simple()?'':'<span>치료 종료 예정</span>'}<strong data-work19-eta="${esc(visitId)}">${esc(work19Eta(visitId))}</strong></p>`:'';
  }
@@ -811,7 +787,7 @@ diff --git a/public/training-board.html b/public/training-board.html
   for(const card of $$('#board > .bed-card,#manualWorkspace .manual-bed-card')){
    const bed=state.beds.find(row=>row.id===card.dataset.bed),visitId=bed?.visitId;
    const old=card.querySelector('.bed-finish');
-@@ -16894,7 +16913,7 @@
+@@ -16894,7 +16914,7 @@
  }
  
  // The board uses existing FLOW entities, action routing and timer updates.
@@ -820,7 +796,7 @@ diff --git a/public/training-board.html b/public/training-board.html
  const bedBoardOverrides=new Map();
  const bedBoardStatus={
   occupied:['사용 중','#F04444'],available:['사용 가능','#22B36D'],
-@@ -16914,7 +16933,13 @@
+@@ -16914,7 +16934,13 @@
  function loadBedBoard(){
   try{bedBoardPrefs=normalizeBedBoard(JSON.parse(deviceStorage.getItem(BED_BOARD_KEY)||'{}')||{});}catch{}
  }
@@ -835,7 +811,7 @@ diff --git a/public/training-board.html b/public/training-board.html
  function boardState(b,v,rows){
   if(!v)return b.readiness==='cleaning'?'cleaning':(b.readiness||'ready')==='ready'?'available':'inactive';
   if(state.alerts.some(a=>a.visitId===v.id&&!a.ackAt))return 'review';
-@@ -17018,7 +17043,7 @@
+@@ -17018,7 +17044,7 @@
   const [kind,value,hint,live]=boardTherapyState(t),name=String(t.label||'치료').replace(/\s*\([A-Za-z][A-Za-z0-9 -]*\)\s*$/,'');
   const status=`<span class="rb-treatment-status" data-rb-treatment-status="${kind}" ${live?`data-remain="${esc(t.id)}"`:''} aria-label="${esc(hint)}">${kind==='done'&&standard&&!collapsed?'✓ 완료':esc(standard&&!collapsed?rb65ClockText(t,value):value)}</span>`;
   const glyph=boardTreatmentGlyph(t),free=boardEffectiveFree(t),freeClass=free?' rb-free-applied':'',freeHint=free?' · Free 적용':'';
@@ -844,7 +820,7 @@ diff --git a/public/training-board.html b/public/training-board.html
   return rb65Standard(t,glyph,name,freeClass,freeHint,status,undefined,false,showBody);
  }
  // Fix63: independent read-only information, guarded edit commands, no patient data in menu preferences.
-@@ -17086,7 +17111,7 @@
+@@ -17086,7 +17112,7 @@
   await action(route,target);
  }
  let rbMenuDraft=null,rbMenuScopeDraft='',rbMenuView='summary';
@@ -853,7 +829,7 @@ diff --git a/public/training-board.html b/public/training-board.html
   $('#rbMenuView').value=rbMenuView;$('#rbMenuScope').value=rbMenuScopeDraft;
   const load=()=>{rbMenuView=$('#rbMenuView').value;rbMenuScopeDraft=$('#rbMenuScope').value;const store=boardMenuStore();rbMenuDraft=boardNormalizeMenu(store[rbMenuScopeDraft==='common'?'common|'+rbMenuView:boardMenuScope(rbMenuView)]||store['common|'+rbMenuView],rbMenuView);paintBoardMenuSettings();};
   $('#rbMenuView').addEventListener('change',load);$('#rbMenuScope').addEventListener('change',load);
-@@ -17106,7 +17131,7 @@
+@@ -17106,7 +17132,7 @@
   const warning=p?boardWarning(b,p):'';
   const commandRows=boardCommands(b,p,v,standard,prefs.mode==='legacy'?'legacy':standard?'standard':'summary',draft);
   const action=(kind,text,data='')=>`<button type="button" class="rb-control" data-action="${kind}" data-id="${id}" ${data}>${text}</button>`;
@@ -862,7 +838,7 @@ diff --git a/public/training-board.html b/public/training-board.html
   <header class="rb-head"><button class="rb-bed-name" data-action="select-bed" data-id="${id}" title="${esc(name)}">${esc(name)}</button>
   ${p?`<div class="rb-identity">${chart?`<small class="rb-chart" title="차트번호 ${esc(chart)}">${esc(chart)}</small>`:''}<button class="rb-patient" draggable="true" data-visit-drag="${id}" data-action="select-bed" data-id="${id}" title="${esc(displayName(p.name))}">${esc(displayName(p.name))}</button>${warning}${bodyInfo}</div>`:''}
   <button type="button" class="rb-status" style="--rb-status:${color}" data-action="board-state" data-id="${id}" title="${label}" aria-label="${label}"><span></span></button></header>
-@@ -17139,25 +17164,26 @@
+@@ -17139,25 +17165,26 @@
  function boardOverflowRows(rows,el){const footer=el.closest?.('.rb-card-tools'),overflow=new Set(Array.from(footer?.querySelectorAll('[data-rb-overflow=true]')||[]).map(x=>x.dataset.command));return rows.filter(x=>x.place==='more'||overflow.has(x.id));}
  function boardUpdateCollapsedTimers(){for(const el of $$('[data-rb-collapsed-session]')){const t=state.sessions.find(t=>t.id===el.dataset.rbCollapsedSession&&t.visitId===el.dataset.visit);if(!t)continue;const [kind,value,hint]=boardTherapyState(t),label=t.label+' · '+hint+' · '+value+(boardEffectiveFree(t)?' · Free 적용':'');el.dataset.rbTreatmentStatus=kind;el.title=label;el.setAttribute('aria-label',label);}}
  function paintBedBoard(board){
@@ -901,7 +877,7 @@ diff --git a/public/training-board.html b/public/training-board.html
   board.classList.remove('care-area-board');
   const strip=$('#bedStatusStrip');if(strip)strip.hidden=true;
   const beds=orderedAreaBeds();
-@@ -17165,12 +17191,17 @@
+@@ -17165,12 +17192,17 @@
   for(const key of bedBoardOverrides.keys())if(!valid.has(key))bedBoardOverrides.delete(key);
   board.innerHTML=careAreaOrder().map(area=>{
    const group=beds.filter(b=>C.bedArea(b)===area);
@@ -921,7 +897,7 @@ diff --git a/public/training-board.html b/public/training-board.html
  function formBedBoardPrefs(form){
   const values=Object.fromEntries(new FormData(form));
   return normalizeBedBoard({...values,chart:values.chart==='on',treatmentBody:values.treatmentBody==='on'});
-@@ -17200,14 +17231,15 @@
+@@ -17200,14 +17232,15 @@
   preview.replaceChildren(room.content);boardWatchFooters();
  }
  function showBedBoardSettings(){
@@ -940,7 +916,7 @@ diff --git a/public/training-board.html b/public/training-board.html
   <div class="rb-settings-actions"><button type="button" class="btn" data-action="board-menu-settings">베드 업무 메뉴 편집</button><button type="button" class="btn" data-action="board-therapy-settings">치료 버튼 표시 설정</button></div><section class="rb-settings-preview"><h3>미리보기</h3><p class="small">변경은 저장할 때 적용됩니다. 취소·닫기·Esc는 기존 설정을 유지합니다.</p><div id="rbSettingsPreview" class="rb-board" aria-label="가상 베드 미리보기"></div></section>
   <div class="modal-footer"><button type="button" class="btn" data-action="board-reset">기본값</button><button type="button" class="btn" data-action="close-modal">취소</button><button class="btn primary" type="submit">저장</button></div></form>`,'rb-settings');
   $('#rbSettings').addEventListener('input',renderBedBoardPreview);
-@@ -17229,7 +17261,7 @@
+@@ -17229,7 +17262,7 @@
   if(a==='board-menu-save'){const key=boardMenuStoreKey();if(!key)return true;const store=boardMenuStore();store[rbMenuScopeDraft==='common'?'common|'+rbMenuView:boardMenuScope(rbMenuView)]=boardNormalizeMenu(rbMenuDraft,rbMenuView);deviceStorage.setItem(key,JSON.stringify(store));closeModal();renderBoard();toast('베드 업무 메뉴를 저장했습니다.');return true;}
   if(a==='board-field-edit'){boardEditField(el);return true;}
   if(a==='board-command'){void boardRunCommand(el).catch(fail);return true;}
@@ -949,7 +925,7 @@ diff --git a/public/training-board.html b/public/training-board.html
   if(a==='board-settings'){showBedBoardSettings();return true;}
   if(a==='board-reset'){
    const f=$('#rbSettings');
-@@ -17269,7 +17301,7 @@
+@@ -17269,7 +17302,7 @@
    if(workPrefs.privacy){toast('환자정보 가림 상태입니다.');return true;}
    showReferenceNotes(b.id);return true;
   }
@@ -958,7 +934,7 @@ diff --git a/public/training-board.html b/public/training-board.html
   if(el.dataset.visit!==undefined&&((b.visitId||'')!==el.dataset.visit||(b.patientId||'')!==el.dataset.patient))return true;
   const rows=boardCommands(b,p,v,view==='standard',view);
   openModal(bedTitle(b)+' · 베드 업무',`<div class="rb-menu">${(view==='legacy'?rows.filter(x=>x.place!=='hidden'):boardOverflowRows(rows,el)).map(x=>boardCommandButton(x,b,p)).join('')}<button class="btn" data-action="board-menu-settings">${icon('settings')}메뉴 편집</button></div>`,'rb-bed-menu');return true;
-@@ -17789,7 +17821,7 @@
+@@ -17789,7 +17822,7 @@
   document.body.style.setProperty('--r91-access-reserve',Math.ceil(reserve)+'px');
  }
  window.addEventListener?.('refoum-liquid-layout',()=>{
@@ -1289,6 +1265,21 @@ diff --git a/src/interaction-r9.js b/src/interaction-r9.js
   r91Schedule();
  });
  window.addEventListener?.('resize',r91Schedule);
+diff --git a/src/operations-ui-v18.js b/src/operations-ui-v18.js
+--- a/src/operations-ui-v18.js
++++ b/src/operations-ui-v18.js
+@@ -4,8 +4,9 @@
+ function applyMaintenance(m,version){if(m)maintenanceStatus=m;if(version&&version!==RELEASE_VERSION)versionMismatch=true;renderMaintenance();}
+ function renderMaintenance(){const b=$('#maintenanceBanner');if(!b)return;const show=!IS_TRAINING&&(maintenanceStatus.active||versionMismatch);b.hidden=!show;if(!show)return;b.innerHTML=`<div><strong>${versionMismatch?'화면 업데이트 필요':'업데이트 점검 · 읽기 전용'}</strong><br>${versionMismatch?'현재 화면과 서버 버전이 다릅니다. 입력 초안을 확인한 뒤 이전 탭을 닫고 다시 접속하세요.':'임상 자료를 바꾸지 않습니다. 접속·버전·기존 자료 확인 후 관리자가 진료를 재개합니다.'}</div><button class="btn small" data-action="safe-update">상태 확인</button>`;}
+ async function clientHeartbeat(force=false){if(IS_TRAINING||!authenticatedMode()||!currentUser||Date.now()-lastClientPing<8000&&!force)return;lastClientPing=Date.now();try{const r=await api('/api/client-status',{method:'POST',body:JSON.stringify({id:clientPageId,dirty:clientDirty||hasFrontdeskCallDraft()})});applyMaintenance(r.maintenance,r.version);}catch{/* The ordinary connection indicator handles network errors. */}}
+-function hasFrontdeskCallDraft(){return !!String($('#fdQuickName')?.value||'').trim();}
+-function dirtyFormTarget(t){if(t?.closest?.('form')?.id==='frontdeskQuickForm')return false;if(['bodyInput','noteInput'].includes(t?.id))return true;if(!t?.closest?.('form'))return false;return !['login','statistics','safe-update','appearance'].includes(modalKind);}
++// Transient call drafts use their live values, not the clinical-edit latch.
++function hasFrontdeskCallDraft(){return ['#fdQuickName','#flowDockCall input'].some(s=>Boolean(String($(s)?.value||'').trim()))||Boolean(document.querySelector('dialog.chart-choice[open] .chart-choice-route'));}
++function dirtyFormTarget(t){const form=t?.closest?.('form');if(form?.matches('#frontdeskQuickForm,#flowDockCall,dialog.chart-choice:has(.chart-choice-route) form'))return false;if(['bodyInput','noteInput'].includes(t?.id))return true;if(!form)return false;return !['login','statistics','safe-update','appearance'].includes(modalKind);}
+ document.addEventListener('input',e=>{if(dirtyFormTarget(e.target)){clientDirty=true;void clientHeartbeat();}});
+ document.addEventListener('change',e=>{if(dirtyFormTarget(e.target)){clientDirty=true;void clientHeartbeat();}});
+ async function showSafeUpdate(){
 diff --git a/src/template.html b/src/template.html
 --- a/src/template.html
 +++ b/src/template.html

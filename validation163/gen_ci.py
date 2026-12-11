@@ -15,6 +15,7 @@ for name in ['functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
   # Some historical fixtures rebuild the worktree index in place.
   # Browser checks must use the exact distributed HTML, not a later development rebuild.
   s=one(s,"done.check_returncode()", "done.check_returncode()\nshutil.copytree(payload/'public',target/'public',dirs_exist_ok=True)")
+  s=one(s,"str(root/'validation158/build.patch'),","")
   # Scope source hash assertions to unchanged engine modules; the actual
   # beta renderer is tested in Chromium and native UI below.
   s=s.replace("str(extract/'FLOW_1.9.160/files')","str(extract/'FLOW_1.9.160/files')")
