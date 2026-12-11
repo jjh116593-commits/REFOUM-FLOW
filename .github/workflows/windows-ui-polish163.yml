@@ -47,6 +47,7 @@ jobs:
         with: {fetch-depth: 0}
       - uses: actions/setup-node@v4
         with: {node-version: 24}
+      - run: python validation163/gen_ci.py
       - shell: powershell
         run: |
           python validation163/prepare.py releases/v1.9.162 "$env:RUNNER_TEMP/part163"
