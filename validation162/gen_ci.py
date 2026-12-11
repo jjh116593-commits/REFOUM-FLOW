@@ -29,3 +29,10 @@ browser=browser.replace("    select(pane,'동명이인','00055')",'''    dock=fr
 (out/'cases.py').write_text(browser,encoding='utf8')
 p=out/'test.ps1'
 p.write_text(p.read_text(encoding='utf-8-sig').replace('validation160/cases.py','validation162/cases.py'),encoding='utf-8-sig')
+p=Path('validation158/check_browser.py')
+browser=p.read_text().replace("set(state[0])=={'id','at'}","set(state[0])=={'id','at','station','custom'} and state[0]['station']=='therapy' and isinstance(state[0]['custom'],bool)")
+browser=browser.replace("expect(frame.locator('.query input')).to_be_visible()","expect(frame.locator('.query input')).to_be_hidden()")
+browser=browser.replace("expect(frame.get_by_role('button',name='빠른 호출 설정')).to_have_count(1)","expect(frame.locator('.dock-only-hint')).to_be_visible()")
+browser=browser.replace("quick_input=frame.locator('.query input')","quick_input=pg.locator('#flowDockCall input')")
+browser=browser.replace("expect(quick_input).to_have_value('')","expect(quick_input).to_be_hidden()")
+p.write_text(browser,encoding='utf8')
