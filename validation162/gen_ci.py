@@ -8,6 +8,7 @@ for name in ['functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
   s=s.replace('validation162/'+file,'validation161/'+file)
  s=s.replace("'validation162/'+$test+'.cs'","'validation161/'+$test+'.cs'")
  if name=='functional.py':
+  s=s.replace('log=out/',"subprocess.run([sys.executable,str(root/'validation162/fixtures.py'),str(target)],check=True)\nlog=out/")
   s=s.replace("'--whitespace=nowarn',str(patch)","'--whitespace=nowarn','--exclude=tests/menu-v132.test.cjs',str(patch)")
  if name=='test.ps1':
   a=s.index(' $prior160=');b=s.index(' $prior=Join-Path',a);s=s[:b]+s[a:b].replace('160','161').replace('prior159 $prior161','prior160 $prior161')+s[b:]
