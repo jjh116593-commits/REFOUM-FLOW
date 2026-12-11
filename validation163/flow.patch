@@ -1294,7 +1294,8 @@ diff --git a/src/template.html b/src/template.html
 +++ b/src/template.html
 @@ -1,8 +1,8 @@
  <!doctype html>
- <html lang="ko">
+-<html lang="ko">
++<html lang="ko" class="flow-polish">
  <head>
 -<meta name="refoum-release" content="1.9.162">
 -<meta name="refoum-ui-revision" content="v1.9.162">
@@ -1303,7 +1304,15 @@ diff --git a/src/template.html b/src/template.html
  <meta name="pt-server-mode" content="standalone">
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  <meta name="theme-color" content="#152e50"><meta name="description" content="리포움 플로우 — 베드별 독립 타이머와 일일 치료 기록">
-@@ -64,6 +64,7 @@
+@@ -14,6 +14,7 @@
+ <style>/*__STYLE__*/</style>
+ <link rel="stylesheet" href="./glass-beta.css">
+ <script defer src="./glass-beta.js"></script>
++<link rel="stylesheet" href="/ui-polish.css">
+ </head>
+ <body>
+ <nav id="workNavSurface" class="sidebar unified-sidebar" aria-label="주 메뉴">
+@@ -64,6 +65,7 @@
     <div id="waitingDock" class="waiting-dock" aria-label="입실 대기 환자 영역"></div>
     <div class="layout-note"><span data-icon="move"></span>손잡이를 다른 베드 칸으로 끌면 두 베드가 자리를 맞바꿉니다. 대기 환자는 빈 베드로 드래그합니다. 칸 밖에 놓으면 취소됩니다. 방향키로도 이동할 수 있습니다.</div>
     <div id="bedBoardControls"></div><div id="layoutAnnounce" class="small layout-announcement" role="status" aria-live="polite"></div><div class="room-scroll"><div class="board" id="board" aria-label="베드 치료 현황"></div></div>
@@ -1311,7 +1320,7 @@ diff --git a/src/template.html b/src/template.html
     </section>
     <div class="split-resize-handle" id="splitResizeHandle" role="separator" aria-orientation="vertical" aria-label="베드 현황과 업무 패널 너비 조절, 방향키로 변경" tabindex="0" aria-valuemin="35" aria-valuemax="70" aria-valuenow="54" title="끌어서 좌우 너비 변경 · 더블클릭하면 초기화"><span></span></div>
     <div class="bottom-grid" id="sidePanelList" data-side-view="all">
-@@ -93,7 +94,7 @@
+@@ -93,7 +95,7 @@
     <section id="flowChatSide" aria-labelledby="flowChatTitle" hidden><h3 class="flow-tools-section-title" id="flowChatTitle">직원 채팅</h3></section>
    </div>
   </aside></div>

@@ -12,6 +12,9 @@ for name in ['functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
   s=s.replace('releases/v1.9.160','releases/v1.9.162',1) if name=='functional.py' else s.replace('python validation163/prepare.py releases/v1.9.160','python validation163/prepare.py releases/v1.9.162')
  if name=='functional.py':
   s=s.replace("root/'validation163/fixtures.py'","root/'validation162/fixtures.py'")
+  # Some historical fixtures rebuild the worktree index in place.
+  # Browser checks must use the exact distributed HTML, not a later development rebuild.
+  s=one(s,"done.check_returncode()", "done.check_returncode()\nshutil.copytree(payload/'public',target/'public',dirs_exist_ok=True)")
   # Scope source hash assertions to unchanged engine modules; the actual
   # beta renderer is tested in Chromium and native UI below.
   s=s.replace("str(extract/'FLOW_1.9.160/files')","str(extract/'FLOW_1.9.160/files')")
