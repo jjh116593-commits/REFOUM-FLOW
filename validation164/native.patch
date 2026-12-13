@@ -1,0 +1,104 @@
+--- a/src/NativeGlassBeta.cs
++++ b/src/NativeGlassBeta.cs
+@@ -51,7 +51,7 @@
+    }
+    if(!state.Changed)state.Original=window.BackColor;
+    if(state.Changed||window.BackColor==SystemColors.Control||window.BackColor==Theme.Background||window.BackColor==Theme.WorkspacePaper){
+-    var next=mode==NativeGlassStyle.Film?Color.FromArgb(231,241,251):Color.FromArgb(246,249,253);
++    var next=mode==NativeGlassStyle.Film?Color.FromArgb(244,248,247):Color.FromArgb(246,249,253);
+     if(window.BackColor!=next)window.BackColor=next;
+     state.Applied=next;state.Changed=true;
+     if(brand!=null)brand.ApplyGlassCaption(next);
+--- a/src/ReceiverApp.cs
++++ b/src/ReceiverApp.cs
+@@ -594,11 +594,11 @@
+    responding=true;SafePresent();
+    try{
+     if(!n.Demo){
+-     if(n.WorkReplyRequest145==null){n.WorkReplyRequest145=n.Response("acknowledged");n.WorkReplyRequest145["calledAt"]=n.At;n.WorkReplyRequest145["station"]=options.Station;n.WorkReplyRequest145["replyText"]=text;n.WorkReplyRequest145["requestId"]=Guid.NewGuid().ToString();}
++     if(n.WorkReplyRequest145==null){n.WorkReplyRequest145=n.Response("acknowledged");n.WorkReplyRequest145["calledAt"]=n.At;n.WorkReplyRequest145["station"]=options.Station;n.WorkReplyRequest145["replyText"]=text;if(n.CanReplySender&&n.ReplySenderOnly)n.WorkReplyRequest145["replyScope"]="sender";n.WorkReplyRequest145["requestId"]=Guid.NewGuid().ToString();}
+      var body=n.WorkReplyRequest145;
+      if(Protocol.Str(body,"replyText")!=text)throw new InvalidOperationException("이전 답신 전송 결과를 먼저 확인하세요. 같은 문구로 다시 시도할 수 있습니다.");
+      n.WorkReplyError=null;
+-     var result=await active.Json("/api/queue/respond",body,token);object ok;if(!result.TryGetValue("ok",out ok)||!Object.Equals(ok,true))throw new InvalidOperationException("답신 저장 결과를 확인하지 못했습니다.");
++     var result=await active.Json(Protocol.Str(body,"replyScope")=="sender"?"/api/queue/respond-origin":"/api/queue/respond",body,token);object ok;if(!result.TryGetValue("ok",out ok)||!Object.Equals(ok,true))throw new InvalidOperationException("답신 저장 결과를 확인하지 못했습니다.");
+      replyPhraseRefresh=DateTime.MinValue;RefreshReplyPhrases();
+     }
+     if(epoch==generation){DismissLocally(new[]{n});SetStatus(n.Demo?"시험 답신을 확인했습니다.":"업무 답신을 전송했습니다.");}
+--- a/src/ReceiverCore.cs
++++ b/src/ReceiverCore.cs
+@@ -42,6 +42,7 @@
+   }
+  }
+  public sealed class Notice {
++  public bool CanReplySender,ReplySenderOnly;
+   public string Id, QueueId, Text, Therapy, Name, SourceStation,TargetStation,BedId,ClaimId="",ClaimName="",ClinicalState="",ClinicalKey="",ClinicalName="",ClinicalChart="";public string WorkReplyDraft,WorkReplySelection,WorkReplyError;public int ReplyCaret145,ReplyLength145,MessageLine145;public bool? PopupReplies145,PopupDirect145,PopupTools145;public Dictionary<string,object> WorkReplyRequest145;public bool WorkReadSaved,WorkReadPending;public string AnnouncedName=""; public bool NeedsPatientName; public bool PopupShown; public bool AwaitingPresentation,AudioAttempted; public bool PatientInactive; public Dictionary<string,object> RegistrationRequest,ActionRequest,ResponseRequest; public bool RegistrationDone; public long At; public bool Demo,SystemNotice,ResponseOnly,Treatment,Estimated;
+   public bool CancelledIn(IEnumerable<Dictionary<string,object>> calls,IEnumerable<Dictionary<string,object>> queues) {
+    if(Demo||SystemNotice||ResponseOnly||Treatment)return false;
+@@ -82,9 +83,9 @@
+    if(id.Length==0||id.Length>250||!d.TryGetValue("at",out stamp)||!Int64.TryParse(Convert.ToString(stamp),out at)||at<=0)return null;
+    if(kind=="treatment-end"){if(Str(d,"targetStation")!=station)return null;object estimate;bool estimated=d.TryGetValue("estimated",out estimate)&&estimate is bool&&(bool)estimate;string name=Str(d,"name");string identity=String.Join(" · ",new[]{Str(d,"bedLabel"),name.Length==0?"":privacy?"환자":name+" 환자"}.Where(x=>x.Length>0));text=(identity.Length>0?identity+Environment.NewLine:"")+Str(d,"therapy")+(estimated?" · 종료 예정시간 도달":" · 타이머 종료");}
+    else if(kind=="queue-call") {if((Str(d,"targetStation")==""?"therapy":Str(d,"targetStation"))!=station)return null;qid=Str(d,"queueId");string name=Str(d,"name");if(qid.Length==0||qid.Length>250||name.Length==0||name.Length>50)return null;text=Str(d,"ticket").Length>0?name+" 호출입니다.":privacy?"대기 환자 알림이 도착했습니다.":Str(d,"text").Length>0?Str(d,"text"):Str(d,"message").Length>0?Str(d,"message"):(name.EndsWith("님")?name:name+"님")+" "+(station=="manual"?"도수치료":"물리치료")+" 대기 중입니다.";}
+-   else if(kind=="call-response"){if(Str(d,"status")!="reply")return null;text=Str(d,privacy?"maskedMessage":"message");if(text.Length==0)return null;}
++   else if(kind=="call-response"){if((Str(d,"targetStation").Length>0&&Str(d,"targetStation")!=station)||Str(d,"status")!="reply")return null;text=Str(d,privacy?"maskedMessage":"message");if(text.Length==0)return null;}
+    else {if(Str(d,"targetStation")!=station)return null;text=Str(d,"text");if(text.Length==0||text.Length>200)return null;if(privacy)text="직원 안내가 도착했습니다. 현황판에서 확인하세요.";}
+-   return new Notice{AnnouncedName=Str(d,"name"),NeedsPatientName=kind=="desk-call"&&!(d.ContainsKey("responseOnly")&&Object.Equals(d["responseOnly"],true)),SourceStation=Str(d,"sourceStation"),BedId=Str(d,"bedId"),Name=Str(d,"name"),TargetStation=Str(d,"targetStation"),Id=id,QueueId=qid,Text=text,At=at,ResponseOnly=kind=="call-response"||kind=="treatment-end"||d.ContainsKey("responseOnly")&&Object.Equals(d["responseOnly"],true),Estimated=kind=="treatment-end"&&d.ContainsKey("estimated")&&Object.Equals(d["estimated"],true),Therapy=Str(d,"therapy"),Treatment=kind=="treatment-end"};
++   return new Notice{CanReplySender=d.ContainsKey("canReplySender")&&Object.Equals(d["canReplySender"],true)&&Str(d,"sourceStation").Length>0,AnnouncedName=Str(d,"name"),NeedsPatientName=kind=="desk-call"&&!(d.ContainsKey("responseOnly")&&Object.Equals(d["responseOnly"],true)),SourceStation=Str(d,"sourceStation"),BedId=Str(d,"bedId"),Name=Str(d,"name"),TargetStation=Str(d,"targetStation"),Id=id,QueueId=qid,Text=text,At=at,ResponseOnly=kind=="call-response"||kind=="treatment-end"||d.ContainsKey("responseOnly")&&Object.Equals(d["responseOnly"],true),Estimated=kind=="treatment-end"&&d.ContainsKey("estimated")&&Object.Equals(d["estimated"],true),Therapy=Str(d,"therapy"),Treatment=kind=="treatment-end"};
+   }
+  }
+  public sealed class SseDecoder {
+--- a/src/Workflow.cs
++++ b/src/Workflow.cs
+@@ -196,8 +196,8 @@
+   readonly Label heading=new Label(),state=new Label(),detail=new Label();
+   readonly Panel messageCard=new Panel{Dock=DockStyle.Fill,Margin=new Padding(0,2,0,4)};
+   NativeGlassStyle? glassStyle;
+-  Color GlassPaper {get{return Color.FromArgb(231,241,246);}}
+-  Color GlassWell {get{return Color.FromArgb(248,252,253);}}
++  Color GlassPaper {get{return Color.FromArgb(245,248,247);}}
++  Color GlassWell {get{return Color.FromArgb(254,255,255);}}
+   void PaintMessageCard(object sender,PaintEventArgs args){
+    if(SystemInformation.HighContrast)return;
+    float scale=args.Graphics.DpiX/96f;
+@@ -260,6 +260,7 @@
+   readonly StaffChatInput replyInput=new StaffChatInput{Multiline=true,AcceptsReturn=true,MaxLength=200,Dock=DockStyle.Fill,AccessibleName="업무 답신"};
+   static readonly string[] defaultReplies={"물리치료실로 들어오세요","잠시만 기다려주세요","지금 가능해요","곧 호출드릴게요","직접 와주세요","확인했습니다"};
+   readonly TableLayoutPanel replyChoices=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=6,Margin=new Padding(0)};
++  readonly CheckBox senderOnly=new CheckBox{Text="발신 기기만",AutoSize=true,Anchor=AnchorStyles.Left,AccessibleName="발신 기기만 답신 알림 받기"};
+   readonly Label defaultHint=new Label{Dock=DockStyle.Fill,AutoEllipsis=true,ForeColor=Theme.WorkspaceMuted,TextAlign=ContentAlignment.MiddleLeft};
+   readonly SoftButton treatmentRead=new SoftButton{Text="읽음 표시",Dock=DockStyle.Fill,FitLabel=true};
+   string selectedPhrase="",managedDefault="";
+@@ -379,7 +380,11 @@
+    toggles144.Controls.Add(toolsToggle);grid.Controls.Add(toggles144,0,3);
+    toggles144.Padding=Padding.Empty;toggles144.Resize+=(s,e)=>LayoutMenus145();
+    foreach(var toggle in new[]{repliesToggle,directToggle144,toolsToggle}){toggle.CustomEdge=NoticeEdge;toggle.Dock=DockStyle.None;toggle.Anchor=AnchorStyles.Top|AnchorStyles.Left;toggle.CompactChrome=true;toggle.Font=sectionFont145;toggle.AutoSize=false;toggle.FitLabel=false;toggle.WrapLabel=false;toggle.Margin=new Padding(Scaled(2));toggle.Padding=new Padding(Scaled(4),0,Scaled(4),0);toggle.TextAlign=ContentAlignment.MiddleCenter;}
+-   responses.Controls.Remove(defaultHint);grid.Controls.Add(defaultHint,0,6);defaultHint.Margin=new Padding(Scaled(4),0,Scaled(4),0);
++   responses.Controls.Remove(defaultHint);var scopeRow=new TableLayoutPanel{Dock=DockStyle.Fill,Margin=Padding.Empty,ColumnCount=2,RowCount=1};
++   scopeRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));scopeRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
++   scopeRow.Controls.Add(defaultHint,0,0);scopeRow.Controls.Add(senderOnly,1,0);grid.Controls.Add(scopeRow,0,6);
++   senderOnly.Click+=(s,e)=>{if(displayedNotice!=null&&displayedNotice.CanReplySender&&displayedNotice.WorkReplyRequest145==null){displayedNotice.ReplySenderOnly=senderOnly.Checked;ArrangePopup();}};
++   defaultHint.Margin=new Padding(Scaled(4),0,Scaled(4),0);
+    foreach(var row in new[]{tools,footer}){row.Dock=DockStyle.Fill;row.Margin=new Padding(0);}
+    optionsLayout.Controls.Add(tools,0,2);optionsLayout.Controls.Add(footer,0,3);
+    register.Text="대기등록 확인";register.Click+=(s,e)=>{if(Register!=null)Register();};
+@@ -486,6 +491,11 @@
+     grid.RowStyles[5].Height=replyHeight;grid.RowStyles[6].Height=actionable?Scaled(30):0;
+     grid.RowStyles[7].Height=state.Text.Length>0?Scaled(24):0;
+     bool showSend=actionable;
++    senderOnly.Visible=actionable&&displayedNotice!=null&&displayedNotice.CanReplySender;
++    senderOnly.Enabled=responses.Enabled&&displayedNotice!=null&&displayedNotice.WorkReplyRequest145==null;
++    senderOnly.Checked=displayedNotice!=null&&displayedNotice.ReplySenderOnly;
++    string sendLabel=senderOnly.Checked?"발신 기기 답신":displayedNotice!=null&&displayedNotice.CanReplySender?"부서 전체 답신":"답신 보내기";
++    if(replyButton.Text!=sendLabel)replyButton.Text=sendLabel;
+     replyButton.Visible=showSend;replyButton.Enabled=responses.Enabled&&pendingText145.Length>0;
+     replyInput.ReadOnly=!responses.Enabled||(displayedNotice!=null&&displayedNotice.WorkReplyRequest145!=null);replyChoices.Enabled=!replyInput.ReadOnly;
+     if(actionable&&replyButton.Parent!=common){if(replyButton.Parent!=null)replyButton.Parent.Controls.Remove(replyButton);common.Controls.Add(replyButton,1,0);}
+@@ -640,7 +650,7 @@
+      if(n.ActionRequest==null){var body=n.Response(q.Status=="none"?"acknowledged":q.Status);body["status"]=q.Status;body["calledAt"]=n.At;body["requestId"]=Guid.NewGuid().ToString();body["template"]=q.Template;body["targetStation"]=q.Target;n.ActionRequest=body;}
+      result=await active.Json("/api/signal/action",n.ActionRequest,token);object ok;if(!result.TryGetValue("atomic",out ok)||!Object.Equals(ok,true))throw new Exception("서버 저장 결과를 확인하지 못했습니다.");
+      if(epoch==generation){string savedStatus=Protocol.Str(n.ActionRequest,"status");n.ActionRequest=null;if(savedStatus!="none")DismissLocally(new[]{n});else bell.Cancel(n.Id);}
+-    }else result=await active.Json("/api/desk/announce",new {name=n.Name,template=q.Template,targetStation=q.Target,callKind="general"},token);
++    }else result=await active.Json("/api/desk/announce",new {name=n.Name,template=q.Template,targetStation=q.Target,sourceMode=options.Station,callKind="general"},token);
+     if(epoch!=generation)return;object replay;bool replayed=result.TryGetValue("replayed",out replay)&&Object.Equals(replay,true);
+     MessageBox.Show(popup,replayed?"이전 요청이 정상 저장된 것을 확인했습니다. 중복 호출하지 않았습니다.":atomic?"처리 상태와 호출 문구를 함께 저장했습니다.":"추가 호출을 저장했습니다. 원래 호출 상태는 유지됩니다.","처리 완료");
+    }catch(Exception ex){if(epoch==generation){var a=ex as ApiException;if(a!=null&&a.Status>=400&&a.Status<500)n.ActionRequest=null;MessageBox.Show(popup,ex.Message+"\n결과가 불명확한 상태 변경은 같은 요청으로 재확인합니다. 자동 전송하지 않습니다.","호출 전송 확인");}}

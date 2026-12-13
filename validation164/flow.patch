@@ -1,0 +1,798 @@
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "physio-board",
+-  "version": "1.9.163",
++  "version": "1.9.164",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "physio-board",
+-      "version": "1.9.163",
++      "version": "1.9.164",
+       "engines": {
+         "node": ">=22.16.0"
+       },
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "physio-board",
+-  "version": "1.9.163",
++  "version": "1.9.164",
+   "private": true,
+   "description": "리포움 플로우 · RE:FOUM FLOW · 물리치료실 운영 관리",
+   "engines": {
+--- a/public/call-reply.js
++++ b/public/call-reply.js
+@@ -94,7 +94,20 @@
+   const input=document.createElement('textarea');input.rows=1;input.maxLength=200;input.placeholder='답신 직접 입력';input.setAttribute('aria-label','업무 답신');
+   input.value=typeof options.draft==='string'?options.draft:options.draft?.text||'';
+   let selected=options.draft?.selected||'',mode=options.getMode?options.getMode():options.mode,defaultText=options.defaultReply||modeDefault(mode),sending=false,catalog,catalogReady=!options.loadPhrases,attempt=options.draft?.attempt||null;
+-  drafts.set(root,()=>({text:input.value,selected,expanded,directVisible,toolsVisible,attempt,selectionStart:input.selectionStart,selectionEnd:input.selectionEnd}));
++  let recipient;
++  const area=Object.hasOwn(stations,options.sourceStation)?stations[options.sourceStation]:'';
++  if(area){
++   const label=element('label','답신 대상','rf-reply-scope');
++   if(options.canReplySender===true){
++    recipient=document.createElement('select');
++    recipient.setAttribute('aria-label','답신 알림 대상');
++    recipient.append(new Option(area+' 전체','department'),new Option('발신 기기만','sender'));
++    recipient.value=options.draft?.replyScope==='sender'?'sender':'department';
++    recipient.disabled=!!attempt;label.append(recipient);
++   }else label.append(element('strong',area+' 전체'));
++   panel.append(label);
++  }
++  drafts.set(root,()=>({text:input.value,replyScope:recipient?.value,selected,expanded,directVisible,toolsVisible,attempt,selectionStart:input.selectionStart,selectionEnd:input.selectionEnd}));
+   const defaultLine=element('p','','call-reply-default'),choices=[];
+   const directToggle=button('직접 답신',()=>{directVisible=!directVisible;paintView();if(directVisible)input.focus();});
+   const settings=button('표시 설정',()=>editView(host||root,view,p=>{view=p;expanded=p.expanded;directVisible=p.direct;toolsVisible=p.tools;paintView();}));
+@@ -120,19 +133,19 @@
+    if(sending||pending.has(id)||completed.has(id)||!options.canSend())return;
+    if(exact)selected=exact;
+    refreshMode();const target={...options.ref};
+-   sending=true;pending.add(id);submit.disabled=true;input.readOnly=true;status.textContent='전송 중…';
++   sending=true;if(recipient)recipient.disabled=true;pending.add(id);submit.disabled=true;input.readOnly=true;status.textContent='전송 중…';
+    try{
+     if(!attempt&&!input.value.trim()&&!selected&&catalog)await catalog;
+     if(dismissed)return;
+     if(!options.canSend())throw Error('현재 화면에서 답신할 수 없습니다.');
+-    if(!attempt){const replyText=(input.value.trim()||selected||defaultText||'').replace(/[\r\n\t]+/g,' ').trim();if(!replyText)throw Error('보낼 답신을 입력하거나 설정하세요.');attempt={...target,replyText,...(globalThis.crypto?.randomUUID?{requestId:globalThis.crypto.randomUUID()}:{})};}
++    if(!attempt){const replyText=(input.value.trim()||selected||defaultText||'').replace(/[\r\n\t]+/g,' ').trim();if(!replyText)throw Error('보낼 답신을 입력하거나 설정하세요.');attempt={...target,replyText,...(recipient?.value==='sender'?{replyScope:'sender'}:{}),...(globalThis.crypto?.randomUUID?{requestId:globalThis.crypto.randomUUID()}:{})};}
+     showDefault();await options.send({...attempt});
+     completed.add(id);if(completed.size>500)completed.delete(completed.values().next().value);
+     options.close(id);options.result?.('업무 답신을 전송했습니다.');
+    }catch(err){
+     if(err.status>=400&&err.status<500&&err.status!==408&&err.status!==429)attempt=null;
+     status.textContent=err.message||'전송 결과를 확인하지 못했습니다. 같은 답신으로 다시 확인하세요.';
+-   }finally{sending=false;pending.delete(id);input.readOnly=!!attempt;showDefault();}
++   }finally{sending=false;pending.delete(id);input.readOnly=!!attempt;if(recipient)recipient.disabled=!!attempt;showDefault();}
+   }
+   const submit=button('답신 보내기',()=>send());submit.classList.add('primary');submit.disabled=!options.canSend();footer.append(submit);root.append(footer);
+   showDefault();renderPicks([...presets,...(options.presets||[])]);
+--- a/public/glass-beta.css
++++ b/public/glass-beta.css
+@@ -284,3 +284,166 @@
+  display:flex;width:100%;justify-content:space-between;gap:4px;
+ }
+ :root.liquid-beta body #board .rb-card[data-rb-view=summary]:not([data-rb-collapsed=true]) .rb-treatments .rb-treatment-chip {min-width:0;flex:1 1 105px}
++
++/* Pearl. Paint only. Leave named alarms and patient status colours intact. */
++@media screen and (forced-colors:none) and (not (prefers-contrast:more)) and (not (prefers-reduced-transparency:reduce)){
++:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced){
++ --rf-pearl-bg:
++ radial-gradient(ellipse 91% 63% at 105% -8%,transparent 57%,#ffffffac 57.4%,#d5dfdf75 58%,transparent 66%),
++ radial-gradient(ellipse 130% 74% at -28% 11%,transparent 71%,#ffffffed 71.2%,#cbd7db85 71.7%,#f5f8f940 82%),
++ radial-gradient(ellipse 104% 85% at 112% 108%,#fafdfe77 60%,#c9d5d76b 69%,#ffffffec 69.3%,transparent 69.8%),
++ linear-gradient(134deg,#fff 4%,#e5ebec 33%,#fdfefe 47%,#e2e9e9 65%,#fff);
++ --rf-pearl-face:linear-gradient(125deg,#ffffffeb 2%,#ffffff96 57%,#ffffffcd 100%);
++ --rf-pearl-line:#ffffffed;
++ --rf-pearl-shadow:inset 1px 1.4px 1px white,inset -1px -1px 1px #ffffffda,inset 0 -3px 7px #65777513,0 0 0 1px #4457561b,0 4px 14px -5px #20383930;
++ --rf-pearl-ink:#203434;--rf-pearl-muted:#465b5b;--rf-pearl-accent:#13645b;
++ --liquid-ink:var(--rf-pearl-ink);--liquid-detail:var(--rf-pearl-muted);--liquid-panels:#f5f8f8e3;--liquid-paper:#fffffff2;--liquid-border:#d4dddd;--liquid-film:#ffffffa8;
++ --liquid-bevel:var(--rf-pearl-shadow);--liquid-strong:#fffffff5;--flow-glass-head:#f3f6f6;--flow-glass-divider:#d6dfdf;
++ --glass-canvas:var(--rf-pearl-bg);--glass-mint:var(--rf-pearl-face);--glass-lilac:var(--rf-pearl-face);--glass-rim:var(--rf-pearl-shadow);--glass-bar:var(--rf-pearl-face);--glass-card:var(--rf-pearl-face);--glass-active:var(--rf-pearl-accent);
++}
++:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body,:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body[data-theme]{
++ background:var(--rf-pearl-bg) fixed!important;
++ --bg:#f3f6f6;--surface-soft:#edf2f1;--line:#d5dddd;--accent-text:var(--rf-pearl-accent);
++ --muted:var(--rf-pearl-muted);--text:var(--rf-pearl-ink);
++}
++:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body :is(#board.rb-board,#boardArea,.shell,.workspace,#flowToolLayout){background:transparent!important}
++:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #board.rb-board>.rb-card:not(.near,.selected,.drop-target,.queue-drop-target,[data-rb-status=review],[data-rb-status=done],[data-rb-status=alert]),
++:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body :is(#waitingDock,#equipmentDock,.board-summary-strip,.fd-box,.signal-card,#flowToolsSide,#sidePanelList>.box,.call-card,main>.panel,.work-menu-popover,.flow-glass-etabar:not([hidden])){
++ background:var(--rf-pearl-face)!important;border-color:var(--rf-pearl-line)!important;box-shadow:var(--rf-pearl-shadow)!important;
++ --rb-ink:var(--rf-pearl-ink);--rb-muted:var(--rf-pearl-muted);--rb-line:#d4dedd;--rb-white:#ffffffdb;--rb-paper:#ffffffae;
++}
++:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #board.rb-board>.rb-card{border-radius:18px}
++:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body :is(#workNavSurface,#flowDockCall,#mobileNav,.mobile-nav,#r9Access,header.top,.work-status-line){
++ background:var(--rf-pearl-face)!important;box-shadow:var(--rf-pearl-shadow)!important;border-color:var(--rf-pearl-line)!important
++}
++:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body :is(#workNavSurface,#flowDockCall,#mobileNav,.mobile-nav,#r9Access,header.top,.work-status-line):not([data-glass-lens=on]){
++ -webkit-backdrop-filter:blur(16px) saturate(.84);backdrop-filter:blur(16px) saturate(.84)
++}
++:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body :is(.call-reply-footer,.call-actions,.call-reply-compose,#flowDockCall,#workNavSurface,#workStatusSurface) button.primary:not(:disabled,.danger,.warning),
++:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body :is(#board .rb-card[data-rb-status=available],#board .rb-card[data-rb-occupied=false]) button[data-action=select-bed]:not(:disabled){
++ color:white!important;background:linear-gradient(165deg,#24786e,#125e55 72%,#15695d)!important;border-color:#125e55!important;box-shadow:inset 0 1px 2px #ffffff80,0 2px 5px #25484422!important
++}
++:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #board .rb-treatment-status{font-weight:700;font-variant-numeric:tabular-nums}
++:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #board .rb-head .rb-status:not([aria-label*=종료],[aria-label*=확인],[aria-label*=정지]){background:#f1f6f4!important;color:#284942!important;border-color:#d8e1de}
++:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .flow-cloud-strip{background:#ffffffbf!important;color:#364b4b!important}
++}
++@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none){
++:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) :is(#mobileNav,#workNavSurface,.mobile-nav,.call-reply-footer,#flowDockCall) :is(button,summary,a){transition:box-shadow 140ms ease,translate 110ms ease}
++:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) :is(#mobileNav,#workNavSurface,.mobile-nav,.call-reply-footer,#flowDockCall) :is(button,summary,a):active{translate:0 1px}
++}
++@media screen{
++.rf-reply-scope{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font:inherit;font-size:14px;margin-block:5px;min-height:36px}
++.rf-reply-scope select{max-width:100%;flex:1 1 150px;font:inherit;font-weight:650;border:1px solid #859f99;border-radius:10px;padding:7px 9px;min-height:36px}
++@media(max-width:680px){.rf-reply-scope select{min-height:44px;font-size:16px}}
++}
++
++.rf-bed-more,.rf-tools-switch,.rf-dock-switch{display:none!important}
++@media screen and (max-width:620px) and (forced-colors:none) and (not (prefers-contrast:more)) and (not (prefers-reduced-transparency:reduce)){
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board{gap:12px!important;--rb-space:10px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card{min-height:0!important;padding:7px 12px!important;gap:4px!important;align-self:start;overflow:visible}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card:not([data-rb-status=review],[data-availability=review],.near,.drop-target,.queue-drop-target){
++ background:linear-gradient(123deg,#ffffffde,#ffffff80 62%,#ffffffac)!important;
++ border-color:#ffffffde!important;box-shadow:var(--rf-pearl-shadow)!important;border-radius:22px!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card.selected{outline:1.5px solid #40857d!important;outline-offset:-1px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rf-bed-more{display:flex!important;justify-content:flex-start;align-items:center;gap:10px;min-height:44px;background:transparent;color:#355459;border:none;border-top:1px solid #36595520;border-radius:0;width:100%;font-size:14px;padding:0 3px;grid-column:1/-1}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rf-bed-more b{color:#125d55}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) .rf-bed-more[aria-expanded=false] b+b,:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) .rf-bed-more[aria-expanded=true] b:first-of-type{display:none}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) .rf-bed-more span:last-child{margin-left:auto;font-size:20px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) .rf-bed-more[aria-expanded=true] span:last-child{transform:rotate(180deg)}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card:has(>.rf-bed-more[aria-expanded=false]):not(:focus-within:has(.rb-treatments :focus),:has([data-eff-inline-host]:not(:empty))) :is([data-rf-deferred],.rb-card-tools,.care-visit-link,.eff-bed-tools){display:none!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card:has(>.rf-bed-more[aria-expanded=false]) :is(.rb-treatments,.rb-treatment-chip){min-height:0!important;grid-template-columns:minmax(0,1fr)!important;gap:3px!important;padding:0!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card:has(>.rf-bed-more[aria-expanded=false]) .rb-treatments{display:grid!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-head{min-height:44px!important;gap:3px 7px!important;align-items:center!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-head :is(.rb-bed-name,.rb-patient){min-height:44px;line-height:1.25;font-size:16px;font-weight:700;color:#183037!important;background:transparent!important;box-shadow:none!important;padding:0!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-head .rb-status{gap:4px;min-width:44px;min-height:44px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-note{min-height:44px!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card:has(>.rf-bed-more[aria-expanded=false]) .rb-treatment-row:not(:has([data-rb-treatment-status=ended])){background:#ffffff69!important;border-color:#fff!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-treatment-status[data-remain]{font-size:17px!important;line-height:1.25;white-space:nowrap}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-treatment-status[aria-label=일시정지]{color:#83410a!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-treatment-status[aria-label=일시정지]:before{content:'Ⅱ ';font-size:13px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-treatment-status[data-rb-treatment-status=running]{color:#09574f!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-treatment-row .rb-control-more{min-width:44px;min-height:44px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell #mobileStats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:0!important;border-radius:22px!important;background:var(--rf-pearl-face);box-shadow:var(--rf-pearl-shadow);overflow:hidden;padding:4px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell #mobileStats>div{display:flex!important;align-items:center;justify-content:center;flex-direction:column;gap:1px!important;padding:5px 0!important;border:none!important;background:transparent!important;min-height:0!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell #mobileStats>div:last-child{background:#daebe8a8!important;border-radius:18px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell #mobileStats>div>span{font-size:12px!important;line-height:1.4;color:#42585e}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell #mobileStats>div>strong{font-size:18px!important;line-height:1.2}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .board-heading{padding-block:0!important;min-height:40px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .board-heading h2{font-size:17px!important;font-weight:720}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board:not(:has(.care-area-heading ~ .care-area-heading))>.care-area-heading:not(:has(button)){display:none!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board .rb-card[data-availability=available] .rb-empty{min-height:0!important}
++}
++
++@media screen and (max-width:620px) and (forced-colors:none) and (not (prefers-contrast:more)) and (not (prefers-reduced-transparency:reduce)){
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface .work-status-line{display:flex!important;align-items:center;flex-wrap:wrap;gap:2px 5px!important;background:transparent!important;box-shadow:none!important;border:none!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface{padding:6px 10px!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface .work-status-top{gap:3px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface :is(.rf-tools-switch,#workSidebarToggle,#mobileInboxShortcut,#r9Refresh){display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;font-weight:650;font-size:14px;letter-spacing:-.03em;padding:0 10px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface .rf-tools-switch{margin-left:auto;background:#ffffffc9;border:1px solid #d4dfdd;border-radius:16px;color:#1f3840}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface #workConnectionState.connected{font-size:12px;background:#e6f1ec;padding:5px 8px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface #workModeStatus{font-size:13px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface #callDeliveryHealth{font-size:12px;color:#284b49;min-height:31px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface:has(.rf-tools-switch[aria-expanded=false]) :is(#workExternalTop,#dailyStaffGuide,#workCloudSync,#r9Refresh,#workCallStatus,.work-connection-details,#workMiniMenu){display:none!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface:has(.rf-tools-switch[aria-expanded=false]) #flowSaveBadge:not(.warning,.error,.offline){margin:0!important;font-size:12px!important;min-height:29px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar #kpis>.kpi:not(.right){display:none!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:0!important;gap:4px!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar #kpis{display:flex!important;width:auto!important;margin:0!important;flex:none}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar .kpi.right{margin:0!important;background:transparent;box-shadow:none}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar .clinic-heading{width:auto!important;margin:0;flex:none}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar .refoum-lockup{font-size:15px!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .beds-region #boardWidthHint{display:none!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .beds-region .board-heading h2{line-height:1.25;white-space:nowrap}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body:has(#workStatusSurface .rf-tools-switch[aria-expanded=false]) #boardArea .beds-region #bedBoardControls{display:none!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .beds-region #board.rb-board:has(.rb-card[data-rb-view=summary]){grid-template-columns:1fr!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .beds-region #board.rb-board .rb-card .rb-head{grid-template-columns:auto minmax(0,1fr) auto!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .beds-region #board.rb-board .rb-card .rb-head .rb-identity{grid-column:2!important;grid-row:1!important;display:flex!important;flex-wrap:wrap;align-items:center;gap:1px 6px!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .beds-region #board.rb-board .rb-card .rb-head .rb-status{grid-column:3!important;grid-row:1!important;font-size:12px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-card .rb-chip-info{display:flex!important;align-items:center;gap:6px;min-height:44px!important;flex-wrap:wrap}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-card .rb-chip-info .flow-glass-treatment-label{font-size:15px!important;color:#223639!important;font-weight:680}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-card .rb-chip-info .rb-treatment-status{margin-inline-start:auto}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-card[data-rb-occupied=false] .rb-empty{height:auto!important;min-height:0!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-card[data-rb-status=available] .rb-empty{display:none!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #flowDockCall .rf-dock-switch{display:flex!important;justify-content:center;align-items:center;min-height:44px;min-width:114px;border:1px solid #fff9;background:linear-gradient(155deg,#24756c,#155851);color:white;border-radius:26px;box-shadow:inset 0 1px 2px #fff9,0 2px 4px #21403523;font-size:15px;font-weight:680;padding:0 20px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #flowDockCall:has(.rf-dock-switch[aria-expanded=false]):not(:has(input:not(:placeholder-shown),input:read-only,.flow-dock-expand[aria-expanded=true])) .flow-dock-row{display:none!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #flowDockCall:has(.rf-dock-switch[aria-expanded=false]):not(:has(output:not(:empty),input:not(:placeholder-shown),input:read-only,.flow-dock-expand[aria-expanded=true])){max-width:145px!important;padding:4px!important;min-height:0!important;border-radius:36px!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #flowDockCall .rf-dock-switch[aria-expanded=true]{margin:3px 0 0 auto;font-size:13px;background:#eff4f3;color:#203e3b}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #flowDockCall:has(input:not(:placeholder-shown),input:read-only,.flow-dock-expand[aria-expanded=true]) .rf-dock-switch{display:none!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #r9Access .r91-item{min-height:44px!important;font-size:13px}
++}
++
++.rf-open-call{display:none!important}
++@media screen and (max-width:620px) and (forced-colors:none) and (not (prefers-contrast:more)) and (not (prefers-reduced-transparency:reduce)){
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface #workSidebarToggle{order:-5}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface #mobileInboxShortcut{order:-4}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface .rf-tools-switch{order:-2;margin-left:0!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body:has(#flowDockCall:not([hidden]) .rf-dock-switch) #workStatusSurface .rf-open-call{order:-3;display:flex!important;align-items:center;justify-content:center;margin-left:auto;background:linear-gradient(160deg,#287971,#11584f);color:white;border:1px solid #ffffffcc;box-shadow:inset 1px 1px 3px #fffa,0 2px 5px #23444322;min-height:44px;font-size:14px;font-weight:700;padding:0 14px;border-radius:24px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface:has(.rf-tools-switch[aria-expanded=false]) #flowSaveBadge:not([data-error=true]){display:none!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface:has(.rf-tools-switch[aria-expanded=false]) .work-status-line{display:grid!important;grid-template-columns:auto auto 1fr auto;gap:5px 4px!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface:has(.rf-tools-switch[aria-expanded=false]) .work-status-line>:is(#workSidebarToggle,#mobileInboxShortcut,.rf-tools-switch,.rf-open-call){grid-row:1;font-size:clamp(12px,3.7vw,15px)!important;min-width:44px;padding-inline:clamp(6px,2vw,12px)!important;white-space:nowrap;border-radius:22px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface:has(.rf-tools-switch[aria-expanded=false]) .work-status-line>#workModeStatus{grid-column:3/-1;justify-self:end}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface:has(.rf-tools-switch[aria-expanded=false]) .work-status-line>#workConnectionState{grid-column:1/3;text-align:center}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface:has(.rf-tools-switch[aria-expanded=false]) .work-status-line>#callDeliveryHealth{grid-column:1/-1;justify-self:stretch;text-align:start;min-height:32px;font-size:13px;background:transparent!important;box-shadow:none!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar:has(#kpis){display:grid!important;grid-template-columns:1fr auto!important;justify-items:start!important;gap:2px!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar .clinic-heading-text{min-width:0}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar #kpis .kpi.right{font-size:11px!important;padding-inline:2px}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body:has(#workStatusSurface .rf-open-call) #flowDockCall:has(.rf-dock-switch[aria-expanded=false]):not(:has(output:not(:empty),input:not(:placeholder-shown),input:read-only,.flow-dock-expand[aria-expanded=true])){display:none!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .beds-region .board-heading{min-height:32px;padding:0}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .beds-region #board .care-area-heading button{min-height:44px!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .beds-region #board .rb-card .rb-card-tools button{min-height:44px!important;min-width:44px}
++}
++@media screen and (max-width:620px) and (forced-colors:none) and (not (prefers-contrast:more)) and (not (prefers-reduced-transparency:reduce)){
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar:has(#kpis) .clinic-heading{grid-column:1!important;grid-row:1!important;min-width:0!important;max-width:100%}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar:has(#kpis) #kpis{grid-column:2!important;grid-row:1!important;justify-self:end}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar:has(#kpis) .refoum-lockup .rf-approved-name{font-size:clamp(14px,4.3vw,18px)!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body:has(#workStatusSurface .rf-tools-switch[aria-expanded=false]) #boardArea .beds-region:has(#board.rb-board>.care-area-heading) .board-heading{display:none!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body:has(#workStatusSurface .rf-tools-switch[aria-expanded=false]) #boardArea .beds-region #board.rb-board>.care-area-heading :is([data-action=care-areas],[data-action=area-add-bed]){display:none!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body:has(#workStatusSurface .rf-tools-switch[aria-expanded=false]) #boardArea .beds-region #board.rb-board>.care-area-heading{min-height:30px!important;padding:3px 0!important;border:0!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card .rb-head .rb-status{border:none!important;background:#ffffff68!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card .rb-head .rb-bed-name{font-size:15px!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card .rb-treatments .rb-chip-info{border-radius:12px!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card:not([data-rb-status=review],.near) .rb-treatments .rb-chip-info:not(.rb-free-applied):not(:has([data-rb-treatment-status=ended])){background:#ffffff75!important;border-color:#ffffffba!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card .rb-treatments .rb-chip-info .rb-treatment-status[data-remain]{font-size:19px!important;letter-spacing:-.025em}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card[data-rb-status=available] .rb-card-tools button:not(.danger){border-radius:17px!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #r9Access{background:linear-gradient(135deg,#ffffffee,#f9fbfbcb)!important}
++ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface .work-status-line .rf-tools-switch{padding-inline:10px!important}
++}
+--- a/public/glass-beta.js
++++ b/public/glass-beta.js
+@@ -89,7 +89,7 @@
+  return '<section class="screen-settings-group liquid-options"><h3>리퀴드 글래스 <small>베타</small></h3><label class="checkbox-line"><input type="checkbox" data-liquid-pref="on" '+(p.on?'checked':'')+'>리퀴드 글래스 베타</label><label class="checkbox-line"><input type="checkbox" data-liquid-pref="reduce" '+(p.reduce?'checked':'')+' '+(p.on?'':'disabled')+'>투명도 줄이기</label><p class="small">끄면 바로 기존 디자인으로 돌아갑니다. 호출·치료·편집 중인 내용은 그대로 유지됩니다.</p>'+backgroundSettings(p)+'<p class="small liquid-save-status" role="status"></p></section>';
+ }
+ function backgroundSettings(p){
+- return '<fieldset data-liquid-bg-fields '+(p.on?'':'hidden')+'><legend>베타 배경 · 이 기기 전용</legend><label>배경 선택<select data-liquid-background><option value="white" '+(p.bg==='white'?'selected':'')+'>흰색 (기본)</option><option value="waves" '+(p.bg==='waves'?'selected':'')+'>푸른 물결</option><option value="custom" '+(p.bg==='custom'?'selected':'')+'>직접 지정</option></select></label><div data-liquid-custom '+(p.bg==='custom'?'':'hidden')+'><label>배경색<input type="color" data-liquid-accent value="'+p.color+'"></label><label>배경 이미지 (선택)<input type="file" data-liquid-photo accept="image/jpeg,image/png,image/webp"></label><button type="button" class="btn small" data-liquid-reset-photo '+(photo()?'':'disabled')+'>이미지 지우기</button><p class="small">사진은 이 브라우저에만 저장됩니다. 환자 정보가 있는 이미지는 선택하지 마세요.</p></div></fieldset>';
++ return '<fieldset data-liquid-bg-fields '+(p.on?'':'hidden')+'><legend>베타 배경 · 이 기기 전용</legend><label>배경 선택<select data-liquid-background><option value="white" '+(p.bg==='white'?'selected':'')+'>펄 화이트 (기본)</option><option value="waves" '+(p.bg==='waves'?'selected':'')+'>푸른 물결</option><option value="custom" '+(p.bg==='custom'?'selected':'')+'>직접 지정</option></select></label><div data-liquid-custom '+(p.bg==='custom'?'':'hidden')+'><label>배경색<input type="color" data-liquid-accent value="'+p.color+'"></label><label>배경 이미지 (선택)<input type="file" data-liquid-photo accept="image/jpeg,image/png,image/webp"></label><button type="button" class="btn small" data-liquid-reset-photo '+(photo()?'':'disabled')+'>이미지 지우기</button><p class="small">사진은 이 브라우저에만 저장됩니다. 환자 정보가 있는 이미지는 선택하지 마세요.</p></div></fieldset>';
+ }
+ const status=(node,value)=>{const el=node.closest('.liquid-options')?.querySelector('.liquid-save-status');if(el)el.textContent=value;};
+ async function savePhoto(node){
+@@ -159,3 +159,45 @@
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ window.RefoumLiquidAppearance=Object.freeze({get,settings,request});
+ })();
++
++// Compact controls in pearl mobile only. Leave unsent input, server errors,
++// connection health and delivery receipts visible when the tray is folded.
++(()=>{
++ function bind(){
++  const status=document.querySelector('#workStatusSurface .work-status-line');
++  if(status&&!status.querySelector('.rf-tools-switch')){
++   const tools=document.createElement('button');tools.type='button';tools.className='rf-tools-switch';
++   const paint=expanded=>{tools.textContent=expanded?'접기 ⌃':'더보기 ⌄';tools.setAttribute('aria-expanded',String(expanded))};
++   paint(false);
++   tools.addEventListener('click',()=>paint(tools.getAttribute('aria-expanded')!=='true'));
++   status.append(tools);
++   const call=document.createElement('button');call.type='button';call.className='rf-open-call';call.textContent='환자 호출';
++   call.setAttribute('aria-controls','flowDockCall');
++   call.addEventListener('click',()=>{
++    const form=document.getElementById('flowDockCall');
++    if(!form||form.hidden)return;
++    const button=form.querySelector('.rf-dock-switch');
++    if(button?.getAttribute('aria-expanded')==='false')button.click();
++    form.querySelector('input')?.focus();
++   });
++   status.append(call);
++  }
++  const dock=document.getElementById('flowDockCall');
++  if(dock&&!dock.querySelector('.rf-dock-switch')){
++   const input=dock.querySelector('input');if(!input)return;
++   const show=document.createElement('button');show.type='button';show.className='rf-dock-switch';
++   const paint=expanded=>{
++    show.setAttribute('aria-expanded',String(expanded));
++    show.textContent=expanded?'호출창 접기':'환자 호출';
++    if(expanded&&show.matches(':focus'))input.focus();else if(!expanded&&show.matches(':focus'))status?.querySelector('.rf-open-call')?.focus();
++   };
++   const canFold=()=>!input.value.trim()&&!input.readOnly&&!dock.querySelector('.flow-dock-expand[aria-expanded=true]');
++   paint(!canFold());
++   show.addEventListener('click',()=>{if(!canFold()){input.focus();return;}paint(show.getAttribute('aria-expanded')!=='true')});
++   input.addEventListener('input',()=>{if(!canFold())paint(true)});
++   dock.append(show);
++  }
++ }
++ const start=()=>{bind();new MutationObserver(bind).observe(document.body,{childList:true})};
++ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
++})();
+--- a/public/radiology.js
++++ b/public/radiology.js
+@@ -63,13 +63,13 @@
+   }
+   const ref=e.data.responseOnly?null:e.type==='queue-call'?{queueId:e.data.queueId,calledAt:e.data.at}:e.type==='desk-call'?{callId:e.data.id,calledAt:e.data.at}:null;
+   card.append(actions);
+-  window.PTCallReply.mount(actions,{id:e.data.id,ref,mode:station,draft:drafts.get(e.data.id),close:closeEvent,
++  window.PTCallReply.mount(actions,{id:e.data.id,ref,sourceStation:e.data.sourceStation,canReplySender:e.data.canReplySender,mode:station,draft:drafts.get(e.data.id),close:closeEvent,
+    mark:e.type==='treatment-end'?null:action=>mark(e.data.id,action),
+    manage:()=>window.refoumRoomReplyManagement(),loadPhrases:ref?()=>api('/api/reply-operations?station='+encodeURIComponent(station)):null,
+    ack:e.type==='treatment-end'?()=>api('/api/treatment-notices/ack',{station,ids:[e.data.id]}):null,
+    error:text=>{$('error').textContent=text;},
+    canSend:()=>actor===userKey&&station==='radiology'&&canCall(),
+-   send:payload=>api('/api/queue/respond',{...payload,station}),result:text=>{$('callResult').textContent=text;}});
++   send:payload=>api(payload.replyScope==='sender'?'/api/queue/respond-origin':'/api/queue/respond',{...payload,station}),result:text=>{$('callResult').textContent=text;}});
+   root.append(card);if(focusedId===e.data.id){const input=card.querySelector('textarea');if(input){input.focus({preventScroll:true});if(selection)input.setSelectionRange(...selection);}}
+  }
+ }
+--- a/public/reception.js
++++ b/public/reception.js
+@@ -63,13 +63,13 @@
+   }
+   const ref=e.data.responseOnly?null:e.type==='queue-call'?{queueId:e.data.queueId,calledAt:e.data.at}:e.type==='desk-call'?{callId:e.data.id,calledAt:e.data.at}:null;
+   card.append(actions);
+-  window.PTCallReply.mount(actions,{id:e.data.id,ref,mode:station,draft:drafts.get(e.data.id),close:closeEvent,
++  window.PTCallReply.mount(actions,{id:e.data.id,ref,sourceStation:e.data.sourceStation,canReplySender:e.data.canReplySender,mode:station,draft:drafts.get(e.data.id),close:closeEvent,
+    mark:e.type==='treatment-end'?null:action=>mark(e.data.id,action),
+    manage:()=>window.refoumRoomReplyManagement(),loadPhrases:ref?()=>api('/api/reply-operations?station='+encodeURIComponent(station)):null,
+    ack:e.type==='treatment-end'?()=>api('/api/treatment-notices/ack',{station,ids:[e.data.id]}):null,
+    error:text=>{$('error').textContent=text;},
+    canSend:()=>actor===userKey&&station==='frontdesk'&&canCall(),
+-   send:payload=>api('/api/queue/respond',{...payload,station}),result:text=>{$('callResult').textContent=text;}});
++   send:payload=>api(payload.replyScope==='sender'?'/api/queue/respond-origin':'/api/queue/respond',{...payload,station}),result:text=>{$('callResult').textContent=text;}});
+   root.append(card);if(focusedId===e.data.id){const input=card.querySelector('textarea');if(input){input.focus({preventScroll:true});if(selection)input.setSelectionRange(...selection);}}
+  }
+ }
+--- a/public/signal.js
++++ b/public/signal.js
+@@ -66,13 +66,13 @@
+   }
+   const ref=e.data.responseOnly?null:e.type==='queue-call'?{queueId:e.data.queueId,calledAt:e.data.at}:e.type==='desk-call'?{callId:e.data.id,calledAt:e.data.at}:null;
+   card.append(actions);
+-  window.PTCallReply.mount(actions,{id:e.data.id,ref,mode:station,draft:drafts.get(e.data.id),close:closeEvent,
++  window.PTCallReply.mount(actions,{id:e.data.id,ref,sourceStation:e.data.sourceStation,canReplySender:e.data.canReplySender,mode:station,draft:drafts.get(e.data.id),close:closeEvent,
+    mark:e.type==='treatment-end'?null:action=>mark(e.data.id,action),
+    loadPhrases:ref?()=>api('/api/reply-operations?station='+encodeURIComponent(station)):null,
+    ack:e.type==='treatment-end'?()=>api('/api/treatment-notices/ack',{station,ids:[e.data.id]}):null,
+    error:text=>{$('error').textContent=text;},
+    canSend:()=>actor===userKey&&station===signalStation&&canCall(),
+-   send:payload=>api('/api/queue/respond',{...payload,station}),result:text=>{$('callResult').textContent=text;}});
++   send:payload=>api(payload.replyScope==='sender'?'/api/queue/respond-origin':'/api/queue/respond',{...payload,station}),result:text=>{$('callResult').textContent=text;}});
+   root.append(card);if(focusedId===e.data.id){const input=card.querySelector('textarea');if(input){input.focus({preventScroll:true});if(selection)input.setSelectionRange(...selection);}}
+  }
+ }
+--- a/public/ui-polish.css
++++ b/public/ui-polish.css
+@@ -1,4 +1,4 @@
+-/* RE:FOUM UI 1.9.163. Visual rules only; keep selected theme colors and density modes. */
++/* RE:FOUM UI 1.9.164. Visual rules only; keep selected theme colors and density modes. */
+ :root {
+   --rf-ui-ko:"Pretendard","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+   --rf-ui-caption:calc(13px * var(--font-scale,1));
+--- a/release.json
++++ b/release.json
+@@ -1,6 +1,6 @@
+ {
+   "app": "CARE-BOARD",
+-  "version": "1.9.163",
++  "version": "1.9.164",
+   "maxSchema": 4,
+   "minSchema": 1,
+   "features": [
+@@ -189,5 +189,5 @@
+   "hotfix": "치료 기록 더보기 통합·메모/주의 간소화·누적 UI 개선",
+   "productName": "리포움 플로우",
+   "productNameEn": "RE:FOUM FLOW",
+-  "build": "1.9.163"
++  "build": "1.9.164"
+ }
+--- a/scripts/release-check.cjs
++++ b/scripts/release-check.cjs
+@@ -19,12 +19,12 @@
+  ['직원 채팅·쪽지·놀이','src/staff-tools.js',['staffChat']],
+  ['Fix30 파트별 호출·호출 숨기기','src/queue-call-ui.js',['function callWorkplace','function callVisibilitySettings']],
+  ['환자·부위 검색','src/admission-search.js',['updateAdmissionSearch']],
+- ['서버 패치 식별·직원 공통 화면 제공','server/server.cjs',["patch:'1.9.163'","'/room-workspace.js':'room-workspace.js'"]]
++ ['서버 패치 식별·직원 공통 화면 제공','server/server.cjs',["patch:'1.9.164'","'/room-workspace.js':'room-workspace.js'"]]
+ ];
+ function assertSources(root){for(const [label,file,tokens] of features){const value=fs.readFileSync(path.join(root,file),'utf8');for(const token of tokens)if(!value.includes(token))throw Error('누적 기능 검사 실패: '+label+' / '+file+' / '+token);}return features.length;}
+ function assertBuilt(html){
+  if(/\/\*__[A-Z_]+__\*\//.test(html))throw Error('빌드에 삽입되지 않은 기능이 있습니다.');
+- const required=['name="refoum-release" content="1.9.163"','id="dailyPatientCounts"','function dailyJournalPatientCounts','function work19Compare','function work19PaintShortcuts','data-action="work19-recent"','data-action="work19-draft-open"','id="dailyStaffGuide"','function callVisibilitySettings','function openMobilePush','function mobileTypeControls','function loadMobileHistory','function showMobileQuickReply','function quickWorkTarget'];
++ const required=['name="refoum-release" content="1.9.164"','id="dailyPatientCounts"','function dailyJournalPatientCounts','function work19Compare','function work19PaintShortcuts','data-action="work19-recent"','data-action="work19-draft-open"','id="dailyStaffGuide"','function callVisibilitySettings','function openMobilePush','function mobileTypeControls','function loadMobileHistory','function showMobileQuickReply','function quickWorkTarget'];
+  for(const token of required)if(!html.includes(token))throw Error('배포 화면 기능 누락: '+token);
+  for(const [,source] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(source);
+  return true;
+--- a/server/call-delivery.cjs
++++ b/server/call-delivery.cjs
+@@ -1,14 +1,14 @@
+ 'use strict';
+-const {responseNotice,responseDestination}=require('./call-responses.cjs');
++const {responseNotice,responseDestination,hasOrigin}=require('./call-responses.cjs');
+ const WINDOW=10*60000;
+-function recoveryEvents(s,user,station,at=Date.now()){
++function recoveryEvents(s,user,station,at=Date.now(),originRoute){
+  const events=[];const recent=t=>Number.isFinite(t)&&t<=at+5000&&at-t<=WINDOW;
+  for(const q of s.queue||[]){const id='queue:'+q.id+':'+q.lastCalledAt;
+- if(recent(q.lastCalledAt)&&q.status==='waiting'&&!q.away&&!q.callResponse&&(q.callStation||'therapy')===station)events.push({type:'queue-call',data:{id,queueId:q.id,name:q.lastCallTicket?'대기번호 '+q.lastCallTicket+'번':q.name,...(q.lastCallTicket?{ticket:q.lastCallTicket}:{}),at:q.lastCalledAt,sourceStation:q.lastCallSourceStation||undefined,targetStation:q.callStation||'therapy'}});
+- if(q.callResponse&&recent(q.workReply?.at||q.callResponse.at)){const data=responseNotice({...s,queue:[]},s,{queueId:q.id});if(data&&responseDestination(user.id,station,data))events.push({type:'call-response',data});}
++ if(recent(q.lastCalledAt)&&q.status==='waiting'&&!q.away&&!q.callResponse&&(q.callStation||'therapy')===station)events.push({type:'queue-call',data:{id,queueId:q.id,name:q.lastCallTicket?'대기번호 '+q.lastCallTicket+'번':q.name,...(q.lastCallTicket?{ticket:q.lastCallTicket}:{}),at:q.lastCalledAt,...(hasOrigin(q,q.lastCalledAt)?{canReplySender:true}:{}),sourceStation:q.lastCallSourceStation||undefined,targetStation:q.callStation||'therapy'}});
++ if(q.callResponse&&recent(q.workReply?.at||q.callResponse.at)){const data=responseNotice({...s,queue:[]},s,{queueId:q.id});if(data&&responseDestination(user.id,station,data,originRoute))events.push({type:'call-response',data});}
+  }
+- for(const row of s.deskCallStatuses||[]){if(recent(row.at)&&row.status==='pending'&&row.targetStation===station)events.push({type:'desk-call',data:{id:row.id,at:row.at,text:row.callText||'대기 환자가 있습니다. 확인해 주세요.',name:row.callName||'대기 환자',sourceStation:row.sourceStation||undefined,targetStation:row.targetStation}});
+- if(row.responseAt&&recent(row.workReply?.at||row.responseAt)){const data=responseNotice({...s,deskCallStatuses:[]},s,{callId:row.id});if(data&&responseDestination(user.id,station,data))events.push({type:'call-response',data});}
++ for(const row of s.deskCallStatuses||[]){if(recent(row.at)&&row.status==='pending'&&row.targetStation===station)events.push({type:'desk-call',data:{id:row.id,at:row.at,text:row.callText||'대기 환자가 있습니다. 확인해 주세요.',name:row.callName||'대기 환자',...(hasOrigin(row,row.at)?{canReplySender:true}:{}),sourceStation:row.sourceStation||undefined,targetStation:row.targetStation}});
++ if(row.responseAt&&recent(row.workReply?.at||row.responseAt)){const data=responseNotice({...s,deskCallStatuses:[]},s,{callId:row.id});if(data&&responseDestination(user.id,station,data,originRoute))events.push({type:'call-response',data});}
+  }
+  return events.sort((a,b)=>a.data.at-b.data.at);
+ }
+--- a/server/call-responses.cjs
++++ b/server/call-responses.cjs
+@@ -8,15 +8,31 @@
+   return {id:reply.id,status:'reply',responseOnly:true,message:reply.text,name:String(desk?row.callName||'':row.lastCallTicket?'':row.name||''),originalCallText:desk?String(row.callText||''):row.lastCallTicket?'대기번호 '+row.lastCallTicket+'번 호출입니다.':String(row.name||'')+'님 호출입니다.',replyAuthor:reply.authorName||'',originalCallId:desk?row.id:'queue:'+row.id+':'+reply.calledAt,callId:desk?row.id:undefined,queueId:desk?undefined:row.id,
+    maskedMessage:'업무 답신이 도착했습니다. 직원 화면에서 확인하세요.',
+    at:reply.at,calledAt:reply.calledAt,sourceStation:reply.sourceStation,
+-   targetStation:reply.targetStation,callerId:reply.callerId};
++   targetStation:reply.targetStation,callerId:reply.callerId,...(reply.replyScope?{replyScope:reply.replyScope,originRoute:reply.originRoute}:{})};
+  }
+  // Status changes update the board silently. Only a submitted work reply sends a notice.
+  return null;
+ }
+-function responseRecipient(client,payload,can){return !!payload&&!client.res.writableEnded&&!!client.user?.id&&can(client.user,'call')&&responseDestination(client.user.id,client.station,payload);}
+-function responseDestination(userId,station,payload){
+- if(payload.status==='reply')return payload.targetStation?station===payload.targetStation:Boolean(payload.callerId)&&userId===payload.callerId;
+- return station===(payload.targetStation||'frontdesk')||userId===payload.callerId&&station!==payload.sourceStation;
++// Always derive the department and origin from the stored call, never the reply form.
++const areas=['frontdesk','therapy','manual','radiology'];
++function bindOrigin(row,calledAt,key){
++ if(!row)return;
++ delete row.originRoute;delete row.originAt;
++ if(typeof key==='string'&&/^[a-f0-9]{64}$/.test(key)){row.originAt=calledAt;row.originRoute=key;}
++}
++function hasOrigin(row,at){return row?.originAt===at&&typeof row.originRoute==='string'&&/^[a-f0-9]{64}$/.test(row.originRoute);}
++function responseRecipient(client,payload,can){
++ return !!payload&&!client.res.writableEnded&&!!client.user?.id&&can(client.user,'call')&&responseDestination(client.user.id,client.station,payload,client.originRoute);
++}
++function responseDestination(userId,station,payload,originRoute){
++ if(!userId||!areas.includes(station)||!payload)return false;
++ if(payload.replyScope==='sender')return !!originRoute&&originRoute===payload.originRoute&&userId===payload.callerId&&station===payload.targetStation;
++ if(payload.replyScope&&payload.replyScope!=='department')return false;
++ if(payload.targetStation)return station===payload.targetStation;
++ // Pre-work-reply notices with no status or target historically belong to frontdesk.
++ if(payload.status===undefined&&station==='frontdesk')return true;
++ // Legacy calls with no routing data cannot safely be broadcast.
++ return Boolean(payload.callerId)&&userId===payload.callerId&&station!==payload.sourceStation;
+ }
+ function prepareWorkReply(previous,input,user,at,C){
+  const reject=(status,message)=>{throw Object.assign(Error(message),{status});};
+@@ -33,9 +49,12 @@
+  const callerId=(desk?row.actor:row.lastCalledBy)||null;
+  const targetStation=(desk?row.sourceStation:row.lastCallSourceStation)||null;
+  if(!callerId&&!stations.includes(targetStation))reject(409,'원래 호출의 발신자를 확인할 수 없습니다.');
++ const scope=input.replyScope===undefined?'department':input.replyScope;
++ if(!['department','sender'].includes(scope))reject(400,'답신 대상을 확인하세요.');
++ if(scope==='sender'&&(!callerId||!stations.includes(targetStation)||!hasOrigin(row,calledAt)))reject(409,'발신 기기를 확인할 수 없습니다. 답신 대상을 다시 확인하세요.');
+  const prior=row.workReply;
+  if(prior&&prior.calledAt===calledAt){
+-  if(prior.text===content)return {duplicate:true};
++  if(prior.text===content&&(prior.replyScope||'department')===scope)return {duplicate:true};
+   reject(409,'이 호출에는 이미 업무 답신이 저장되었습니다.');
+  }
+  if(desk&&row.status==='cancelled'||(previous.replyOperations?.records||[]).some(r=>r.id===(desk?row.id:'queue:'+row.id+':'+calledAt)&&r.completed))reject(409,'이미 처리 완료되거나 취소된 호출입니다.');
+@@ -43,7 +62,7 @@
+  const status=content==='물리치료실로 들어오세요'||content==='지금 가능해요'?'ready':content==='잠시만 기다려주세요'?'hold':'acknowledged';
+  const next=C.reduce(previous,desk?{type:'DESK_CALL_RESPOND',callId:row.id,status}:{type:'QUEUE_RESPOND',queueId:row.id,calledAt,status},at,user.id);
+  const updated=desk?next.deskCallStatuses.find(x=>x.id===row.id):next.queue.find(x=>x.id===row.id);
+- updated.workReply={id:'reply:'+ (desk?'desk:':'queue:')+row.id+':'+calledAt,text:content,at,calledAt,sourceStation:station,targetStation,callerId,authorName:String(user.nickname||user.username||user.id).slice(0,80)};
++ updated.workReply={id:'reply:'+ (desk?'desk:':'queue:')+row.id+':'+calledAt,text:content,at,calledAt,sourceStation:station,targetStation,callerId,...(scope==='sender'?{replyScope:scope,originRoute:row.originRoute}:{}),authorName:String(user.nickname||user.username||user.id).slice(0,80)};
+  return {next,notice:responseNotice(previous,next,input)};
+ }
+-module.exports={responseNotice,responseRecipient,responseDestination,prepareWorkReply};
++module.exports={bindOrigin,hasOrigin,responseNotice,responseRecipient,responseDestination,prepareWorkReply};
+--- a/server/server.cjs
++++ b/server/server.cjs
+@@ -39,7 +39,25 @@
+ const maintenance=new Maintenance(store,path.resolve(__dirname,'..'),RELEASE);
+ const AIBeta=require('./ai-beta.cjs');
+ const {CallDelivery,recoveryEvents,WINDOW:CALL_EVIDENCE_WINDOW}=require('./call-delivery.cjs'),callDelivery=new CallDelivery();
+-const {responseNotice,responseRecipient,prepareWorkReply}=require('./call-responses.cjs');
++const {responseNotice,responseRecipient,prepareWorkReply,bindOrigin}=require('./call-responses.cjs');
++// Random, process-local routing key. Neither credentials nor network addresses enter board data.
++const routeSalt=crypto.randomBytes(32);
++function callEndpoint(req){
++ const token=cookie(req,'pt_access');
++ return token?crypto.createHmac('sha256',routeSalt).update(token).digest('hex'):null;
++}
++function recordEndpoint(next,payload,req){
++ const row=payload.queueId?next.queue.find(q=>q.id===payload.queueId):next.deskCallStatuses?.find(c=>c.id===payload.id);
++ if(!row)return;
++ bindOrigin(row,payload.at,callEndpoint(req));
++ if(row.originRoute&&payload.sourceStation)payload.canReplySender=true;
++}
++function callSource(req,explicit){
++ if(['frontdesk','therapy','manual','radiology'].includes(explicit))return explicit;
++ const token=cookie(req,'pt_access');
++ const live=new Set([...clients].filter(c=>token&&c.token===token&&!c.res.writableEnded&&hasPermission(c.user,'call')).map(c=>c.station));
++ return live.size===1?[...live][0]:undefined;
++}
+ const replyOps=require('./reply-operations.cjs');
+ const {createQueueCalls}=require('./queue-calls.cjs'),queueCalls=createQueueCalls();
+ const {createDeskAnnouncements}=require('./desk-announcements.cjs'),deskAnnouncements=createDeskAnnouncements();
+@@ -133,7 +151,7 @@
+    res.once('finish',()=>{shutdown().then(()=>process.exit(process.exitCode||0));});
+    return json(res,202,{ok:true});
+   }
+-  if(pathname==='/api/config'&&req.method==='GET')return json(res,200,{version:RELEASE,patch:'1.9.163',uiRevision:'v1.9.163',uiFeatures:['bed-detail','preset-editor','ordered-beds','batch-queue','patient-free','updates-menu'],googleReservationSync:!!bookingSheets,lunch:(secureLocal||cloud)&&process.env.REFOUM_LUNCH_DISABLED!=='1',fix67QuickWork:secureLocal,fix67QuickProtocol:secureLocal||cloud?1:null,mode:cloud?'cloud':secureLocal?'local-secure':'shared-demo',pushEnabled:!!pushEnabled||!!mobilePush?.status().enabled,vapidPublicKey:mobilePush?.status().publicKey||(pushEnabled?process.env.VAPID_PUBLIC_KEY:null),mobilePushAvailable:!!mobilePush&&mobilePush.status().available});
++  if(pathname==='/api/config'&&req.method==='GET')return json(res,200,{version:RELEASE,patch:'1.9.164',uiRevision:'v1.9.164',uiFeatures:['bed-detail','preset-editor','ordered-beds','batch-queue','patient-free','updates-menu'],googleReservationSync:!!bookingSheets,lunch:(secureLocal||cloud)&&process.env.REFOUM_LUNCH_DISABLED!=='1',fix67QuickWork:secureLocal,fix67QuickProtocol:secureLocal||cloud?1:null,mode:cloud?'cloud':secureLocal?'local-secure':'shared-demo',pushEnabled:!!pushEnabled||!!mobilePush?.status().enabled,vapidPublicKey:mobilePush?.status().publicKey||(pushEnabled?process.env.VAPID_PUBLIC_KEY:null),mobilePushAvailable:!!mobilePush&&mobilePush.status().available});
+   if(pathname==='/healthz')return json(res,lastWorkerAt&&Date.now()-lastWorkerAt<30000?200:503,{status:lastWorkerAt&&Date.now()-lastWorkerAt<30000?'ok':'starting-or-degraded',workerLastSeen:lastWorkerAt});
+   if(!pathname.startsWith('/api/')){
+    if(!['GET','HEAD'].includes(req.method))throw error(405,'허용하지 않는 메서드입니다.');
+@@ -232,7 +250,7 @@
+    throw error(404,'동기화 경로가 없습니다.');
+   }
+ 
+-  if(['/api/fix67/quick-action','/api/desk/patient-match','/api/desk/register-waiting','/api/presence','/api/command','/api/restore','/api/update/prepare','/api/update/finish','/api/update/cancel','/api/queue/call','/api/queue/respond','/api/calls/received','/api/treatment-notices/ack','/api/ai/run','/api/desk/announce','/api/desk/chat-call','/api/staff/message','/api/staff/message/read','/api/accounts','/api/profile/nickname'].includes(pathname)&&req.method==='POST'&&(secureLocal||cloud)&&req.headers['x-care-version']!==RELEASE)throw error(426,'화면 버전이 서버와 다릅니다. 저장하지 않은 입력을 확인한 후 모든 이전 탭을 닫고 다시 접속하세요.');
++  if(['/api/fix67/quick-action','/api/desk/patient-match','/api/desk/register-waiting','/api/presence','/api/command','/api/restore','/api/update/prepare','/api/update/finish','/api/update/cancel','/api/queue/call','/api/queue/respond','/api/queue/respond-origin','/api/calls/received','/api/treatment-notices/ack','/api/ai/run','/api/desk/announce','/api/desk/chat-call','/api/staff/message','/api/staff/message/read','/api/accounts','/api/profile/nickname'].includes(pathname)&&req.method==='POST'&&(secureLocal||cloud)&&req.headers['x-care-version']!==RELEASE)throw error(426,'화면 버전이 서버와 다릅니다. 저장하지 않은 입력을 확인한 후 모든 이전 탭을 닫고 다시 접속하세요.');
+   if(pathname==='/api/client-status'&&req.method==='POST'){maintenance.heartbeat(user,await body(req,2048));return json(res,200,{ok:true,maintenance:maintenance.status(),version:RELEASE});}
+   if(pathname==='/api/update/status'&&req.method==='GET'){return json(res,200,{...maintenance.status(),review:require('./update-safety.cjs').review(await store.read())});}
+   if(pathname.startsWith('/api/update/')&&req.method==='POST'){
+@@ -297,7 +315,7 @@
+    const chatOnly=url.searchParams.get('chatOnly')==='1';
+    if(chatOnly&&(!secureLocal||!hasPermission(user,'message')))throw error(403,'직원 메시지 권한이 필요합니다.');
+    const listeners=chatOnly?chatClients:clients;
+-   res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store','Connection':'keep-alive','X-Accel-Buffering':'no'});res.write('event: update\ndata: {}\n\n');const station=['therapy','frontdesk','manual','radiology'].includes(url.searchParams.get('station'))?url.searchParams.get('station'):'therapy';const client={res,user,station,fix34Test:['1','native'].includes(url.searchParams.get('fix34')),fix34Native:url.searchParams.get('fix34')==='native',token:cookie(req,'pt_access')};listeners.add(client);
++   res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store','Connection':'keep-alive','X-Accel-Buffering':'no'});res.write('event: update\ndata: {}\n\n');const station=['therapy','frontdesk','manual','radiology'].includes(url.searchParams.get('station'))?url.searchParams.get('station'):'therapy';const client={res,user,station,originRoute:callEndpoint(req),fix34Test:['1','native'].includes(url.searchParams.get('fix34')),fix34Native:url.searchParams.get('fix34')==='native',token:cookie(req,'pt_access')};listeners.add(client);
+    let checking=false;const heartbeat=setInterval(async()=>{if(checking||res.writableEnded)return;checking=true;try{const fresh=await authorize(req);if(chatOnly?!hasPermission(fresh,'message'):!['view','call','message'].some(k=>hasPermission(fresh,k))){res.end();return;}client.user=fresh;res.write(': ping\n\n');}catch{res.end();}finally{checking=false;}},15000);req.on('close',()=>{listeners.delete(client);clearInterval(heartbeat);});return;
+   }
+   if(pathname==='/api/fix34/call-stations'&&req.method==='GET'){
+@@ -358,7 +376,7 @@
+    if(!(secureLocal||cloud)||!hasPermission(user,'call'))throw error(403,'호출 수신 권한이 필요합니다.');
+    const input=req.method==='POST'?await body(req,16000):Object.fromEntries(url.searchParams),station=input.station,client=input.client;
+    if(!['therapy','manual','frontdesk','radiology'].includes(station)||typeof client!=='string'||!/^[a-f0-9-]{36}$/i.test(client))throw error(400,'수신 장소 또는 화면 식별자를 확인하세요.');
+-   const snapshot=await store.read(),events=[...require('./signal-team.cjs').reliableEvents(snapshot,user,station),...(req.method==='POST'&&hasPermission(user,'view')?treatmentEvents(snapshot,station):[])];
++   const snapshot=await store.read(),events=[...require('./signal-team.cjs').reliableEvents(snapshot,user,station,Date.now(),callEndpoint(req)),...(req.method==='POST'&&hasPermission(user,'view')?treatmentEvents(snapshot,station):[])];
+    if(req.method==='GET')return json(res,200,{events:callDelivery.pending(events,user,client).slice(0,100),windowMinutes:10});
+    if(!Array.isArray(input.ids)||input.ids.length>100||input.ids.some(x=>typeof x!=='string'||x.length>250))throw error(400,'수신 확인 형식 오류');
+    const native=typeof input.receiverDevice==='string'&&/^[a-f0-9-]{36}$/i.test(input.receiverDevice);
+@@ -446,7 +464,7 @@
+    if(pathname==='/api/signal/sync'&&req.method==='GET'){
+     const state=await store.read(),withWork=url.searchParams.get('dock')==='1';
+     const profileChanged=withWork&&(dockWork.data.serial!==Number(url.searchParams.get('dockSerial'))||!dockWork.enabled(user));
+-    const board=team.sync(state,user,Date.now(),profileChanged?null:url.searchParams.get('revision'),url.searchParams.get('station'));
++    const board=team.sync(state,user,Date.now(),profileChanged?null:url.searchParams.get('revision'),url.searchParams.get('station'),callEndpoint(req));
+     if(url.searchParams.get('delivery')==='1'&&board.sent)board.delivery=callDelivery.displaysFor(board.sent);
+     if(withWork&&!board.unchanged)board.work=dockWork.decorate(board,state,user);
+     return json(res,200,{...board,presence:team.presence(id=>{const u=localAuth.member(id);return u&&hasPermission(u,'call')&&hasPermission(u,'view');})});
+@@ -454,7 +472,7 @@
+    if(req.method!=='POST')throw error(405,'POST 전용');if(req.headers['x-care-version']!==RELEASE)throw error(426,'다시 로그인하세요.');
+    limit(req,'signal-team',60,60000);const input=await body(req,8192);
+    if(pathname==='/api/signal/heartbeat'){team.heartbeat(user,input);return json(res,200,{ok:true});}
+-   const result=await serial(async()=>{if(maintenance.active)throw error(423,'점검 중입니다.');const prev=await store.read(),p=team.prepare(prev,input,user,C);if(!p.replayed&&p.payload&&!p.payload.responseOnly){p.payload.sourceStation=p.state.deskCallStatuses.find(row=>row.id===p.payload.id)?.sourceStation;replyOps.noteCall(p.state,p.payload);}if(!p.replayed&&!await store.commit(p.state,prev,user.id,'SIGNAL_TEAM'))throw error(409,'현황이 변경되었습니다.');return p;});
++   const result=await serial(async()=>{if(maintenance.active)throw error(423,'점검 중입니다.');const prev=await store.read(),p=team.prepare(prev,input,user,C);if(!p.replayed&&p.payload&&!p.payload.responseOnly){p.payload.sourceStation=p.state.deskCallStatuses.find(row=>row.id===p.payload.id)?.sourceStation;recordEndpoint(p.state,p.payload,req);replyOps.noteCall(p.state,p.payload);}if(!p.replayed&&!await store.commit(p.state,prev,user.id,'SIGNAL_TEAM'))throw error(409,'현황이 변경되었습니다.');return p;});
+    if(!result.replayed){
+     broadcast();
+     const call=result.payload;
+@@ -506,8 +524,9 @@
+     return input.action==='phrases'?replyOps.preferences(next,user,station):{ok:true};
+    }));
+   }
+-  if(pathname==='/api/queue/respond'&&req.method==='POST'){
++  if((pathname==='/api/queue/respond'||pathname==='/api/queue/respond-origin')&&req.method==='POST'){
+    if(!(secureLocal||cloud)||!hasPermission(user,'call')||!hasPermission(user,'view'))throw error(403,'호출 및 조회 권한이 필요합니다.');limit(req,'call-response',30,60000);const input=await body(req,32768);
++   if(pathname==='/api/queue/respond-origin'&&(input.replyScope!=='sender'||input.replyText===undefined||input.mobileLink!==undefined))throw error(400,'발신 기기 전용 답신을 확인하세요.');
+    if(input.replyText!==undefined){
+     const result=await serial(async()=>{
+      if(maintenance.active)throw error(423,'점검 중입니다.');
+@@ -515,6 +534,7 @@
+      const request=input.mobileLink!==undefined?await mobilePush?.validateReply(previous,user,input.mobileLink,typeof input.replyText==='string'?input.replyText.trim().normalize('NFC'):input.replyText):input;
+      if(!request)throw error(403,'모바일 답신을 사용할 수 없습니다.');
+      const reply=prepareWorkReply(previous,request,user,Date.now(),C);
++     if(reply.notice?.replyScope==='sender'&&![...clients].some(c=>responseRecipient(c,reply.notice,hasPermission)))throw error(409,'발신 기기가 연결되어 있지 않습니다. 연결을 확인한 뒤 다시 시도하세요.');
+      if(reply.duplicate)return reply;
+      const stamp=reply.notice.at,ops=replyOps.operations(reply.next,stamp);
+      const id=request.callId||'queue:'+request.queueId+':'+request.calledAt;
+@@ -563,7 +583,8 @@
+    if(!(secureLocal||cloud))throw error(403,'로그인 및 HTTPS 서버에서만 환자 호출을 사용할 수 있습니다.');
+    if(maintenance.active)throw error(423,'업데이트 점검 중에는 환자를 호출할 수 없습니다.');
+    limit(req,'queue-call',12,60000,user);const data=await body(req,1024);
+-   const result=await serial(async()=>{if(maintenance.active)throw error(423,'업데이트 점검 중입니다.');const previous=await store.read();if(!data.queueChart||!previous.queue.some(q=>q.id===data.queueId&&q.chart===data.queueChart))throw error(409,'환자 차트번호를 다시 확인하세요.');const payload=queueCalls.call(previous,data.queueId,data.targetStation);payload.id='queue:'+payload.queueId+':'+payload.at;const next=C.reduce(previous,{type:'QUEUE_CALLED',queueId:data.queueId,targetStation:payload.targetStation,sourceStation:data.sourceStation},payload.at,user.id);payload.sourceStation=next.queue.find(q=>q.id===payload.queueId)?.lastCallSourceStation;replyOps.noteCall(next,payload);C.validate(next);if(!await store.commit(next,previous,user.id,'QUEUE_CALLED'))throw error(409,'현황이 변경되었습니다. 다시 호출하세요.');return payload;});broadcast();const delivered=result.callType==='desk'?broadcastDeskCall(result):broadcastQueueCall(result);if(mobilePush)mobilePush.enqueue({kind:'call',id:result.id,station:result.targetStation,callRef:result.callType==='desk'?{type:'desk',id:result.id,at:result.at}:{type:'queue',id:result.queueId,at:result.at}}).catch(()=>console.error('Mobile call queue failed'));
++   const result=await serial(async()=>{if(maintenance.active)throw error(423,'업데이트 점검 중입니다.');const previous=await store.read();if(!data.queueChart||!previous.queue.some(q=>q.id===data.queueId&&q.chart===data.queueChart))throw error(409,'환자 차트번호를 다시 확인하세요.');const payload=queueCalls.call(previous,data.queueId,data.targetStation);payload.id='queue:'+payload.queueId+':'+payload.at;const next=C.reduce(previous,{type:'QUEUE_CALLED',queueId:data.queueId,targetStation:payload.targetStation,sourceStation:callSource(req,data.sourceStation)},payload.at,user.id);payload.sourceStation=next.queue.find(q=>q.id===payload.queueId)?.lastCallSourceStation;payload.sourceStation=payload.sourceStation||next.deskCallStatuses?.find(r=>r.id===payload.id)?.sourceStation;
++    recordEndpoint(next,payload,req);replyOps.noteCall(next,payload);C.validate(next);if(!await store.commit(next,previous,user.id,'QUEUE_CALLED'))throw error(409,'현황이 변경되었습니다. 다시 호출하세요.');return payload;});broadcast();const delivered=result.callType==='desk'?broadcastDeskCall(result):broadcastQueueCall(result);if(mobilePush)mobilePush.enqueue({kind:'call',id:result.id,station:result.targetStation,callRef:result.callType==='desk'?{type:'desk',id:result.id,at:result.at}:{type:'queue',id:result.queueId,at:result.at}}).catch(()=>console.error('Mobile call queue failed'));
+    return json(res,200,{ok:true,id:result.id,at:result.at,delivered});
+   }
+ 
+@@ -613,9 +634,10 @@
+     const prepared=callRegistration.prepare(previous,data,user,Date.now(),C);let next=prepared.state,payload;
+     if(prepared.registration.status==='bed'){
+      payload=createDeskAnnouncements().announce({name:data.name,template:'{name}님 '+(data.targetStation==='manual'?'도수치료실':'물리치료실')+' 대기 알림을 확인해 주세요.',targetStation:data.targetStation},(previous.deskCallStatuses||[]).filter(r=>require('./signal-team.cjs').callLink(previous,r.id)?.visitId===prepared.registration.visitId));
+-     next=C.reduce(next,{type:'DESK_CALL_RECORD',callId:payload.id,targetStation:payload.targetStation,callText:payload.text,callName:payload.name,sourceMode:data.sourceMode},payload.at,user.id);payload.callType='desk';
+-    }else{payload=queueCalls.call(next,prepared.registration.queueId,data.targetStation);payload.id='queue:'+payload.queueId+':'+payload.at;next=C.reduce(next,{type:'QUEUE_CALLED',queueId:payload.queueId,targetStation:payload.targetStation,sourceStation:data.sourceMode},payload.at,user.id);}
+-    payload.sourceStation=payload.callType==='desk'?next.deskCallStatuses.find(row=>row.id===payload.id)?.sourceStation:next.queue.find(q=>q.id===payload.queueId)?.lastCallSourceStation;payload.registration=prepared.registration;next=callRegistration.remember(next,data,user,{id:payload.id,at:payload.at,queueId:prepared.registration.queueId,registration:prepared.registration},payload.at);replyOps.noteCall(next,payload);C.validate(next);
++     next=C.reduce(next,{type:'DESK_CALL_RECORD',callId:payload.id,targetStation:payload.targetStation,callText:payload.text,callName:payload.name,sourceMode:callSource(req,data.sourceMode)},payload.at,user.id);payload.callType='desk';
++    }else{payload=queueCalls.call(next,prepared.registration.queueId,data.targetStation);payload.id='queue:'+payload.queueId+':'+payload.at;next=C.reduce(next,{type:'QUEUE_CALLED',queueId:payload.queueId,targetStation:payload.targetStation,sourceStation:callSource(req,data.sourceMode)},payload.at,user.id);}
++    payload.sourceStation=payload.callType==='desk'?next.deskCallStatuses.find(row=>row.id===payload.id)?.sourceStation:next.queue.find(q=>q.id===payload.queueId)?.lastCallSourceStation;payload.registration=prepared.registration;next=callRegistration.remember(next,data,user,{id:payload.id,at:payload.at,queueId:prepared.registration.queueId,registration:prepared.registration},payload.at);payload.sourceStation=payload.sourceStation||next.deskCallStatuses?.find(r=>r.id===payload.id)?.sourceStation;
++    recordEndpoint(next,payload,req);replyOps.noteCall(next,payload);C.validate(next);
+     if(!await store.commit(next,previous,user.id,'PATIENT_CALL'))throw error(409,'현황이 변경되었습니다. 다시 확인하세요.');return payload;
+    });
+    if(result.replayed)return json(res,200,{ok:true,...result});
+@@ -647,8 +669,9 @@
+     const numbered=next.settings.numberCalls===true&&q?.publicTicketDate===C.day(Date.now())&&q.publicTicket;
+     const identity=registration?.queueId||registration?.visitId;
+     const history=patient?(previous.deskCallStatuses||[]).filter(r=>{const link=require('./signal-team.cjs').callLink(previous,r.id);return identity&&(link?.queueId||link?.visitId)===identity;}):previous.deskCallStatuses;
+-    const payload=(patient?createDeskAnnouncements():deskAnnouncements).announce(numbered?{...data,name:'대기번호 '+q.publicTicket+'번',template:'{name} 호출입니다.'}:data,history);next=C.reduce(next,{type:'DESK_CALL_RECORD',callId:payload.id,targetStation:payload.targetStation,callText:payload.text,callName:payload.name,sourceMode:data.sourceMode},payload.at,user.id);
+-    if(patient)next=callRegistration.remember(next,data,user,{id:payload.id,at:payload.at,registration,...(dockCall?{dockCall:true,station:payload.targetStation}: {})},payload.at);else next.deskCallStatuses.find(row=>row.id===payload.id).mobileCallKind='staff';replyOps.noteCall(next,payload);C.validate(next);if(!await store.commit(next,previous,user.id,'PATIENT_CALL'))throw error(409,'현황이 변경되었습니다. 다시 확인하세요.');return {...payload,sourceStation:next.deskCallStatuses.find(row=>row.id===payload.id)?.sourceStation,registration};});
++    const payload=(patient?createDeskAnnouncements():deskAnnouncements).announce(numbered?{...data,name:'대기번호 '+q.publicTicket+'번',template:'{name} 호출입니다.'}:data,history);next=C.reduce(next,{type:'DESK_CALL_RECORD',callId:payload.id,targetStation:payload.targetStation,callText:payload.text,callName:payload.name,sourceMode:callSource(req,data.sourceMode)},payload.at,user.id);
++    if(patient)next=callRegistration.remember(next,data,user,{id:payload.id,at:payload.at,registration,...(dockCall?{dockCall:true,station:payload.targetStation}: {})},payload.at);else next.deskCallStatuses.find(row=>row.id===payload.id).mobileCallKind='staff';payload.sourceStation=payload.sourceStation||next.deskCallStatuses?.find(r=>r.id===payload.id)?.sourceStation;
++    recordEndpoint(next,payload,req);replyOps.noteCall(next,payload);C.validate(next);if(!await store.commit(next,previous,user.id,'PATIENT_CALL'))throw error(409,'현황이 변경되었습니다. 다시 확인하세요.');return {...payload,sourceStation:next.deskCallStatuses.find(row=>row.id===payload.id)?.sourceStation,registration};});
+    if(result.replayed)return json(res,200,{ok:true,...result});broadcast();
+    const delivered=broadcastDeskCall(result);if(mobilePush)mobilePush.enqueue({kind:'call',id:result.id,station:result.targetStation,callRef:{type:'desk',id:result.id,at:result.at}}).catch(()=>console.error('Mobile call queue failed'));
+    return json(res,200,{ok:true,id:result.id,at:result.at,delivered,station:result.targetStation,registration:result.registration});
+--- a/server/signal-team.cjs
++++ b/server/signal-team.cjs
+@@ -54,11 +54,11 @@
+  if(next===s)next=C.copy(s);if(next.revision===s.revision){next.revision++;next.updatedAt=at;}
+  const result={change,payload,registration};remember(next,b,user,fingerprint,result,at);C.validate(next);return {state:next,...result,replayed:false};
+ }
+-function sync(s,user,at=Date.now(),revision=null,station=null){
++function sync(s,user,at=Date.now(),revision=null,station=null,originRoute){
+  if(revision!==null&&Number(revision)===s.revision)return {unchanged:true,replyEventsAuthoritative:true,revision:s.revision,serverAt:at};
+  const sent=[];for(const row of s.deskCallStatuses||[])if(at-row.at<86400000&&(row.actor===user.id||user.role==='owner'))sent.push({callId:row.id,calledAt:row.at,name:row.callName||'',text:row.callText||'',targetStation:row.targetStation});
+  for(const q of s.queue||[])if(q.lastCalledAt&&at-q.lastCalledAt<86400000&&(q.lastCalledBy===user.id||user.role==='owner'))sent.push({queueId:q.id,calledAt:q.lastCalledAt,name:q.name,text:q.name+'님 대기 호출',targetStation:q.callStation||'therapy'});
+- return {replyEventsAuthoritative:true,revision:s.revision,serverAt:at,...snapshot(s,at),events:station?reliableEvents(s,user,station,at):[],changes:(s.signalTeam||[]).filter(x=>at-x.at<86400000).slice(-500),sent:sent.slice(-200),information:(s.deskCallStatuses||[]).filter(x=>x.signalInformation).map(x=>x.id)};
++ return {replyEventsAuthoritative:true,revision:s.revision,serverAt:at,...snapshot(s,at),events:station?reliableEvents(s,user,station,at,originRoute):[],changes:(s.signalTeam||[]).filter(x=>at-x.at<86400000).slice(-500),sent:sent.slice(-200),information:(s.deskCallStatuses||[]).filter(x=>x.signalInformation).map(x=>x.id)};
+ }
+ function recovery(s,events){
+  const closed=(s.signalTeam||[]).filter(x=>x.closed).map(x=>({prefix:'response:'+x.key.slice(0,x.key.lastIndexOf(':'))+':',at:x.at}));
+@@ -90,10 +90,10 @@
+  const calls=(only?[]:(s.deskCallStatuses||[])).filter(row=>at-row.at<86400000).map(row=>{const q=callQueue(s,row.id),b=bedForCall(s,row.id);return {noticeId:row.id,queueId:q?.id||'',name:q?.name||row.callName||'',chart:q?.chart||s.patients.find(p=>p.id===b?.patientId)?.chart||'',status:q?.status==='cancelled'?'cancelled':b?'admitted':q?.status==='admitted'?'discharged':q?.status==='waiting'?'waiting':'unlinked',bedId:b?.id||'',bedLabel:b?(b.label||b.name||b.number+'번 베드'):'',response:row.status};});
+  return {beds,queues,calls};
+ }
+-function reliableEvents(s,user,station,at){
++function reliableEvents(s,user,station,at=Date.now(),originRoute){
+  if(!['therapy','manual','frontdesk','radiology'].includes(station))throw fail('수신 구역 오류',400);
+- const rows=[...require('./call-delivery.cjs').recoveryEvents(s,user,station,at)];for(const q of s.queue||[])if(q.status==='waiting'&&!q.away&&!q.callResponse&&q.lastCalledAt&&at-q.lastCalledAt<86400000&&(q.callStation||'therapy')===station)rows.push({type:'queue-call',data:{id:'queue:'+q.id+':'+q.lastCalledAt,queueId:q.id,name:q.lastCallTicket?'대기번호 '+q.lastCallTicket+'번':q.name,...(q.lastCallTicket?{ticket:q.lastCallTicket}:{}),at:q.lastCalledAt,sourceStation:q.lastCallSourceStation||undefined,targetStation:q.callStation||'therapy'}});
+- for(const row of s.deskCallStatuses||[])if(row.status==='pending'&&row.targetStation===station&&at-row.at<86400000)rows.push({type:'desk-call',data:{id:row.id,at:row.at,name:row.callName||'',text:row.callText||'대기 호출을 확인하세요.',sourceStation:row.sourceStation||undefined,targetStation:row.targetStation}});
++ const rows=[...require('./call-delivery.cjs').recoveryEvents(s,user,station,at,originRoute)];for(const q of s.queue||[])if(q.status==='waiting'&&!q.away&&!q.callResponse&&q.lastCalledAt&&at-q.lastCalledAt<86400000&&(q.callStation||'therapy')===station)rows.push({type:'queue-call',data:{id:'queue:'+q.id+':'+q.lastCalledAt,queueId:q.id,name:q.lastCallTicket?'대기번호 '+q.lastCallTicket+'번':q.name,...(q.lastCallTicket?{ticket:q.lastCallTicket}:{}),at:q.lastCalledAt,...(q.originAt===q.lastCalledAt&&q.originRoute?{canReplySender:true}:{}),sourceStation:q.lastCallSourceStation||undefined,targetStation:q.callStation||'therapy'}});
++ for(const row of s.deskCallStatuses||[])if(row.status==='pending'&&row.targetStation===station&&at-row.at<86400000)rows.push({type:'desk-call',data:{id:row.id,at:row.at,name:row.callName||'',text:row.callText||'대기 호출을 확인하세요.',...(row.originAt===row.at&&row.originRoute?{canReplySender:true}:{}),sourceStation:row.sourceStation||undefined,targetStation:row.targetStation}});
+  return recovery(s,[...new Map(rows.map(e=>[e.data.id,e])).values()]).sort((a,b)=>a.data.at-b.data.at);
+ }
+ module.exports={prepare,guard,ref,sync,heartbeat,presence,recovery,snapshot,queueSnapshot,dockDetail,callLink,callQueue,bedForCall,reliableEvents};
+--- a/src/app.js
++++ b/src/app.js
+@@ -1,6 +1,6 @@
+ (function(){'use strict';
+ const C=PTCore,E=PTExport,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+-const RELEASE_VERSION='1.9.163';
++const RELEASE_VERSION='1.9.164';
+ function createChartExport(){
+  const names={manual:'도수치료',eswt:'체외충격파',spray:'신장분사'};
+  const str=v=>v==null?'':String(v),num=v=>v!==''&&v!=null&&Number.isFinite(Number(v))?String(v):'';
+@@ -1144,7 +1144,7 @@
+  if(window.__REFOUM_UNIFIED_CONTEXT__?.chatHost&&new URLSearchParams(location.search).get("staffChat")==="window"){await initStaffChatHost();return;}
+  document.documentElement.dataset.flowBoot='starting';
+  if(!IS_TRAINING)void loadCustomAlarm();
+- if(IS_TRAINING){config={mode:'training',pushEnabled:false,uiRevision:'v1.9.163 · 교육',uiFeatures:['bed-detail','preset-editor','ordered-beds','batch-queue','patient-free','updates-menu']};document.body.classList.add('training-mode');state=seedTraining();trainingPreferences.set('pt-board-work-v3',JSON.stringify({privacy:false}));trainingPreferences.set('pt-board-alarm-v12',JSON.stringify({sound:'chime',volume:25}));}
++ if(IS_TRAINING){config={mode:'training',pushEnabled:false,uiRevision:'v1.9.164 · 교육',uiFeatures:['bed-detail','preset-editor','ordered-beds','batch-queue','patient-free','updates-menu']};document.body.classList.add('training-mode');state=seedTraining();trainingPreferences.set('pt-board-work-v3',JSON.stringify({privacy:false}));trainingPreferences.set('pt-board-alarm-v12',JSON.stringify({sound:'chime',volume:25}));}
+  document.documentElement.dataset.flowBoot='interface';
+  loadBedBoard();mountWorkNav();initFitEight();initBedDesign();initAppearance();loadCallStationPrefs();drawIcons();wireSplitResize();try{const w=JSON.parse(deviceStorage.getItem('pt-board-work-v3')||'{}');workPrefs={privacy:w.privacy!==false,equipmentCollapsed:w.equipmentCollapsed===true,...C.normalizeRoute(w)};}catch{}try{const saved=deviceStorage.getItem('pt-board-alarm-v12');if(saved)alarmPrefs=PTAlarm.normalize(JSON.parse(saved));else{const old=JSON.parse(deviceStorage.getItem('pt-board-alarm-v2')||'null');alarmPrefs={sound:'clinic',volume:old?.volume===0?0:55};}}catch{}
+  try{const savedSide=deviceStorage.getItem('pt-board-side-view-v196');if(['all','journal','appointments','alerts'].includes(savedSide))sidePanelMode=savedSide;}catch{}
+--- a/src/bed-board-ui.js
++++ b/src/bed-board-ui.js
+@@ -211,6 +211,10 @@
+  const key=b.id+'|'+(b.visitId||''),id=esc(b.id),name=bedTitle(b);
+  const standard=prefs.mode==='standard',collapsed=bedBoardOverrides.get(key)===false;
+  const status=boardState(b,v,rows),[label,color]=bedBoardStatus[status],ready=status==='available';
++ const folding=p&&status!=='review'&&b.id!=='preview'&&!collapsed;
++ const queued=t=>t.status==='ready'&&!t.isFree&&!t.treatmentBody&&(!t.body||t.body===b.body||t.body===v?.body)&&!(t.serviceDetails?.kind)&&!t.alert&&(!t.note||t.note===b.note||t.note===v?.note)&&!(typeof C.checked==='function'&&C.trackingMode(t)==='check'&&C.checked(t));
++ const showFirst=rows.every(queued);
++ const deferred=folding?rows.filter((t,i)=>(i||!showFirst)&&queued(t)):[];
+  const chart=p&&(prefs.chart||activeNamesakeChart(p))?displayChart(p.chart):'';
+  const body=workPrefs.privacy?'':b.body||v?.body||'';
+  const bodyInfo=p&&body?boardField(b,p,'body',body,'rb-body'):'';
+@@ -223,7 +227,8 @@
+  <button type="button" class="rb-status" style="--rb-status:${color}" data-action="board-state" data-id="${id}" title="${label}" aria-label="${label}"><span></span></button></header>
+  ${!p?`<div class="rb-empty">${cleaningBedIcon(b,'rb-empty-icon')}${ready?'':`<span>${b.readiness==='cleaning'?'정리 필요':'사용 중지'}</span>`}</div>`:''}
+  ${p?boardMemory(b,p,v):''}
+- ${p&&rows.length?`<ul class="rb-treatments" style="--rb-collapsed-columns:${Math.min(4,rows.length)}" aria-label="치료 현황">${rows.map(t=>boardTreatment(t,standard,collapsed,prefs.treatmentBody)).join('')}</ul>`:''}
++ ${p&&rows.length?`<ul class="rb-treatments" style="--rb-collapsed-columns:${Math.min(4,rows.length)}" aria-label="치료 현황">${rows.map(t=>{const row=boardTreatment(t,standard,collapsed,prefs.treatmentBody);return deferred.includes(t)?row.replace('<li ','<li data-rf-deferred '):row;}).join('')}</ul>`:''}
++ ${folding?rfDisclosure(key,name,deferred.length):''}
+  <footer class="rb-card-tools">${userCan('edit')?action('board-reorder',icon('grip'),`data-drag="${id}" aria-label="베드 순서 이동" title="드래그 또는 방향키로 위치 변경"`):''}${p?action('board-bed-view',collapsed?'펼치기':'접기',`aria-expanded="${!collapsed}" aria-label="${collapsed?'상세 펼치기':'상세 접기'}" title="${collapsed?'상세 펼치기':'상세 접기'}"`):''}
+  ${commandRows.filter(x=>x.place==='direct').map(x=>boardCommandButton(x,b,p,true,!standard)).join('')}
+  <button type="button" class="rb-control" data-action="board-bed-menu" data-id="${id}" data-visit="${esc(b.visitId||'')}" data-patient="${esc(b.patientId||'')}" data-view="${standard?'standard':'summary'}" aria-label="베드 더보기" title="베드 더보기">${icon('more')}</button></footer></article>`;
+@@ -249,7 +254,28 @@
+ function boardWatchFooters(){if(typeof document==='undefined'||typeof document.querySelectorAll!=='function')return;const footers=Array.from(document.querySelectorAll('#board.rb-board .rb-card-tools,#rbMenuPreview .rb-card-tools,#rbSettingsPreview .rb-card-tools'));if(rbFooterObserver)rbFooterObserver.disconnect();if(rbFooterFrame){cancelAnimationFrame(rbFooterFrame);rbFooterFrame=0;}if(typeof ResizeObserver!=='undefined'){const seen=new WeakMap();rbFooterObserver=new ResizeObserver(entries=>{let changed=false;for(const e of entries){const w=e.target.clientWidth;if(seen.get(e.target)!==w){seen.set(e.target,w);changed=true;}}if(changed&&!rbFooterFrame)rbFooterFrame=requestAnimationFrame(()=>{rbFooterFrame=0;footers.forEach(boardFitFooter);});});footers.forEach(f=>{seen.set(f,f.clientWidth);rbFooterObserver.observe(f);});}footers.forEach(boardFitFooter);rb65Watch();}
+ function boardOverflowRows(rows,el){const footer=el.closest?.('.rb-card-tools'),overflow=new Set(Array.from(footer?.querySelectorAll('[data-rb-overflow=true]')||[]).map(x=>x.dataset.command));return rows.filter(x=>x.place==='more'||overflow.has(x.id));}
+ function boardUpdateCollapsedTimers(){for(const el of $$('[data-rb-collapsed-session]')){const t=state.sessions.find(t=>t.id===el.dataset.rbCollapsedSession&&t.visitId===el.dataset.visit);if(!t)continue;const [kind,value,hint]=boardTherapyState(t),label=t.label+' · '+hint+' · '+value+(boardEffectiveFree(t)?' · Free 적용':'');el.dataset.rbTreatmentStatus=kind;el.title=label;el.setAttribute('aria-label',label);}}
++// Scope disclosure to the current visit. Only untouched waiting rows may fold.
++// Never duplicate timers or reconstruct clinical actions from displayed text.
++const rfBedOpen=new Set(),rfBoards=new WeakSet();
++function rfBindBoard(board){
++ if(!board?.addEventListener||rfBoards.has(board))return;
++ rfBoards.add(board);
++ board.addEventListener('click',event=>{
++  const button=event.target.closest?.('button[data-rf-fold]');
++  if(!button||!board.contains(button))return;
++  event.stopPropagation();
++  const key=button.dataset.rfFold,opening=button.getAttribute('aria-expanded')!=='true';
++  if(opening)rfBedOpen.add(key);else rfBedOpen.delete(key);
++  button.setAttribute('aria-expanded',String(opening));
++  if(!opening)button.closest('.rb-card')?.scrollIntoView?.({block:'nearest'});
++ });
++}
++function rfDisclosure(key,name,count){
++ return `<button type="button" class="rf-bed-more" data-rf-fold="${esc(key)}" aria-expanded="${rfBedOpen.has(key)}"><span>${count?'대기 '+count+'건':'베드 관리'}</span><b>치료 상세</b><b>상세 접기</b><span aria-hidden="true">⌄</span></button>`;
++}
++
+ function paintBedBoard(board){
++ rfBindBoard(board);
+  const toolbar=$('#bedBoardControls'),prefs=visibleBedPrefs();
+  const toolbarMarkup=`<div class="rb-segment" aria-label="베드 표시 방식">${[['summary','요약형'],['standard','표준형'],['legacy','기존 화면']].map(([key,label])=>`<button type="button" class="rb-control" data-action="board-view" data-view="${key}" aria-pressed="${prefs.mode===key}">${label}</button>`).join('')}</div><button type="button" class="rb-control" data-action="board-settings">베드 화면 설정</button>`;
+  if(toolbar.innerHTML!==toolbarMarkup)toolbar.innerHTML=toolbarMarkup;
+@@ -264,7 +290,7 @@
+  const minWidth=compact?Math.max(155,Math.ceil(155*displayPrefs.fontScale)):220;
+  const gap=betaBedLayout()?8:16;
+  const fit=Math.max(1,Math.min(4,Math.floor((available+(betaBedLayout()?gap:10))/minWidth)));
+- const columns=cols(prefs.beds,fit);
++ const columns=betaBedLayout()&&prefs.beds==='auto'&&innerWidth<=620?1:cols(prefs.beds,fit);
+  board.style.setProperty('--rb-columns',String(columns));
+  board.style.setProperty('--rb-card-target',Math.max(0,(available-(columns-1)*gap)/columns)+'px');
+  board.style.setProperty('--rb-treatment-columns',prefs.treatments==='auto'?'4':prefs.treatments);
+@@ -274,6 +300,7 @@
+  const strip=$('#bedStatusStrip');if(strip)strip.hidden=true;
+  const beds=orderedAreaBeds();
+  const valid=new Set(beds.map(b=>b.id+'|'+(b.visitId||'')));
++ for(const key of rfBedOpen)if(!valid.has(key))rfBedOpen.delete(key);
+  for(const key of bedBoardOverrides.keys())if(!valid.has(key))bedBoardOverrides.delete(key);
+  board.innerHTML=careAreaOrder().map(area=>{
+   const group=beds.filter(b=>C.bedArea(b)===area);
+--- a/src/frontdesk-ui.js
++++ b/src/frontdesk-ui.js
+@@ -75,7 +75,7 @@
+  }else{
+   const name=kind==='general'?'대기 환자':String($('#fdQuickName')?.value||'').normalize('NFC').trim();
+   if(!name||name.length>40||!/^[\p{L}\p{N} .·'-]+$/u.test(name)||!/\p{L}|\p{N}/u.test(name))throw Error('환자 이름을 확인하세요.');
+-  key=kind==='general'?'general':'name:'+name;route='/api/desk/announce';body={name,callKind:'general',template:kind==='general'?'{name}가 있습니다. 확인해 주세요.':'{name}님 '+stationName(frontdeskTarget)+' 대기 중입니다.',targetStation:frontdeskTarget};label=kind==='general'?'일반 대기 알림':displayName(name)+'님 대기 알림';
++  key=kind==='general'?'general':'name:'+name;route='/api/desk/announce';body={name,sourceMode:'frontdesk',callKind:'general',template:kind==='general'?'{name}가 있습니다. 확인해 주세요.':'{name}님 '+stationName(frontdeskTarget)+' 대기 중입니다.',targetStation:frontdeskTarget};label=kind==='general'?'일반 대기 알림':displayName(name)+'님 대기 알림';
+  }
+  if(kind==='manual'){const identity=await resolvePatientCallIdentity(body.name);if(!identity)return false;Object.assign(body,identity,{name:identity.resolvedName||body.name,callKind:'patient',requestId:crypto.randomUUID()});key='chart:'+(body.chart||body.queueChart);}
+  const busyKey=kind==='queue'?key:kind==='general'?'general':'manual';if(frontdeskPending.has(busyKey)||frontdeskCooldown(key))return false;
+--- a/src/queue-call-ui.js
++++ b/src/queue-call-ui.js
+@@ -460,11 +460,11 @@
+ function mountFlowCallReply(card,data,ref){
+  const station=queueCallStation,mode=flowReplyMode(),actor=currentUser?.id,root=card.querySelector('.queue-call-confirm-row');
+  const presets=savedCallPresets().map(p=>p.template.replace('{name}','환자분'));
+- window.PTCallReply.mount(root,{id:data.id,ref,presets,manage:()=>window.PTCallReply.operations({station,api:flowReplyApi,mask:workPrefs.privacy,legacy:presets}),mode,getMode:flowReplyMode,close:closeQueueCallCard,
++ window.PTCallReply.mount(root,{id:data.id,ref,sourceStation:data.sourceStation,canReplySender:data.canReplySender,presets,manage:()=>window.PTCallReply.operations({station,api:flowReplyApi,mask:workPrefs.privacy,legacy:presets}),mode,getMode:flowReplyMode,close:closeQueueCallCard,
+   mark:Number.isFinite(data.at)?action=>trackFlowReply(data.id,action,station,actor):null,
+   loadPhrases:ref&&window.PTCallReply.track?currentMode=>flowReplyApi('/api/reply-operations?station='+encodeURIComponent(station)).then(data=>data):null,
+   canSend:()=>currentUser?.id===actor&&queueCallStation===station&&queueCallCanUse()&&userCan('view'),
+-  send:payload=>api('/api/queue/respond',{method:'POST',body:JSON.stringify({...payload,station})}),result:toast});
++  send:payload=>api(payload.replyScope==='sender'?'/api/queue/respond-origin':'/api/queue/respond',{method:'POST',body:JSON.stringify({...payload,station})}),result:toast});
+ }
+ function closeVisibleCalls(){
+  for(const card of document.querySelectorAll('#queueCallNotices .queue-call-card')){
+--- a/src/template.html
++++ b/src/template.html
+@@ -1,8 +1,8 @@
+ <!doctype html>
+ <html lang="ko" class="flow-polish">
+ <head>
+-<meta name="refoum-release" content="1.9.163">
+-<meta name="refoum-ui-revision" content="v1.9.163">
++<meta name="refoum-release" content="1.9.164">
++<meta name="refoum-ui-revision" content="v1.9.164">
+ <meta name="pt-server-mode" content="standalone">
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#152e50"><meta name="description" content="리포움 플로우 — 베드별 독립 타이머와 일일 치료 기록">
+@@ -95,7 +95,7 @@
+    <section id="flowChatSide" aria-labelledby="flowChatTitle" hidden><h3 class="flow-tools-section-title" id="flowChatTitle">직원 채팅</h3></section>
+   </div>
+  </aside></div>
+- <footer class="app-footer"><span><span data-icon="shield"></span>RE:FOUM · 리포움 플로우 · v1.9.163 · 메뉴 · 채팅 배치 · 완료 UI · 예약표 가져오기 · 보험·횟수 관리 · 현장 검증 필요 · 실제 환자정보 입력 전 보안 검토 필요</span><span>타이머는 치료 장비를 제어하지 않습니다. 장비의 종료 여부를 직접 확인하세요.</span></footer>
++ <footer class="app-footer"><span><span data-icon="shield"></span>RE:FOUM · 리포움 플로우 · v1.9.164 · 메뉴 · 채팅 배치 · 완료 UI · 예약표 가져오기 · 보험·횟수 관리 · 현장 검증 필요 · 실제 환자정보 입력 전 보안 검토 필요</span><span>타이머는 치료 장비를 제어하지 않습니다. 장비의 종료 여부를 직접 확인하세요.</span></footer>
+ </div>
+ <nav class="mobile-nav" id="mobileNav" aria-label="모바일 주 메뉴">
+  <button data-action="mobile-home" aria-current="page"><span data-icon="grid"></span><span>현황</span></button>
+--- a/src/work-nav.js
++++ b/src/work-nav.js
+@@ -378,7 +378,7 @@
+  placeWorkStatusMessages();if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>queueFitEightSizing()).observe(el);return el;
+ }
+ function workReleaseLabel(serverPatch,mode){
+- const client='1.9.163';
++ const client='1.9.164';
+  if(IS_TRAINING||mode==='training')return '화면 '+client+' · 교육 화면 · 운영 서버 미연결';
+  if(mode==='local')return '화면 '+client+' · 로컬 데모';
+  const safe=/^(?:[0-9]+\.[0-9]+\.[0-9]+|Fix[0-9]{1,4}(?:-R[0-9]{1,2})?)$/.test(serverPatch||'')?serverPatch:'확인 불가';

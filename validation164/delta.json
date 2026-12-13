@@ -1,0 +1,118 @@
+{
+  "flow": {
+    "package-lock.json": {
+      "before": "10be0f6fd3219d6e30894d8bd7f4923cb09b084d0b4eee6279ecdc5f4db3cf84",
+      "after": "a943d8538614c1bae16d4179645328bc57f0661d9a0469cdf76be965b4b56606"
+    },
+    "package.json": {
+      "before": "516ba8d666e5fb359c43390d26736baf1a7992e6dc878abd1580331fcae66b08",
+      "after": "3f349de469ba1714849e7d4b21cb43f612ee4ea9e2b3d7d6571e5751998ffff5"
+    },
+    "public/call-reply.js": {
+      "before": "d54692de35eb8098dfc745a5e1545a2f5fbfb3dc880263b4ba3e7d9d903a1c69",
+      "after": "16cb6e6b02ddff6bdf465aadf496d27b6c30c1b17d87b55e69f0b9cb08fcbe40"
+    },
+    "public/glass-beta.css": {
+      "before": "432b7d1441e870f13f0cadcb66b6642197af59c6b95b6e4c201d6fd06490e494",
+      "after": "ffcd29f12442d47a07edfa4050d514a2cdbaf7a119d300a4d136b8f5dc9a9fd2"
+    },
+    "public/glass-beta.js": {
+      "before": "90f20d0bb9fac4ae57d21ca03d21b032318f9fc9520c45d8ac9413b648f4e94f",
+      "after": "eb617772cfe24d556a59731c0dc94257680d349be7c18150556d15eb2175fbef"
+    },
+    "public/index.html": {
+      "before": "398509dc55b4d4942388af29696bbc4ddc2ab55158649cba8afdddfd8704a919",
+      "after": "a280b50304234110faec1d9d460cd542231e880904708500a8c95a3452902a6c"
+    },
+    "public/radiology.js": {
+      "before": "da35976843643763e24b4e8e4d34d399e009d6614831f4819b84677ad1816a9f",
+      "after": "fca08de7565c91cd1e536f2beba00a1dde5676819f428b2e479891c3f2f11d91"
+    },
+    "public/reception.js": {
+      "before": "7fcae5791d898393ef9e8b62688ed19352e193bcb0a3e08c7338d16f1f55c565",
+      "after": "a8bea62599d42e4e81febe658b1c574f37c0ade85792d2008f1bffcf49d34472"
+    },
+    "public/signal.js": {
+      "before": "b0642b9b4525b7d29faf7e0bf5f424bd2a51ca7f52b099e362c344b5f4a9c0e8",
+      "after": "00eb1802e3891c187dc318483b7ce90ceba1f4ed2866d652f7c85dd8c60d66da"
+    },
+    "public/training-board.html": {
+      "before": "8ae87758db2eed256ffaa7cc85b6a3f5234b5837b216e5365aaff5a29b6ea7bb",
+      "after": "f077de48db63eabccf47664b2192291a21b1c692bd61f64e9e6ed25385dcec11"
+    },
+    "public/training.html": {
+      "before": "b76198e4b9d600108902338c40b0445012c4ab7fcaaf1914474b2d10d081eba0",
+      "after": "2d8df483497fc8e306c26cd8b49610d8a350de9cf257cf4181d5b86f7c07caa0"
+    },
+    "public/ui-polish.css": {
+      "before": "230bd6f5dfc4bed0b0854a05b195b2c5bb524631c35ded68b816c7e1e33a7cc8",
+      "after": "54fd170caf342f175dc4b0be5ec4b1d6ac2954af5e11fabc4b360e5229f450cd"
+    },
+    "release.json": {
+      "before": "79409161d5d6daae3bced2f29097ffc8d0ade52956750f02fe2546f901600b82",
+      "after": "b1923d57583ec7deeb79b7f8264d250faacd62ccad010a9d3258b9f64be422ea"
+    },
+    "scripts/release-check.cjs": {
+      "before": "9557b4a053b3fa0b0d5b1e6efe06cd86c222fe6f7aa080eb806c1250f25700d5",
+      "after": "382cc5744c172ee08a397860489ad27f80cb349dbd57bb7bb1ead7d885464e27"
+    },
+    "server/call-delivery.cjs": {
+      "before": "40c82034e2fdcb6cc3385b18b4e247726788dbfc8c497534b5f6f47bffe58576",
+      "after": "bbbaa1c5ae5cc8d357b98a415c80e415e1d1ce7e524cdca142043b9198efc27e"
+    },
+    "server/call-responses.cjs": {
+      "before": "5d18fe668feb8caa060bf8e4540bf1657fb75495edabfce775e4299d61b395af",
+      "after": "00df359db2746222f92781e14fda8493a4c40f5c8968b4415f58808ca70d9f4d"
+    },
+    "server/server.cjs": {
+      "before": "2f6443a7551c3a6bb65d3323ac15f9980eeec33a004a510835e63b3ba7e82c86",
+      "after": "d1461b6c55946dd5a53c5e6a5bbb7be7d6c07bc3e6a47c2739fe83f13231ea88"
+    },
+    "server/signal-team.cjs": {
+      "before": "b7e44f3d2de6bbb2f39078c8b52e21953952e1991c1af10f8d5d3c3a4cf18716",
+      "after": "dda9d2f56145d9eeb98dfa6f98f9f2a8cc7ae831a3478a1c79753632686bce2c"
+    },
+    "src/app.js": {
+      "before": "bbf937cc8f7aa99d88dfe0e6d70a26710dd852334057a75b9a0016bd59b26696",
+      "after": "c574e574d8db5a07b76076f084b23b3a1c5740634f19583505ab8d7d1eefe47e"
+    },
+    "src/bed-board-ui.js": {
+      "before": "58e5776799e300a5f7fea84192c712cd01d71b3ff6a46f809afabed54b73564d",
+      "after": "b1d8e9324c14c3fb00df260b48208edd0babc185cba3338343c82a230065e32a"
+    },
+    "src/frontdesk-ui.js": {
+      "before": "7934a29ff178636fa8b928e73560a788c9e07f9d87ed5ee089970279bc6a931a",
+      "after": "dc7c6383be5c6c7483243e4d4088147cb151bdacfd05722e7cca10a5488ff397"
+    },
+    "src/queue-call-ui.js": {
+      "before": "e1497401131da16947c97eff8ec2fdb74385d108abfbea3cfc0dfd81e676f116",
+      "after": "7dd8021b8340341885d3f15193630ad70860f5351e2d6863251ce16c2e08bc62"
+    },
+    "src/template.html": {
+      "before": "a5bdee4b8487bc4fae6ff7d69f05cb237269584028c625941849d903fd61afdc",
+      "after": "c42d3f12d5fbe133b0cab4efc0d2c03fe35ad05a5494c83ca669027f01078d13"
+    },
+    "src/work-nav.js": {
+      "before": "8a32bc3577d095ccd2c045ff77cc48b60b004a2ddd581e66384b6f296d21b0bf",
+      "after": "8a5cedff783697be78bc3c1e4c828a78719ca9a9961223135ea988bc3578a345"
+    }
+  },
+  "native": {
+    "src/NativeGlassBeta.cs": {
+      "before": "326e7e0029befe2baa992fc047d841750887c96d836968ee10aacaccc7112ffc",
+      "after": "8467a408ba6cecda0c4e58e0d1a5e36974d4fb7c002e7be92cdb9a5d023df960"
+    },
+    "src/ReceiverApp.cs": {
+      "before": "cd01d46b7271d5c4bfe7a89e8309c6f819de4aadae813e3b1a209e421c41dc19",
+      "after": "55c4ebb403f63a87afd696d6f42126d3b48ebe8c48c1037c0bfc4f76c81b970f"
+    },
+    "src/ReceiverCore.cs": {
+      "before": "72e379651d819cef5f1751633676b506fea3ac7689d9f017f943fa69730f09f5",
+      "after": "e5c74839479be38ff36782f6eaa7e474faae6d06073c4619b490a96953434111"
+    },
+    "src/Workflow.cs": {
+      "before": "969c88da3e8e46280c7b710d6735b26b29ef0b69ab1367c353fc296a87635e93",
+      "after": "34b326cd570e024db133667d9bef50c097d25a75d165cedbd6445c53576ef30c"
+    }
+  }
+}
