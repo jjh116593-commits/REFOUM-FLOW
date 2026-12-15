@@ -270,3 +270,11 @@ form{gap:6px;align-items:stretch}
 }
 @media(prefers-reduced-motion:reduce){.game *{animation:none!important;transition:none!important}}
 .game.reduce button:active:enabled{transform:none}
+
+.fit-view{display:contents}
+@container mini (max-width:649px){
+ .fit-view:has(.layout){container:fit/inline-size;display:block;margin-inline:auto;max-width:max(320px,calc(var(--rf-game-height, calc(100dvh - 46px)) * .54 - 22px))}
+ [data-theme=lunch] .fit-view:has(.sudoku){max-width:max(318px,calc(var(--rf-game-height, calc(100dvh - 46px)) * .54 - 42px))}
+ .fit-view:has(.gomoku){max-width:max(320px,calc(var(--rf-game-height, calc(100dvh - 46px)) * .78 - 94px))}
+ .layout{--unit:clamp(13px,3.75cqi,18px);font-size:var(--unit)}
+}

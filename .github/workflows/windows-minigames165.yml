@@ -89,6 +89,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with: {name: REFOUM-1.9.165-verified-packages, path: final165, if-no-files-found: error}
+      - name: Collect the two synthetic account game screenshots from each Windows workspace
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: REFOUM-1.9.165-webview-games
+          path: reports/v165/connected-*/mini-*.png
+          if-no-files-found: warn
   publish:
     needs: install
     if: github.ref == 'refs/heads/verify/v1.9.165-minigames'

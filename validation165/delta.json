@@ -10,7 +10,7 @@
     },
     "public/fix67/mini/app.js": {
       "before": null,
-      "after": "462b7f697f2c98092bfba444fb42dfb23f8e4ee22bc485f0b6f3370833fa9c1d"
+      "after": "3efbc062e3e6b8f760f69952a8d5efeb578fe979def5cee6814dc0a6ef597232"
     },
     "public/fix67/mini/bridge.css": {
       "before": null,
@@ -54,7 +54,7 @@
     },
     "public/fix67/mini/games.css": {
       "before": null,
-      "after": "a4fc64ba1b4875ddf3735121593fbdafdc0a1e7462aa1aa94a9b665095b394e1"
+      "after": "d24617ba2ca637df114176f5b286ca6e8a916d7bf85e8e4c17a9f3a3b1c31056"
     },
     "public/fix67/mini/icons.js": {
       "before": null,

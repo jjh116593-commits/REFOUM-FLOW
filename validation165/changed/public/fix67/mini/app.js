@@ -362,7 +362,7 @@ export function mountMini(host,{id,channel,back,onFailure=()=>{},ready=()=>true}
   surface.dataset.theme=cfg.theme;surface.dataset.page=page;
   surface.classList.toggle('reduce',!!cfg.reduced);
   const body=pane?sheet():load==='puzzle'?'<div class="sheet" role="status">정답을 확인하고 있어요…</div>':page==='menu'?menu():page==='sudoku'?sudoku():gomoku(live);
-  surface.innerHTML=gameHead()+(msg?`<div class="notice" role="alert">${esc(msg)}</div>`:'')+body;
+  surface.innerHTML=gameHead()+(msg?`<div class="notice" role="alert">${esc(msg)}</div>`:'')+'<div class="fit-view">'+body+'</div>';
   blink=-1;
   const dest=find('.messages');
   if(dest)dest.scrollTop=nearEnd?dest.scrollHeight:scroll;
@@ -533,6 +533,7 @@ export function mountMini(host,{id,channel,back,onFailure=()=>{},ready=()=>true}
  }
  function awake(){
   if(!active||ended||!ready()||document.hidden||!host.getClientRects().length){suspend();return;}
+  if(host.id==='rfGamesHost'&&host.clientHeight>0)host.style.setProperty('--rf-game-height',host.clientHeight+'px');
   if(visible)return;
   restore();visible=true;paint();schedule();channel?.pull();
  }
