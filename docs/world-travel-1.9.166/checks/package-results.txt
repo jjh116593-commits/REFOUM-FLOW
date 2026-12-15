@@ -1,0 +1,6 @@
+PASS REFOUM_FLOW_v1.9.166_Update.zip fd6d662f706233179acfbbd17ad472535e71a3de27f4fd11e2f00b57ce4a4d42
+PASS FLOW_1.9.166/ 364 hashed files and 25 approval flags
+PASS FLOW_1.9.166/NativeHost/ 165 hashed files and 25 approval flags
+PASS REFOUM_SIGNAL_v1.9.166_Install_Update.zip 325a9cd26238d225152dae9ecbbf9ae92ad669991efb54421dfb70db5552f2ab
+PASS SIGNAL_1.9.166/ 165 hashed files and 25 approval flags
+PASS integrated and standalone staff trees match, 29 FLOW source files and one native source verified

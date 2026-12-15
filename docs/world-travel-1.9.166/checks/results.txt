@@ -1,0 +1,91 @@
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+ℹ skipped 0
+PASS level 0 100 unique solutions, clue range 48 48
+PASS level 1 100 unique solutions, clue range 40 40
+PASS level 2 100 unique solutions, clue range 34 34
+PASS level 3 100 unique solutions, clue range 29 29
+PASS level 4 100 unique solutions, clue range 25 25
+PASS all 365 daily puzzles in 2026, Seoul dates. Unique puzzle layouts 865 verified hint steps 40055
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+ℹ skipped 0
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0
+ℹ skipped 0
+Running compare
+PASS matched sizes, short chat, draft, split, focus, close and reopen
+PASS narrow tool area 175 vertical
+PASS narrow tool area 215 horizontal
+Running toolbar
+PASS optional pin ordering, overflow to more and back, hide, Escape
+PASS new profile reload, personal themes and actions, cancelled edit, offline failure retry, restore defaults
+Running row
+PASS waiting reason, treatment area, elapsed tooltip, isolated data
+Running flow
+PASS []
+Running clinical
+PASS independent games tab, exactly one sidebar tab, saved theme between hosts, chat notification, restored split and both drafts
+PASS authenticated patient call preempts Sudoku and preserves drafts
+PASS QuickWork chat notification opens unchanged chat and sends
+Running therapy
+PASS real three-second timer on synthetic bed, treatment modal above Sudoku, acknowledge on server, message draft
+Running profiles
+PASS same browser re-login, per-account settings, progress and migration of scoped legacy theme
+PASS native-window hide and resume script pauses timer
+PASS injected module-load fault leaves original QuickWork controls usable
+Running goqa
+PASS three actual AI worker levels with undo
+PASS hide terminates worker, resume AI, preview and last move kept, 18 layout combinations, centered intersections
+PASS local 2-player finish, victory preserved and reset
+Running puzzles
+PASS lazy load, default theme, muted start, five unique difficulty levels
+PASS locked givens, keyboard and touch, auto candidate cleanup, undo, delete, duplicate, mistake, error-first hint and 3 stages, retry
+PASS 24 theme and viewport combinations, memo and undo survive theme changes
+PASS paused timer, draft return, game switch and same account restart
+PASS daily completion via 47 UI inputs, badge and personal best, independent regular puzzle, automatic check, sound, reduced motion
+Running match
+PASS dedicated launcher, direct invite and decline, role check
+PASS code join, accept, server rejects wrong side and invalid position
+PASS authoritative double-three and occupied cell, preview and independent themes during match
+PASS private two-way game chat, escaping, business return, rejoin after reload
+PASS resignation, rematch, 5-stone victory line, online achievement
+Running signal
+PASS []
+Running party
+PASS invite decline accept
+PASS code, ready, room-only chat
+PASS synchronized roll, decline + pause + 4 screen sizes
+PASS restored after SWITCH signal to web + account theme
+PASS countdown, resume
+PASS return work, emoji, other seat still active []
+Running routes
+PASS map 0 mode 0 players 2 human 1 size 390
+PASS map 1 mode 1 players 3 human 2 size 420
+PASS map 2 mode 2 players 4 human 2 size 340
+PASS map 3 mode 3 players 2 human 1 size 360
+PASS map 4 mode 2 players 3 human 2 size 840
+PASS map 5 mode 3 players 4 human 2 size 965
+PASS 6 maps, 4 modes, 3 themes, 3 AI levels, mixed seats, confirmed withdrawal
+Running sizes
+PASS SIGNAL work / chat / games / travel, scale 1
+PASS SIGNAL work / chat / games / travel, scale 1.25
+PASS SIGNAL work / chat / games / travel, scale 1.5
+PASS SIGNAL work / chat / games / travel, scale 2
+PASS test-only catalog 4
+PASS test-only catalog 6
+PASS test-only catalog 10
+PASS purchase frozen, both client sessions and server closed
+PASS process restart, new browser profiles FLOW and SIGNAL, identical dice, seats, tiles, balances, positions, purchase and remaining ms 24931
+PASS duplicate request and stale new command, single charge 800 -> 600
+PASS tall two-column default, tooltips and status actions
+PASS memo save, hover, focus, keyboard, wait actions and shortcut persistence after reload
+PASS 10 viewport widths normal
+PASS 10 viewport widths split
+PASS preference preservation and visible warning labels
+PASS 320px pinned warnings and settings
+PASS synthetic chat, queue menu, Escape, draft only, lunch settings and layout screenshots
+PASS all UI scenarios and 29 FLOW file digests

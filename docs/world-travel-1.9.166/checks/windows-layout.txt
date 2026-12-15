@@ -1,0 +1,11 @@
+https://github.com/jjh116593-commits/REFOUM-FLOW/actions/runs/49518235521/job/152452587198
+
+2026-12-15T10:31:56.8437817Z PASS SIGNAL work / chat / games / travel, scale 1
+2026-12-15T10:31:56.8438655Z PASS SIGNAL work / chat / games / travel, scale 1.25
+2026-12-15T10:31:56.8439433Z PASS SIGNAL work / chat / games / travel, scale 1.5
+2026-12-15T10:31:56.8440153Z PASS SIGNAL work / chat / games / travel, scale 2
+2026-12-15T10:31:56.8440756Z PASS test-only catalog 4
+2026-12-15T10:31:56.8441258Z PASS test-only catalog 6
+2026-12-15T10:31:56.8441730Z PASS test-only catalog 10
+2026-12-15T12:13:58.2661703Z ✔ Windows direct update, launch and rollback from v1.9.165 (98317.1511ms)
+2026-12-15T12:30:36.7762462Z Artifact REFOUM-1.9.166-webview-games.zip successfully finalized. Artifact ID 16879447543

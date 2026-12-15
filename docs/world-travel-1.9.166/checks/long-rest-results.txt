@@ -1,0 +1,5 @@
+Real-time pause started with all clients closed 2026-12-15 10:36:22 UTC
+PASS elapsed wall-clock wait 1860.0 seconds
+PASS purchase frozen, both client sessions and server closed
+PASS process restart, new browser profiles FLOW and SIGNAL, identical dice, seats, tiles, balances, positions, purchase and remaining ms 24952
+PASS duplicate request and stale new command, single charge 800 -> 600

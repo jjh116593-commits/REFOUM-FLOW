@@ -1,0 +1,8 @@
+WCAG signal 17 min 6.04 below4.5 []
+WCAG menu-cozy 0 min None below4.5 []
+WCAG travel-cozy 27 min 6.12 below4.5 []
+WCAG menu-lunch 8 min 6.78 below4.5 []
+WCAG travel-lunch 27 min 6.32 below4.5 []
+WCAG menu-night 0 min None below4.5 []
+WCAG travel-night 18 min 7.79 below4.5 []
+PASS keyboard menu focus, Escape, End and Home, all themes

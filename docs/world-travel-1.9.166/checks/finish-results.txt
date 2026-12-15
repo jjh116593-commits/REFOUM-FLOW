@@ -1,0 +1,2 @@
+PASS browser final scores, 2 profiles, 12 rounds, UI clicks 48 automation wall seconds 10.8
+PASS both employees consent, same configuration, new game id, results credited only once

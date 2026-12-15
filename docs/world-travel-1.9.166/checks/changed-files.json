@@ -1,0 +1,126 @@
+{
+  "flow": {
+    "package-lock.json": {
+      "before": "7d3cb23e36f6a65394efeb64cea0a569a619ea9411acaa926a6b4c572e2e4254",
+      "after": "81b35977879d82edc02a5e19cb6cca6d7524587b3410442f6f696fc02522b729"
+    },
+    "package.json": {
+      "before": "d9a8bccfd8dfead8bcaa643c8a56c28b819626a8cc2290def0c2fa368a00ed4a",
+      "after": "b1f84ec5d632acb5acb2a163c08aa8dcb77490624f6697558a160321cd95af9f"
+    },
+    "public/fix67/mini/app.js": {
+      "before": "3efbc062e3e6b8f760f69952a8d5efeb578fe979def5cee6814dc0a6ef597232",
+      "after": "167b1e9cf0d887931a4f34104f3cb395a55fbb8f6e15e6a60a52131a794df600"
+    },
+    "public/fix67/mini/bridge.css": {
+      "before": "af594747c959f52ce2acf5256b449e31cdc60b0deda07d1e7223e731420ed43e",
+      "after": "a547589a50a30b208409a9d0c787aece86afbe8db349b07a817410254f2921e9"
+    },
+    "public/fix67/mini/bridge.js": {
+      "before": "39a2b3938949bb69681ef1de4d134b67cb86b60f68eea2fef0d49bae86b921bf",
+      "after": "34e3b30694fedceb4f2b970758f3b2186d3aad62671495d0d6cced1ebe146fe4"
+    },
+    "public/fix67/mini/catalog.js": {
+      "before": null,
+      "after": "5f2a56b36dadec18eaf1115302719c678740e2e8da2be16513b83e2f464523f2"
+    },
+    "public/fix67/mini/games.css": {
+      "before": "d24617ba2ca637df114176f5b286ca6e8a916d7bf85e8e4c17a9f3a3b1c31056",
+      "after": "f06d4414f92fd0e260882cc19d54264fc46a4b5bf21d26bb4b684ce2c87b715b"
+    },
+    "public/fix67/mini/journey.js": {
+      "before": null,
+      "after": "02d3f5c6a714fa864eea52aeb06a0f1f058cd67ea184a347ef341d6b5248b271"
+    },
+    "public/fix67/mini/rides.webp": {
+      "before": null,
+      "after": "d61ad05ad7ee6166245475d00a905cc343411a2e09ec10d42c302a09c4dc6c2c"
+    },
+    "public/fix67/mini/signal.js": {
+      "before": null,
+      "after": "66b3372ab2620585050afec3a101e1159878d9bcc75b456bfc2143cb4bd288b3"
+    },
+    "public/fix67/mini/tiles.webp": {
+      "before": null,
+      "after": "6a15e0a093977aaf00b0a148d949c9f36584cba844a48a357eecbd089ac99ff4"
+    },
+    "public/fix67/mini/travelers.webp": {
+      "before": null,
+      "after": "2f2d9897fd0a1603886d3a14366fe0ef48e3e5108c99ac37c6d6a2f46a86f46a"
+    },
+    "public/fix67/mini/worlds.webp": {
+      "before": null,
+      "after": "32c240b1e3287ea2da3bf97c4760d86adf4976175a8e575ddcbda9d4304b9941"
+    },
+    "public/fix67/quick.css": {
+      "before": "9068c07f96bd01b04900383d883b4bb145e0cb0e03b5e60a00433f9d9a233532",
+      "after": "25c4eed4bed07450e5d50e6b6156ff2b7ae48e5d42477c31795f693761b29664"
+    },
+    "public/fix67/quick.js": {
+      "before": "7779e4e8339c3dfbad54f11f250010a6fcc6dd41eef51ad0d2909c412b9b7738",
+      "after": "0c01c3128dad0c8cca74c7f65fc93f88a3420886b68b5315769ec0f2b67ae35c"
+    },
+    "public/fix67/ui.js": {
+      "before": "e9c1545be767cd4b2001c835c12f247054664bc39095f1fbe31ee599844552d9",
+      "after": "769408d468ed768ba20d9baea8003759015dfae0e0aeb767e7cab70602fe49db"
+    },
+    "public/index.html": {
+      "before": "435a3675e21abe3feec8f75878c08833b489047ee1a92c514bdff4ca54901104",
+      "after": "6759c32ea4feac67c194b745e41e0fc7b17ff67d4b3186df188bd4885c025d76"
+    },
+    "public/training-board.html": {
+      "before": "73f57505e7abc941ff4c844200a7aa354a5b1241b789e45b6925f461f7a6a364",
+      "after": "4a8ab9e97a72724e402baa461625bb178ef9d47f04f688e9a33be3882ba9eaa4"
+    },
+    "public/training.html": {
+      "before": "6c9a4b4fc5a9de49d42dfae53a3b12523ad4b4b27e45a3829605d7e005a2dd76",
+      "after": "f25e8813342c5000effae8cd77ffb53c45a9b037e6fa41a4fce8389d69083c2f"
+    },
+    "public/ui-polish.css": {
+      "before": "2246c44d904f3985de255cf096236c7c35760443bf0be21743f1bab44c92ff4d",
+      "after": "4d4a6f1ac1aa2be4fcbeffe9aae86c62e703b6aafc9ac46aac26302ab859ca33"
+    },
+    "release.json": {
+      "before": "bb9dc09c472f9df666f2bd0e644dab36b6a122877bfd0ed85881035797339642",
+      "after": "c39dba8dd0b7499350b65843e2f424436544ac348f4aa20c9744279ba8766fb1"
+    },
+    "scripts/release-check.cjs": {
+      "before": "c5afb5210b300e65f7338cb89c80e0bd6b9af7fd32fc4e5731c5e0378760c686",
+      "after": "4b43db288eee9a3339d156cec5919133d105575f8184bf1d74b823098e42bf49"
+    },
+    "server/fix67-quick.cjs": {
+      "before": "a668622522462f3056700abe91aebb6fc124690058964559cb3a86b121756d49",
+      "after": "b38a09c649a73efb566c8b5d63733f69b8235529eddd62a0c29f1961b2e4f568"
+    },
+    "server/server.cjs": {
+      "before": "950e4f2dc6a88d9989f91d1f374dd21b86f88a20a9a930165b992305a8f646e6",
+      "after": "e80171001f2b71edc09aa0c6f349545746ddeea11d9e4a62111343b578d4235e"
+    },
+    "server/travel.cjs": {
+      "before": null,
+      "after": "3c8e0a61bb320aaeb8c6421000dffff573f0b3f5b200862b335ad6111c1aee64"
+    },
+    "src/app.js": {
+      "before": "2b29aa73c84b5b8347fee838386bb5e7a3b3f8c9d42349220d857529e3deee47",
+      "after": "abaf709afe9e7c291e3738cea6b9b262b82f2e47a443c5d74d496a6b55aef3c3"
+    },
+    "src/staff-tools.js": {
+      "before": "e02845793856e9428680fb12863f660a3c327d8e6c53371d40a4016148fcd350",
+      "after": "c27f0bb14a5198b38a76c82d6cfc0f01bf785baa42e34d2f5ad4aa7d3ad19a79"
+    },
+    "src/template.html": {
+      "before": "cbf296a781f5f507d3f0a08b32db476a3857f3d713aca11ee708bea1c2bd1353",
+      "after": "2640573ea3eb26f6fcfbd146f21a64c032d5c69e5272c0a470c817f07ee032e7"
+    },
+    "src/work-nav.js": {
+      "before": "a4f672d14832e0d93733aa054608f1f14122c303a93e6e5ed80e039e27cf0f6e",
+      "after": "2fdfc9962bc314921dcbcfd18673d9a86a408a3ec8612987fbe57dd41e2c94db"
+    }
+  },
+  "native": {
+    "src/StaffChatWindow.cs": {
+      "before": "23159e473fd50ee4338f3a4081824e94878a47487db49ac683db83ecc23a6c1c",
+      "after": "740ce84b9030ca315cf319213a3dfa68a339869c755bc3622641c345c8dd0e51"
+    }
+  }
+}
