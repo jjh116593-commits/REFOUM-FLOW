@@ -23,6 +23,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: python validation165/gen_ci.py
+      - run: node --test validation165/mini.test.cjs
       - run: python validation165/prepare.py releases/v1.9.164 "$RUNNER_TEMP/part-check" && node validation165/part.cjs "$RUNNER_TEMP/part-check/FLOW_1.9.165/files"
       - run: python validation165/functional.py "$RUNNER_TEMP/runtime165" reports/functional
       - name: Test web audio playback readiness without a physical output claim
@@ -48,6 +49,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 24}
       - run: python validation165/gen_ci.py
+      - run: node --test validation165/mini.test.cjs
       - shell: powershell
         run: |
           python validation165/prepare.py releases/v1.9.164 "$env:RUNNER_TEMP/part165"
@@ -81,6 +83,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: functional165, path: reports/v165}
       - run: python validation165/gen_ci.py
+      - run: node --test validation165/mini.test.cjs
       - shell: powershell
         run: ./validation165/test.ps1
       - uses: actions/upload-artifact@v4

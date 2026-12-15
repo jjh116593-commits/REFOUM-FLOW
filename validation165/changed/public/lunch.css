@@ -1,0 +1,102 @@
+.refoum-lunch{box-sizing:border-box;width:min(680px,calc(100vw - 20px));max-height:calc(100dvh - 18px);margin:auto;padding:0;border:1px solid #b8c9d1;border-radius:17px;background:#edf2f5;color:#213944;box-shadow:0 12px 35px #1b283552;font:14px/1.42 system-ui,sans-serif;overscroll-behavior:contain;color-scheme:light}
+.refoum-lunch::backdrop{background:#21303d45}
+.refoum-lunch header{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;background:inherit;padding:12px 16px;border-bottom:1px solid #8596a040;z-index:1}
+.refoum-lunch :is(h2,h3,p){margin:0 0 5px}.refoum-lunch h2{font-size:19px}.refoum-lunch h3{font-size:15px}
+.refoum-lunch form{display:grid;gap:10px;padding:12px 16px}
+.refoum-lunch :is(section,details){padding:10px;border-radius:11px;background:#f8fafb;border:1px solid #8596a040}
+.refoum-lunch section details{margin-top:7px}.refoum-lunch summary{font-weight:700;cursor:pointer}
+.refoum-lunch .lunch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:6px 9px;margin:6px 0}
+.refoum-lunch .lunch-actions{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0}
+.refoum-lunch label{min-width:0;display:grid;gap:2px}.refoum-lunch .lunch-check{display:flex;align-items:center;min-height:28px}
+.refoum-lunch :is(button,a,input,select){max-width:100%;box-sizing:border-box;background:#f1f6f8;color:inherit;border:1px solid #8596a068;border-radius:7px;padding:5px 8px;font:inherit;min-height:30px}
+.refoum-lunch :is(button,a){cursor:pointer}.refoum-lunch button:disabled{opacity:.55;cursor:default}
+.refoum-lunch :is(input,select){min-width:0}.refoum-lunch [data-share]{background:#176258;color:#fff}
+.refoum-lunch pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;font:inherit}
+[data-lunch-emphasis]{outline:2px solid #279d85;outline-offset:-2px}
+@media(prefers-color-scheme:dark){
+ .refoum-lunch{color-scheme:dark;background:#263640;color:#ecf4f5;border-color:#526573}
+ .refoum-lunch :is(section,details){background:#2e404a}
+ .refoum-lunch :is(button,a,input,select){background:#354b55}
+}
+
+.refoum-lunch .lunch-wheel {position:relative;width:min(100%,15rem);aspect-ratio:1;margin:1rem auto}
+.refoum-lunch [data-wheel] {position:absolute;inset:0;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 10px #2344;color:#17323a}
+.refoum-lunch [data-wheel] span {position:absolute;transform:translate(-50%,-50%);font-size:clamp(.65rem,2.2vw,.9rem);font-weight:700;text-align:center;max-width:36%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.refoum-lunch .lunch-pointer {position:absolute;z-index:1;left:50%;top:-.5rem;transform:translateX(-50%);border-inline:9px solid transparent;border-top:18px solid #145861}
+.refoum-lunch [data-draw] {display:block;width:100%;background:#145861;color:#fff;margin-bottom:.5rem}
+.refoum-lunch [data-winner] {display:block;font-size:1.4rem;margin:.5rem 0}
+.refoum-lunch [hidden] {display:none!important}
+
+[data-chat-page=lunch]{overflow:auto;min-height:0}[data-chat-page=lunch] .refoum-lunch{position:static;width:100%;max-width:none;max-height:none;margin:0;box-shadow:none;border:0}[data-chat-page=lunch] .lunch-grid{grid-template-columns:1fr 1fr}
+
+/* The embedded lunch panel follows the selected application theme. */
+@media screen and (forced-colors:none) {
+ .refoum-lunch {
+  --lunch-base:#fff;--lunch-panel:#f4f8f7;--lunch-line:#d1dedb;--lunch-ink:#1c3638;--lunch-muted:#496361;
+  --lunch-cta:#15675b;--lunch-action:#fff;--lunch-focus:#126c63;
+  container:lunch / inline-size;font-family:var(--rf-ui-ko,system-ui);color-scheme:light;
+ }
+ html[data-theme=dark]:not(.liquid-beta) .refoum-lunch {
+  --lunch-base:#202f38;--lunch-panel:#2a3e47;--lunch-line:#536e76;--lunch-ink:#f2f8f8;--lunch-muted:#c8d9db;
+  --lunch-cta:#a6ede1;--lunch-action:#103a34;--lunch-focus:#85e9ce;color-scheme:dark;
+ }
+ @media (prefers-color-scheme:dark) {
+  html:not([data-theme]):not(.liquid-beta) .refoum-lunch {
+   --lunch-base:#202f38;--lunch-panel:#2a3e47;--lunch-line:#536e76;--lunch-ink:#f2f8f8;--lunch-muted:#c8d9db;
+   --lunch-cta:#a6ede1;--lunch-action:#103a34;--lunch-focus:#85e9ce;color-scheme:dark;
+  }
+ }
+ html body dialog.refoum-lunch[open] {background:var(--lunch-base)!important;color:var(--lunch-ink)!important}
+ html body #staffChatWindow [data-chat-page=lunch] dialog.refoum-lunch {
+  background:var(--lunch-base)!important;color:var(--lunch-ink)!important;
+  border-radius:10px;box-shadow:none!important;
+ }
+ .refoum-lunch header {padding:10px 12px;gap:7px;background:var(--lunch-base);border-bottom-color:var(--lunch-line)}
+ .refoum-lunch header>div {flex:1;min-width:0}
+ .refoum-lunch header h2 {font-size:17px;line-height:1.4;color:var(--lunch-ink);margin:0}
+ .refoum-lunch header p {margin:2px 0 0;font-size:13px;color:var(--lunch-muted);word-break:keep-all}
+ .refoum-lunch form {padding:10px}
+ .refoum-lunch :is(section,details) {background:var(--lunch-panel);border-color:var(--lunch-line);color:var(--lunch-ink);min-width:0}
+ .refoum-lunch section details {padding:8px;background:var(--lunch-base)}
+ html body dialog.refoum-lunch[open][aria-label] :is(button,a,input:not([type=checkbox]),select) {
+  background:var(--lunch-base)!important;border:1px solid var(--lunch-line)!important;
+  box-shadow:none!important;color:var(--lunch-ink)!important;border-radius:8px!important;min-height:35px;
+ }
+ .refoum-lunch header button {width:36px;flex:none;padding:0;font-family:"Segoe UI Symbol",sans-serif;font-size:18px}
+ .refoum-lunch header [data-close] {font-size:21px}
+ .refoum-lunch header [data-gear] {font-variant-emoji:text}
+ .refoum-lunch :is(label,button,summary,output) {font-size:13px;line-height:1.5;word-break:keep-all}
+ #staffChatWindow .refoum-lunch [aria-label="점심 룰렛"]>.lunch-actions:first-child {margin:0}
+ #staffChatWindow .refoum-lunch [aria-label="점심 룰렛"]>.lunch-actions:first-child label {display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;font-weight:650}
+ #staffChatWindow .refoum-lunch [aria-label="점심 룰렛"] select[name=mode] {font-weight:500;flex:1;min-width:0;width:auto!important}
+ #staffChatWindow .refoum-lunch [aria-label="점심 룰렛"]>.lunch-actions:first-child label {white-space:nowrap}
+ .refoum-lunch .lunch-wheel {width:min(92%,208px);margin:18px auto 12px}
+ .refoum-lunch [data-wheel] {box-shadow:0 2px 8px #1f403b20}
+ .refoum-lunch [data-wheel] span {font-size:clamp(11px,3.4cqw,13px)}
+ .refoum-lunch .lunch-pointer {border-top-color:var(--lunch-cta)}
+ .refoum-lunch [data-count] {display:block;text-align:center;color:var(--lunch-muted);margin:0 0 7px}
+ .refoum-lunch [data-shuffle],.refoum-lunch [data-draw] {display:inline-block;width:calc(50% - 4px);min-height:38px;margin:0 0 2px;vertical-align:middle}
+ html body dialog.refoum-lunch[open][aria-label] :is([data-draw],[data-share]) {
+  background:var(--lunch-cta)!important;color:var(--lunch-action)!important;border-color:var(--lunch-cta)!important;font-weight:650;
+ }
+ html body dialog.refoum-lunch[open][aria-label] :is(button,a):not(:disabled):hover {
+  border-color:var(--lunch-focus)!important;box-shadow:inset 0 0 0 1px var(--lunch-focus)!important;
+ }
+ .refoum-lunch .lunch-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+ @container lunch (width < 330px) {
+  .refoum-lunch header {padding:8px 6px}
+  .refoum-lunch form {padding:6px}
+  [data-chat-page=lunch] .refoum-lunch .lunch-grid {grid-template-columns:minmax(0,1fr)}
+  #staffChatWindow .refoum-lunch [aria-label="점심 룰렛"]>.lunch-actions:first-child label {gap:5px;flex-direction:column;align-items:stretch}
+  .refoum-lunch [data-shuffle],.refoum-lunch [data-draw] {width:100%;margin-bottom:6px}
+ }
+ html body #staffChatWindow dialog.refoum-lunch[open] :is(input:not([type=checkbox]),select,button:not([data-draw],[data-share])) {
+  background:var(--lunch-base)!important;color:var(--lunch-ink)!important;border-color:var(--lunch-line)!important;
+  box-shadow:none!important;border-radius:8px!important;
+ }
+ html body #staffChatWindow dialog.refoum-lunch[open] :is([data-draw],[data-share]) {
+  color:var(--lunch-action)!important;background:var(--lunch-cta)!important;
+ }
+ .refoum-lunch [data-shuffle]:not([hidden]) {margin-inline-end:8px}
+ .refoum-lunch [data-shuffle][hidden]+[data-draw] {width:100%}
+}

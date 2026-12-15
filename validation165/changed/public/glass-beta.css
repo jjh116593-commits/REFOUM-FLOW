@@ -1,0 +1,651 @@
+.liquid-defs{position:absolute;width:0;height:0;pointer-events:none}
+.liquid-options{margin-block:10px}.liquid-options small{background:#dbefe8;color:#115751;border-radius:999px;padding:1px 6px}.liquid-options .checkbox-line{min-height:36px;align-items:center}.liquid-save-status:empty{display:none}
+:root.liquid-beta{--liquid-ink:#142f3c;--liquid-detail:#405c69;--liquid-paper:#fcfdfd;--liquid-panels:#f1f6f6;--liquid-border:#cadce0;--liquid-field:#f9fcfc;--liquid-film:#eefaf966;--liquid-strong:#f4f9f7f5;--liquid-bg1:#bddbdc80;--liquid-bg2:#c6ceec6c;--liquid-tail:#ecf3f4;--liquid-shadow:0 8px 24px #16384c2d;--liquid-bevel:inset 0 1px 1px #fff,inset 0 -1px 2px #ffffffad,inset 0 0 2px #fff,0 9px 24px #25435833,0 2px 3px #35586544}
+:root.liquid-beta :is(body[data-theme=dark],body[data-color-mode=dark]),:root.liquid-beta[data-theme=dark],:root.liquid-beta[data-appearance-mode=dark],:root.liquid-beta.appearance-dark,:root.liquid-beta:not([data-theme])[data-liquid-system-dark=true] {--liquid-ink:#ecf6fa;--liquid-detail:#becfd9;--liquid-paper:#202d38;--liquid-panels:#24323f;--liquid-border:#4e6575;--liquid-field:#16262f;--liquid-film:#2136439e;--liquid-strong:#233743f8;--liquid-bg1:#1e505a85;--liquid-bg2:#33396081;--liquid-tail:#15232e;--liquid-bevel:inset 0 1px 1px #e3f5ff62,inset 0 -1px 2px #b7d6e23f,0 9px 24px #070d1498}
+@media(prefers-color-scheme:dark){:root.liquid-beta:not([data-theme=light]):not([data-appearance-mode=light]){--liquid-bg1:#657d9a52;--liquid-bg2:#7c88ba67}}
+:root.liquid-beta body{
+ color:var(--liquid-ink);background:radial-gradient(ellipse 75% 90% at -4% 40%,var(--liquid-bg1),transparent 77%),radial-gradient(ellipse 70% 52% at 52% -5%,var(--liquid-bg2),transparent 75%),var(--liquid-tail)!important;
+}
+:root.liquid-beta body :is(.shell,#flowToolLayout,.workspace){background:transparent!important}
+:root.liquid-beta body :is(.rb-card,#board .bed-card,.fd-box,.reception-card,.radiology-card,.quick-card,.visit-card,.waiting-ticket,.equipment-bed,.staff-chat-item,.workbox,.patient-card,.queue-row) {
+ background:var(--liquid-paper)!important;border-color:var(--liquid-border)!important;box-shadow:0 1px 2px #12364218!important;color:var(--liquid-ink);
+}
+:root.liquid-beta body :is(#waitingDock,#equipmentDock,#sidePanelList>.box,.side-panel-toolbar,#flowToolsSide,.board-summary-strip,.screen-settings-group,.staff-chat-history,.flow-tools-header,.r8-slot-surface) {
+ background:var(--liquid-panels)!important;border-color:var(--liquid-border)!important;box-shadow:none!important;color:var(--liquid-ink);
+}
+:root.liquid-beta body :is(#board .rb-patient,#board .rb-bed-name,.waiting-patient-name,.panel-head>strong){color:var(--liquid-ink)!important}
+:root.liquid-beta body :is(#board .rb-chart,#board .rb-body,.staff-chat-status,.small,.muted) {color:var(--liquid-detail)}
+:root.liquid-beta body :is(#workStatusSurface,.topbar,.flow-tools-section-title){background:transparent!important;box-shadow:none!important}
+:root.liquid-beta body :is(#workNavSurface,#r9Access,#flowDockCall,.mobile-nav) {
+ background:var(--liquid-film)!important;border:1px solid #edfdfa96!important;box-shadow:var(--liquid-bevel)!important;
+}
+:root.liquid-beta body #workNavSurface {border-radius:0 24px 24px 0}
+:root.liquid-beta body :is(#r9Access,#flowDockCall){border-radius:27px}
+:root.liquid-beta body :is(#r9Access,#flowDockCall) :is(button,input){border-radius:999px}
+:root.liquid-beta body :is(#r9Access,#flowDockCall)[data-glass-lens=on],
+:root.liquid-beta body :is(#workNavSurface,.mobile-nav,#glassDockPopover)[data-glass-lens=on] {
+ backdrop-filter:var(--flow-liquid-lens);-webkit-backdrop-filter:var(--flow-liquid-lens);
+}
+:root.liquid-beta body :is(#r9Access,#flowDockCall){isolation:isolate}
+:root.liquid-beta body :is(#r9Access,#flowDockCall)::before{
+ content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+ background:radial-gradient(135px 50px at var(--liquid-light-x,23%) var(--liquid-light-y,0%),#ffffffa6,transparent 94%),
+ linear-gradient(140deg,#ffffff48,transparent 25%,transparent 78%,#caffff40)
+}
+:root.liquid-beta body :is(#modal,#alarmModal,#detailPanel,#glassDockPopover,.rb-menu,.tools-popover,.quick-work-popover,.queue-call-card,.toast-area .toast,.r91-more-list,.quick-modal,.quick-sheet) {
+ background:var(--liquid-strong)!important;color:var(--liquid-ink)!important;border-color:var(--liquid-border)!important;
+ box-shadow:var(--liquid-shadow)!important;border-radius:20px;
+}
+:root.liquid-beta body :is(#modal,#alarmModal)::backdrop{background:#20435455}
+:root.liquid-beta body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea) {
+ background:var(--liquid-field)!important;color:var(--liquid-ink)!important;border-color:var(--liquid-border)!important;
+}
+:root.liquid-beta body :is(input,textarea)::placeholder{color:var(--liquid-detail)!important;opacity:1}
+:root.liquid-beta body :is(.rb-card-tools button,.waiting-ticket-actions button,#staffChatWindow nav button,.btn:not(.primary):not(.danger):not(.red):not(.green):not(.active)){
+ box-shadow:none!important;--control-radius:10px;
+}
+:root.liquid-beta body :is(.pill.amber,.pill.red,.pill.green,.is-done,.equipment-badge,.rb-card[data-status=done],.rb-card[data-status=running]){text-shadow:none}
+:root.liquid-beta body :is(button,summary,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--focus-ring,#086a78)!important;outline-offset:2px}
+:root.liquid-beta.liquid-lite body :is(#workNavSurface,#flowDockCall,#r9Access,.mobile-nav){backdrop-filter:blur(8px);background:var(--liquid-panels)!important} /* platform-fallback */
+:root.liquid-beta.liquid-reduced body :is(#workNavSurface,#flowDockCall,#r9Access,.mobile-nav,#glassDockPopover){backdrop-filter:none!important;background:var(--liquid-panels)!important;box-shadow:none!important;border-color:var(--liquid-border)!important}
+:root.liquid-beta.liquid-reduced body :is(#r9Access,#flowDockCall)::before{display:none}
+@media(prefers-reduced-motion:reduce){:root.liquid-beta #glassDockPopover{animation:none!important}}
+@media(forced-colors:active){:root.liquid-beta body :is(#workNavSurface,#flowDockCall,#r9Access,.mobile-nav,#glassDockPopover,.rb-card,#modal,#alarmModal) {color:CanvasText!important;background:Canvas!important;border:1px solid CanvasText!important;backdrop-filter:none!important;box-shadow:none!important}}
+#flowDockCall .flow-dock-row {grid-template-columns:minmax(0,1fr) auto auto}
+#flowDockCall .flow-dock-expand{min-inline-size:38px;flex:none;font-size:21px;line-height:1;letter-spacing:0}
+#glassDockPopover[hidden]{display:none!important}
+#glassDockPopover{position:absolute;inset:auto 0 calc(100% + 8px);z-index:1;width:100%;max-height:min(57dvh,370px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;display:grid;gap:9px;padding:12px;border:1px solid var(--line,#b7cbd1);background:var(--surface,#f6fbfb);color:var(--text,#133746);border-radius:16px;box-shadow:0 12px 26px #26415830}
+#glassDockPopover .glass-route-line{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:6px;align-items:end}
+#glassDockPopover .glass-route-line label{display:grid;gap:3px;min-width:0;font-size:12px}
+#glassDockPopover :is(select,button){min-height:36px}
+#glassDockPopover >.small{margin:0;line-height:1.45;word-break:keep-all}
+#glassDockPopover :is(select,button,small){max-width:100%}
+#glassDockPopover .glass-preset-name{display:grid;gap:3px;font-size:12px}
+#glassDockPopover .glass-pop-foot{display:flex;justify-content:space-between;gap:6px}
+#glassDockPopover .glass-pop-foot button{min-width:64px}
+@media(max-width:760px){#flowDockCall .flow-dock-expand{min-inline-size:35px;min-height:42px}#glassDockPopover :is(select,button){min-height:40px}}
+html body #flowDockCall .flow-dock-row {column-gap:7px}
+html body #flowDockCall .flow-dock-row .flow-dock-expand {min-width:40px;max-width:44px;padding-inline:5px!important;font-size:21px!important}
+html body #flowDockCall #glassDockPopover .btn {min-width:0;padding-inline:7px!important}
+html body #flowDockCall #glassDockPopover .glass-pop-foot .btn {min-width:64px}
+#staffChatWindow .staff-call-path{margin-block:3px 4px;font-size:11px}
+#flowChatSide #staffChatWindow .staff-call-path{display:none}
+.quick-flow-sidebar .dock-only-hint{font-size:11px;margin:4px 0;color:var(--muted,#476168)}
+.quick-flow-sidebar :is(.query,.presets)[hidden]{display:none!important}
+:root.liquid-beta body :is(.quick-green .card,.quick-green .workbar,.quick-green .statusbar,.quick-green .bed-menu) {background:var(--liquid-paper)!important;color:var(--liquid-ink)!important;border-color:var(--liquid-border)!important;box-shadow:none!important}
+:root.liquid-beta body :is(.quick-green .titlebar,#staffChatWindow nav,.flow-tools-header){background:var(--liquid-panels)!important;border-color:var(--liquid-border)!important}
+:root.liquid-beta body #flowToolsSide .flow-tools-header {border-bottom:1px solid var(--liquid-border)!important;padding-bottom:8px}
+:root.liquid-beta body #flowChatSide #staffChatWindow .staff-chat-history {background:transparent!important}
+:root.liquid-beta body #board.rb-board{
+ background:transparent!important;--rb-depth:none;--rb-paper:var(--liquid-paper);--rb-white:var(--liquid-paper);--rb-line:var(--liquid-border);--rb-ink:var(--liquid-ink);--rb-muted:var(--liquid-detail)
+}
+:root.liquid-beta body #board.rb-board>.rb-card[data-rb-view=summary]{align-self:stretch;border-radius:16px}
+:root.liquid-beta body #board.rb-board .rb-card[data-rb-view=summary] .rb-card-tools button{font-size:clamp(10px,.84vw,13px)}
+:root.liquid-beta body :is(#workStatusSurface,.board-summary-strip,.kpi) *{text-shadow:none}
+:root.liquid-beta body #workStatusSurface .btn:not(.primary),:root.liquid-beta body #workNavSurface .work-group-panel .work-menu-link {box-shadow:none!important}
+:root.liquid-beta body #flowDockCall .flow-dock-row {align-items:center;gap:8px}
+:root.liquid-beta body #flowDockCall .flow-dock-input {
+ display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:1px;
+ margin:0;padding:4px 10px;min-height:48px;border:1px solid #bdcecd;
+ border-radius:11px;background:white!important;box-shadow:none!important;
+}
+:root.liquid-beta body #flowDockCall #flowDockRoute {
+ width:auto;margin:0;padding:0;border:0;color:var(--liquid-detail);
+ font-size:11px;line-height:1.35;text-align:start;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
+}
+:root.liquid-beta body #flowDockCall .flow-dock-input>input {
+ min-height:22px;max-height:none;height:1.5em;padding:0!important;
+ font-size:calc(14px * var(--font-scale,1))!important;line-height:1.45;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+:root.liquid-beta body #flowDockCall .flow-dock-input:focus-within {
+ outline:2px solid var(--rf-pearl-accent,var(--focus-ring));outline-offset:1px;
+}
+:root.liquid-beta body #flowDockCall .flow-dock-input:focus-within>input:focus-visible {outline:none!important}
+:root.liquid-beta body #flowDockCall .flow-dock-row>button.btn {
+ min-height:46px;border-radius:11px!important;box-shadow:none!important;
+}
+:root.liquid-beta body #flowDockCall .flow-dock-row>button[type=submit] {font-size:calc(14px * var(--font-scale,1))!important}
+:root.liquid-beta body #flowDockCall .flow-dock-row>button.flow-dock-expand {min-width:44px}
+@media(max-width:480px){
+ :root.liquid-beta body #flowDockCall .flow-dock-input {padding-inline:6px}
+ :root.liquid-beta body #flowDockCall .flow-dock-row {gap:6px}
+ :root.liquid-beta body #flowDockCall .flow-dock-row>button[type=submit] {min-width:54px;padding-inline:9px!important}
+}
+:root.liquid-beta body #flowDockCall output:not(:empty){padding-inline:4px;border-radius:99px;background:var(--liquid-paper)}
+:root.liquid-beta body #glassDockPopover{backdrop-filter:none;background:var(--liquid-strong)!important}
+
+/* Approved opt-in design. All new styles are isolated from the legacy theme. */
+:root.liquid-beta {
+ --liquid-ink:#172d44;--liquid-detail:#475d74;--liquid-paper:#fff;
+ --liquid-panels:#f4f7fb;--liquid-field:#fff;--liquid-border:#cbd8e7;
+ --liquid-film:#f5faffab;--liquid-strong:#f9fbffed;--liquid-tail:#fff;
+ --liquid-shadow:0 24px 56px #1a3d693d,0 2px 6px #25486e1c;
+ --liquid-bevel:inset 0 1px 1px #fff,inset 0 -1px 2px #fff9,inset 0 0 0 1px #fff8,0 8px 24px #1b406632;
+ --flow-glass-head:#eef4fa;--flow-glass-divider:#d4dfeb;
+}
+:root.liquid-beta body[data-theme],:root.liquid-beta body {
+ color-scheme:light;
+ background:#fff!important;
+}
+:root.liquid-beta[data-flow-glass-bg=waves] body {
+ background:#dceafb radial-gradient(ellipse at 5% 75%,#79c9ebbe,transparent 65%),radial-gradient(ellipse at 95% 6%,#82a6e0a1,transparent 56%),linear-gradient(155deg,#edf7ff,#a1c8ef 55%,#eaf6ff)!important;
+ background-attachment:fixed!important;
+}
+:root.liquid-beta[data-flow-glass-bg=custom] body {
+ background-color:var(--flow-glass-custom,#e9f1fb)!important;
+ background-image:linear-gradient(150deg,#eff6ff55,#e7f1ff5e),var(--flow-glass-photo,none)!important;
+ background-position:center!important;background-size:cover!important;background-attachment:fixed!important;
+}
+:root.liquid-beta.liquid-reduced {--liquid-strong:#f8faff;--liquid-film:#eef4fa}
+:root.liquid-beta.liquid-reduced body {background:#fff!important}
+:root.liquid-beta.liquid-reduced :is(dialog,[role=dialog],.flow-glass-pop){backdrop-filter:none!important}
+:root.liquid-beta :is([data-liquid-bg-fields],[data-liquid-custom])[hidden]{display:none!important}
+:root.liquid-beta [data-liquid-bg-fields] {min-inline-size:0;margin:10px 0 0;border:1px solid var(--liquid-border);border-radius:12px;padding:10px 12px}
+:root.liquid-beta [data-liquid-bg-fields] label {display:grid;gap:4px;margin-block:4px;min-width:0}
+:root.liquid-beta [data-liquid-bg-fields] input[type=file] {inline-size:100%;max-inline-size:100%}
+:root.liquid-beta :is(.beds-region,#boardArea) {min-width:0}
+:root.liquid-beta body #boardArea .board-heading {
+ display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;
+ min-width:0;margin-block:0 8px;padding:0 2px;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;
+}
+:root.liquid-beta body #boardArea .board-heading h2 {font-size:clamp(17px,1.4vw,21px);font-weight:780;line-height:1.35;margin:0;color:#172d44}
+:root.liquid-beta body #boardArea .board-heading #boardWidthHint {font-size:11px;color:#425a75;background:#f7faffc9;padding:3px 8px;border-radius:999px}
+:root.liquid-beta body #board :is(.care-area-heading) {
+ align-items:center;gap:4px 6px;padding:5px 7px!important;border:0!important;border-bottom:1px solid #ccdbe9!important;border-radius:0;background:transparent!important;box-shadow:none!important;
+}
+:root.liquid-beta body #board .care-area-heading strong {color:#233f5d}
+:root.liquid-beta body #board .care-area-heading span {color:#47627e}
+:root.liquid-beta body #board.rb-board{gap:8px;padding:2px;align-items:stretch}
+:root.liquid-beta body #board :is(.rb-card,.bed-card){
+ --rb-paper:#fff;--rb-white:#fff;--rb-ink:#172d44;--rb-muted:#475d74;--rb-line:#d6e1ef;
+ border:1px solid var(--liquid-border)!important;border-radius:14px;min-width:0;
+ background:linear-gradient(156deg,#fff 0%,#f7faff 110%)!important;
+ box-shadow:0 1px 2px #2a496e13,inset 0 1px 0 #fff!important;
+}
+:root.liquid-beta body #board .rb-card[data-rb-view=summary] {align-content:start;gap:7px;padding:clamp(7px,var(--rb-space,10px),11px)}
+:root.liquid-beta body #board .rb-card[data-rb-status=review]{border-color:#ce9b57!important}
+:root.liquid-beta body #board .rb-card[data-rb-status=available]{background:linear-gradient(156deg,#fff,#f3faf8)!important}
+:root.liquid-beta body #board .rb-head{grid-template-columns:minmax(0,1fr) auto;gap:3px 6px}
+:root.liquid-beta body #board .rb-head .rb-bed-name{grid-area:1/1;font-size:1rem;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+:root.liquid-beta body #board .rb-head .rb-status{
+ grid-area:1/2;align-self:start;display:flex;gap:5px;color:#395877;background:#eff4fb;border:1px solid #d4dfeb;
+ width:auto;min-width:34px;height:auto;min-height:24px;border-radius:999px;padding:2px 6px;font-size:.7rem;line-height:1.1;white-space:nowrap
+}
+:root.liquid-beta body #board .rb-head .rb-status:after{content:attr(aria-label)}
+:root.liquid-beta body #board .rb-head .rb-status span{width:6px;height:6px;background:var(--rb-status);box-shadow:none}
+:root.liquid-beta body #board .rb-card[data-rb-status=review] .rb-status {color:#70420a;background:#fff2da;border-color:#f0d39e}
+:root.liquid-beta body #board .rb-card[data-rb-status=available] .rb-status {color:#175a45;background:#edf7f2;border-color:#c8e3d6}
+:root.liquid-beta body #board .rb-identity{grid-area:2/1/auto/-1;gap:3px 7px;min-width:0}
+:root.liquid-beta body #board .rb-identity .rb-patient{order:-1}
+:root.liquid-beta body #board .rb-identity .rb-chart {font-variant-numeric:tabular-nums;letter-spacing:.01em;font-weight:650}
+:root.liquid-beta body #board .rb-identity .rb-body{max-width:100%;margin-inline-start:auto}
+:root.liquid-beta body #board .rb-treatment-status{font-variant-numeric:tabular-nums}
+:root.liquid-beta body #board .rb-card[data-rb-view=summary] .rb-card-tools {justify-content:flex-end;align-self:end}
+:root.liquid-beta body #board .rb-card-tools .rb-control {border-radius:8px}
+:root.liquid-beta body #board .rb-card[data-rb-occupied=false] {grid-template-rows:auto 1fr auto}
+:root.liquid-beta body .flow-glass-etabar:not([hidden]) {
+ display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:2px 0 9px;padding:7px 9px;min-width:0;
+ border:1px solid var(--liquid-border);border-radius:11px;background:#f7faffde;color:#233f5d;
+}
+:root.liquid-beta body .flow-glass-etabar>span {margin-inline-end:auto;color:var(--liquid-detail);font-size:.82rem}
+:root.liquid-beta body:not(.frontdesk-mode) .room-scroll {
+ background:linear-gradient(175deg,#f7faff77,transparent 55%)!important;
+}
+:root.liquid-beta body.r91-access-visible:not(.frontdesk-mode) .shell{padding-bottom:0!important}
+:root.liquid-beta body.r91-access-visible:not(.frontdesk-mode) #boardArea #sidePanelList{
+ padding-bottom:max(14px,var(--r91-access-reserve,64px))!important;
+ scroll-padding-block-end:max(16px,var(--r91-access-reserve,64px));
+}
+:root.liquid-beta body :is(#flowToolsSide,#staffChatWindow:not([data-embedded])) {
+ border-radius:17px;background:#f6f9feee!important;border-color:var(--liquid-border)!important;
+}
+@media(min-width:961px) and (min-height:560px){
+ :root.liquid-beta body #flowToolLayout[data-tools-compact=false]:not([data-tools-visual-inset=true]){
+  --flow-sidebar-floor:max(9px,env(safe-area-inset-bottom,0px));
+ }
+}
+:root.liquid-beta body :is(dialog,#detailPanel,#glassDockPopover,.tools-popover,.quick-work-popover,.queue-call-card,.toast-area .toast,.r91-more-list,.quick-modal,.quick-sheet,.admit-search-results:not(:empty),.staff-chat-games[open]) {
+ --surface:#f8faff;--surface-raised:#fff;--surface-soft:#eef4fa;--text:#172d44;--muted:#405a74;
+ color:#172d44!important;background:var(--liquid-strong)!important;
+ border-color:var(--liquid-border)!important;box-shadow:var(--liquid-shadow)!important;
+}
+:root.liquid-beta body :is(dialog,#glassDockPopover,.tools-popover,.quick-work-popover,.queue-call-card,.r91-more-list,.quick-modal,.quick-sheet) {border-radius:17px}
+:root.liquid-beta body :is(dialog,.queue-call-card,.living-popover) :is(.modal-head,.dialog-head,.delivery-head,.queue-call-head) {
+ border-block-end:1px solid var(--flow-glass-divider);background:linear-gradient(165deg,#fbfdff,#edf4fb)!important;color:#172d44!important;
+}
+:root.liquid-beta body :is(dialog,#alarmModal)::backdrop{background:#16345261}
+:root.liquid-beta body :is(dialog,#glassDockPopover,.r91-more-list) :is(.small,.muted,.dialog-hint) {color:#405a74!important}
+:root.liquid-beta body :is(dialog,.queue-call-card,#detailPanel) :is(h2,h3,.modal-title) {word-break:keep-all;overflow-wrap:anywhere}
+:root.liquid-beta body :is(#workNavSurface,#r9Access,#flowDockCall,.mobile-nav){
+ background:linear-gradient(155deg,#fff8,transparent 37%,#e1edff9a),var(--liquid-film)!important;
+ border-color:#cddbea!important;box-shadow:var(--liquid-bevel)!important;
+}
+:root.liquid-beta.liquid-reduced body :is(#workNavSurface,#r9Access,#flowDockCall,.mobile-nav,#glassDockPopover){
+ background:#f4f7fb!important;border-color:#ccd9e7!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+@media(max-width:480px){
+ :root.liquid-beta body #boardArea .board-heading {gap:4px 8px}
+ :root.liquid-beta body #boardArea .board-heading #boardWidthHint {font-size:10px}
+ :root.liquid-beta body :is(#glassDockPopover,.r91-more-list,dialog) :is(button,summary).btn{min-block-size:36px}
+}
+@media (forced-colors:active){
+ :root.liquid-beta body :is(dialog,#detailPanel,#glassDockPopover,.tools-popover,.quick-work-popover,.queue-call-card,.r91-more-list,#board .rb-card,#board .bed-card,.flow-glass-etabar,#workNavSurface,#r9Access,#flowDockCall,.mobile-nav) {
+ background:Canvas!important;color:CanvasText!important;box-shadow:none!important;backdrop-filter:none!important;border:1px solid CanvasText!important;
+ }
+ :root.liquid-beta body #board .rb-head .rb-status {color:ButtonText;background:ButtonFace;border-color:ButtonText}
+}
+
+/* Use the available height but keep existing actions reachable and scrollable. */
+:root.liquid-beta body:not(.frontdesk-mode) .beds-region {display:flex;flex-direction:column;min-width:0}
+:root.liquid-beta body:not(.frontdesk-mode) .beds-region .board-heading {order:-5}
+:root.liquid-beta body:not(.frontdesk-mode) .beds-region #bedBoardControls {order:-4;margin:0 0 8px}
+:root.liquid-beta body:not(.frontdesk-mode) .beds-region :is(#waitingDock,#equipmentDock)[hidden] {display:none!important}
+:root.liquid-beta body:not(.frontdesk-mode) .beds-region .room-scroll {order:-2}
+:root.liquid-beta body:not(.frontdesk-mode) .beds-region .board-summary-strip {order:2;align-items:center;padding:5px 8px}
+:root.liquid-beta body:not(.frontdesk-mode) .beds-region #flowGlassEta{order:1}
+:root.liquid-beta body #board .rb-card[data-rb-view=summary]{min-height:0;gap:5px;padding:8px}
+:root.liquid-beta body #board .rb-card[data-rb-view=summary] .rb-empty{padding:1px}
+:root.liquid-beta body #board .rb-card[data-rb-view=summary] .rb-empty-icon{width:35px;height:35px;border-radius:8px}
+:root.liquid-beta body #board .rb-card[data-rb-view=summary] .rb-empty-icon svg{width:24px;height:24px}
+:root.liquid-beta body #board .rb-card[data-rb-view=summary] .rb-identity{display:flex;align-items:baseline;min-height:19px}
+:root.liquid-beta body #board .rb-card[data-rb-view=summary] .rb-identity .rb-body{font-size:.76rem;padding-block:0}
+:root.liquid-beta body #board .rb-card[data-rb-view=summary] .rb-card-tools .rb-control{min-height:25px}
+:root.liquid-beta body #board .rb-card[data-rb-view=summary] .rb-card-tools .rb-control:focus-visible{outline-offset:-2px}
+:root.liquid-beta body:not(.frontdesk-mode) #boardArea .beds-region .room-scroll {padding-bottom:0!important}
+:root.liquid-beta body.r91-access-visible:not(.frontdesk-mode) #boardArea .beds-region{
+ padding-bottom:max(14px,var(--r91-access-reserve,64px))!important;
+ scroll-padding-block-end:max(16px,var(--r91-access-reserve,64px));
+}
+:root.liquid-beta body :is(.board-summary-strip,.kpi,.workstation-select,.workflow-actions,.flow-tools-header,.flow-tools-nav,.side-panel-toolbar) {box-shadow:none!important}
+:root.liquid-beta body :is(.call-notice-header,.modal-head,.dialog-head) :is(h2,h3,strong) {color:#172d44}
+:root.liquid-beta body #flowDockCall .flow-dock-route{display:block;max-width:100%;width:auto}
+:root.liquid-beta body #flowDockCall .flow-dock-input{min-width:0}
+:root.liquid-beta body #flowDockCall:focus-within,
+:root.liquid-beta body #r9Access:focus-within {opacity:1}
+@media(pointer:coarse){
+ :root.liquid-beta body #board .rb-card[data-rb-view=summary] .rb-card-tools .rb-control{min-height:42px}
+}
+:root.liquid-beta body #boardArea .beds-region #board.rb-board{
+ grid-template-columns:repeat(var(--rb-columns,2),minmax(0,1fr))!important;
+ grid-template-rows:none!important;grid-auto-rows:auto;height:auto!important;min-height:0!important;gap:8px!important;
+}
+:root.liquid-beta body:not(.frontdesk-mode) #boardArea .beds-region .room-scroll{padding:0!important}
+:root.liquid-beta body:not(.frontdesk-mode) .beds-region #bedStatusStrip {order:3}
+:root.liquid-beta body #boardArea .beds-region #boardWidthHint {max-inline-size:100%;line-height:1.3}
+:root.liquid-beta body #boardArea .beds-region .board-heading{padding-block:0}
+:root.liquid-beta body #board.rb-board>.care-area-heading{min-height:28px}
+:root.liquid-beta body #board .rb-card[data-rb-view=summary][data-rb-occupied=false]{min-height:0}
+
+/* Preserve a single visible heading and put the finish summary directly under the cards. */
+:root.liquid-beta body.r91-access-visible:not(.frontdesk-mode) #boardArea .beds-region .room-scroll{padding:0!important}
+:root.liquid-beta body:not(.frontdesk-mode) .beds-region:has(#board.rb-board) #bedStatusStrip{display:none!important}
+:root.liquid-beta body:not(.frontdesk-mode) #boardArea .beds-region :is(.board-heading,#bedBoardControls,.room-scroll,#flowGlassEta){order:0}
+:root.liquid-beta body .flow-glass-etabar:not([hidden]){
+ display:grid;gap:7px 10px;margin:9px 0;padding:8px 10px;border:1px solid #d7e3f0;border-radius:12px;
+ background:linear-gradient(165deg,#eef5fd,#f6faff);color:#233f5d;
+}
+:root.liquid-beta .flow-glass-eta-title {display:flex;flex-wrap:wrap;gap:5px 9px;align-items:center}
+:root.liquid-beta .flow-glass-eta-title>span{margin-inline-end:auto;color:var(--liquid-detail);font-size:.82rem}
+:root.liquid-beta .flow-glass-eta-items:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr));gap:6px;min-width:0;margin:0;padding:0}
+:root.liquid-beta .flow-glass-eta-items li {display:grid;gap:1px;background:#fff;border:1px solid #d6e1ef;border-radius:8px;padding:4px 7px;word-break:keep-all;overflow-wrap:anywhere;font-size:.79rem}
+:root.liquid-beta .flow-glass-eta-items li span {color:#405a74;font-variant-numeric:tabular-nums}
+:root.liquid-beta body {
+ --surface:#f4f8fc;--surface-raised:#fff;--surface-soft:#e7eff8;--bg:#fff;
+ --text:#172d44;--muted:#40566e;--line:#cbd8e7;--accent-text:#16528a;--focus-ring:#1765a6;
+ --good-bg:#eaf6ef;--good-line:#abcdbd;--danger-bg:#fff0f4;--danger-line:#e6afbd;
+ --warning-bg:#fff5e3;--warning-line:#e1c17d;
+}
+:root.liquid-beta.liquid-reduced body .flow-glass-etabar:not([hidden]) {background:#f4f7fb}
+@media(forced-colors:active){
+ :root.liquid-beta body .flow-glass-etabar:not([hidden]),
+ :root.liquid-beta .flow-glass-eta-items li {background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}
+}
+:root.liquid-beta .flow-glass-treatment-label {
+ min-width:0;flex:1;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;
+ text-align:start;color:#344e69;font-size:.74rem;
+}
+:root.liquid-beta body #board .rb-card[data-rb-view=summary]:not([data-rb-collapsed=true]) .rb-chip-info {
+ display:flex;width:100%;justify-content:space-between;gap:4px;
+}
+:root.liquid-beta body #board .rb-card[data-rb-view=summary]:not([data-rb-collapsed=true]) .rb-treatments .rb-treatment-chip {min-width:0;flex:1 1 105px}
+
+/* Pearl. Paint only. Leave named alarms and patient status colours intact. */
+@media screen and (forced-colors:none) and (not (prefers-contrast:more)) and (not (prefers-reduced-transparency:reduce)){
+:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced){
+ --rf-pearl-bg:
+ radial-gradient(ellipse 91% 63% at 105% -8%,transparent 57%,#ffffffac 57.4%,#d5dfdf75 58%,transparent 66%),
+ radial-gradient(ellipse 130% 74% at -28% 11%,transparent 71%,#ffffffed 71.2%,#cbd7db85 71.7%,#f5f8f940 82%),
+ radial-gradient(ellipse 104% 85% at 112% 108%,#fafdfe77 60%,#c9d5d76b 69%,#ffffffec 69.3%,transparent 69.8%),
+ linear-gradient(134deg,#fff 4%,#e5ebec 33%,#fdfefe 47%,#e2e9e9 65%,#fff);
+ --rf-pearl-face:linear-gradient(125deg,#ffffffeb 2%,#ffffff96 57%,#ffffffcd 100%);
+ --rf-pearl-line:#ffffffed;
+ --rf-pearl-shadow:inset 1px 1.4px 1px white,inset -1px -1px 1px #ffffffda,inset 0 -3px 7px #65777513,0 0 0 1px #4457561b,0 4px 14px -5px #20383930;
+ --rf-pearl-ink:#203434;--rf-pearl-muted:#465b5b;--rf-pearl-accent:#13645b;
+ --liquid-ink:var(--rf-pearl-ink);--liquid-detail:var(--rf-pearl-muted);--liquid-panels:#f5f8f8e3;--liquid-paper:#fffffff2;--liquid-border:#d4dddd;--liquid-film:#ffffffa8;
+ --liquid-bevel:var(--rf-pearl-shadow);--liquid-strong:#fffffff5;--flow-glass-head:#f3f6f6;--flow-glass-divider:#d6dfdf;
+ --glass-canvas:var(--rf-pearl-bg);--glass-mint:var(--rf-pearl-face);--glass-lilac:var(--rf-pearl-face);--glass-rim:var(--rf-pearl-shadow);--glass-bar:var(--rf-pearl-face);--glass-card:var(--rf-pearl-face);--glass-active:var(--rf-pearl-accent);
+}
+:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body,:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body[data-theme]{
+ background:var(--rf-pearl-bg) fixed!important;
+ --bg:#f3f6f6;--surface-soft:#edf2f1;--line:#d5dddd;--accent-text:var(--rf-pearl-accent);
+ --muted:var(--rf-pearl-muted);--text:var(--rf-pearl-ink);
+}
+:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body :is(#board.rb-board,#boardArea,.shell,.workspace,#flowToolLayout){background:transparent!important}
+:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #board.rb-board>.rb-card:not(.near,.selected,.drop-target,.queue-drop-target,[data-rb-status=review],[data-rb-status=done],[data-rb-status=alert]),
+:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body :is(#waitingDock,#equipmentDock,.board-summary-strip,.fd-box,.signal-card,#flowToolsSide,#sidePanelList>.box,.call-card,main>.panel,.work-menu-popover,.flow-glass-etabar:not([hidden])){
+ background:var(--rf-pearl-face)!important;border-color:var(--rf-pearl-line)!important;box-shadow:var(--rf-pearl-shadow)!important;
+ --rb-ink:var(--rf-pearl-ink);--rb-muted:var(--rf-pearl-muted);--rb-line:#d4dedd;--rb-white:#ffffffdb;--rb-paper:#ffffffae;
+}
+:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #board.rb-board>.rb-card{border-radius:18px}
+:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body :is(#workNavSurface,#flowDockCall,#mobileNav,.mobile-nav,#r9Access,header.top){
+ background:var(--rf-pearl-face)!important;box-shadow:var(--rf-pearl-shadow)!important;border-color:var(--rf-pearl-line)!important
+}
+:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body :is(#workNavSurface,#flowDockCall,#mobileNav,.mobile-nav,#r9Access,header.top):not([data-glass-lens=on]){
+ -webkit-backdrop-filter:blur(16px) saturate(.84);backdrop-filter:blur(16px) saturate(.84)
+}
+:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body :is(.call-reply-footer,.call-actions,.call-reply-compose,#flowDockCall,#workNavSurface,#workStatusSurface) button.primary:not(:disabled,.danger,.warning),
+:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body :is(#board .rb-card[data-rb-status=available],#board .rb-card[data-rb-occupied=false]) .rb-card-tools button[data-command=admit]:not(:disabled){
+ color:white!important;background:linear-gradient(165deg,#24786e,#125e55 72%,#15695d)!important;border-color:#125e55!important;box-shadow:inset 0 1px 2px #ffffff80,0 2px 5px #25484422!important
+}
+:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #board .rb-treatment-status{font-weight:700;font-variant-numeric:tabular-nums}
+:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #board .rb-head .rb-status:not([aria-label*=종료],[aria-label*=확인],[aria-label*=정지]){background:#f1f6f4!important;color:#284942!important;border-color:#d8e1de}
+:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .flow-cloud-strip{background:#ffffffbf!important;color:#364b4b!important}
+}
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) :is(#mobileNav,#workNavSurface,.mobile-nav,.call-reply-footer,#flowDockCall) :is(button,summary,a){transition:box-shadow 140ms ease,translate 110ms ease}
+:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) :is(#mobileNav,#workNavSurface,.mobile-nav,.call-reply-footer,#flowDockCall) :is(button,summary,a):active{translate:0 1px}
+}
+@media screen{
+.rf-reply-scope{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font:inherit;font-size:14px;margin-block:5px;min-height:36px}
+.rf-reply-scope select{max-width:100%;flex:1 1 150px;font:inherit;font-weight:650;border:1px solid #859f99;border-radius:10px;padding:7px 9px;min-height:36px}
+@media(max-width:680px){.rf-reply-scope select{min-height:44px;font-size:16px}}
+}
+
+.rf-bed-more,.rf-tools-switch,.rf-dock-switch{display:none!important}
+@media screen and (max-width:620px) and (forced-colors:none) and (not (prefers-contrast:more)) and (not (prefers-reduced-transparency:reduce)){
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board{gap:12px!important;--rb-space:10px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card{min-height:0!important;padding:7px 12px!important;gap:4px!important;align-self:start;overflow:visible}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card:not([data-rb-status=review],[data-availability=review],.near,.drop-target,.queue-drop-target){
+ background:linear-gradient(123deg,#ffffffde,#ffffff80 62%,#ffffffac)!important;
+ border-color:#ffffffde!important;box-shadow:var(--rf-pearl-shadow)!important;border-radius:22px!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card.selected{outline:1.5px solid #40857d!important;outline-offset:-1px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rf-bed-more{display:flex!important;justify-content:flex-start;align-items:center;gap:10px;min-height:44px;background:transparent;color:#355459;border:none;border-top:1px solid #36595520;border-radius:0;width:100%;font-size:14px;padding:0 3px;grid-column:1/-1}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rf-bed-more b{color:#125d55}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) .rf-bed-more[aria-expanded=false] b+b,:root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) .rf-bed-more[aria-expanded=true] b:first-of-type{display:none}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) .rf-bed-more span:last-child{margin-left:auto;font-size:20px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) .rf-bed-more[aria-expanded=true] span:last-child{transform:rotate(180deg)}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card:has(>.rf-bed-more[aria-expanded=false]):not(:focus-within:has(.rb-treatments :focus),:has([data-eff-inline-host]:not(:empty))) :is([data-rf-deferred],.rb-card-tools,.care-visit-link,.eff-bed-tools){display:none!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card:has(>.rf-bed-more[aria-expanded=false]) :is(.rb-treatments,.rb-treatment-chip){min-height:0!important;grid-template-columns:minmax(0,1fr)!important;gap:3px!important;padding:0!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card:has(>.rf-bed-more[aria-expanded=false]) .rb-treatments{display:grid!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-head{min-height:44px!important;gap:3px 7px!important;align-items:center!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-head :is(.rb-bed-name,.rb-patient){min-height:44px;line-height:1.25;font-size:16px;font-weight:700;color:#183037!important;background:transparent!important;box-shadow:none!important;padding:0!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-head .rb-status{gap:4px;min-width:44px;min-height:44px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-note{min-height:44px!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card:has(>.rf-bed-more[aria-expanded=false]) .rb-treatment-row:not(:has([data-rb-treatment-status=ended])){background:#ffffff69!important;border-color:#fff!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-treatment-status[data-remain]{font-size:17px!important;line-height:1.25;white-space:nowrap}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-treatment-status[aria-label=일시정지]{color:#83410a!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-treatment-status[aria-label=일시정지]:before{content:'Ⅱ ';font-size:13px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-treatment-status[data-rb-treatment-status=running]{color:#09574f!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-treatment-row .rb-control-more{min-width:44px;min-height:44px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell #mobileStats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:0!important;border-radius:22px!important;background:var(--rf-pearl-face);box-shadow:var(--rf-pearl-shadow);overflow:hidden;padding:4px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell #mobileStats>div{display:flex!important;align-items:center;justify-content:center;flex-direction:column;gap:1px!important;padding:5px 0!important;border:none!important;background:transparent!important;min-height:0!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell #mobileStats>div:last-child{background:#daebe8a8!important;border-radius:18px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell #mobileStats>div>span{font-size:12px!important;line-height:1.4;color:#42585e}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell #mobileStats>div>strong{font-size:18px!important;line-height:1.2}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .board-heading{padding-block:0!important;min-height:40px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .board-heading h2{font-size:17px!important;font-weight:720}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board:not(:has(.care-area-heading ~ .care-area-heading))>.care-area-heading:not(:has(button)){display:none!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board .rb-card[data-availability=available] .rb-empty{min-height:0!important}
+}
+
+@media screen and (max-width:620px) and (forced-colors:none) and (not (prefers-contrast:more)) and (not (prefers-reduced-transparency:reduce)){
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface .work-status-line{display:flex!important;align-items:center;flex-wrap:wrap;gap:2px 5px!important;background:transparent!important;box-shadow:none!important;border:none!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface{padding:6px 10px!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface .work-status-top{gap:3px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface :is(.rf-tools-switch,#workSidebarToggle,#mobileInboxShortcut,#r9Refresh){display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;font-weight:650;font-size:14px;letter-spacing:-.03em;padding:0 10px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface .rf-tools-switch{margin-left:auto;background:#ffffffc9;border:1px solid #d4dfdd;border-radius:16px;color:#1f3840}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface #workConnectionState.connected{font-size:12px;background:#e6f1ec;padding:5px 8px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface #workModeStatus{font-size:13px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface #callDeliveryHealth{font-size:12px;color:#284b49;min-height:31px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface:has(.rf-tools-switch[aria-expanded=false]) :is(#workExternalTop,#dailyStaffGuide,#workCloudSync,#r9Refresh,#workCallStatus,.work-connection-details,#workMiniMenu){display:none!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface:has(.rf-tools-switch[aria-expanded=false]) #flowSaveBadge:not(.warning,.error,.offline){margin:0!important;font-size:12px!important;min-height:29px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar #kpis>.kpi:not(.right){display:none!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:0!important;gap:4px!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar #kpis{display:flex!important;width:auto!important;margin:0!important;flex:none}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar .kpi.right{margin:0!important;background:transparent;box-shadow:none}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar .clinic-heading{width:auto!important;margin:0;flex:none}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar .refoum-lockup{font-size:15px!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .beds-region #boardWidthHint{display:none!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .beds-region .board-heading h2{line-height:1.25;white-space:nowrap}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body:has(#workStatusSurface .rf-tools-switch[aria-expanded=false]) #boardArea .beds-region #bedBoardControls{display:none!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .beds-region #board.rb-board:has(.rb-card[data-rb-view=summary]){grid-template-columns:1fr!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .beds-region #board.rb-board .rb-card .rb-head{grid-template-columns:auto minmax(0,1fr) auto!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .beds-region #board.rb-board .rb-card .rb-head .rb-identity{grid-column:2!important;grid-row:1!important;display:flex!important;flex-wrap:wrap;align-items:center;gap:1px 6px!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .beds-region #board.rb-board .rb-card .rb-head .rb-status{grid-column:3!important;grid-row:1!important;font-size:12px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-card .rb-chip-info{display:flex!important;align-items:center;gap:6px;min-height:44px!important;flex-wrap:wrap}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-card .rb-chip-info .flow-glass-treatment-label{font-size:15px!important;color:#223639!important;font-weight:680}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-card .rb-chip-info .rb-treatment-status{margin-inline-start:auto}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-card[data-rb-occupied=false] .rb-empty{height:auto!important;min-height:0!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board .rb-card[data-rb-status=available] .rb-empty{display:none!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #flowDockCall .rf-dock-switch{display:flex!important;justify-content:center;align-items:center;min-height:44px;min-width:114px;border:1px solid #fff9;background:linear-gradient(155deg,#24756c,#155851);color:white;border-radius:26px;box-shadow:inset 0 1px 2px #fff9,0 2px 4px #21403523;font-size:15px;font-weight:680;padding:0 20px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #flowDockCall:has(.rf-dock-switch[aria-expanded=false]):not(:has(input:not(:placeholder-shown),input:read-only,.flow-dock-expand[aria-expanded=true])) .flow-dock-row{display:none!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #flowDockCall:has(.rf-dock-switch[aria-expanded=false]):not(:has(output:not(:empty),input:not(:placeholder-shown),input:read-only,.flow-dock-expand[aria-expanded=true])){max-width:145px!important;padding:4px!important;min-height:0!important;border-radius:36px!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #flowDockCall .rf-dock-switch[aria-expanded=true]{margin:3px 0 0 auto;font-size:13px;background:#eff4f3;color:#203e3b}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #flowDockCall:has(input:not(:placeholder-shown),input:read-only,.flow-dock-expand[aria-expanded=true]) .rf-dock-switch{display:none!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #r9Access .r91-item{min-height:44px!important;font-size:13px}
+}
+
+.rf-open-call{display:none!important}
+@media screen and (max-width:620px) and (forced-colors:none) and (not (prefers-contrast:more)) and (not (prefers-reduced-transparency:reduce)){
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface #workSidebarToggle{order:-5}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface #mobileInboxShortcut{order:-4}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface .rf-tools-switch{order:-2;margin-left:0!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body:has(#flowDockCall:not([hidden]) .rf-dock-switch) #workStatusSurface .rf-open-call{order:-3;display:flex!important;align-items:center;justify-content:center;margin-left:auto;background:linear-gradient(160deg,#287971,#11584f);color:white;border:1px solid #ffffffcc;box-shadow:inset 1px 1px 3px #fffa,0 2px 5px #23444322;min-height:44px;font-size:14px;font-weight:700;padding:0 14px;border-radius:24px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface:has(.rf-tools-switch[aria-expanded=false]) #flowSaveBadge:not([data-error=true]){display:none!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface:has(.rf-tools-switch[aria-expanded=false]) .work-status-line{display:grid!important;grid-template-columns:auto auto 1fr auto;gap:5px 4px!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface:has(.rf-tools-switch[aria-expanded=false]) .work-status-line>:is(#workSidebarToggle,#mobileInboxShortcut,.rf-tools-switch,.rf-open-call){grid-row:1;font-size:clamp(12px,3.7vw,15px)!important;min-width:44px;padding-inline:clamp(6px,2vw,12px)!important;white-space:nowrap;border-radius:22px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface:has(.rf-tools-switch[aria-expanded=false]) .work-status-line>#workModeStatus{grid-column:3/-1;justify-self:end}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface:has(.rf-tools-switch[aria-expanded=false]) .work-status-line>#workConnectionState{grid-column:1/3;text-align:center}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface:has(.rf-tools-switch[aria-expanded=false]) .work-status-line>#callDeliveryHealth{grid-column:1/-1;justify-self:stretch;text-align:start;min-height:32px;font-size:13px;background:transparent!important;box-shadow:none!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar:has(#kpis){display:grid!important;grid-template-columns:1fr auto!important;justify-items:start!important;gap:2px!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar .clinic-heading-text{min-width:0}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar #kpis .kpi.right{font-size:11px!important;padding-inline:2px}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body:has(#workStatusSurface .rf-open-call) #flowDockCall:has(.rf-dock-switch[aria-expanded=false]):not(:has(output:not(:empty),input:not(:placeholder-shown),input:read-only,.flow-dock-expand[aria-expanded=true])){display:none!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .beds-region .board-heading{min-height:32px;padding:0}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .beds-region #board .care-area-heading button{min-height:44px!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea .beds-region #board .rb-card .rb-card-tools button{min-height:44px!important;min-width:44px}
+}
+@media screen and (max-width:620px) and (forced-colors:none) and (not (prefers-contrast:more)) and (not (prefers-reduced-transparency:reduce)){
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar:has(#kpis) .clinic-heading{grid-column:1!important;grid-row:1!important;min-width:0!important;max-width:100%}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar:has(#kpis) #kpis{grid-column:2!important;grid-row:1!important;justify-self:end}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body .shell .topbar:has(#kpis) .refoum-lockup .rf-approved-name{font-size:clamp(14px,4.3vw,18px)!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body:has(#workStatusSurface .rf-tools-switch[aria-expanded=false]) #boardArea .beds-region:has(#board.rb-board>.care-area-heading) .board-heading{display:none!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body:has(#workStatusSurface .rf-tools-switch[aria-expanded=false]) #boardArea .beds-region #board.rb-board>.care-area-heading :is([data-action=care-areas],[data-action=area-add-bed]){display:none!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body:has(#workStatusSurface .rf-tools-switch[aria-expanded=false]) #boardArea .beds-region #board.rb-board>.care-area-heading{min-height:30px!important;padding:3px 0!important;border:0!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card .rb-head .rb-status{border:none!important;background:#ffffff68!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card .rb-head .rb-bed-name{font-size:15px!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card .rb-treatments .rb-chip-info{border-radius:12px!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card:not([data-rb-status=review],.near) .rb-treatments .rb-chip-info:not(.rb-free-applied):not(:has([data-rb-treatment-status=ended])){background:#ffffff75!important;border-color:#ffffffba!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card .rb-treatments .rb-chip-info .rb-treatment-status[data-remain]{font-size:19px!important;letter-spacing:-.025em}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #boardArea #board.rb-board>.rb-card[data-rb-status=available] .rb-card-tools button:not(.danger){border-radius:17px!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #r9Access{background:linear-gradient(135deg,#ffffffee,#f9fbfbcb)!important}
+ :root.liquid-beta[data-flow-glass-bg=white]:not(.liquid-reduced) body #workStatusSurface .work-status-line .rf-tools-switch{padding-inline:10px!important}
+}
+
+/* Let the panel framing carry the glass effect. Text and menus need a stable surface. */
+@media screen and (forced-colors:none) {
+ :root.liquid-beta[data-flow-glass-bg] body #flowDockCall:not([hidden]),:root.liquid-beta[data-flow-glass-bg] body #r9Access:not([hidden]),:root.liquid-beta body #glassDockPopover:not([hidden]) {
+  background:#fbfdfd!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  border:1px solid var(--liquid-border)!important;
+ }
+ :root.liquid-beta body #flowDockCall {
+  padding:8px 10px;border-radius:18px!important;box-shadow:0 4px 14px #1d393e24!important;
+ }
+ :root.liquid-beta body #r9Access {box-shadow:0 3px 12px #1d393e20!important}
+ :root.liquid-beta body #glassDockPopover {background:#fff!important}
+ :root.liquid-beta body #flowDockCall output:not(:empty) {padding-block:2px;font-size:12px;white-space:normal;overflow-wrap:anywhere}
+ :root.liquid-beta body #board .rb-card .rb-head {align-items:center}
+ :root.liquid-beta body #board .rb-card .rb-head .rb-bed-name {
+  background:transparent!important;box-shadow:none!important;border:0!important;
+  font-variant-numeric:tabular-nums;font-weight:750;min-height:25px;line-height:1.35;
+ }
+ :root.liquid-beta body #board .rb-card .rb-bed-name:hover {text-decoration:underline;text-underline-offset:3px}
+ :root.liquid-beta body #board .rb-card .rb-head .rb-status {align-self:center}
+ :root.liquid-beta body #board .rb-card[data-rb-status=available] .rb-empty-icon {background:#e8f4f1;color:#1b7568}
+ :root.liquid-beta body #board .rb-card[data-rb-occupied=false] .rb-card-tools {
+  align-self:end;justify-content:center;align-items:center;
+ }
+ :root.liquid-beta body #board .rb-card .rb-card-tools .rb-control:not(.danger,.warning,.rb-menu-emphasis):not([aria-pressed=true]) {
+  border-radius:8px;box-shadow:none;
+ }
+ :root.liquid-beta body #board .rb-card .rb-card-tools .rb-control:focus-visible {outline-offset:-2px}
+ :root.liquid-beta body #board .rb-card .rb-card-tools [data-command=admit]:focus-visible {outline:2px solid #fff!important;outline-offset:-4px}
+ :root.liquid-beta body #flowToolLayout #flowToolsSide {
+  background:var(--liquid-strong)!important;border-color:var(--liquid-border)!important;
+ }
+ :root.liquid-beta body #flowToolsSide .flow-tools-header {background:transparent!important}
+ :root.liquid-beta body #flowToolsSide .flow-tools-nav .btn[aria-pressed=true] {
+  color:#125d54!important;background:#e1f2ed!important;border-color:#b6d7ce!important;
+ }
+ :root.liquid-beta body #flowToolsSide .flow-tools-nav .btn:hover {background:#eff9f6!important}
+ :root.liquid-beta body #flowToolsSide #staffChatWindow nav {background:transparent!important}
+ :root.liquid-beta body #flowToolsSide #staffChatWindow .staff-chat-history {background:#f4f8f8!important;border-radius:10px;padding:8px}
+ :root.liquid-beta body #staffChatWindow .staff-chat-item.is-own {background:#e0f2ec!important;border-color:#c3ded6!important;color:#173b35!important}
+ :root.liquid-beta body #staffChatWindow .staff-chat-item {box-shadow:none!important}
+ :root.liquid-beta body #flowToolsSide #staffChatWindow .staff-chat-games {border-color:var(--liquid-border);color:var(--liquid-detail)}
+ :root.liquid-beta body #flowToolsSide #staffChatWindow textarea[name=message] {box-shadow:none!important;background:white!important;border:1px solid #b7cbca!important;border-radius:10px!important}
+ :root.liquid-beta body #flowToolsSide #staffChatWindow textarea[name=message]:focus-visible {outline-offset:-2px}
+ :root.liquid-beta body #flowToolsSide #staffChatWindow [data-chat-form=chat] button[type=submit] {box-shadow:none!important;border-radius:10px!important}
+ :root.liquid-beta body:has(.quick-flow-sidebar) {background:#fff!important}
+ :root.liquid-beta body .quick-green.quick-flow-sidebar :is(.workbar,.card,.statusbar) {background:white!important}
+ :root.liquid-beta body #equipmentDock .equipment-badge {
+  background:#fff!important;color:var(--liquid-ink)!important;border:1px solid var(--liquid-border)!important;
+  box-shadow:none!important;border-radius:9px!important;
+ }
+ :root.liquid-beta body #equipmentDock .equipment-badge:is(:hover,:focus-visible) {background:#e6f5f1!important;border-color:#438679!important}
+ :root.liquid-beta body #equipmentDock .equipment-badge>span {color:#166b60}
+ :root.liquid-beta body #equipmentDock .equipment-utilities .equipment-help {color:var(--liquid-detail)}
+ :root.liquid-beta body #sidePanelList .side-panel-toolbar select {box-shadow:none!important}
+ :root.liquid-beta body #workNavSurface :is(.speed-launch,.work-call-options>summary,.work-menu-group>summary,.work-mode-picker>summary):not(:hover) {
+  box-shadow:none!important;border-color:#dce5e5!important;
+ }
+ :root.liquid-beta body #workNavSurface .work-menu-group:not([open])>summary:not(:hover) {background:#f5f8f8!important}
+ :root.liquid-beta body #workNavSurface .work-menu-group[open]>summary {background:#e4f2ee!important}
+ :root.liquid-beta body #workStatusSurface .work-status-line {background:transparent!important;box-shadow:none!important;border:0!important}
+ :root.liquid-beta body #workStatusSurface :is(#workCallStatus,#callDeliveryHealth,.external-shortcut,#workMiniMenu button,#r9Refresh,#workSidebarToggle) {box-shadow:none!important}
+ :root.liquid-beta body #workStatusSurface :is(#workCloudSync,[data-action=work19-rules]) {color:var(--liquid-ink)}
+ :root.liquid-beta body #workStatusSurface #workCloudSync span[aria-hidden] {display:inline-block;vertical-align:middle;font-size:0;width:14px;height:14px;background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Cpath d='M4 16v4h16v-4M12 15V3m-5 5 5-5 5 5'/%3E%3C/svg%3E") center/contain no-repeat;}
+ :root.liquid-beta body #workStatusSurface #workSidebarToggle {border-radius:8px;background:#eef3f3;color:var(--liquid-ink)}
+ :root.liquid-beta body #workStatusSurface :is(#workMiniMenu button,.external-shortcut,#r9Refresh,#mobileInboxShortcut,#workSidebarToggle):hover {background:#e5f2ee!important;color:#144f47!important}
+ :root.liquid-beta body #workStatusSurface #workMiniMenu button:not(:hover),
+ :root.liquid-beta body #workStatusSurface .external-shortcut:not(:hover,.warning,.error) {
+  background:#ffffffdc!important;border-color:#cfdcdb!important;color:var(--liquid-ink)!important;
+ }
+ :root.liquid-beta body #modal[data-kind=queue] {background:#fff!important;box-shadow:0 12px 44px #15344736!important}
+ :root.liquid-beta body #modal[data-kind=queue] .modal-head {background:#f7faf9!important}
+ :root.liquid-beta body #modal[data-kind=queue] #modalBody {background:white!important;color:#203639;--text:#203639;--muted:#485f64;--surface:#fff;--surface-raised:#fff;--surface-soft:#eef6f4}
+ :root.liquid-beta body #modal[data-kind=queue] .queue-intro {background:transparent!important}
+ :root.liquid-beta body #modal[data-kind=queue] .queue-intro-icon {background:#e7f4f0!important}
+ :root.liquid-beta body #modal[data-kind=queue] .queue-patient-search {border:1px solid #d6e4e1!important;background:#f3f8f7!important;box-shadow:none!important}
+ :root.liquid-beta body #modal[data-kind=queue] #modalBody :is(input:not([type=radio],[type=checkbox]),select,textarea) {
+  box-shadow:none!important;border:1px solid #bacdcb!important;border-radius:9px!important;
+  background:white!important;color:#1d3339!important;
+ }
+ :root.liquid-beta body #modal[data-kind=queue] #modalBody :is(input,textarea)::placeholder {color:#5a7076!important}
+ :root.liquid-beta body #modal[data-kind=queue] #modalBody :is(input,select,textarea)[aria-invalid=true] {border-color:#b23c36!important}
+ :root.liquid-beta body #modal[data-kind=queue] #modalBody :is(.btn,.text-btn) {border-radius:9px!important;box-shadow:none!important}
+ :root.liquid-beta body #modal[data-kind=queue] button[data-action=queue-patient-search] {color:#fff!important;background:#14675c!important;border-color:#14675c!important}
+ :root.liquid-beta body #modal[data-kind=queue] button[data-action=queue-patient-search]:hover {background:#0c5149!important}
+ :root.liquid-beta body #modal[data-kind=queue] .therapy-selection {background:#fff!important;border:1px solid #d4e1df!important;border-radius:12px!important}
+ :root.liquid-beta body #modal[data-kind=queue] .therapy-choice:not(:has(input:checked)) {background:white!important;box-shadow:none!important}
+ :root.liquid-beta body #modal[data-kind=queue] .therapy-choice:has(input:checked) {background:#e7f5f0!important;border-color:#388576!important}
+ :root.liquid-beta body #modal[data-kind=queue] .therapy-choice:hover {border-color:#388576!important}
+}
+@media screen and (min-width:761px) and (forced-colors:none) {
+ :root.liquid-beta:not(.flow-header-folded) body #workStatusSurface {
+  background:#f9fbfafa!important;border-bottom:1px solid var(--liquid-border)!important;padding:8px 16px;
+ }
+ :root.liquid-beta body #workStatusSurface .work-status-top {gap:6px 8px}
+ :root.liquid-beta body #workStatusSurface .work-status-line {flex:0 0 auto;gap:5px 8px}
+ :root.liquid-beta body #workStatusSurface :is(#workSidebarToggle,#mobileInboxShortcut,#r9Refresh,#workCallStatus,#callDeliveryHealth,.external-shortcut,#workMiniMenu button) {
+  min-height:30px;line-height:1.35;font-size:12px;border-radius:8px!important;
+ }
+ :root.liquid-beta body #workStatusSurface .work-status-top #workExternalTop {margin-left:0}
+ :root.liquid-beta body #workStatusSurface .work-status-top #workCloudSync {margin-left:0}
+ :root.liquid-beta body #workStatusSurface .work-status-top #flowSaveBadge {margin-left:auto}
+ :root.liquid-beta body #workStatusSurface #workMiniMenu .mini-shortcuts {padding-block:0}
+ :root.liquid-beta body #workStatusSurface #workMiniMenu .mini-caption {padding-inline:6px}
+ :root.liquid-beta body #workStatusSurface #workConnectionState.connected {font-size:12px;color:#185942}
+ :root.liquid-beta body #workStatusSurface #workCallStatus {background:#eff4f4!important;border:0!important;padding-inline:8px}
+ :root.liquid-beta body #workStatusSurface #callDeliveryHealth {margin-left:auto}
+}
+
+/* A dragged sidebar can shrink the board without changing window.innerWidth.
+   Cap the number of tracks by the selected column count and by the real card width. */
+@media screen {
+ :root.liquid-beta body #boardArea .beds-region #board.rb-board {
+  --rf-track-min:calc(160px * var(--font-scale,1));
+  --rf-track-width:calc((100% + 8px) / var(--rb-columns,2) - 8.1px);
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,max(var(--rf-track-min),var(--rf-track-width))),1fr))!important;
+ }
+ :root.liquid-beta body #boardArea .beds-region #board.rb-board:has(>.rb-card[data-rb-view=standard]) {
+  --rf-track-min:calc(225px * var(--font-scale,1));
+ }
+ :root.liquid-beta body #board .rb-card[data-rb-view=standard] .rb-card-tools:not(.rb-footer-tight):has(>[data-command=next]:nth-child(4):not([hidden])):has(>[data-action=board-bed-menu]:nth-child(5):last-child) {
+  gap:6px;
+ }
+ @container rb-bed (min-width:284px) and (max-width:390px) {
+  :root.liquid-beta body #board .rb-card[data-rb-view=standard] .rb-card-tools:not(.rb-footer-tight):has(>[data-command=next]:nth-child(4):not([hidden])):has(>[data-action=board-bed-menu]:nth-child(5):last-child) > :is([data-command=admit],[data-command=patients]) {flex-basis:33%}
+ }
+ @container rb-bed (width < 170px) {
+  :root.liquid-beta body #board .rb-card .rb-head .rb-bed-name {font-size:14px}
+  :root.liquid-beta body #board .rb-card .rb-head .rb-status {font-size:11px;padding-inline:4px}
+ }
+}
+/* Keep the treatment label readable alongside a timer and its controls. */
+@media screen {
+ @container rb-bed (width < 258px) {
+  :root.liquid-beta body #board .rb-card[data-rb-view=standard] .rb65-row:not(.r9-check-row) {
+   padding-inline:4px;column-gap:3px;
+  }
+  :root.liquid-beta body #board .rb-card[data-rb-view=standard] .rb65-row .rb-treatment-name {
+   padding-inline:1px!important;font-size:12px!important;
+  }
+  :root.liquid-beta body #board .rb-card[data-rb-view=standard] .rb65-row .rb-treatment-name span {
+   white-space:normal!important;word-break:normal;overflow-wrap:anywhere;text-wrap:balance;line-height:1.35;
+  }
+  :root.liquid-beta body #board .rb-card[data-rb-view=standard] .rb65-row .rb65-primary svg[aria-hidden=true] {display:none}
+ }
+}
+@media screen and (forced-colors:none) {
+ :root.liquid-beta body #workStatusSurface :is(#workConnectionDetails,.work-status-hint) {
+  background:#fff!important;color:#244541!important;border:1px solid #c5d8d5!important;
+  box-shadow:0 8px 28px #12383c22!important;
+ }
+ :root.liquid-beta body #workStatusSurface .work-status-top #workServerSummary {color:#166244;background:#e7f5ef;border-color:#c9e7db}
+ :root.liquid-beta body #workStatusSurface .work-status-top #workCallStatus {color:#185e57!important;background:#edf6f4!important;border:1px solid #d2e6e1!important}
+ :root.liquid-beta body #workStatusSurface .work-status-top :is(#workServerSummary,#workCallStatus):hover {border-color:#5e9c90!important}
+ :root.liquid-beta body #workStatusSurface .work-status-top #workCallStatus[data-warning=true] {color:#843b1c!important;background:#fff0dc!important;border-color:#e4b987!important}
+ :root.liquid-beta body #workStatusSurface .work-status-top #workExternalTop a:not(:hover) {background:#e9f3f1!important;color:#115d53!important;border-color:#ccdfdb!important}
+ :root.liquid-beta body #workStatusSurface .work-status-top #workExternalTop {padding-left:10px;border-left:1px solid #d5e2de}
+ :root.liquid-beta body #workStatusSurface .work-status-top #workExternalTop:not([hidden]) {margin-inline-start:auto}
+ :root.liquid-beta body #workStatusSurface .work-status-top .work-status-line {flex-flow:row nowrap!important}
+ :root.liquid-beta body #workStatusSurface .work-status-top {flex-flow:row nowrap!important}
+ :root.liquid-beta body #workStatusSurface .work-status-top :is(#workCloudSync,#dailyStaffGuide) {margin:0}
+ :root.liquid-beta body #equipmentDock .equipment-idle .equipment-badge {border-radius:7px!important}
+}
+@media screen and (forced-colors:none) {
+ :root.liquid-beta body #workStatusSurface .work-scroll-arrow:not([hidden]) {background:white!important;color:#154e49!important}
+}
+/* The two-column tall layout keeps the controls level across each row. */
+@media screen and (min-width:761px) {
+ :root.liquid-beta body #boardArea #board.rb-board[data-rb-shape=tall]>.rb-card[data-rb-view=standard] {align-self:stretch}
+ :root.liquid-beta body #boardArea #board.rb-board[data-rb-shape=tall] .rb-card[data-rb-view=standard] .rb-identity {
+  display:flex;align-items:center;flex-wrap:wrap;row-gap:3px;
+ }
+ :root.liquid-beta body #boardArea #board.rb-board[data-rb-shape=tall] .rb-card[data-rb-view=standard] .rb-empty-icon {
+  width:clamp(54px,17cqw,62px);height:clamp(54px,17cqw,62px)
+ }
+}

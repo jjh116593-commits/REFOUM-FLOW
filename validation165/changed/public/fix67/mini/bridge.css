@@ -1,0 +1,23 @@
+#rfMini[hidden],.quick-green .miniInfo[hidden]{display:none!important}
+.quick-green.rf-game>.workspace,.quick-green.rf-game:not(.quick-flow-sidebar)>.workbar,.quick-green.rf-game>.panel-actions,.quick-green.rf-game>.feedback:empty{display:none!important}
+.quick-green.rf-game{display:flex!important;flex-direction:column!important;max-height:100dvh;min-height:0!important;overflow:auto!important}
+#r9QuickLayout>.quick-green.rf-game{max-height:calc(100dvh - 47px)}
+.quick-green.rf-game>.statusbar,.quick-green.rf-game>.workbar{flex:none}
+.quick-green.rf-game>#rfMini{display:block;min-width:0;min-height:100px;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.quick-green .rfPad.tab{display:flex;gap:3px;align-items:center;justify-content:center;padding:0 5px!important;white-space:nowrap;font-size:12px}
+.quick-green .rfPad.tab img{width:16px}
+.quick-green .miniInfo{flex:none;position:sticky;top:0;z-index:3;width:100%;padding:7px;background:#fff4c6;color:#513600;border:0;font-weight:700}
+#r9QuickLayout .title-tools:has(.rfPad){flex-wrap:nowrap!important;align-items:center;gap:clamp(2px,1vw,6px)!important}
+#r9QuickLayout .title-tools .rfPad[aria-expanded=true],#r9QuickLayout .title-tools .rfPad:hover{background:#deefdf!important;border-color:#d1e5d5!important}
+@media(max-width:480px){
+ #r9QuickLayout .titlebar:has(.rfPad){padding-inline:6px!important;gap:3px!important}
+ #r9QuickLayout .title-tools:has(.rfPad)>button{height:clamp(27px,8.5vw,37px)!important;min-height:0!important;min-width:0!important;width:clamp(22px,7.5vw,34px)!important;padding:0!important;display:grid;place-items:center}
+ #r9QuickLayout .titlebar:has(.rfPad) .identity{gap:4px!important;font-size:12px!important;white-space:nowrap}
+ #r9QuickLayout .titlebar:has(.rfPad) .brand-mark{width:21px!important}
+}
+
+.quick-green.rf-game .dock-only-hint{display:none!important}
+.quick-green.rf-game .panel-actions .tab[data-panel]{border-bottom-color:transparent!important}
+.quick-green.quick-flow-sidebar .panel-actions:has(.rfPad){display:flex!important;flex-wrap:wrap!important;gap:0!important}
+.quick-green.quick-flow-sidebar .panel-actions:has(.rfPad) .tab{font-size:12px!important;padding-inline:4px!important;flex-shrink:1}
+@media(max-width:310px){.quick-green.quick-flow-sidebar .panel-actions .tab .chevron,.quick-green.quick-flow-sidebar .rfPad img{display:none}}
