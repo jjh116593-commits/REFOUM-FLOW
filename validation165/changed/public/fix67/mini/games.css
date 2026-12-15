@@ -210,12 +210,12 @@ form{gap:6px;align-items:stretch}
 }
 .game.reduce *{transition:none}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
-@container mini (min-width:680px){
+@container mini (min-width:650px){
  .head{border-bottom:1px solid var(--line);min-height:62px}
  .title{font-size:clamp(24px,3.1cqi,35px)}
  .layout{max-width:1280px;gap:0 3cqi;padding:1.8cqi 2.35cqi;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);grid-template-areas:"board right";align-content:center}
  .layout .rightZone{display:block;grid-area:right;min-width:0}
- .game:has(.layout){margin:auto;max-width:max(680px,min(1280px,calc(154dvh - 167px)))}
+ .game:has(.layout){margin:auto;max-width:max(650px,min(1280px,calc(154dvh - 167px)))}
  .sudoku .info,.gomoku .info,[data-theme=lunch] .sudoku .info{height:auto;display:grid;gap:1.3cqi;padding:0 0 1.5cqi;align-self:end}
  .gomoku .info .friends,.info .friends{display:flex;position:static;justify-content:center;gap:2%;align-items:end}
  .info .friends img,.info .friends img:last-child{width:46%;height:14cqi;max-height:165px}
@@ -252,14 +252,21 @@ form{gap:6px;align-items:stretch}
 @container mini (max-width:266px){.cover{display:grid;justify-items:center}.cover>img{width:88%}.cover>span{justify-items:center;order:1}.title{font-size:15px}.head{flex-wrap:wrap}.head .work{font-size:.8em}.head button.icon{width:20px}.extras{grid-template-columns:1fr}.row{white-space:normal}.stats{gap:1px}.stats .level{font-size:10px}}
 
 
-@container mini (min-width:680px){
+@container mini (min-width:650px){
  .layout .new{padding:7px 0 0;min-height:34px}
  .info .stats{padding:3px 2px}
  .gomoku .info:has(+.actions .talk) .friends,.gomoku .info:has(+.actions .talk) .garden{display:none}
 }
-@container mini (max-width:679px){
+@container mini (max-width:649px){
  .layout .actions{gap:clamp(8px,3.4cqi,18px)}
  .head>div:last-child{gap:4px}
 }
 :host(:has(.game)){background:#fffaf3}
 .sq:not(.selected):hover:enabled{background-color:var(--same)}
+@container mini (max-width:365px){
+ [data-theme=lunch] .sudoku .info{gap:0}
+ [data-theme=lunch] .sudoku .garden{width:39%}
+ [data-theme=lunch] .sudoku .actions{gap:8px;padding-top:12px}
+}
+@media(prefers-reduced-motion:reduce){.game *{animation:none!important;transition:none!important}}
+.game.reduce button:active:enabled{transform:none}

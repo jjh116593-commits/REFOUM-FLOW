@@ -54,7 +54,7 @@
     },
     "public/fix67/mini/games.css": {
       "before": null,
-      "after": "dc059cbda9f8cdfce2f9a87f2a60e09a1a9a0bc4520c8d04f4ab902c7ff0292d"
+      "after": "a4fc64ba1b4875ddf3735121593fbdafdc0a1e7462aa1aa94a9b665095b394e1"
     },
     "public/fix67/mini/icons.js": {
       "before": null,
@@ -142,7 +142,7 @@
     },
     "public/index.html": {
       "before": "a280b50304234110faec1d9d460cd542231e880904708500a8c95a3452902a6c",
-      "after": "dccbf8901ee31b72072f7fffa3eafcc5fd861d8858917c6562e32a57948711ad"
+      "after": "435a3675e21abe3feec8f75878c08833b489047ee1a92c514bdff4ca54901104"
     },
     "public/lunch.css": {
       "before": "b0584bb1d11645316dd836bf6cefb521ebb3ba0f9a8db508b287a9a86a37a9fd",
@@ -150,11 +150,11 @@
     },
     "public/training-board.html": {
       "before": "f077de48db63eabccf47664b2192291a21b1c692bd61f64e9e6ed25385dcec11",
-      "after": "61467768dad439993dc60f6bfc30a371bdb73ef09bfaf4168ad44218e4a1d8d4"
+      "after": "73f57505e7abc941ff4c844200a7aa354a5b1241b789e45b6925f461f7a6a364"
     },
     "public/training.html": {
       "before": "2d8df483497fc8e306c26cd8b49610d8a350de9cf257cf4181d5b86f7c07caa0",
-      "after": "55a200b69e34dfa8c08f0c4f4fee3e246721202019362d775d9e2ef995310e5c"
+      "after": "6c9a4b4fc5a9de49d42dfae53a3b12523ad4b4b27e45a3829605d7e005a2dd76"
     },
     "public/ui-polish.css": {
       "before": "54fd170caf342f175dc4b0be5ec4b1d6ac2954af5e11fabc4b360e5229f450cd",
@@ -194,7 +194,7 @@
     },
     "src/work-nav.js": {
       "before": "8a5cedff783697be78bc3c1e4c828a78719ca9a9961223135ea988bc3578a345",
-      "after": "21a7b4d2aa246be7f2ce131df2e7f61998443f19643117e5254eb871078db753"
+      "after": "a4f672d14832e0d93733aa054608f1f14122c303a93e6e5ed80e039e27cf0f6e"
     }
   },
   "native": {

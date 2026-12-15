@@ -472,7 +472,7 @@ function bindWorkIndicators(header){
   const problem=/재연결|재시도|확인 필요|실패/.test(health);
   const muted=audio.includes('OFF')||/^호출 0%/.test(audio);
   const waiting=audio.includes('활성화')||health.includes('준비 필요');
-  const callLabel=problem?'호출 연결 확인':muted?'호출음 꺼짐':waiting?'호출음 준비':audio.split(' · ')[0]||'호출 확인';
+  const callLabel=problem?'호출 연결 확인':muted?'호출음 수신 OFF':waiting?'호출음 준비':audio.split(' · ')[0]||'호출 확인';
   setText($('#workSoundLabel'),callLabel);
   sound.setAttribute('aria-label',callLabel+' · 호출 소리 설정 및 미리듣기');
   sound.dataset.warning=String(problem||muted||waiting);
