@@ -1,0 +1,130 @@
+RE:FOUM 1.9.165 · 검증 기록
+소스 cf99cd258fbe83ba6d0fc5882cf6b8224dae1217
+패키지 b585fcabf8d648b82e679349e0ad3b85c5db3dee
+Windows와 기능 검증 https://github.com/jjh116593-commits/REFOUM-FLOW/actions/runs/49480035586
+
+GitHub Actions에서 보관한 기능 검사 결과
+서버·웹 1,103개 통과, 54개 건너뜀, 실패 0개
+서버·웹 로그 SHA-256 ca2f01ff14163f72cf44a89d25fe0cc3f3f2ec87a94e81391f43254df9a2d046
+검증 대상 public/index.html SHA-256 435a3675e21abe3feec8f75878c08833b489047ee1a92c514bdff4ca54901104
+UI 표시 모드 2개, 메뉴 검사 32개
+
+Windows 검증 산출물과 GitHub 공개 다운로드를 대조했습니다.
+Windows 배포 묶음 SHA-256 597dbc8bbe0a8eace01468bc36b11e839ff59e1b14f038bec9a74948f770e70b
+Windows 캡처 묶음 SHA-256 7ace1f5a71e06b6ca628e9c5afc8a12f40863924052d806587ddb29b7faaa620
+
+ZIP을 다시 받은 후 검사한 항목
+- 승인 기록, 빌드 버전, 내부 파일 목록과 SHA-256, 소스 커밋, v1.9.164 기준 패키지 연결
+- 서버에 포함된 NativeHost와 직원 패키지의 전체 파일 목록과 내용 일치
+- FLOW 배포 파일 154개, 이번 변경 파일 49개, Windows 창 소스 1개 대조
+- VERIFY_PACKAGE.cjs 성공, 패키지 검사 7개 통과
+- REFOUM_FLOW_v1.9.165_Update.zip  121fb1cf1b6260ddfc15d13028b2a91ca7b526074524efd7e9604614fe4fb90f
+- REFOUM_SIGNAL_v1.9.165_Install_Update.zip  3095cedc6bfe75563c0bd66808dde78752ab7e802d974a9e38d512e699498c66
+
+브라우저와 별도 규칙 검사 요약
+Linux · Chromium 156 · Playwright 1.62 · Node.js 24
+fit의 수치는 페이지, 게임 영역, 게임 내용의 가로 초과 폭, 판의 가로세로 차이, 키패드 열 수, 세로 초과 폭 순입니다.
+오목은 숫자 키패드가 없으므로 열 수는 0입니다.
+
+✔ 15 × 15 crossings, all four axes and no wrap around (1.896046ms)
+✔ Renju opening-side restrictions, free overline, legal edges and false threes (1.361463ms)
+✔ AI easy responds, blocks and wins (14.925171ms)
+✔ AI normal responds, blocks and wins (5.850702ms)
+✔ AI hard responds, blocks and wins (16.970711ms)
+✔ Sudoku level 0 has a unique answer on each of 20 seeds (21.819688ms)
+✔ Sudoku level 1 has a unique answer on each of 20 seeds (11.684397ms)
+✔ Sudoku level 2 has a unique answer on each of 20 seeds (13.844749ms)
+✔ Sudoku level 3 has a unique answer on each of 20 seeds (25.892751ms)
+✔ Sudoku level 4 has a unique answer on each of 20 seeds (47.627193ms)
+✔ Deterministic daily puzzle, candidates, duplicate, undo, pause, mistake, correction and autosave data (1.14621ms)
+✔ Room server owns invitation, expiry, turns, forbidden moves, win, chat isolation, rematch and resignation (2.415415ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 239.296514
+PASS level 0 100 unique solutions, clue range 48 48
+PASS level 1 100 unique solutions, clue range 40 40
+PASS level 2 100 unique solutions, clue range 34 34
+PASS level 3 100 unique solutions, clue range 29 29
+PASS level 4 100 unique solutions, clue range 25 25
+PASS all 365 daily puzzles in 2026, Seoul dates. Unique puzzle layouts 865 verified hint steps 40055
+Running goqa
+PASS three actual AI worker levels with undo
+go fit cozy 340 [0, 0, 0, 0, 0, 0]
+go fit cozy 385 [0, 0, 0, 0, 0, 0]
+go fit cozy 420 [0, 0, 0, 0, 0, 0]
+go fit cozy 750 [0, 0, 0, 0, 0, 0]
+go fit cozy 935 [0, 0, 0, 0, 0, 0]
+go fit cozy 1280 [0, 0, 0, 0, 0, 0]
+go fit lunch 340 [0, 0, 0, 0, 0, 0]
+go fit lunch 385 [0, 0, 0, 0, 0, 0]
+go fit lunch 420 [0, 0, 0, 0, 0, 0]
+go fit lunch 750 [0, 0, 0, 0, 0, 0]
+go fit lunch 935 [0, 0, 0, 0, 0, 0]
+go fit lunch 1280 [0, 0, 0, 0, 0, 0]
+go fit night 340 [0, 0, 0, 0, 0, 0]
+go fit night 385 [0, 0, 0, 0, 0, 0]
+go fit night 420 [0, 0, 0, 0, 0, 0]
+go fit night 750 [0, 0, 0, 0, 0, 0]
+go fit night 935 [0, 0, 0, 0, 0, 0]
+go fit night 1280 [0, 0, 0, 0, 0, 0]
+PASS hide terminates worker, resume AI, preview and last move kept, 18 layout combinations, centered intersections
+PASS local 2-player finish, victory preserved and reset
+Running puzzles
+PASS lazy load, default theme, muted start, five unique difficulty levels
+PASS locked givens, keyboard and touch, auto candidate cleanup, undo, delete, duplicate, mistake, error-first hint and 3 stages, retry
+fit cozy 340 [0, 0, 0, 0, 9, 0]
+fit cozy 384 [0, 0, 0, 0, 9, 0]
+fit cozy 420 [0, 0, 0, 0, 9, 0]
+fit cozy 680 [0, 0, 0, 0, 3, 0]
+fit cozy 860 [0, 0, 0, 0, 3, 0]
+fit cozy 980 [0, 0, 0, 0, 3, 0]
+fit cozy 1280 [0, 0, 0, 0, 3, 0]
+fit cozy 1440 [0, 0, 0, 0, 3, 0]
+fit lunch 340 [0, 0, 0, 0, 9, 0]
+fit lunch 384 [0, 0, 0, 0, 9, 0]
+fit lunch 420 [0, 0, 0, 0, 9, 0]
+fit lunch 680 [0, 0, 0, 0, 3, 0]
+fit lunch 860 [0, 0, 0, 0, 3, 0]
+fit lunch 980 [0, 0, 0, 0, 3, 0]
+fit lunch 1280 [0, 0, 0, 0, 3, 0]
+fit lunch 1440 [0, 0, 0, 0, 3, 0]
+fit night 340 [0, 0, 0, 0, 9, 0]
+fit night 384 [0, 0, 0, 0, 9, 0]
+fit night 420 [0, 0, 0, 0, 9, 0]
+fit night 680 [0, 0, 0, 0, 3, 0]
+fit night 860 [0, 0, 0, 0, 3, 0]
+fit night 980 [0, 0, 0, 0, 3, 0]
+fit night 1280 [0, 0, 0, 0, 3, 0]
+fit night 1440 [0, 0, 0, 0, 3, 0]
+PASS 24 theme and viewport combinations, memo and undo survive theme changes
+PASS paused timer, draft return, game switch and same account restart
+PASS daily completion via 47 UI inputs, badge and personal best, independent regular puzzle, automatic check, sound, reduced motion
+Running match
+PASS dedicated launcher, direct invite and decline, role check
+PASS code join, accept, server rejects wrong side and invalid position
+PASS authoritative double-three and occupied cell, preview and independent themes during match
+PASS private two-way game chat, escaping, business return, rejoin after reload
+PASS resignation, rematch, 5-stone victory line, online achievement
+Running clinical
+PASS staff chat game shelf, exactly one sidebar tab, saved theme between hosts, chat notification, restored split and both drafts
+PASS authenticated patient call preempts Sudoku and preserves drafts
+PASS QuickWork chat notification opens unchanged chat and sends
+Running therapy
+PASS real three-second timer on synthetic bed, treatment modal above Sudoku, acknowledge on server, message draft
+Running profiles
+PASS same browser re-login, per-account settings, progress and migration of scoped legacy theme
+PASS native-window hide and resume script pauses timer
+PASS injected module-load fault leaves original QuickWork controls usable
+PASS tall two-column default, tooltips and status actions
+PASS memo save, hover, focus, keyboard, wait actions and shortcut persistence after reload
+PASS 10 viewport widths normal
+PASS 10 viewport widths split
+PASS preference preservation and visible warning labels
+PASS 320px pinned warnings and settings
+PASS synthetic chat, queue menu, Escape, draft only, lunch settings and layout screenshots
+PASS all UI scenarios and 49 FLOW file digests
