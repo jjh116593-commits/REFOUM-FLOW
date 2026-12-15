@@ -56,3 +56,6 @@
 #r9QuickLayout .signalFly button.open-flow span{font-size:17px}
 #r9QuickLayout .r9-dock-head :is(button,select){min-height:34px;height:34px}
 #r9QuickLayout .signalShell .r9-chat-content .chat-tabs button{height:34px}
+.signalShell button:focus-visible{outline:2px solid #057260!important;outline-offset:-3px}
+@media(pointer:coarse){#r9QuickLayout.signalShell>.r9-narrow-tabs button,.signalShell .signalFly button,.signalShell .signalEdit button{min-height:44px}}
+

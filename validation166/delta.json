@@ -10,11 +10,11 @@
     },
     "public/fix67/mini/app.js": {
       "before": "3efbc062e3e6b8f760f69952a8d5efeb578fe979def5cee6814dc0a6ef597232",
-      "after": "df81349573f00ac3a9a43a689d1095945673f4e0dd209cdbe9fc78fbaef36f45"
+      "after": "167b1e9cf0d887931a4f34104f3cb395a55fbb8f6e15e6a60a52131a794df600"
     },
     "public/fix67/mini/bridge.css": {
       "before": "af594747c959f52ce2acf5256b449e31cdc60b0deda07d1e7223e731420ed43e",
-      "after": "22ac79f25115b5316cf87028c2349476e3f106f6a8b4402a96ba75f05d26559c"
+      "after": "a547589a50a30b208409a9d0c787aece86afbe8db349b07a817410254f2921e9"
     },
     "public/fix67/mini/bridge.js": {
       "before": "39a2b3938949bb69681ef1de4d134b67cb86b60f68eea2fef0d49bae86b921bf",
@@ -26,11 +26,15 @@
     },
     "public/fix67/mini/games.css": {
       "before": "d24617ba2ca637df114176f5b286ca6e8a916d7bf85e8e4c17a9f3a3b1c31056",
-      "after": "1939e434e00bbd66ed406c2a851e069c35a4c48d8b7707f53c661698821a4228"
+      "after": "f06d4414f92fd0e260882cc19d54264fc46a4b5bf21d26bb4b684ce2c87b715b"
     },
     "public/fix67/mini/journey.js": {
       "before": null,
-      "after": "91b06769cfa1310b93983ef63814706338ed8554c8b758606ec91f408d01e803"
+      "after": "02d3f5c6a714fa864eea52aeb06a0f1f058cd67ea184a347ef341d6b5248b271"
+    },
+    "public/fix67/mini/rides.webp": {
+      "before": null,
+      "after": "d61ad05ad7ee6166245475d00a905cc343411a2e09ec10d42c302a09c4dc6c2c"
     },
     "public/fix67/mini/signal.js": {
       "before": null,
@@ -48,9 +52,13 @@
       "before": null,
       "after": "32c240b1e3287ea2da3bf97c4760d86adf4976175a8e575ddcbda9d4304b9941"
     },
+    "public/fix67/quick.css": {
+      "before": "9068c07f96bd01b04900383d883b4bb145e0cb0e03b5e60a00433f9d9a233532",
+      "after": "25c4eed4bed07450e5d50e6b6156ff2b7ae48e5d42477c31795f693761b29664"
+    },
     "public/fix67/quick.js": {
       "before": "7779e4e8339c3dfbad54f11f250010a6fcc6dd41eef51ad0d2909c412b9b7738",
-      "after": "8270bbcdf6e6dac691b038477cd791b7e08f9512ecc3498b6a85c4f539dbde3c"
+      "after": "0c01c3128dad0c8cca74c7f65fc93f88a3420886b68b5315769ec0f2b67ae35c"
     },
     "public/fix67/ui.js": {
       "before": "e9c1545be767cd4b2001c835c12f247054664bc39095f1fbe31ee599844552d9",
@@ -58,19 +66,19 @@
     },
     "public/index.html": {
       "before": "435a3675e21abe3feec8f75878c08833b489047ee1a92c514bdff4ca54901104",
-      "after": "1f0b0dd8139e7854d84ca9c84e550258c93d1edcb291a7bcfdaef37901e6de79"
+      "after": "6759c32ea4feac67c194b745e41e0fc7b17ff67d4b3186df188bd4885c025d76"
     },
     "public/training-board.html": {
       "before": "73f57505e7abc941ff4c844200a7aa354a5b1241b789e45b6925f461f7a6a364",
-      "after": "de73bb85b04f483fc10fcdc547aa9735906db7c28b568fe0d47e2b6a2ec39a59"
+      "after": "4a8ab9e97a72724e402baa461625bb178ef9d47f04f688e9a33be3882ba9eaa4"
     },
     "public/training.html": {
       "before": "6c9a4b4fc5a9de49d42dfae53a3b12523ad4b4b27e45a3829605d7e005a2dd76",
-      "after": "d03dbb387ed81a6185591ce88eaec11581d9ecfe4f60b918c55412b170c9af91"
+      "after": "f25e8813342c5000effae8cd77ffb53c45a9b037e6fa41a4fce8389d69083c2f"
     },
     "public/ui-polish.css": {
       "before": "2246c44d904f3985de255cf096236c7c35760443bf0be21743f1bab44c92ff4d",
-      "after": "b07073e952b60141ce30a956b53e1f4b6d1f39e0bd8e5b676db157d834ecb393"
+      "after": "4d4a6f1ac1aa2be4fcbeffe9aae86c62e703b6aafc9ac46aac26302ab859ca33"
     },
     "release.json": {
       "before": "bb9dc09c472f9df666f2bd0e644dab36b6a122877bfd0ed85881035797339642",
@@ -80,13 +88,17 @@
       "before": "c5afb5210b300e65f7338cb89c80e0bd6b9af7fd32fc4e5731c5e0378760c686",
       "after": "4b43db288eee9a3339d156cec5919133d105575f8184bf1d74b823098e42bf49"
     },
+    "server/fix67-quick.cjs": {
+      "before": "a668622522462f3056700abe91aebb6fc124690058964559cb3a86b121756d49",
+      "after": "b38a09c649a73efb566c8b5d63733f69b8235529eddd62a0c29f1961b2e4f568"
+    },
     "server/server.cjs": {
       "before": "950e4f2dc6a88d9989f91d1f374dd21b86f88a20a9a930165b992305a8f646e6",
-      "after": "6498d5583604a900fe0dd3506cd187daeaf03637ed03986d8972407056e88426"
+      "after": "e80171001f2b71edc09aa0c6f349545746ddeea11d9e4a62111343b578d4235e"
     },
     "server/travel.cjs": {
       "before": null,
-      "after": "4ae9202b9327a85cf98b756b54686a519db88dbaaf61a1abd7a0215276431f03"
+      "after": "3c8e0a61bb320aaeb8c6421000dffff573f0b3f5b200862b335ad6111c1aee64"
     },
     "src/app.js": {
       "before": "2b29aa73c84b5b8347fee838386bb5e7a3b3f8c9d42349220d857529e3deee47",
@@ -94,7 +106,7 @@
     },
     "src/staff-tools.js": {
       "before": "e02845793856e9428680fb12863f660a3c327d8e6c53371d40a4016148fcd350",
-      "after": "b20333178c45d184622bdd4e7316426dc9a5dcbad51a7952e9e9f3b537143c99"
+      "after": "c27f0bb14a5198b38a76c82d6cfc0f01bf785baa42e34d2f5ad4aa7d3ad19a79"
     },
     "src/template.html": {
       "before": "cbf296a781f5f507d3f0a08b32db476a3857f3d713aca11ee708bea1c2bd1353",

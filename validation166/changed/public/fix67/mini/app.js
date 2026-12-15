@@ -213,6 +213,7 @@ export function mountMini(host,{id,channel,back,onFailure=()=>{},ready=()=>true}
    ${button('theme',title+I['chevron-down'],'title',title+' 테마 선택','aria-expanded="'+(pane==='theme')+'"')}
    <div>${page!=='menu'?ico('menu','home','게임 선택'):''}${ico('sound',cfg.sound?'volume':'volume-off',cfg.sound?'효과음 끄기':'효과음 켜기')}</div></div>`;
  }
+ const worldNames=['세계 도시','세계 나라','대한민국','우주 탐험','판타지 왕국','바닷속 탐험'],modeNames=['초고속','일반','여유','세계 대장정'];
  let trip,opening=0,filter=0,search='',remote,preferencePending=false;
  const registry=catalogue([
   {id:'go',name:'오목',order:10,modes:3,cover:()=>art('cover-go'),launch:()=>input('go'),suspend:stopWork,
@@ -221,16 +222,16 @@ export function mountMini(host,{id,channel,back,onFailure=()=>{},ready=()=>true}
   {id:'su',name:'스도쿠',order:20,modes:1,cover:()=>art('cover-su'),launch:()=>input('su'),suspend:savePuzzle,
    status(){const day=daily?.date===today()&&!daily.done;return [p&&!p.done?levels[p.level]+' · '+clock(p.elapsed):day?'오늘의 문제 · '+clock(daily.elapsed):'9×9 · 난이도 5단계',p&&!p.done||day];}},
   {id:'travel',name:'두근두근 세계여행',order:30,modes:3,cover:()=>'<i class="jPlane"></i>',launch:()=>visit(),suspend:()=>trip?.leave(),
-   status(){const t=net.data?.travel,m=t?.room;return [m?m.phase==='lobby'?'여행 준비 중':m.phase==='over'?'결과 확인':m.round+' / '+m.rounds+' 라운드 · '+(m.phase==='play'?'진행 중':'일시정지'):t?.invitations?.length?'받은 초대 '+t.invitations.length+'건':'2~4인 · 4가지 모드',!!m||!!t?.invitations?.length];}}
+   status(){const t=net.data?.travel,m=t?.room;return [m?[worldNames[m.map],modeNames[m.mode],m.phase==='lobby'?'준비 중':m.phase==='over'?'결과':m.round+'/'+m.rounds+'R',m.size+'인'].join(' · '):t?.invitations?.length?'받은 초대 '+t.invitations.length+'건':'2~4인 · 4가지 모드',!!m||!!t?.invitations?.length];}}
  ]);
  async function visit(){
   const turn=++opening;
   try{
    const j=await import('./journey.js');
    if(turn!==opening||!playing())return;
-   trip??=j.journey({id,button,esc,uid,art,cfg,channel,paint,back,icons:I,tone,go,visible:()=>playing()&&page==='travel',celebration});
+   trip??=j.journey({modes:modeNames,id,button,esc,uid,art,cfg,channel,paint,back,icons:I,tone,go,visible:()=>playing()&&page==='travel',celebration});
    trip.ingest(net);go('travel');channel.pull();
-  }catch{notice='여행을 열 수 없어요. 다시 시도하세요.';go('menu');notice='여행을 열 수 없어요. 다시 시도하세요.';paint();}
+  }catch{go('menu');notice='여행을 열 수 없어요. 다시 시도하세요.';paint();}
  }
  function menu(){
   const all=registry.list(),many=all.length>=6,canGo=g&&!g.done&&g.moves.length;

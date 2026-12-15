@@ -16045,7 +16045,7 @@ function watchDuelEvents(stream){
  const workFirst=e=>{
   if(['staff-message','signal-chat'].includes(e?.type)){
    const tab=document.querySelector('[data-action="split-sidebar-chat"]');
-   if(tab&&!panelOpen('chat'))tab.dataset.unread='true';
+   if(tab&&!panelOpen('chat'))tab.dataset.unread=String(Math.min(99,Number(tab.dataset.unread||0)+1));
    return;
   }
   if(flowToolsTab==='games')leaveFlowGames('quick');

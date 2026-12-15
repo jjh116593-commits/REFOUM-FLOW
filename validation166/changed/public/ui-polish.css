@@ -510,8 +510,11 @@ html body #flowToolLayout #rfGamesHost[hidden]{display:none!important}
 html body #flowToolButtons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;container:rflinks/inline-size}
 html body #flowToolButtons>.btn{font-size:12px!important;letter-spacing:-.05em;min-height:34px;padding:3px 1px!important}
 html body #flowToolButtons>.btn[hidden]{display:none!important}
-html body [data-turn]:is([data-action=split-sidebar-games],[data-action=split-tools-games]):after,html body [data-unread][data-action=split-sidebar-chat]:after{content:'';width:6px;height:6px;border-radius:50%;background:#d24831;display:inline-block}
+html body [data-turn]:is([data-action=split-sidebar-games],[data-action=split-tools-games]):after{content:'';width:6px;height:6px;border-radius:50%;background:#d24831;display:inline-block}
 @container rfnav (width < 262px){.flow-tools-nav .btn :is(svg,img,[data-icon]){display:none!important}}
 @container rflinks (width < 185px){html body #flowToolButtons>.btn{grid-column:1/-1}}
 
 #flowToolLayout[data-tools=games][data-tools-compact=false]{display:grid;grid-template-columns:minmax(0,1fr) 12px minmax(300px,var(--flow-tool-width,360px));align-items:start} html body #flowToolLayout #flowToolsSide>.flow-tools-header{flex-wrap:nowrap!important}
+html body [data-unread][data-action=split-sidebar-chat]:after{content:attr(data-unread);display:inline-grid;place-items:center;background:#af3229;color:white;font-size:11px;line-height:16px;min-width:16px;border-radius:10px}
+html body :is(#flowToolButtons,.flow-tools-nav)>button:focus-visible{outline:2px solid #00735f!important;outline-offset:-3px}
+

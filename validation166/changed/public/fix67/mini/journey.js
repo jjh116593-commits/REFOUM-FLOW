@@ -1,5 +1,5 @@
 // Only invited human seats can enter a room. The browser renders server decisions.
-const routes=[
+const destinations=[
  ['세계 도시','서울 도쿄 방콕 하노이 런던 파리 로마 베를린 토론토 뉴욕 리우 쿠스코 제주 시드니 카이로 두바이 삿포로 나폴리 리스본 빈 오슬로 마드리드 베이징 홍콩 경주 도하 뭄바이 아테네'],
  ['세계 나라','한국 일본 태국 베트남 영국 프랑스 이탈리아 독일 캐나다 미국 브라질 페루 아이슬란드 호주 이집트 아랍에미리트 중국 몽골 인도 네팔 캄보디아 필리핀 스페인 포르투갈 멕시코 아르헨티나 칠레 쿠바'],
  ['대한민국','서울 부산 경주 전주 제주 여수 군산 춘천 강릉 인천 대구 속초 울릉도 통영 수원 광주 울산 안동 포항 태안 양양 담양 담양읍 순천 무주 공주 평창 대전'],
@@ -7,7 +7,7 @@ const routes=[
  ['판타지 왕국','구름성 마법도서관 용의숲 별호수 요정마을 버섯숲 달빛탑 사탕섬 바람언덕 거울연못 무지개성 황금들판 달의신전 소원의샘 마법학교 하늘정원 보물동굴 은빛숲 눈꽃성 시간의문 수정정원 신비한우물 인어호수 웃음마을 해님궁전 초록계곡 푸른숲 여왕의성'],
  ['바닷속 탐험','산호정원 해저유적 고래만 진주섬 불가사리숲 심해기지 다시마숲 거북바위 소라동굴 해파리성 돌고래섬 용궁 인어마을 조개해변 흰수염바다 빙하항구 물결정원 등대섬 거품마을 해마골목 푸른협곡 해초마을 비밀암초 난파선 보물섬 무지개만 해류터널 달빛산호']
 ].map(([label,names])=>({label,names:names.split(' ')}));
-const modes=['초고속','일반','여유','세계 대장정'],times=['4분 48초','8분','20분','30분'];
+const times=['4분 48초','8분','20분','30분'];
 const rounds=[[12,8,6],[15,10,8],[30,20,15],[36,24,18]];
 const hues=['#137965','#c35a1b','#924dcc','#1166b8'];
 const spot=(k,x,y)=>`${100*(k%x)/(x-1)}% ${100*Math.floor(k/x)/(y-1)}%`;
@@ -16,8 +16,10 @@ const landmark=(r,t)=>{
  if(t.kind!=='land')return 23;
  return r.map<2?t.place%16:r.map===2?[0,13,1,3,12,7][t.place%6]:16+2*(r.map-3)+t.place%2;
 };
-function nameOf(r,t){return t.kind==='land'?routes[r.map].names[t.place]:({mail:'엽서',air:['공항','공항','역','우주항','선착장','항구'][r.map],start:'출발'})[t.kind];}
-export function journey({id,button,esc,uid,art,cfg,channel,paint,back,icons:I,tone,go,visible,celebration}){
+function nameOf(r,t){return t.kind==='land'?destinations[r.map].names[t.place]:({mail:'엽서',air:['공항','공항','역','우주항','선착장','항구'][r.map],start:'출발'})[t.kind];}
+export function journey({modes,id,button,esc,uid,art,cfg,channel,paint,back,icons:I,tone,go,visible,celebration}){
+ const ride=()=>`<i class="jPlane jRide" style="background-position:${spot(r.map,3,2)}" role="img" aria-label="${['경비행기','여권 비행기','관광 열차','탐사선','열기구','잠수정'][r.map]}"></i>`;
+ const estimate=(mode,size)=>mode===1&&size<4?'7분 30초':times[mode];
  const setup={mode:1,map:0,size:2,bots:1,skill:2};
  let panel='',chat='',code='',net={},r,until=0,timer,selected=-1,awayQueued=false,chatPending=false;
  const a=(cmd,text,cls='line',disabled=false)=>button('t-'+cmd,text,cls,'',disabled?'disabled':'');
@@ -34,12 +36,12 @@ export function journey({id,button,esc,uid,art,cfg,channel,paint,back,icons:I,to
  }
  function create(){
   const s=setup,m=s.mode;
-  const inv=tr().invitations.map(x=>`<div class="jInvite">${esc(x.host)} 님의 초대 · ${routes[x.map].label} · ${x.size}명<div class="jChoice">${a('accept:'+x.id,'수락','primary')+a('decline:'+x.id,'거절')}</div></div>`).join('');
+  const inv=tr().invitations.map(x=>`<div class="jInvite">${esc(x.host)} 님의 초대 · ${destinations[x.map].label} · ${x.size}명<div class="jChoice">${a('accept:'+x.id,'수락','primary')+a('decline:'+x.id,'거절')}</div></div>`).join('');
   return `<div class="jSetup">${inv}
    <form class="jCode"><input name="tripCode" aria-label="세계여행 초대 코드" placeholder="초대 코드 6자리" inputmode="numeric" maxlength="6" required pattern="[0-9]{6}" value="${esc(code)}"><button class="line">참가</button></form>
    <div class="spread"><h3>여행지 선택</h3><small>모두 같은 보드에서 만나요</small></div>
-   <div class="jPlaces">${routes.map((p,i)=>button('t-map:'+i,`<i class="jWorld" style="background-position:${spot(i,3,2)}"></i>${p.label}`,'jPlace','','aria-pressed="'+(s.map===i)+'"')).join('')}</div>
-   <div class="spread"><h3>게임 모드</h3><small>최대 ${m===1&&s.size<4?'7분 30초':times[m]}</small></div>${choose('mode',modes)}
+   <div class="jPlaces">${destinations.map((p,i)=>button('t-map:'+i,`<i class="jWorld" style="background-position:${spot(i,3,2)}"></i>${p.label}`,'jPlace','','aria-pressed="'+(s.map===i)+'"')).join('')}</div>
+   <div class="spread"><h3>게임 모드</h3><small>최대 ${estimate(m,s.size)}</small></div>${choose('mode',modes)}
    <small>${rounds[m][s.size-2]}라운드 · 턴당 ${[12,15,20,25][m]}초 · ${[20,20,28,32][m]}칸 · 저장 후 이어하기 가능</small>
    <div class="spread"><h3>총인원</h3>${choose('size',['2명','3명','4명'],2)}</div>
    <div class="spread"><h3>AI 인원</h3>${choose('bots',['없음','1명','2명','3명'].slice(0,s.size))}</div>
@@ -54,11 +56,13 @@ export function journey({id,button,esc,uid,art,cfg,channel,paint,back,icons:I,to
  <p>파산 없이 마지막 라운드까지 진행합니다. 남은 코인과 실제 투자액, 코스 보너스의 합이 높은 순서로 정합니다. 동점은 공동 순위입니다.</p></details>`;}
  function session(){
   const host=id===r.host;
-  const label=routes[r.map].label+' · '+modes[r.mode];
+  const label=destinations[r.map].label+' · '+modes[r.mode];
   const invited=net.data.peers?.filter(p=>!r.seats.some(x=>x.id===p.id))||[];
   if(r.phase==='lobby')return `<div class="jSetup">
-   <div class="jScene jWorld" style="background-position:${spot(r.map,3,2)}"><i class="jPlane"></i></div>
+   <div class="jScene jWorld" style="background-position:${spot(r.map,3,2)}">${ride()}</div>
    <h3>${label} · ${r.seats.length}/${r.size}명</h3>
+   <small>최대 ${estimate(r.mode,r.size)} · ${rounds[r.mode][r.size-2]}라운드 · 턴당 ${[12,15,20,25][r.mode]}초</small>
+   ${r.mode>=2?'<b>저장하고 나중에 이어 할 수 있어요.</b>':''}
    ${host&&r.seats.length<r.size?'<div class="spread">초대 코드 <strong class="jDigits">'+(r.code||'만료')+'</strong>'+a('refresh','재발급','quiet')+'</div>':''}
    ${r.seats.map((s,i)=>`<div class="jGuest">${avatar(i)}<b>${esc(s.name)}</b><span>${s.id===r.host?'방장':s.ai?'AI · 준비 완료':s.ready?'준비 완료':'준비 중'}</span></div>`).join('')}
    ${host?a('start','여행 시작','primary',r.seats.length!==r.size||!r.seats.every(s=>s.ready)):a('ready',me().ready?'준비 취소':'준비 완료','primary')}
@@ -70,16 +74,17 @@ export function journey({id,button,esc,uid,art,cfg,channel,paint,back,icons:I,to
     ${a('rematch','같은 조건으로 다시 초대','primary')+a('dismiss','결과 닫기')}</div>`;
   const paused=['paused','countdown'].includes(r.phase),turn=r.seats[r.turn];
   const time=paused&&r.phase==='paused'?Math.ceil(r.remaining/1000):Math.ceil(Math.max(0,until-Date.now())/1000);
-  return `<div class="jBar"><b>${r.round} / ${r.rounds} 라운드</b><strong>${paused?'일시정지':mine()?'내 차례':esc(turn.name)+' 차례'}</strong><b data-journey-time>${time}초</b>${!paused?a('pause',I['player-pause'],'icon',!!r.vote):''}</div>
-   ${r.vote?`<div class="jInvite">${esc(r.vote.by)} 님의 정지 요청 · ${r.vote.yes.length}명 동의<div class="jChoice">${r.vote.yes.includes(id)?'':a('agree','동의','primary')}${a('reject','취소')}</div></div>`:''}
+  return `<div class="jBar"><b>${r.round} / ${r.rounds} 라운드</b><strong>${paused?'일시정지':mine()?'내 차례':esc(turn.name)+' 차례'}</strong><b data-journey-time>${r.phase==='countdown'?'재개 ':''}${time}초</b>${!paused?button('t-pause',I['player-pause'],'icon',multi()?'함께 일시정지 요청':'일시정지',r.vote?'disabled':''):''}</div>
+   ${r.vote?`<div class="jInvite">${esc(r.vote.by)} 님의 정지 요청 · ${r.vote.yes.length}명 동의<div class="jChoice">${r.vote.yes.includes(id)?'':a('agree','동의','primary')}${a('reject',r.vote.yes.includes(id)?'요청 취소':'거절')}</div></div>`:''}
    <div class="jBody">${board()}<div class="jSide">
-   <div class="jPlayers">${r.seats.map(s=>`<div style="--seat:${hues[s.no]}" class="jPlayer ${s===turn?'turn':''}">${avatar(s.no)}<b>${s.no+1} · ${s.id===id?'나':esc(s.name)}</b><strong>${s.left?'기권':'● '+s.cash}</strong></div>`).join('')}</div>
+   <div class="jPlayers">${r.seats.map(s=>`<div style="--seat:${hues[s.no]}" title="${esc(s.name)} · 여행권 ${s.tickets}장 · 완성 코스 ${s.groups}개" class="jPlayer ${s===turn?'turn':''}">${avatar(s.no)}<b>${s.no+1} · ${s.id===id?'나':esc(s.name)}</b><strong>${s.left?'기권':'● '+s.cash}</strong></div>`).join('')}</div>
+   ${!paused&&r.step==='card'?'<p role="status" class="jNote">'+esc(r.card.story)+' · '+esc(r.card.label)+'</p>':''}
    ${paused?rest():actions(turn)}
    ${selected>=0?detail(selected):''}
    <div class="jMinor">${a('chat',I.users+' 대국 채팅','quiet')+a('rules','게임 규칙','quiet')+a('exit','나가기','quiet')}</div>
    ${panel==='exit'?exitPanel(paused):panel==='chat'?talk():panel==='rules'?rules():'<p class="jNote">'+esc(r.log[0])+'</p>'}
    <details class="jHistory" ${panel==='history'?'open':''}><summary>${label} · 진행 기록</summary>${r.log.map(x=>'<p>'+esc(x)+'</p>').join('')}</details>
-   <small>${multi()?'업무로 돌아가도 여행은 계속됩니다. 함께 멈추려면 정지를 요청하세요.':'업무로 돌아가면 자동으로 저장하고 멈춥니다.'}</small>
+   <small>${multi()?'나만 업무로 돌아가면 다른 사람의 게임은 계속돼요.':'업무로 돌아가면 자동으로 저장하고 멈춥니다.'}</small>
    </div></div>`;
  }
  function rest(){
@@ -101,7 +106,7 @@ export function journey({id,button,esc,uid,art,cfg,channel,paint,back,icons:I,to
  function board(){
   const side=r.tiles.length/4,n=side+1;
   return `<div class="jBoard" style="--count:${n}">
-   <div class="jWorld jCenter" style="background-position:${spot(r.map,3,2)}"><i class="jPlane"></i><div class="jDice">${(r.dice||[4,3]).map(x=>`<b>${'⚀⚁⚂⚃⚄⚅'[x-1]}</b>`).join('')}</div></div>
+   <div class="jWorld jCenter" style="background-position:${spot(r.map,3,2)}">${ride()}<div class="jDice">${(r.dice||[4,3]).map(x=>`<b>${'⚀⚁⚂⚃⚄⚅'[x-1]}</b>`).join('')}</div></div>
    ${r.tiles.map((t,i)=>{
     const row=i<side?0:i<2*side?i-side:i<3*side?side:4*side-i;
     const col=i<side?i:i<2*side?side:i<3*side?3*side-i:0;
@@ -137,8 +142,8 @@ export function journey({id,button,esc,uid,art,cfg,channel,paint,back,icons:I,to
   if(Object.hasOwn(setup,op)){
    setup[op]=Number(arg);setup.bots=Math.min(setup.bots,setup.size-1);paint();return;
   }
-  if(op==='cell'){selected=selected===+arg?-1:+arg;paint();return;}
-  if(['chat','rules','exit'].includes(op)){panel=panel===op?'':op;paint();return;}
+  if(op==='cell'){selected=selected===+arg?-1:+arg;paint();host.querySelector('.jDetail')?.scrollIntoView({block:'nearest'});return;}
+  if(['chat','rules','exit'].includes(op)){panel=panel===op?'':op;paint();host.querySelector('.jTalk,.jRules,.jMinor+.jRest')?.scrollIntoView({block:'nearest'});return;}
   if(op==='retry'){channel.pull();return;}
   if(net.pending)return;
   if(op==='create')await send('create',setup);
@@ -154,7 +159,7 @@ export function journey({id,button,esc,uid,art,cfg,channel,paint,back,icons:I,to
    if(op==='quit')go('menu');
   }
  }
- function flash(msg){const n=host.querySelector('.jSetup h3');if(n)n.textContent=msg;}
+ function flash(msg){const n=host.querySelector('.jSetup h3');if(n){const toast=document.createElement('small');toast.textContent=msg;toast.setAttribute('role','status');n.after(toast);}}
  let host;
  async function submit(kind){
   if(kind==='jCode'){if(await send('join',{code:code.trim()}))code='';}
@@ -187,11 +192,10 @@ export function journey({id,button,esc,uid,art,cfg,channel,paint,back,icons:I,to
   if(!timer)timer=setInterval(()=>{
    if(!visible()){leave();return;}
    const el=root.querySelector('[data-journey-time]');
-   if(el)el.textContent=Math.max(0,Math.ceil((until-Date.now())/1000))+'초';
+   if(el)el.textContent=(r.phase==='countdown'?'재개 ':'')+Math.max(0,Math.ceil((until-Date.now())/1000))+'초';
    if(Date.now()>until+800&&!net.pending){until=Date.now()+1200;void channel.pull();}
   },500);
  }
  function edit(field,value){if(field==='tripText')chat=value;if(field==='tripCode')code=value;}
  return {screen,command,ingest,clock,submit,edit,leave,history(open){if(open)panel='history';else if(panel==='history')panel='';}};
 }
-

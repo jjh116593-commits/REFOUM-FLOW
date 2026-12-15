@@ -330,3 +330,12 @@ form{gap:6px;align-items:stretch}
 @container mini (min-width:950px){.covers{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @container mini (max-width:330px){.journey{padding-inline:4px}.jTile>span{font-size:9px}.jChoice>*{padding-inline:3px;font-size:12px}.jAvatar{width:29px;height:29px}.cover.travel strong{font-size:14px}.jPlace{font-size:12px}.jBar{font-size:12px}.jMinor{gap:1px}}
 
+.jPlane.jRide{background-image:url(./rides.webp);background-size:300% 200%}
+.jPlayer b{font-size:max(12px,.88em)}
+.jBar>b{white-space:nowrap}
+.jBar strong{min-width:0}
+.jGuest>b,.jResult b{min-width:0;overflow-wrap:anywhere;word-break:normal}
+.jTile:focus-visible,.jPlace:focus-visible{outline:3px solid var(--accent);outline-offset:1px;z-index:3}
+@media(pointer:coarse){.jMinor button,.jChoice>button,.journey .line,.jBar .icon{min-height:44px}}
+@container mini (max-width:360px){.jBar strong{padding:5px 6px}.jBar{gap:3px}.jBar b{font-size:12px}.jMinor .quiet{font-size:12px}}
+

@@ -11,7 +11,8 @@ const modes = [
  {tiles:28, seconds:20, rounds:[30,20,15]},
  {tiles:32, seconds:25, rounds:[36,24,18]}
 ];
-const starts=[[800,880],[800,860,920],[800,850,900,950]];
+const stories=['공항의 여행 안내소에서','여권에 도장을 찍다가','기차역 매표소에서','은하 연구소에서','구름성 광장에서','산호 우체국에서'];
+const arrivals=['공항','공항','기차역','우주항','선착장','항구'];
 const compensation=[[69,44,28],[80,60,50],[64,47,48],[58,40,46]];
 const events=['여행 지원금','무료 건설','여행권 한 장','간식 구입','자리 교환','한 걸음 더','다시 굴리기'];
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status});};
@@ -92,13 +93,18 @@ function roll(r,now,rnd=random){
  move(r,s,hops);log(r,s.name+' · '+hops+'칸 이동');
  const tile=r.tiles[s.pos];
  if(tile.kind==='land')return land(r,now);
- if(tile.kind==='air'){s.cash+=100;log(r,s.name+' · 공항 보너스 +100');}
+ if(tile.kind==='air'){s.cash+=100;log(r,s.name+' · '+arrivals[r.map]+' 보너스 +100');}
  if(tile.kind==='mail'){
   const n=rnd(events.length);
   const eligible=r.seats.filter(o=>o!==s&&!o.left);
   const own=r.tiles.filter(t=>t.owner===r.turn&&costs(r,t.level).cost);
   const shift=n===5?1+rnd(3):n===6?dice(rnd):null;
   r.card={n,label:events[n],shift,target:n===4?eligible[rnd(eligible.length)].no:n===1&&own.length?r.tiles.indexOf(own[rnd(own.length)]):-1};
+  r.card.story=stories[r.map];
+  if(n===1&&!own.length||n===2&&s.tickets>=2)r.card.label+=' 대신 지원금 +60';
+  if(n===3)r.card.label+=' −'+Math.min(40,s.cash);
+  if(n===0)r.card.label+=' +60';
+  if(n===5||n===6)r.card.label+=' · '+(n===5?shift:shift.join(' + '))+'칸';
   stage(r,'card',now);
   r.due=Math.min(r.due,now+3000);
   return;
@@ -107,7 +113,7 @@ function roll(r,now,rnd=random){
 }
 function resolveCard(r,now){
  const s=current(r),c=r.card;
- let text=c.label;
+ let text=events[c.n];
  if(c.n===1&&c.target>=0)r.tiles[c.target].level++;
  else if(c.n===2&&s.tickets<2)s.tickets++;
  else if(c.n===3){const loss=Math.min(s.cash,40);s.cash-=loss;text+=' −'+loss;}
@@ -116,7 +122,7 @@ function resolveCard(r,now){
   const hops=c.n===5?c.shift:c.shift[0]+c.shift[1];
   move(r,s,hops);text+=' · '+hops+'칸';
  }else{s.cash+=60;text=c.n===0?'여행 지원금 +60':'대체 지원금 +60';}
- log(r,s.name+' · '+text);
+ log(r,s.name+' · '+(c.story||'엽서')+' '+text);
  // A bonus move can reach one property, never a second event.
  if(c.n>=5&&r.tiles[s.pos].kind==='land'&&now<r.deadline)return land(r,now);
  next(r,now);
@@ -172,7 +178,7 @@ function quit(r,s,delegate,now){
  const idx=r.seats.indexOf(s);
  if(r.phase==='lobby')r.seats.splice(idx,1);
  else if(delegate){
-  s.ai=2;s.name='AI '+(idx+1);s.id='cpu-'+idx;s.ready=false;
+  s.ai=2;s.name='AI '+(idx+1);s.id='delegate-'+idx;s.ready=false;
  }else{
   s.left=true;s.ready=false;
   for(const t of r.tiles)if(t.owner===idx)Object.assign(t,{owner:-1,level:0,paid:0});
@@ -311,13 +317,19 @@ function createTravel({dir,key,notify=()=>{},online=()=>[],clock=Date.now,rnd=ra
     c={...prior,bots:prior.seats.filter(s=>s.ai).length};
    }
    r=newRoom(state,user,c,now);
-   if(prior)r.invites=humans(prior).filter(s=>s.id!==id).map(s=>({id:s.id,until:now+120000}));
+   if(prior){
+    r.invites=humans(prior).filter(s=>s.id!==id).map(s=>({id:s.id,until:now+120000}));
+    seat(prior,id).dismissed=true;
+    r.rematchOf=prior.id;
+   }
   }else if(['join','accept','decline'].includes(op)){
    valid(!r||op==='decline','다른 방에 참여 중입니다.');
    r=state.rooms.find(x=>x.phase==='lobby'&&(op==='join'?x.code===c.code&&x.expires>now:x.id===c.room&&x.invites.some(a=>a.id===id&&a.until>now)));
    valid(r,'초대가 만료되었거나 코드를 확인해야 합니다.');
    if(op!=='decline'){
     valid(r.seats.length<r.size&&!seat(r,id),'이미 가득 찬 방입니다.');
+    const previous=state.rooms.find(old=>old.id===r.rematchOf);
+    if(previous&&seat(previous,id))seat(previous,id).dismissed=true;
     r.seats.push({...user,ready:false});
    }
    r.invites=r.invites.filter(i=>i.id!==id);updates.push(id);
@@ -340,7 +352,7 @@ function createTravel({dir,key,notify=()=>{},online=()=>[],clock=Date.now,rnd=ra
    else if(op==='ready'){valid(lobby&&!owner);s.ready=!s.ready;}
    else if(op==='start'){
     valid(lobby&&owner&&r.seats.length===r.size&&r.seats.every(p=>p.ready),'정원과 모두의 준비를 확인하세요.');
-    r.invites=[];start(r,now,rnd);
+    r.invites=[];delete r.rematchOf;start(r,now,rnd);
    }else if(op==='quit'||op==='delegate'){
     valid(r.phase!=='over'&&(lobby?op==='quit':c.confirm===true));
     quit(r,s,op==='delegate',now);
@@ -389,5 +401,5 @@ function createTravel({dir,key,notify=()=>{},online=()=>[],clock=Date.now,rnd=ra
  }
  return {request,tick:()=>queue(sweep),close:()=>clearTimeout(timer)};
 }
-module.exports={createTravel,modes,events,starts,start,advance,roll,decide,score,computer,finish,resolveCard,move,costs};
+module.exports={createTravel,modes,events,start,advance,roll,decide,score,computer,finish,resolveCard,move,costs};
 

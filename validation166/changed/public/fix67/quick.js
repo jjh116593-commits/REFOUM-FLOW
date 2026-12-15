@@ -429,6 +429,29 @@ export async function mountQuick(root, api, me, params) {
     shell.querySelector('.panel-actions').append(open);
   }
 
+  function editWaitReason(row){
+    if(!row.noteEditable||actionBusy||callBusy||dialog.open||privacy)return;
+    const revision=board.revision;
+    const head=el('header','dialog-head'),title=el('h2','','대기 사유');
+    title.id='quick-settings-title';head.append(title,tool('닫기','close',()=>dialog.close()));
+    const form=el('form','settings-form'),body=el('div','settings-content'),footer=el('footer','dialog-footer');
+    const field=el('input'),hint=el('p','setting-error'),save=el('button','call','저장');
+    hint.setAttribute('role','alert');field.maxLength=80;field.value=row.waitReason||'';
+    body.append(el('strong','',[name(row),row.chart,row.body].filter(Boolean).join(' · ')),control('대기 사유',field),hint);
+    footer.append(button('취소',()=>dialog.close(),'row-call'),save);form.append(body,footer);dialog.replaceChildren(head,form);
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(actionBusy||callBusy||privacy)return;
+      actionBusy=true;save.disabled=true;
+      try{
+        const next=await api.quickAction({op:'wait-reason',revision,requestId:nonce(),queueId:row.id,reason:field.value.trim()});
+        adopt(next);paintBoard();if(dialog.contains(form))dialog.close();message('대기 사유를 저장했습니다.');
+      }catch(err){hint.textContent=err.message||'최신 현황을 확인해 주세요.';}
+      finally{actionBusy=false;save.disabled=false;}
+    };
+    dialog.showModal();field.focus();
+  }
+
   function openCancelQueue(row,revision){
     if(dialog.open||privacy||!row.cancellable||actionBusy||callBusy)return;
     const current=board?.queues.find(q=>q.id===row.id&&q.status==='waiting'&&q.cancellable);
@@ -662,7 +685,24 @@ export async function mountQuick(root, api, me, params) {
         if (!row.assignable) {message('이 대기 환자를 배정할 수 없습니다. 환자 확인 또는 배정 권한을 확인하세요.',true);return;}
         selectQueue(row);
       },'person');
-      pick.append(el('strong','',name(row)),el('small','',privacy?'':(row.chart||'차트 미등록')+(row.plannedTreatmentLabel?' · '+row.plannedTreatmentLabel:'')));
+      const identity=el('div','person-info');
+      identity.append(pick);pick.append(el('strong','',name(row)));
+      if(!privacy){
+        const detail=[row.chart||'차트 미등록',row.body].filter(Boolean).join(' · ');
+        pick.append(el('span','patient-id',detail));
+        if(row.plannedTreatmentLabel)pick.append(el('small','therapy-summary',row.plannedTreatmentLabel));
+        const describe=()=>{
+          const summary=[Math.max(0,Math.floor((Date.now()+clock-row.createdAt)/60000))+'분 대기',row.origin,row.registrar,detail].filter(Boolean).join(' · ');
+          pick.setAttribute('aria-description',summary);
+          pick.dataset.tip=summary;
+        };
+        describe();pick.addEventListener('focus',describe);pick.addEventListener('mouseenter',describe);
+        if(row.noteEditable){
+          const note=tool(name(row)+' 대기 사유 '+(row.waitReason?'수정':'등록'),'edit',()=>editWaitReason(row));
+          note.classList.add('row-call','note-action');identity.append(note);
+        }
+        if(row.waitReason)identity.append(el('small','wait-reason',row.waitReason));
+      }
       pick.setAttribute('aria-pressed',String(selected?.id===row.id));
       const timer=el('time','wait',time(Date.now()+clock-row.createdAt));timer.dataset.since=row.createdAt;
       const rowCall=button(hasDock?'입력':'호출',()=>{
@@ -676,7 +716,7 @@ export async function mountQuick(root, api, me, params) {
         rowCall.setAttribute('aria-label',name(row)+' 호출바에 입력');
       }
       rowCall.disabled=privacy||Boolean(row.away);
-      li.append(pick,timer,rowCall);
+      li.append(identity,timer,rowCall);
       if(!privacy&&row.cancellable){
         const more=button('⋯',()=>openQueueMenu(row,more),'row-call queue-more');
         more.setAttribute('aria-label',name(row)+' 대기 메뉴');more.setAttribute('aria-haspopup','true');li.append(more);
