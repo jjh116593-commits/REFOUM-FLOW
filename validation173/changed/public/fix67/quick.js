@@ -645,6 +645,7 @@ export async function mountQuick(root, api, me, params) {
       }
       draft.presets.forEach(row=>{row.label=row.label.trim();});
       try {preferences.save(draft);} catch {hint.textContent='설정을 저장하지 못했습니다.';return;}
+      if(settings.display!==draft.display){selected=null;peeking=false;}
       settings=draft;detail=settings.bedView==='detail';useDisplay();
       applyAppearance(settings);drawPresets();paintBoard();
       dialog.close();
@@ -718,6 +719,20 @@ export async function mountQuick(root, api, me, params) {
     if(row.therapies.some(t=>t.status==='running'))return 'active';
     if(row.therapies.some(t=>t.status==='paused'))return 'paused';
     return row.finish?.kind==='complete' || (row.therapies.length&&row.therapies.every(t=>['completed','stopped'].includes(t.status)))?'finished':'admitted';
+  }
+  // The remaining time changes without changing the board revision.
+  function updateSoonCount(stamp){
+    if(!board)return;
+    const node=$('.careSoonCount');
+    if(!node)return;
+    const minutes=window.RFSage?.settings().soon||3,limit=stamp+minutes*60000;
+    let count=0;
+    for(const bed of board.beds)for(const t of bed.therapies||[]){
+      if(t.status==='running'&&t.deadlineAt>stamp&&t.deadlineAt<=limit)count++;
+    }
+    const label=count?minutes+'분 내 종료 예정 '+count:'';
+    if(node.textContent!==label)node.textContent=label;
+    if(node.hidden!==!count)node.hidden=!count;
   }
   function paintBoard() {
     if (!board) return;
@@ -794,9 +809,8 @@ export async function mountQuick(root, api, me, params) {
     $('.legend').replaceChildren(...counts.map(([title,state,color])=>{
       const count=board.beds.filter(row=>bedState(row)===state).length;const item=el('span','',title+' '+count);item.hidden=!count;item.style.setProperty('--dot',color);return item;
     }));
-    const stamp=Date.now()+clock;
-    const soon=board.beds.reduce((n,b)=>n+b.therapies.filter(t=>t.status==='running'&&t.deadlineAt>stamp&&t.deadlineAt<=stamp+(window.RFSage?.settings().soon||3)*60000).length,0);
-    if(soon)$('.legend').append(el('span','',(window.RFSage?.settings().soon||3)+'분 내 종료 예정 '+soon));
+    $('.legend').append(el('span','careSoonCount'));
+    updateSoonCount(Date.now()+clock);
     // Numbered menu order only. FLOW main-board coordinates are not modified.
     map.style.setProperty('--bed-columns',2);
     map.replaceChildren(...sortedMenuBeds(board.beds).map(row=>{
@@ -1110,6 +1124,7 @@ export async function mountQuick(root, api, me, params) {
   const tick=()=>{
     if(sidebar&&(!shell.isConnected||window.frameElement?.hidden))return;
     const now=Date.now()+clock;
+    updateSoonCount(now);
     if(field.previousCall&&Date.now()-field.previousCall.at>600000){field.previousCall=null;reuse.hidden=true;callBadge(false)}
     for (const tag of shell.querySelectorAll('time[data-until],time[data-since]')) {
       tag.textContent=time(tag.dataset.until?tag.dataset.until-now:now-tag.dataset.since);

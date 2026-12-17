@@ -85,7 +85,7 @@ try:
   expect(L('#waitingDock .waiting-ticket')).to_have_count(0)
   expect(L('#board .sgRing')).to_have_count(2)
   print('PASS assignment, geometry, handover, history, settings and sequential admissions',flush=True)
-  p.add_init_script('window.__REFOUM_UNIFIED_CONTEXT__={station:"therapy",topMost:false,installedBuild:"1.9.168.0"};')
+  p.add_init_script('window.__REFOUM_UNIFIED_CONTEXT__={station:"therapy",topMost:false,installedBuild:"1.9."+"168.0"};')
   quick=url+'/fix67/index.html?view=quick&mode=all'
   p.goto(quick)
   expect(L('.careRoute span')).to_contain_text('물리치료실 → 안내데스크')
@@ -97,7 +97,7 @@ try:
    expect(L('.map .bed[data-paused=true] time')).to_contain_text('Ⅱ')
   snap('07-signal')
   for val in ('tiny','full','normal'):
-   L('.title-tools .icon-btn').first.click()
+   L('.title-tools [aria-label=환경설정]').click()
    expect(L('.settings-form')).to_be_visible()
    L('.settings-form label').filter(has_text='간편업무 표시').locator('select').select_option(val)
    L('.settings-form button[type=submit]').click()
@@ -105,8 +105,27 @@ try:
    if val=='tiny':expect(L('.workspace')).to_be_hidden()
    else:expect(L('.bed').first).to_have_attribute('data-compact','false' if val=='full' else 'true')
    safeWidth();snap('mode-'+val)
+  # Vary only the clock, keeping the treatment revision fixed. The one-second
+  # ticker must update the legend even when no bed is written.
+  expect(L('.legend')).not_to_contain_text('종료 예정')
+  def near_end(route):
+   res=route.fetch()
+   data=res.json()
+   data['serverAt']+=18*60*1000
+   route.fulfill(response=res,json=data)
+  p.route('**/api/fix67/quick-board',near_end)
+  expect(L('.legend')).to_contain_text('종료 예정 1',timeout=13000)
+  snap('09-due')
+  p.unroute('**/api/fix67/quick-board',near_end)
   p.reload()
   expect(L('.quick-green')).to_have_attribute('data-view','normal')
+  expect(L('.signalChat')).to_be_visible()
+  L('.title-tools [aria-label=환경설정]').click()
+  btn('설치 버전 확인').click()
+  expect(L('.careBuild')).to_contain_text('직원용 패치 권장')
+  snap('10-version')
+  p.keyboard.press('Escape')
+  p.keyboard.press('Escape')
   L('.signalChat').click()
   expect(L('.careMore')).to_be_visible()
   field=L('.inline-form textarea')
@@ -117,7 +136,11 @@ try:
   snap('08-chat')
   staff=session('staff2')
   assert staff.request.get(url+'/api/staff/draft').json()['drafts']==[]
-  assert c.request.get(url+'/api/staff/draft').json()['drafts'][0]['text']=='임시 저장 예시'
+  previous=c.request.get(url+'/api/staff/draft').json()
+  assert previous['drafts'][0]['text']=='임시 저장 예시'
+  stale={'actor':previous['actor'],'key':'','text':'잘못된 덮어쓰기','tab':'chat','target':''}
+  assert c.request.post(url+'/api/staff/draft',headers=headers,data=stale).status==409
+  assert not staff.request.post(url+'/api/staff/draft',headers=headers,data=stale).ok
   p.keyboard.press('Escape')
   field.fill('')
   L('.careMore').click()

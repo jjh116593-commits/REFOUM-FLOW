@@ -10,7 +10,7 @@
     },
     "public/fix67/quick.js": {
       "before": "98f323434057432555a6967b7e35587ee0e1adcc74bd7ef62046bfbdcf82ecc7",
-      "after": "b135ec4d781e0d44abca3c893ec55a43ff7f31eb96e17700986767a32af806cd"
+      "after": "1847a50451df9ccc3d3ccaf8794e7a8438d2647509ab07df81d1ad1a775baa36"
     },
     "public/fix67/transport.js": {
       "before": "7fee886f14494a5e18ca63cbf8eddc590d732927c8ce3d5d3d9aa43c498ce6c3",
@@ -22,7 +22,7 @@
     },
     "public/index.html": {
       "before": "1182cd0301284a5be7b84effe397f7b5431261cf0ef49ff281112dd41777cc2e",
-      "after": "8cd57b36d30cf8c66f092d89948f383e5d9c2f0cc3ad722bc9aa9704f8eec018"
+      "after": "551a88845e79ea0a1ac6578371822b22f42214b7ec9bcf391f7834aec4d9c521"
     },
     "public/sage/theme.css": {
       "before": "b0d3858d223d4806c3e4eeea23827e5f988c8fe51934368aa5b7c646a1c1e3ae",
@@ -38,11 +38,11 @@
     },
     "public/training-board.html": {
       "before": "62d9da7974188cd58f0c92374fcfa61d7a8fff9d71a7ac78dcdecc27601d8bd5",
-      "after": "a6dc276ff94bff03f2d4e851983235f27fe2752aa0aed44804425c39b63c2c0c"
+      "after": "20dfdfa9aeadda8b442a8c46bc774a5008880660ca0df8abbef9decc7def23e3"
     },
     "public/training.html": {
       "before": "7e6f50e1eceb97bc09616da255aa258710d6d02b9ea08b5aea41ce3c854507fb",
-      "after": "2d0653264e180ab9e38f2a3e43e700e74c6018712757f01fa8ae3cd6dac44eab"
+      "after": "f09243f7381bba745cd8f9e90a0b39db22e41f4dd76af8d4d6d7df42d682f6d5"
     },
     "public/ui-polish.css": {
       "before": "b2716b54d7d01c3cece91112e67bb148dbaa89ed6da25c9851a9c0f1f2b5fd10",
@@ -66,7 +66,7 @@
     },
     "src/app.js": {
       "before": "44e6df88266c5e8e3dbea58e9923bb72d1a0e87b47c5100716ab60d7a18f31e3",
-      "after": "a868bad4b10cccdc78be3f70553ac4914c9cc5b947f1d4fb20450fbc380e5551"
+      "after": "9439a8ab3ecf591ca713d5db8380998de28aeccce9229c4aba915309d5716db6"
     },
     "src/bed-board-ui.js": {
       "before": "b48917ba3af36107769badd71e944f9029447c20b283e75b59d92d30423a31a5",

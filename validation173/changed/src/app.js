@@ -467,7 +467,7 @@ function careShiftRows(at){
    if(t.status==='running'&&t.deadlineAt>at&&t.deadlineAt-at<=300000)item('soon','5분 내 종료',prefix+' · '+t.label+' '+rb65Clock(t.deadlineAt-at),b);
    if(t.status==='paused'){
     const mins=pauses.has(t.id)?Math.max(0,Math.floor((at-pauses.get(t.id))/60000)):null;
-    item('pause',mins>=10?'10분 이상 정지':'일시정지',prefix+' · '+t.label+(mins===null?'':' '+mins+'분'),b);
+    item('pause',mins>=10?'10분 이상 정지':'일시정지',prefix+' · '+t.label+(mins===null?'':' · 정지 후 '+mins+'분'),b);
    }
   }
   if(!sessions.length||sessions.every(t=>t.status==='ready'))item('ready','입실 후 미시작',prefix,b);
