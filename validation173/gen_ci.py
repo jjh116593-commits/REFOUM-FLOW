@@ -21,3 +21,28 @@ for name in ['functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
  if name=='promote.py':s=s.replace('161,162,163,164,165,166,167]','161,162,163,164,165,166,167,168]')
  (here/name).write_bytes(s.encode('utf-8-sig' if name.endswith('.ps1') else 'utf8'))
 
+# Preserve the 30-second startup requirement; log only operational state, no page contents.
+cs=here/'connected.cs'
+s=cs.read_text()
+probe='Until(()=>quickWeb.CoreWebView2!=null&&quickWeb.Visible,"Actual quick-work WebView failed to load");'
+assert s.count(probe)==1
+s=s.replace(probe,r'''var navTimer=Stopwatch.StartNew();
+  quickWeb.NavigationCompleted+=(senderNav,argsNav)=>Console.WriteLine("Navigation completed: success="+argsNav.IsSuccess+" status="+argsNav.WebErrorStatus+" ms="+navTimer.ElapsedMilliseconds);
+  quickWeb.CoreWebView2InitializationCompleted+=(senderInit,argsInit)=>Console.WriteLine("WebView initialized="+argsInit.IsSuccess+" ms="+navTimer.ElapsedMilliseconds+(argsInit.InitializationException==null?"":" "+argsInit.InitializationException.GetType().Name));
+  try{
+   Until(()=>quickWeb.CoreWebView2!=null&&quickWeb.Visible,"Actual quick-work WebView failed to load");
+  }catch{
+   try{
+    var viewTask=Field(quick,"opening") as Task;
+    var label=(Label)Field(quick,"status");
+    Console.WriteLine("Quick visible="+quick.Visible+" web visible="+quickWeb.Visible+" initialized="+(quickWeb.CoreWebView2!=null)+" loaded="+Field(quick,"loaded")+" current page="+(quickWeb.Source==null?"none":quickWeb.Source.AbsolutePath)+" status="+label.Text+" task="+(viewTask==null?"none":viewTask.Status.ToString()));
+    if(viewTask!=null&&viewTask.Exception!=null)Console.WriteLine(viewTask.Exception.GetBaseException().GetType().Name);
+    if(quickWeb.CoreWebView2!=null){
+     var dbg=quickWeb.CoreWebView2.ExecuteScriptAsync("({state:document.readyState,work:!!document.querySelector('#work'),quick:!!document.querySelector('.quick-green'),host:!!window.__REFOUM_UNIFIED_CONTEXT__,version:window.__REFOUM_UNIFIED_CONTEXT__?.installedBuild})");
+     Wait(dbg);Console.WriteLine("WebView diagnostics "+dbg.Result);
+    }
+   }catch(Exception diagEx){Console.WriteLine("Diagnostic code "+diagEx.GetType().Name);}
+   throw;
+  }
+  Check(Js(quickWeb,"window.__REFOUM_UNIFIED_CONTEXT__?.installedBuild==='1.9.173.0'"),"SIGNAL reports the installed Windows build");''')
+cs.write_text(s,encoding='utf-8')
