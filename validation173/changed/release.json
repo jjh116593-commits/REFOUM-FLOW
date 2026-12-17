@@ -1,6 +1,6 @@
 {
   "app": "CARE-BOARD",
-  "version": "1.9.169",
+  "version": "1.9.170",
   "maxSchema": 4,
   "minSchema": 1,
   "features": [
@@ -189,8 +189,8 @@
     "shared-island-theme",
     "care-workspace"
   ],
-  "hotfix": "베드 상태 일치 · 대기 사유와 배정 확인 · 호출 경로 · 플로팅 도구",
+  "hotfix": "치료 단계와 종료 예정 · 대기 프리셋 · 일괄 배정과 베드 맞교환",
   "productName": "리포움 플로우",
   "productNameEn": "RE:FOUM FLOW",
-  "build": "1.9.169"
+  "build": "1.9.170"
 }

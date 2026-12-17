@@ -1,6 +1,6 @@
 (function(){'use strict';
 const C=PTCore,E=PTExport,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const RELEASE_VERSION='1.9.169';
+const RELEASE_VERSION='1.9.170';
 function createChartExport(){
  const names={manual:'도수치료',eswt:'체외충격파',spray:'신장분사'};
  const str=v=>v==null?'':String(v),num=v=>v!==''&&v!=null&&Number.isFinite(Number(v))?String(v):'';
@@ -284,7 +284,7 @@ function renderWaitingDock(){
  bindWaitingMemo(root);
  const drafts=root.rfDrafts();
  const prefs=readMiniPrefs();
- root.innerHTML=`<div class="waiting-dock-heading"><div><span class="waiting-dock-eyebrow">BEFORE ADMISSION</span><h3>입실 대기 <span class="waiting-count">${patients.length}명</span></h3><p>베드를 차지하지 않습니다 · 카드를 빈 베드 위로 끌어 놓으세요</p></div><div class="flex"><button class="btn soft" data-action="queue">${icon('plus')}대기 환자 등록</button><button class="btn soft" data-action="batch-queue">일괄</button></div></div>
+ root.innerHTML=`<div class="waiting-dock-heading"><div><span class="waiting-dock-eyebrow">BEFORE ADMISSION</span><h3>입실 대기 <span class="waiting-count">${patients.length}명</span></h3><p>베드를 차지하지 않습니다 · 카드를 빈 베드 위로 끌어 놓으세요</p></div><div class="flex"><button class="btn soft" data-action="queue">${icon('plus')}대기 환자 등록</button><button class="btn soft" data-action="batch-queue">일괄 등록</button>${patients.length>1&&userCan('edit')&&!workPrefs.privacy?'<button class="btn soft" data-action="care-batch">일괄 배정</button>':''}</div></div>
  <div class="waiting-ticket-list">${patients.map((q,i)=>waitingTicketHTML(q,i,prefs)).join('')||'<p class="waiting-empty">예상 입실 환자를 미리 등록해 두면 이곳에 표시됩니다.</p>'}</div>`;
  root.rfResume(drafts);
 }
@@ -315,7 +315,7 @@ function waitingTicketHTML(q,index,prefs){
     ${identityBadge(q.chart,q.name)}
     ${pending?'<strong class="queue-identity-pending">차트 확인 필요</strong>':''}
     ${q.lastCalledAt?`<small data-shared-call-status="${id}">${esc(typeof sharedCallStatus==='function'?sharedCallStatus(q):FLOW.callLabel(q))}</small>`:''}
-    <span class="rf-wait-alert">${q.away?'자리비움':queueWaitHTML(q)}</span>
+    ${pending||q.away?'':`<small class="careWaiting">${q.waitReason?(q.waitReason==='일시 보류'?'일시 보류':'확인 필요'):'배정 가능'}</small>`}<span class="rf-wait-alert">${q.away?'자리비움':queueWaitHTML(q)}</span>
     <div id="${tip}" class="rf-float rf-info" popover="manual" role="tooltip">${queueWaitHTML(q)}${origin}</div>
    </div>
    <div class="waiting-ticket-actions">${primary.map(button).join('')}
@@ -353,6 +353,12 @@ function bindWaitingMemo(root){
     <button type="button" data-cancel>취소</button><button type="submit" class="rf-save">저장</button></div>
     <span class="rf-error" role="alert"></span>`;
   const input=f.elements.reason;
+  const presets=document.createElement('div');presets.className='careReasons';
+  for(const text of ['환복 중','주사 중','처방 확인 중','장비 대기','일시 보류']){
+   const chip=document.createElement('button');chip.type='button';chip.textContent=text;
+   chip.onclick=()=>{input.value=text;input.focus()};presets.append(chip);
+  }
+  f.querySelector('.rf-memo-ops').before(presets);
   input.value=copy?copy.value:f.original;
   anchor.setAttribute('aria-expanded','true');article.draggable=false;article.append(f);
   const error=f.querySelector('.rf-error');
@@ -446,8 +452,38 @@ function renderBoard(){
  if(typeof work19PaintEta==='function')work19PaintEta();
  if(typeof decorateLegacyBoard63==='function')decorateLegacyBoard63();
 }
+function careSoon(t,at=now()){
+ return t.status==='running'&&t.deadlineAt>at&&t.deadlineAt-at<=(window.RFSage?.settings().soon||3)*60000;
+}
+function careKpiTick(){
+ const btn=$('#careSoon');if(!btn)return;
+ const at=now(),mins=window.RFSage?.settings().soon||3;
+ const count=state.sessions.filter(t=>careSoon(t,at)).length;
+ const msg=mins+'분 내 종료 '+count;
+ if(btn.getAttribute('aria-label')!==msg){
+  btn.setAttribute('aria-label',msg);btn.querySelector('strong').textContent=count;
+  btn.querySelector('span').textContent=mins+'분 내 종료';
+ }
+}
+function careMatch(kind,b){
+ if(kind==='used')return !!b.visitId;
+ if(kind==='empty')return !b.visitId&&(b.readiness||'ready')==='ready';
+ if(!b.visitId)return false;
+ if(kind==='review')return state.alerts.some(a=>a.visitId===b.visitId&&!a.ackAt);
+ return state.sessions.some(t=>t.visitId===b.visitId&&(kind==='soon'?careSoon(t):t.status==='running'));
+}
+function careHighlight(kind){
+ const ids=new Set(state.beds.filter(b=>careMatch(kind,b)).map(b=>b.id));
+ const nodes=$$('#board article[data-bed],#sgStrip [data-id]').filter(el=>ids.has(el.dataset.bed||el.dataset.id));
+ if(!nodes.length){toast('해당 베드가 없습니다.');return}
+ const first=nodes.find(x=>x.matches('article'));
+ if(first)jumpBedStatus(first.dataset.bed);
+ for(const el of nodes)el.classList.add('careHighlight');
+ setTimeout(()=>nodes.forEach(el=>el.classList.remove('careHighlight')),4800);
+}
+
 function renderKpis(){const occupied=state.beds.filter(b=>b.visitId).length,available=state.beds.filter(b=>!b.visitId&&(b.readiness||'ready')==='ready').length,unavailable=state.beds.length-occupied-available,running=state.sessions.filter(t=>t.status==='running').length,pending=state.alerts.filter(a=>!a.ackAt).length;
- $('#bedCount').textContent=state.beds.length;$('#kpis').innerHTML=`<div class="kpi"><span class="dot blue"></span>사용 중 <strong>${occupied}</strong><span>/ ${state.beds.length}</span></div><div class="kpi"><span class="dot green"></span>진행 치료 <strong>${running}</strong></div><div class="kpi"><span class="dot red"></span>종료 확인 <strong>${pending}</strong></div><div class="kpi"><span class="dot"></span>사용 가능 <strong>${available}</strong><span>${unavailable?'· 정리/점검 '+unavailable:''}</span></div><div class="kpi right"><span class="sync-led"></span><span id="syncLabel">${IS_TRAINING?'교육 · 임시 메모리':config.mode==='local'?'브라우저 자동 저장':online?'서버 동기화 중':'연결 끊김'}</span></div>`;
+ $('#bedCount').textContent=state.beds.length;$('#kpis').innerHTML=`<button type="button" class="kpi" data-action="care-highlight" data-kind="used"><span class="dot blue"></span>사용 중 <strong>${occupied}</strong><span>/ ${state.beds.length}</span></button><button type="button" class="kpi" data-action="care-highlight" data-kind="running"><span class="dot green"></span>진행 치료 <strong>${running}</strong></button><button type="button" class="kpi" data-action="care-highlight" id="careSoon" data-kind="soon"><span></span><strong></strong></button><button type="button" class="kpi" data-action="care-highlight" data-kind="review"><span class="dot red"></span>종료 확인 <strong>${pending}</strong></button><button type="button" class="kpi" data-action="care-highlight" data-kind="empty"><span class="dot"></span>사용 가능 <strong>${available}</strong><span>${unavailable?'· 정리/점검 '+unavailable:''}</span></button><div class="kpi right"><span class="sync-led"></span><span id="syncLabel">${IS_TRAINING?'교육 · 임시 메모리':config.mode==='local'?'브라우저 자동 저장':online?'서버 동기화 중':'연결 끊김'}</span></div>`;careKpiTick();
  $('#alertCount').textContent=pending;$('#alertCount').classList.toggle('hidden',!pending);syncMobileUI();
 }
 function renderPanel(force=false){
@@ -564,12 +600,38 @@ function syncAlarm(){if(typeof work19Away!=='undefined'&&work19Away){alarmPlayer
  const hint=$('#alarmSoundNotice');if(hint)hint.textContent=!relevantAlerts().length&&!testAlarmPending?'이 기기의 수신 범위 밖 알림을 수동 조회 중입니다. 전체 미확인 알림은 여기서 확인할 수 있습니다.':!soundEnabled?'이 PC의 소리가 꺼져 있습니다. 소리 켜기로 알람을 활성화하세요.':alarmPrefs.volume===0?'볼륨이 0%입니다. 팝업만 표시되고 소리는 나지 않습니다.':alarmPlayer.context?.state!=='running'?'브라우저가 오디오를 중단했습니다. 알람 설정의 미리듣기로 다시 활성화하세요.':'확인할 때까지 반복 재생 중 · 창을 접어도 소리는 멈추지 않습니다.';
 }
 function showAlarmSettings(){openModal('종료 알람 · 호출 음량',`<div class="settings-heading"><span class="settings-icon">${icon('volume')}</span><div><strong>치료 종료 알람 소리</strong><p>치료 종료 시 울릴 알람음을 선택합니다. 환자 음성 호출의 음량은 아래에서 별도로 조절합니다.</p></div></div>${customAudioControls()}<div class="sound-options">${PTAlarm.SOUNDS.map((x,i)=>`<button class="sound-option ${alarmPrefs.sound===x.id?'active':''}" data-action="choose-sound" data-id="${x.id}" aria-pressed="${alarmPrefs.sound===x.id}"><span class="sound-number">0${i+1}</span><span class="grow"><strong>${x.name}</strong><small>${x.description}</small></span>${icon('check')}</button>`).join('')}</div><div class="notice amber">처음에는 낮은 음량에서 미리듣고 올리세요. 몇 미터까지 들리는지는 스피커·운영체제 음량·주변 소음에 따라 다릅니다. 앱이 PC 최대 출력보다 크게 만들 수는 없습니다.</div><div class="volume-box"><div class="between"><label for="alarmVolume">치료 종료 알람 음량</label><output id="alarmVolumeValue">${alarmPrefs.volume}%</output></div><input id="alarmVolume" type="range" min="0" max="100" step="1" value="${alarmPrefs.volume}" aria-label="알람 볼륨"><div class="between muted small"><span>무음</span><span>최대</span></div></div>${callVolumeControls()}<div class="repeat-card">${icon('bell')}<div><strong>확인 버튼을 누를 때까지 반복</strong><p>기본음은 약 4초 주기로, 업로드 파일은 파일 길이와 1초 간격으로 반복됩니다. X나 Esc로 창을 접어도 종료 확인으로 처리하지 않습니다.</p></div><span class="pill green">항상 적용</span></div><div class="backup-grid"><button class="btn soft" data-action="preview-sound">${icon('play')}선택한 소리 미리듣기</button><button class="btn primary" data-action="test-alarm">${icon('bell')}5초 후 반복 알람 테스트</button></div><button class="btn full soft" data-action="desktop-settings">${icon('bell')}바탕화면 팝업 설정 · 다른 창에서도 알림</button><p class="small">소리 종류와 볼륨은 변경 즉시 이 브라우저에 저장됩니다. 처음 열거나 브라우저가 재생을 막으면 소리 켜기를 누르세요. 이 설정으로 휴대폰 잠금화면 푸시의 소리·볼륨을 제어할 수는 없습니다.</p><div class="modal-footer"><button class="btn" data-action="close-modal">설정 닫기</button></div>`,'alarm-settings');}
+function careNext(a){
+ const bed=state.beds.find(b=>b.visitId===a.visitId);
+ if(!bed||!userCan('edit')||largeView||work19Away)return '';
+ const rows=state.sessions.filter(t=>t.visitId===a.visitId);
+ if(rows.some(t=>['running','paused'].includes(t.status)))return '';
+ const next=rows.find(t=>t.status==='ready'&&C.trackingMode(t)==='timer');
+ if(!next)return '';
+ return `<div class="careNext">다음 예정 · ${esc(next.label)} <button type="button" class="btn small" data-action="care-next" data-id="${esc(bed.id)}" data-visit="${esc(bed.visitId)}" data-session="${esc(next.id)}" data-revision="${state.revision}" data-alert="${esc(a.id)}">확인 후 시작</button><button type="button" class="btn small" data-action="care-choose" data-id="${esc(bed.id)}" data-visit="${esc(bed.visitId)}" data-alert="${esc(a.id)}">다른 치료</button></div>`;
+}
+async function careNextAction(el,start){
+ const d=el.dataset,b=state.beds.find(x=>x.id===d.id&&x.visitId===d.visit);
+ const alert=state.alerts.find(x=>x.id===d.alert&&!x.ackAt&&x.visitId===d.visit);
+ if(!b||!alert||!userCan('edit')||busy||work19Away||clientDirty)throw Error('환자와 알림 상태를 다시 확인하세요.');
+ if(start){
+  const t=state.sessions.find(x=>x.visitId===b.visitId&&x.id===d.session&&x.status==='ready'&&C.trackingMode(x)==='timer');
+  if(!t||state.revision!==Number(d.revision)||state.sessions.some(x=>x.visitId===d.visit&&['running','paused'].includes(x.status))){renderAlarm();throw Error('치료 상태가 바뀌었습니다. 다시 확인하세요.')}
+  if(!confirm(bedTitle(b)+' · '+displayName(state.patients.find(x=>x.id===b.patientId)?.name||'')+'\n'+t.label+' 시작을 확인하세요. 기존 종료 알림은 따로 읽음 처리합니다.'))return;
+  await dispatch({type:'START',sessionId:t.id,visitId:b.visitId,expectedRevision:Number(d.revision)});
+  renderAlarm();return;
+ }
+ if(!confirm('이 종료 알림을 읽음으로 표시하고 해당 베드로 이동할까요?'))return;
+ await dispatch({type:'ACK',alertId:alert.id,expectedRevision:state.revision});
+ renderAlarm();if(!shownAlerts().length&&!testAlarmPending)$('#alarmModal').close();
+ if(state.beds.some(x=>x.id===d.id&&x.visitId===d.visit)){selectBed(b.id);jumpBedStatus(b.id)}
+}
+
 function renderAlarm(){const pending=shownAlerts();
  const test=testAlarmPending?`<div class="alert-modal-card"><div class="bell-circle">${icon('bell')}</div><div class="grow"><h3>반복 알람 테스트</h3><p>테스트 확인을 누를 때까지 소리가 반복됩니다.<br>실제 환자 치료 기록에는 저장하지 않습니다.</p></div></div><div class="alert-card-actions"><button class="btn primary" data-action="ack-test">${icon('check')}테스트 확인</button></div>`:'';
  const cards=pending.map(a=>{
   const visit=state.visits.find(v=>v.id===a.visitId);
   const message=window.PTCallReply.treatment({bedLabel:C.alertBedLabel(state,a),name:visit?.name||'',therapy:a.therapy},workPrefs.privacy);
-  return `<article class="call-notice treatment-notice"><header class="call-notice-header"><strong>치료 종료 알림</strong><time>${esc(time(a.at))}</time></header><p class="call-notice-message">${esc(message)}</p><div class="call-reply-footer"><button class="btn" data-action="extend" data-id="${esc(a.sessionId)}">시간 연장</button><button class="btn primary" data-action="ack" data-id="${esc(a.id)}">읽음 표시</button></div></article>`;
+  return `<article class="call-notice treatment-notice"><header class="call-notice-header"><strong>치료 종료 알림</strong><time>${esc(time(a.at))}</time></header><p class="call-notice-message">${esc(message)}</p>${careNext(a)}<div class="call-reply-footer"><button class="btn" data-action="extend" data-id="${esc(a.sessionId)}">시간 연장</button><button class="btn primary" data-action="ack" data-id="${esc(a.id)}">읽음 표시</button></div></article>`;
  }).join('');
  $('#alarmBody').innerHTML=(pending.length||testAlarmPending?`<div class="notice">${alarmViewAll?'전체 미확인 알림 (담당자와 무관하게 수동 조회)':'이 기기의 수신 범위에 해당하는 알림'} · ${pending.length}건</div><div class="notice amber" id="alarmSoundNotice"></div><div class="alert-card-actions"><button class="btn small" data-action="alarm-settings-from-alert">${icon('volume')}알람음 · 볼륨</button>${!soundEnabled?'<button class="btn small primary" data-action="sound">소리 켜기</button>':''}</div>`:'')+test+cards+(pending.length>1?'<div class="modal-footer"><button class="btn" data-action="ack-all">표시된 종료 알림 확인</button></div>':'')||'<div class="no-data">확인할 종료 알림이 없습니다.</div>';
  syncAlarm();
@@ -953,6 +1015,9 @@ document.addEventListener('keydown',e=>{
 /*__OPERATIONS_UI_V18__*/
 let drag=null;
 async function action(a,el){if(work19Away&&!a.startsWith('work19-'))return;if(flowToolsAction(a,el))return;if(a==='staff-chat'||a==='staff-message'&&config.mode==='local-secure'){if(el.closest?.('#workNavSurface'))setWorkSidebarOpen(false);openStaffChat(a==='staff-chat'?'chat':'notes',el);return;}if(await work19Action(a,el))return;if(el.closest?.('#workNavSurface'))setWorkSidebarOpen(false);if(el.closest?.('.tools-tray'))$('#toolsTray').open=false;if(modalKind==='readiness')captureReadiness();const id=el.dataset.id,b=state.beds.find(b=>b.id===selected);
+ if(a==='care-next'||a==='care-choose'){await careNextAction(el,a==='care-next');return;}
+ if(a==='care-batch'){careBatch();return;}
+ if(a==='care-highlight'){careHighlight(el.dataset.kind);return;}
  if(a==='bed-summary-toggle'){toggleBedSummary(el.dataset.id);return;}if(a==='bed-status-jump'){jumpBedStatus(el.dataset.id);return;}
  if(largeView&&!a.startsWith('equipment-')&&!a.startsWith('next-')&&!a.startsWith('saved-call-')&&a!=='desk-template-preset'&&a!=='flow-save-detail'&&!a.startsWith('mgmt-')&&!a.startsWith('flow-')&&!a.startsWith('ai-')&&a!=='next-tasks'&&!a.startsWith('work-')&&!['large-view','training','sound','alerts','ack','ack-all','flow-confirm-all-alerts','flow-confirm-visible-calls','flow-dismiss-all-calls','hide-alarm','ack-test','health','readiness','wake-lock','alarm-settings-from-alert','preview-sound','display-settings','room-display-tab','bed-quick-menu','bed-quick-jump','appearance','alarm-settings','desktop-settings','mobile','next-near-settings','bed-design','reset-display','resize-reset','close-modal','desk-call-open'].includes(a))return;
  if(authenticatedMode()&&!currentUser){showLogin();return;}
@@ -1254,7 +1319,7 @@ function paintTherapistLesson(){
  }
 }
 
-function tick(){if(!booted)return;const delay=$('#fix34DelayLabel');if(delay)delay.textContent=fix34DelayLabel();if(Date.now()-nextLastPaint>=1000){nextLastPaint=Date.now();void recoverPendingCalls();void pollSharedDelivery();paintNext();paintAwayUI();paintTeamwork();paintWorkHub();paintManagement();void pollPresence();}updateConnectionBanner();void pollInboxUnread();if(modalKind==='load-board')paintLoadBoard();updateWaitBadges();void pollSafetyBackup();renderTrainingGuide();paintTherapistLesson();void clientHeartbeat();syncMobileStatus();void pollWorkflow();if($('#lastSavedAt'))$('#lastSavedAt').textContent=storageFailure?'저장 오류':lastSync?'마지막 저장 확인 '+time(lastSync):'기록 불러옴';if(revealedPatientId&&Date.now()>=revealUntil){revealedPatientId=null;renderPanel(true);}const n=now();$('#currentDate').textContent=new Date(n).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',weekday:'short'});$('#currentTime').textContent=new Date(n).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+function tick(){if(!booted)return;const delay=$('#fix34DelayLabel');if(delay)delay.textContent=fix34DelayLabel();if(Date.now()-nextLastPaint>=1000){nextLastPaint=Date.now();careKpiTick();void recoverPendingCalls();void pollSharedDelivery();paintNext();paintAwayUI();paintTeamwork();paintWorkHub();paintManagement();void pollPresence();}updateConnectionBanner();void pollInboxUnread();if(modalKind==='load-board')paintLoadBoard();updateWaitBadges();void pollSafetyBackup();renderTrainingGuide();paintTherapistLesson();void clientHeartbeat();syncMobileStatus();void pollWorkflow();if($('#lastSavedAt'))$('#lastSavedAt').textContent=storageFailure?'저장 오류':lastSync?'마지막 저장 확인 '+time(lastSync):'기록 불러옴';if(revealedPatientId&&Date.now()>=revealUntil){revealedPatientId=null;renderPanel(true);}const n=now();$('#currentDate').textContent=new Date(n).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',weekday:'short'});$('#currentTime').textContent=new Date(n).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
  updateReferenceTimers();updateBedSummaries();
  boardUpdateCollapsedTimers();
  for(const el of $$('[data-remain]')){const t=state.sessions.find(t=>t.id===el.dataset.remain);if(!t||!['running','paused','ready'].includes(t.status))continue;if(el.hasAttribute('data-rb-treatment-status')){updateBedBoardTimer(el,t);continue;}const rem=C.remaining(t,n);el.textContent=t.serviceDetails?.kind==='spray'&&!t.serviceDetails.durationMinutes?'시간 입력':fmt(rem);el.closest('.timer')?.classList.toggle('near',C.nearEnd(state,t,n));const progress=document.querySelector('[data-progress="'+CSS.escape(t.id)+'"]');if(progress)progress.style.width=Math.max(0,100-rem/(t.plannedSec*1000)*100)+'%';}
@@ -1270,7 +1335,7 @@ async function init(){
  if(window.__REFOUM_UNIFIED_CONTEXT__?.chatHost&&new URLSearchParams(location.search).get("staffChat")==="window"){await initStaffChatHost();return;}
  document.documentElement.dataset.flowBoot='starting';
  if(!IS_TRAINING)void loadCustomAlarm();
- if(IS_TRAINING){config={mode:'training',pushEnabled:false,uiRevision:'v1.9.169 · 교육',uiFeatures:['bed-detail','preset-editor','ordered-beds','batch-queue','patient-free','updates-menu']};document.body.classList.add('training-mode');state=seedTraining();trainingPreferences.set('pt-board-work-v3',JSON.stringify({privacy:false}));trainingPreferences.set('pt-board-alarm-v12',JSON.stringify({sound:'chime',volume:25}));}
+ if(IS_TRAINING){config={mode:'training',pushEnabled:false,uiRevision:'v1.9.170 · 교육',uiFeatures:['bed-detail','preset-editor','ordered-beds','batch-queue','patient-free','updates-menu']};document.body.classList.add('training-mode');state=seedTraining();trainingPreferences.set('pt-board-work-v3',JSON.stringify({privacy:false}));trainingPreferences.set('pt-board-alarm-v12',JSON.stringify({sound:'chime',volume:25}));}
  document.documentElement.dataset.flowBoot='interface';
  loadBedBoard();mountWorkNav();initFitEight();initBedDesign();initAppearance();loadCallStationPrefs();drawIcons();wireSplitResize();try{if(!deviceStorage.getItem(SPLIT_KEY)&&bedBoardPrefs.mode==="standard"){splitPercent=62;applySplitPercent();}}catch{}try{const w=JSON.parse(deviceStorage.getItem('pt-board-work-v3')||'{}');workPrefs={privacy:w.privacy!==false,equipmentCollapsed:w.equipmentCollapsed===true,...C.normalizeRoute(w)};}catch{}try{const saved=deviceStorage.getItem('pt-board-alarm-v12');if(saved)alarmPrefs=PTAlarm.normalize(JSON.parse(saved));else{const old=JSON.parse(deviceStorage.getItem('pt-board-alarm-v2')||'null');alarmPrefs={sound:'clinic',volume:old?.volume===0?0:55};}}catch{}
  try{const savedSide=deviceStorage.getItem('pt-board-side-view-v196');if(['all','journal','appointments','alerts'].includes(savedSide))sidePanelMode=savedSide;}catch{}

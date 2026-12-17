@@ -1,4 +1,4 @@
-/* RE:FOUM UI 1.9.169. Visual rules only; keep selected theme colors and density modes. */
+/* RE:FOUM UI 1.9.170. Visual rules only; keep selected theme colors and density modes. */
 :root {
   --rf-ui-ko:"Pretendard","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --rf-ui-caption:calc(13px * var(--font-scale,1));

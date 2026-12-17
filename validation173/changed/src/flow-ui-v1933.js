@@ -2,9 +2,84 @@
 const FLOW=PTFlow;
 function flowTime(at){return new Date(at+9*3600000).toISOString().slice(11,16);}
 function flowEstimateText(b){const e=FLOW.estimate(state,b,now());return e.kind==='ready'?'지금 배정 가능':e.at?'약 '+e.minutes+'분 후 사용 예상 ('+flowTime(e.at)+', 정리 포함)':e.reason;}
+function careBedScore(b,ids){
+ const equipment=(state.equipmentUnits||[]).filter(x=>x.bedId===b.id&&!NEXT.blocked(state,x));
+ return equipment.filter(x=>ids.includes(x.kind)).length;
+}
+function careBedOptions(q,beds,preferred=''){
+ const ids=q.plannedTherapies||q.previousTreatment?.items?.map(t=>t.therapyId)||[];
+ const sorted=[...beds].sort((a,b)=>careBedScore(b,ids)-careBedScore(a,ids));
+ return sorted.map(b=>{
+  const n=careBedScore(b,ids);
+  return `<option value="${esc(b.id)}" ${b.id===preferred?'selected':''}>${esc(bedTitle(b))}${n?' · 등록 치료 기기 '+n+'대':''}</option>`;
+ }).join('');
+}
+function carePrevious(form,q){
+ if(workPrefs.privacy)return;
+ const last=state.visits.filter(v=>v.chart===q.chart&&v.name===q.name&&v.dischargedAt).sort((a,b)=>b.admittedAt-a.admittedAt)[0];
+ if(!last)return;
+ const rows=state.sessions.filter(t=>t.visitId===last.id&&!['removed','cancelled'].includes(t.status));
+ if(!rows.length)return;
+ const box=document.createElement('details');box.className='careCompare';
+ box.innerHTML=`<summary>직전 방문과 비교 · ${esc(C.day(last.admittedAt))}</summary><p>이전　${esc(rows.map(t=>t.label).join(' · '))}</p><p></p><button type="button" class="btn small">현재 선택에 이전 치료 추가</button>`;
+ const choices=Array.from(form.querySelectorAll('input[name="therapy"]'));
+ const refresh=()=>box.querySelector('p:last-of-type').textContent='오늘　'+(choices.filter(x=>x.checked).map(x=>state.therapies.find(t=>t.id===x.value)?.name).join(' · ')||'선택 없음');
+ box.querySelector('button').onclick=()=>{
+  for(const x of choices)if(rows.some(t=>t.therapyId===x.value)&&!x.disabled)x.checked=true;
+  updateReceptionTherapySearch($('#flowTherapies'));form.querySelector('.checkbox-line input').checked=false;
+  form.refreshChoice();toast('사용 가능한 치료만 추가했습니다. 오늘의 처방과 시간 설정을 확인하세요.');
+ };
+ form.querySelector('#flowTherapies').before(box);box.ontoggle=refresh;return refresh;
+}
+function careBatch(){
+ if(workPrefs.privacy||!userCan('edit')||work19Away||clientDirty||largeView)throw Error('일괄 배정을 열 수 없습니다.');
+ const rows=state.queue.filter(q=>q.status==='waiting');
+ const beds=sortedMenuBeds(state.beds).filter(b=>!b.visitId&&(b.readiness||'ready')==='ready');
+ if(!beds.length)throw Error('사용 가능한 베드가 없습니다.');
+ openModal('일괄 배정 · 입실 확인',`<form id="careBatch" data-revision="${state.revision}">
+ <p class="small">배정할 환자만 베드를 선택하세요. 등록한 치료는 시작하지 않습니다. 환자별로 순서대로 저장하며, 충돌 시 이후 배정을 중지합니다.</p>
+ ${rows.map(q=>{
+  const planned=(q.plannedTherapies||[]).map(id=>state.therapies.find(t=>t.id===id&&t.active));
+  const locked=!q.chart||q.away||q.identityStatus==='unresolved'||q.waitReason||(!q.plannedTherapies&&q.previousTreatment)||planned.some(t=>!t)||state.appointments.some(a=>a.queueId===q.id&&a.sheetTreatment?.freeState==='pending');
+  return `<div class="careAssign"><div><b>${esc(q.name)} · ${esc(q.chart)}</b> ${esc(q.body)}<small>${esc(q.waitReason||planned.map(t=>t?.name||'치료 확인').join(' · ')||'환자만 입실')}</small></div>
+   ${locked?'<span>개별 확인 필요</span>':`<select aria-label="${esc(q.name)} ${esc(q.chart)} 배정" data-queue="${esc(q.id)}"><option value="">배정 안 함</option>${careBedOptions(q,beds)}</select>`}</div>`;
+ }).join('')}
+ <label class="checkbox-line"><input type="checkbox" required>대상 환자와 각 베드, 치료를 확인했습니다.</label>
+ <output role="status"></output><button class="btn primary full">선택한 환자 배정</button></form>`,'care-batch',true);
+ const form=$('#careBatch');
+ form.onchange=e=>{
+  if(e.target.tagName!=='SELECT')return;
+  form.querySelector('[type=checkbox]').checked=false;
+  const used=new Set([...form.querySelectorAll('select')].map(x=>x.value).filter(Boolean));
+  for(const x of form.querySelectorAll('select'))for(const option of x.options)option.disabled=option.value!==x.value&&used.has(option.value);
+ };
+}
+async function submitCareBatch(f){
+ if(f.dataset.busy)return;
+ const chosen=Array.from(f.querySelectorAll('select')).filter(x=>x.value).map(x=>[x.dataset.queue,x.value]);
+ if(!chosen.length||new Set(chosen.map(x=>x[1])).size!==chosen.length)throw Error('환자마다 다른 베드를 선택하세요.');
+ let revision=Number(f.dataset.revision),completed=0;
+ const epoch=sessionEpoch;
+ f.dataset.busy='true';for(const el of f.elements)el.disabled=true;
+ const out=f.querySelector('output');
+ try{
+  for(const [id,bedId] of chosen){
+   if(!f.isConnected||!$('#modal').open||work19Away||epoch!==sessionEpoch||workPrefs.privacy||!userCan('edit')||state.revision!==revision)throw Error('화면이나 현황이 바뀌었습니다.');
+   const q=state.queue.find(x=>x.id===id&&x.status==='waiting'&&!x.away&&!x.waitReason&&x.identityStatus!=='unresolved'&&x.chart);
+   if(!q||state.appointments.some(a=>a.queueId===id&&a.sheetTreatment?.freeState==='pending'))throw Error('대기 정보 확인 필요');
+   const therapies=(q.plannedTherapies||[]).map(therapyId=>({therapyId}));
+   await dispatch({type:'ADMIT',expectedRevision:revision,queueId:id,bedId,name:q.name,chart:q.chart,body:q.body,note:q.note,therapies},{quiet:true});
+   completed++;revision++;
+   out.textContent=completed+'명 저장 확인';
+  }
+  if(f.isConnected&&$('#modal').open)closeModal();
+  toast(completed+'명 배정을 완료했습니다.');
+ }catch(e){out.textContent=completed+'명 저장 확인 후 중지 · '+e.message+' 배정 현황을 다시 확인하세요.';toast(out.textContent,true)}
+}
+
 function showFlowAdmission(id,preferred=''){
  const q=state.queue.find(q=>q.id===id&&q.status==='waiting'&&!q.away);if(!q)throw Error('대기 환자가 변경되었습니다.');const booked=state.appointments.find(a=>a.queueId===q.id);if(booked?.sheetTreatment?.freeState==='pending'){showAppointmentFree(booked,'admit');return;}if(q.identityStatus==='unresolved'){showQueueIdentity(q.id);return;}const beds=sortedMenuBeds(state.beds).filter(b=>!b.visitId&&(b.readiness||'ready')==='ready');
- openModal('베드 배정 · 치료 등록',`<form id="flowAdmitForm" data-queue="${esc(q.id)}" data-revision="${state.revision}"><header class="carePatient"><strong>${esc(displayName(q.name))} · 차트 ${esc(displayChart(q.chart))}</strong>${!workPrefs.privacy&&q.body?`<span>${esc(q.body)}</span>`:''}${q.waitReason?`<small>대기 사유 · ${workPrefs.privacy?'가림':esc(q.waitReason)}</small>`:''}</header><div class="carePicker">${identityBadge(q.chart,q.name)}<label>사용 가능 베드<select name="bedId" required><option value="">베드 선택</option>${beds.length?beds.map(b=>`<option value="${esc(b.id)}" ${b.id===preferred?'selected':''}>${esc(bedTitle(b))}</option>`).join(''):'<option value="">사용 가능한 베드 없음</option>'}</select></label>${booked?sheetBadge(booked):''}<div class="form-two"><label>치료 부위<input id="flowAdmitBody" name="body" maxlength="150" value="${esc(q.body||'')}" autocomplete="off"><span id="flowBodyMatches" class="admit-suggestions" aria-live="polite"></span></label><label>이번 방문 메모<input name="note" maxlength="500" value="${esc(q.note||'')}"></label></div><label>치료 묶음으로 선택 채우기<select id="flowTemplate"><option value="">직접 선택</option>${state.templates.filter(t=>t.active).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select></label>${therapyPicker('flowTherapies','오늘 입실 치료','therapy',true)}<p class="small">선택한 치료를 미시작·미체크 상태로 함께 등록합니다. 선택하지 않으면 환자만 입실합니다.</p></div><footer class="careCommit"><output class="careChoice" aria-live="polite"></output><label class="checkbox-line"><input type="checkbox" required>환자·베드·오늘의 치료 구성을 확인했습니다.</label><button class="btn primary full" ${beds.length&&userCan('edit')?'':'disabled'}>배정 · 선택 치료 등록</button><button type="button" class="btn small" data-action="office-admit-reload">최신 상태 불러오기</button></footer></form>`,'flow-admit',true);
+ openModal('베드 배정 · 치료 등록',`<form id="flowAdmitForm" data-queue="${esc(q.id)}" data-revision="${state.revision}"><header class="carePatient"><strong>${esc(displayName(q.name))} · 차트 ${esc(displayChart(q.chart))}</strong>${!workPrefs.privacy&&q.body?`<span>${esc(q.body)}</span>`:''}${q.waitReason?`<small>대기 사유 · ${workPrefs.privacy?'가림':esc(q.waitReason)}</small>`:''}</header><div class="carePicker">${identityBadge(q.chart,q.name)}<label>사용 가능 베드<select name="bedId" required><option value="">베드 선택</option>${beds.length?careBedOptions(q,beds,preferred):'<option value="">사용 가능한 베드 없음</option>'}</select></label>${booked?sheetBadge(booked):''}<div class="form-two"><label>치료 부위<input id="flowAdmitBody" name="body" maxlength="150" value="${esc(q.body||'')}" autocomplete="off"><span id="flowBodyMatches" class="admit-suggestions" aria-live="polite"></span></label><label>이번 방문 메모<input name="note" maxlength="500" value="${esc(q.note||'')}"></label></div><label>치료 묶음으로 선택 채우기<select id="flowTemplate"><option value="">직접 선택</option>${state.templates.filter(t=>t.active).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select></label>${therapyPicker('flowTherapies','오늘 입실 치료','therapy',true)}<p class="small">선택한 치료를 미시작·미체크 상태로 함께 등록합니다. 선택하지 않으면 환자만 입실합니다.</p></div><footer class="careCommit"><output class="careChoice" aria-live="polite"></output><label class="checkbox-line"><input type="checkbox" required>환자·베드·오늘의 치료 구성을 확인했습니다.</label><button class="btn primary full" ${beds.length&&userCan('edit')?'':'disabled'}>배정 · 선택 치료 등록</button><button type="button" class="btn small" data-action="office-admit-reload">최신 상태 불러오기</button></footer></form>`,'flow-admit',true);
  if(q.previousTreatment&&!Array.isArray(q.plannedTherapies)){const form=$('#flowAdmitForm');form.querySelector('.carePicker').insertAdjacentHTML('afterbegin',`<div class="notice">${esc(E.timestamp(q.previousTreatment.at))} 방문 치료를 미리 선택했습니다. 오늘 치료에 맞게 변경하거나 체크를 해제하세요. 사용 중지된 치료는 제외됩니다.</div>`);for(const x of form.querySelectorAll('input[name="therapy"]')){const item=q.previousTreatment.items.find(t=>t.therapyId===x.value);if(!item)continue;x.checked=true;x.dataset.seconds=item.seconds;x.dataset.mode=item.trackingMode;form.querySelector('[data-flow-item="'+CSS.escape(x.value)+'"]').textContent=item.trackingMode==='check'?'체크':item.seconds/60+'분';}}
  if(Array.isArray(q.plannedTherapies)){for(const x of $('#flowAdmitForm').querySelectorAll('input[name="therapy"]')){const th=state.therapies.find(t=>t.id===x.value);x.checked=q.plannedTherapies.includes(x.value);x.dataset.seconds=th.seconds;x.dataset.mode=C.catalogMode(th);$('#flowAdmitForm').querySelector('[data-flow-item="'+CSS.escape(x.value)+'"]').textContent=C.catalogMode(th)==='check'?'체크':th.seconds/60+'분';}}
  updateReceptionTherapySearch($('#flowTherapies'));if(typeof work19ArrivalForm==='function')work19ArrivalForm($('#flowAdmitForm'));
@@ -12,7 +87,9 @@ function showFlowAdmission(id,preferred=''){
  const foot=form.querySelector('.careCommit');
  const draft=form.querySelector('[data-action="work19-draft-save"]');
  if(draft)foot.append(draft);
+ const compare=carePrevious(form,q);
  const summary=()=>{
+  compare?.();
   const bed=form.elements.bedId.selectedOptions[0]?.textContent;
   const count=form.querySelectorAll('[name="therapy"]:checked').length;
   foot.querySelector('output').textContent=(bed||'베드 선택')+' · '+(count?'치료 '+count+'개':'환자만 입실');
@@ -79,6 +156,7 @@ async function flowAction(a,el){
  return false;
 }
 async function flowSubmit(f){
+ if(f.id==='careBatch'){await submitCareBatch(f);return true;}
  if(f.id==='flowAdmitForm'){const q=state.queue.find(q=>q.id===f.dataset.queue&&q.status==='waiting'&&!q.away);if(!q)throw Error('대기 환자가 변경되었습니다.');const d=new FormData(f);const therapies=[...f.querySelectorAll('input[name="therapy"]:checked')].map(x=>({therapyId:x.value,seconds:Number(x.dataset.seconds),trackingMode:x.dataset.mode}));try{await dispatch({type:'ADMIT',expectedRevision:Number(f.dataset.revision),queueId:q.id,bedId:d.get('bedId'),chart:q.chart,name:q.name,body:d.get('body'),note:d.get('note'),therapies});}catch(error){
  const refresh=f.querySelector('[data-action="office-admit-reload"]');
  if(!refresh||error.notSent||error.staleSession||[401,403,423,426].includes(error.status))throw error;

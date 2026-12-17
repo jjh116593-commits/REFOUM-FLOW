@@ -445,6 +445,9 @@ export async function mountQuick(root, api, me, params) {
     const field=el('input'),hint=el('p','setting-error'),save=el('button','call','저장');
     hint.setAttribute('role','alert');field.maxLength=80;field.value=row.waitReason||'';
     body.append(el('strong','',[name(row),row.chart,row.body].filter(Boolean).join(' · ')),control('대기 사유',field),hint);
+    const reasons=el('div','careReasons');
+    for(const text of ['환복 중','주사 중','처방 확인 중','장비 대기','일시 보류'])reasons.append(button(text,()=>{field.value=text;field.focus()},'row-call'));
+    body.append(reasons);
     footer.append(button('취소',()=>dialog.close(),'row-call'),save);form.append(body,footer);dialog.replaceChildren(head,form);
     form.onsubmit=async e=>{
       e.preventDefault();
@@ -716,7 +719,7 @@ export async function mountQuick(root, api, me, params) {
         if(row.waitReason)identity.append(el('small','wait-reason',row.waitReason));
       }
       pick.setAttribute('aria-pressed',String(selected?.id===row.id));
-      const timer=el('time','wait',time(Date.now()+clock-row.createdAt));timer.dataset.since=row.createdAt;
+      const timer=el('time','wait',time(Date.now()+clock-row.createdAt));timer.dataset.since=row.createdAt;timer.dataset.limit=String(board.waitMinutes||20);
       const rowCall=button(hasDock?'입력':'호출',()=>{
         if (callBusy) return;
         if(hasDock){if(!dockDraft(row.chart||row.name))message('하단 호출바를 열고 다시 시도하세요.',true);return;}
@@ -753,8 +756,8 @@ export async function mountQuick(root, api, me, params) {
       const count=board.beds.filter(row=>bedState(row)===state).length;const item=el('span','',title+' '+count);item.hidden=!count;item.style.setProperty('--dot',color);return item;
     }));
     const stamp=Date.now()+clock;
-    const soon=board.beds.filter(b=>b.visitId&&b.finish?.kind==='estimated'&&b.finish.at>stamp&&b.finish.at<=stamp+300000).length;
-    if(soon)$('.legend').append(el('span','','5분 내 종료 예정 '+soon));
+    const soon=board.beds.reduce((n,b)=>n+b.therapies.filter(t=>t.status==='running'&&t.deadlineAt>stamp&&t.deadlineAt<=stamp+(window.RFSage?.settings().soon||3)*60000).length,0);
+    if(soon)$('.legend').append(el('span','',(window.RFSage?.settings().soon||3)+'분 내 종료 예정 '+soon));
     // Numbered menu order only. FLOW main-board coordinates are not modified.
     map.style.setProperty('--bed-columns',2);
     map.replaceChildren(...sortedMenuBeds(board.beds).map(row=>{
@@ -1044,7 +1047,13 @@ export async function mountQuick(root, api, me, params) {
     const now=Date.now()+clock;
     for (const tag of shell.querySelectorAll('time[data-until],time[data-since]')) {
       tag.textContent=time(tag.dataset.until?tag.dataset.until-now:now-tag.dataset.since);
+      if(tag.dataset.limit){
+        const fraction=(now-tag.dataset.since)/(tag.dataset.limit*60000);
+        tag.dataset.delay=fraction>=1?'red':fraction>=.75?'amber':'grey';
+      }
       if(tag.dataset.sec){
+        const phase=window.RFSage?.phase(tag.dataset.until-now);
+        if(phase&&tag.parentElement.dataset.phase!==phase)tag.parentElement.dataset.phase=phase;
         tag.dataset.long=String(tag.textContent.length>5);
         if(tag.parentElement.classList.contains('sgRing'))tag.parentElement.style.setProperty('--pct',Math.max(0,Math.min(100,(tag.dataset.until-now)/(tag.dataset.sec*10)))+'%');
       }

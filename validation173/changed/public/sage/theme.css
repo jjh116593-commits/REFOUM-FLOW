@@ -1,4 +1,4 @@
-/* 1.9.169 · workspace chrome. Keep clinical colour meanings independent of user tints. */
+/* 1.9.170 · workspace chrome. Keep clinical colour meanings independent of user tints. */
 @font-face{font-family:SageUI;src:url(./pretendard.woff2) format('woff2');font-weight:100 900;font-display:swap}
 html[data-sage]{
  --rf-ui-ko:SageUI,Pretendard,Malgun Gothic,system-ui,sans-serif;--sg-ink:#18211c;--sg-mute:#525f56;
@@ -452,4 +452,34 @@ body[data-clear-tools] :is(#flowDockCall,#r9Access):not(:focus-within){opacity:0
 html[data-sage].flow-subpage #work .quick-green .map .bed[data-compact=true][data-paused=true] time{font-size:12px;padding:2px;white-space:nowrap;letter-spacing:-.03em}
 html[data-sage].flow-subpage #work .quick-green .map .bed[data-compact=true] .bed-patient{flex-basis:41px}
 #modal #flowAdmitForm .careCommit .checkbox-line{color:var(--sg-ink)!important}
+
+
+html[data-sage] body :is(#board,#quick-bed-menu) .sgRing[data-phase=soon]{--ring:#e2ae00}
+html[data-sage] body :is(#board,#quick-bed-menu) .sgRing[data-phase=urgent]{--ring:#ea7206}
+html[data-sage] body :is(#board,#quick-bed-menu) .sgRing[data-phase=due]{--ring:#bf3629}
+html[data-sage] body #work .bed .detail[data-phase=soon] time{color:#704b00;background:#fff1b3}
+html[data-sage] body #work .bed .detail:is([data-phase=urgent],[data-phase=due]) time{color:#9e2d06;background:#ffebd6}
+html[data-sage] body #board .rb-card[data-rb-status=review]{outline:2px solid #c34831!important}
+html[data-sage] body #board .rb-card:is([data-rb-status=cleaning],[data-rb-status=maintenance]){background-image:repeating-linear-gradient(135deg,#66756912 0 5px,transparent 5px 12px)!important}
+html[data-sage] body :is(#board,#sgStrip) .careHighlight{outline:3px solid var(--sg-key)!important;outline-offset:-3px}
+#kpis button.kpi{cursor:pointer;font:inherit;font-size:13px}
+#kpis button.kpi:hover{outline:2px solid var(--sg-key)}
+#careSoon strong{color:#995617}
+.careNext{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 0;font-size:14px}
+
+
+#workNavSurface .waiting-dock-heading>.flex{flex-wrap:wrap;gap:5px}
+#workNavSurface .waiting-dock-heading>.flex>button{padding:5px 7px!important;min-height:28px}
+.careReasons{display:flex;flex-wrap:wrap;gap:4px;padding:6px 0}
+.careReasons button{font-size:12px;padding:5px 7px;border-radius:8px;background:var(--sg-tint);color:var(--sg-ink);border:1px solid var(--sg-border)}
+.careWaiting{color:var(--sg-sub);font-size:11px}
+.rf-wait-row[data-delay=red]{box-shadow:inset 3px 0 #bf392a!important}
+.rf-wait-row[data-delay=amber]{box-shadow:inset 3px 0 #daa01d!important}
+#work .wait[data-delay=red]{color:#922c21;background:#ffe6dd;padding:2px;border-radius:4px}
+#work .wait[data-delay=amber]{color:#754900;background:#fff0c1}
+#modal .careAssign,.careCompare{background:var(--sg-face);border:1px solid var(--sg-border);padding:10px 12px;border-radius:12px;margin:8px 0}
+#modal .careAssign{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#modal .careAssign small{display:block;color:var(--sg-sub)}#modal .careAssign select{max-width:255px}
+#careBatch output{display:block;margin:7px 0;color:#955106}
+.careCompare summary{cursor:pointer;font-weight:700}
 

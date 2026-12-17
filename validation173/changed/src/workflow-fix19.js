@@ -230,7 +230,7 @@ async function work19Action(a,el){
   else if(state.queue.some(q=>q.id===id))showQueue();else throw Error('연결된 기록이 이동했거나 더 이상 표시되지 않습니다.');
  }else if(op==='swap'){
   const b=state.beds.find(b=>b.id===id&&b.visitId);if(!b)throw Error('입실 환자를 다시 선택하세요.');
-  const opts=sortedMenuBeds(state.beds).filter(x=>x.visitId&&x.id!==id).map(x=>`<option value="${esc(x.id)}" data-visit="${esc(x.visitId)}">${esc(bedTitle(x))} · ${esc(displayName(state.patients.find(p=>p.id===x.patientId)?.name||''))}</option>`);
+  const opts=sortedMenuBeds(state.beds).filter(x=>x.visitId&&x.id!==id).map(x=>`<option value="${esc(x.id)}" data-visit="${esc(x.visitId)}" ${el.dataset.other===x.id?'selected':''}>${esc(bedTitle(x))} · ${esc(displayName(state.patients.find(p=>p.id===x.patientId)?.name||''))}</option>`);
   if(!opts.length)throw Error('다른 사용 중인 베드가 없습니다.');
   work19Form('사용 중인 두 베드 맞교환','swap',{bed:id,visit:b.visitId,revision:state.revision},`<p>${esc(bedTitle(b))} · ${esc(displayName(state.patients.find(p=>p.id===b.patientId)?.name||''))}</p><label>맞교환 베드<select name="other">${opts.join('')}</select></label>`+work19Reason()+'<label><input name="confirmed" type="checkbox" required>두 환자의 이동과 실제 기기 연결을 확인했습니다.</label>');
  }else if(op==='orders'){
