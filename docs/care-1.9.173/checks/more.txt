@@ -1,0 +1,4 @@
+Initial [('heat', 'completed'), ('ifc', 'ready')]
+PASS alert, cancel, explicit next START, separate ACK
+PASS changed record aborted batch and both patients stayed in waiting list
+PASS actual admission undo available only to actor, timer unaffected

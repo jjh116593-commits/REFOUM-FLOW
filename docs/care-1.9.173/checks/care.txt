@@ -1,0 +1,2 @@
+PASS assignment, geometry, handover, history, settings and sequential admissions
+PASS SIGNAL modes, staff-only encrypted drafts, chat pin and quote

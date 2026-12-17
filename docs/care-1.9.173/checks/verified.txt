@@ -1,0 +1,8 @@
+PASS REFOUM_FLOW_v1.9.173_Update.zip 41d7f82b45a02d382ace9f5f676cc365a3e97cadeeb047476b17fa88e1c8634e
+PASS FLOW_1.9.173/ 385 hashed files and 25 approval flags
+PASS 180 FLOW payloads and 1.9.168 baseline
+PASS FLOW_1.9.173/NativeHost/ 168 hashed files and 25 approval flags
+PASS REFOUM_SIGNAL_v1.9.173_Install_Update.zip 6da195a6145782938571be8bb1d6ad3761ebc54e9fd6b8b37e27e84e944bb052
+PASS 24 staff and 23 server Windows result references including v1.9.168
+PASS SIGNAL_1.9.173/ 168 hashed files and 25 approval flags
+PASS integrated and standalone staff trees match, 27 FLOW and 3 Windows source payloads verified

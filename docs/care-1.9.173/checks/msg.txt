@@ -1,0 +1,3 @@
+PASS 1 recipient, 0 copies to third account
+PASS canceled then confirmed broadcast and filtered notes
+PASS local history search and filter reset
