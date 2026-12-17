@@ -1,4 +1,4 @@
-/* 1.9.171 · workspace chrome. Keep clinical colour meanings independent of user tints. */
+/* 1.9.172 · workspace chrome. Keep clinical colour meanings independent of user tints. */
 @font-face{font-family:SageUI;src:url(./pretendard.woff2) format('woff2');font-weight:100 900;font-display:swap}
 html[data-sage]{
  --rf-ui-ko:SageUI,Pretendard,Malgun Gothic,system-ui,sans-serif;--sg-ink:#18211c;--sg-mute:#525f56;
@@ -503,4 +503,18 @@ html[data-sage] body :is(#board,#sgStrip) .careHighlight{outline:3px solid var(-
 .chat .careMore{margin-left:auto;font-weight:800}
 .chat .bubble .careMessage{min-height:22px;min-width:28px;padding:0 4px;border:none;background:transparent;box-shadow:none}
 .chat .bubble[data-notice=true]{border-left:3px solid #b16b09;background:#fff3d9;color:#382305}
+
+
+#careShift[hidden],#careLog article[hidden]{display:none!important}
+.careSwitch{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.careSwitch button:last-child{margin-left:auto}
+#modal .careItem,#modal .careHistory{display:grid;width:100%;min-height:50px;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--sg-border);background:var(--sg-face);color:var(--sg-ink);box-shadow:none;text-align:left;border-radius:12px;margin:6px 0;grid-template-columns:minmax(96px,18%) 1fr auto;font-size:14px}
+#modal .careItem:hover{border-color:var(--sg-key);background:var(--sg-tint)}
+.careItem[data-kind=alert] b{color:#ae381e}
+.careItem[data-kind=soon] b,.careItem[data-kind=pause] b{color:#925111}
+#modal .careHistory{grid-template-columns:1fr auto;overflow-wrap:anywhere}
+.careHistory div{display:grid;gap:3px}
+.careHistory :is(small,span){font-size:13px;color:var(--sg-sub)}
+.careLogSearch{width:100%;margin-top:12px}
+@media(max-width:1290px){#boardArea .board-heading:has(#careShift){flex-wrap:wrap}#boardArea .board-heading:has(#careShift) h2{font-size:16px!important}}
 

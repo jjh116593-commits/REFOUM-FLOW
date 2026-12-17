@@ -1,6 +1,6 @@
 (function(){'use strict';
 const C=PTCore,E=PTExport,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const RELEASE_VERSION='1.9.171';
+const RELEASE_VERSION='1.9.172';
 function createChartExport(){
  const names={manual:'도수치료',eswt:'체외충격파',spray:'신장분사'};
  const str=v=>v==null?'':String(v),num=v=>v!==''&&v!=null&&Number.isFinite(Number(v))?String(v):'';
@@ -452,6 +452,103 @@ function renderBoard(){
  if(typeof work19PaintEta==='function')work19PaintEta();
  if(typeof decorateLegacyBoard63==='function')decorateLegacyBoard63();
 }
+// Derived, permission-checked handover. Only a click on a validated destination opens a record.
+function careShiftRows(at){
+ const rows=[],pauses=new Map();
+ for(const r of state.audit)if(r.type==='PAUSE')pauses.set(r.ref,r.at);
+ const item=(kind,label,title,b=null,q=null)=>rows.push({kind,label,title,b,q});
+ for(const b of sortedMenuBeds(state.beds)){
+  if(!b.visitId)continue;
+  const visit=state.visits.find(v=>v.id===b.visitId);
+  const sessions=getBedRows(b);
+  const prefix=bedTitle(b)+' · '+displayName(visit?.name||'');
+  for(const a of state.alerts.filter(a=>!a.ackAt&&a.visitId===b.visitId))item('alert','종료 확인',prefix+' · '+a.therapy,b);
+  for(const t of sessions){
+   if(t.status==='running'&&t.deadlineAt>at&&t.deadlineAt-at<=300000)item('soon','5분 내 종료',prefix+' · '+t.label+' '+rb65Clock(t.deadlineAt-at),b);
+   if(t.status==='paused'){
+    const mins=pauses.has(t.id)?Math.max(0,Math.floor((at-pauses.get(t.id))/60000)):null;
+    item('pause',mins>=10?'10분 이상 정지':'일시정지',prefix+' · '+t.label+(mins===null?'':' '+mins+'분'),b);
+   }
+  }
+  if(!sessions.length||sessions.every(t=>t.status==='ready'))item('ready','입실 후 미시작',prefix,b);
+  if(b.note||visit?.note||b.specialNote)item('note','메모 확인',prefix,b);
+ }
+ for(const q of state.queue.filter(q=>q.status==='waiting')){
+  const wait=Math.max(0,Math.floor((at-q.createdAt)/60000));
+  const long=wait>=(state.settings.waitWarningMinutes||20);
+  if(q.waitReason||q.away||long||q.identityStatus==='unresolved'){
+    const msg=q.away?'자리 비움':q.identityStatus==='unresolved'?'차트 확인':!workPrefs.privacy?q.waitReason:'';
+    item('queue',long?'장시간 대기':'대기 확인',displayName(q.name)+' · '+wait+'분'+(msg?' · '+msg:''),null,q);
+  }
+ }
+ for(const u of state.equipmentUnits||[])if(NEXT.blocked(state,u))item('unit','기기 점검',(NEXT.EQUIPMENT[u.kind]||'기기')+' '+u.number);
+ return rows.sort((a,b)=>['alert','soon','pause','ready','queue','note','unit'].indexOf(a.kind)-['alert','soon','pause','ready','queue','note','unit'].indexOf(b.kind));
+}
+function careJump(el){
+ if(!userCan('view')||work19Away)return;
+ const {bed,visit,queue}=el.dataset;
+ if(bed){
+  if(!state.beds.some(b=>b.id===bed&&b.visitId===visit))throw Error('베드가 변경되었습니다. 인수인계를 새로고침하세요.');
+  closeModal();jumpBedStatus(bed);return;
+ }
+ if(queue){
+  if(!state.queue.some(q=>q.id===queue&&q.status==='waiting'))throw Error('대기 상태가 변경되었습니다. 새로고침하세요.');
+  closeModal();const row=$$('.rf-wait-row').find(x=>x.dataset.queueDrag===queue);
+  if(!row||!row.getClientRects().length){showQueue();return}
+  row.focus();row.scrollIntoView({block:'center'});return;
+ }
+}
+function careEventLabels(){return {...work19Names,...NEXT.LABELS,PAUSE:'일시정지',START:'치료 시작·재개',START_ALL:'함께 시작',ACK:'종료 확인',UNDO_LAST:'직전 작업 취소',FIX34_WAIT_REASON:'대기 사유 수정',CHECK_UNDO:'시행 체크 정정',ADJUST_TIME:'치료 시간 조정',EXTEND:'시간 연장'}}
+function careChange(r){
+ const entries=[];
+ for(const d of r?.deltas||[]){
+  if(d.key==='beds'){
+   const a=d.before,b=d.after;
+   const describe=x=>!x?'없음':x.visitId?'사용 중':x.readiness==='cleaning'?'정리 중':x.readiness==='maintenance'?'점검 중':'사용 가능';
+   if(describe(a)!==describe(b))entries.push(bedTitle(b||a)+' · '+describe(a)+' → '+describe(b));
+  }
+  if(d.key==='sessions'&&!d.before&&d.after)entries.push(d.after.label+' 추가');
+  if(d.key==='queue')entries.push(d.before&&!d.after?'대기 삭제':!d.before?'대기 등록':'대기 정보 변경');
+  if(!workPrefs.privacy&&d.key==='visits'&&d.before&&d.after){
+   for(const [k,name] of [['body','치료 부위'],['note','방문 메모']]){
+    if(d.before[k]!==d.after[k])entries.push(name+' · '+(d.before[k]||'없음')+' → '+(d.after[k]||'없음'));
+   }
+  }
+ }
+ return [...new Set(entries)].join(' / ');
+}
+function showCareShift(history=false){
+ if(work19Away||!userCan('view'))return;
+ const at=now(),undo=NEXT.undoStatus(state,nextActor(),at);
+ const tabs=`<div class="careSwitch"><button type="button" class="btn ${!history?'primary':''}" data-action="care-shift">지금 확인</button><button type="button" class="btn ${history?'primary':''}" data-action="care-log">변경 이력</button><button class="btn" data-action="mgmt-handovers">인수인계 작성·조회</button><button class="btn" data-action="${history?'care-log':'care-shift'}">새로고침</button></div>`;
+ let body;
+ if(!history){
+  const rows=careShiftRows(at);
+  body=`<p class="small">${esc(E.timestamp(at))} 기준 · 확인 항목 ${rows.length}건 · 한 베드에 여러 항목이 있을 수 있습니다.</p>`;
+  body+=rows.map(({kind,label,title,b,q})=>`<button class="careItem" type="button" data-kind="${kind}" data-action="${kind==='unit'?'mgmt-equipment':'care-jump'}" data-bed="${esc(b?.id)}" data-visit="${esc(b?.visitId)}" data-queue="${esc(q?.id)}"><b>${esc(label)}</b><span>${esc(title)}</span><span aria-hidden="true">›</span></button>`).join('')||'<p>현재 확인할 항목이 없습니다.</p>';
+ }else{
+  const careEvents=careEventLabels();const log=state.audit.filter(r=>Object.hasOwn(careEvents,r.type)).slice(-150).reverse();
+  body=`<p class="small">최근 업무 변경 ${log.length}건 · 보관된 변경 전후 정보만 표시합니다. 진행·종료된 치료는 기존 정정 절차를 사용하세요.</p>`;
+  if(userCan('edit'))body+=undo.ok?`<button class="btn" data-action="care-undo" data-revision="${state.revision}">내 직전 작업 복구 · ${esc(undo.record.label)}</button>`:`<p class="small">${esc(undo.reason)}</p>`;
+  body+='<input type="search" class="careLogSearch" aria-label="변경 이력 검색" placeholder="직원 · 환자 · 작업명 검색"><div id="careLog">';
+  for(const r of log){
+   const v=state.visits.find(x=>x.id===r.visitRef);
+   const t=state.sessions.find(x=>x.id===r.ref&&x.visitId===r.visitRef);
+   const q=state.queue.find(x=>x.id===r.queueRef);
+   const person=displayName(v?.name||q?.name||'');
+   const movement=v?.movements?.find(x=>x.at===r.at&&x.actor===r.actor);
+   const record=(state.undoRecords||[]).find(x=>x.at===r.at&&x.type===r.type&&x.actor===r.actor);
+   const diff=movement?movement.fromNumber+'번 → '+movement.toNumber+'번':careChange(record);
+   const who=r.actor===nextActor()?(currentUser?.username||'나'):E.actorName(state,r.actor);
+   body+=`<article class="careHistory"><div><small>${esc(E.timestamp(r.at))} · ${esc(who)}</small><strong>${esc([careEvents[r.type],person,t?.label].filter(Boolean).join(' · '))}${record?.undoneAt?' (취소됨)':''}</strong>${diff?`<span>${esc(diff)}</span>`:''}</div>${v?work19Button('recent-open','기록 열기',v.id):''}</article>`;
+  }
+  body+='</div>';
+ }
+ openModal('치료실 인수인계',tabs+body,'care-shift',true);
+ const search=$('.careLogSearch');
+ if(search)search.oninput=()=>{const needle=search.value.toLowerCase().trim();for(const row of $$('#careLog article'))row.hidden=!row.textContent.toLowerCase().includes(needle)};
+}
+
 function careSoon(t,at=now()){
  return t.status==='running'&&t.deadlineAt>at&&t.deadlineAt-at<=(window.RFSage?.settings().soon||3)*60000;
 }
@@ -1015,6 +1112,9 @@ document.addEventListener('keydown',e=>{
 /*__OPERATIONS_UI_V18__*/
 let drag=null;
 async function action(a,el){if(work19Away&&!a.startsWith('work19-'))return;if(flowToolsAction(a,el))return;if(a==='staff-chat'||a==='staff-message'&&config.mode==='local-secure'){if(el.closest?.('#workNavSurface'))setWorkSidebarOpen(false);openStaffChat(a==='staff-chat'?'chat':'notes',el);return;}if(await work19Action(a,el))return;if(el.closest?.('#workNavSurface'))setWorkSidebarOpen(false);if(el.closest?.('.tools-tray'))$('#toolsTray').open=false;if(modalKind==='readiness')captureReadiness();const id=el.dataset.id,b=state.beds.find(b=>b.id===selected);
+ if(a==='care-shift'||a==='care-log'){if(userCan('view'))showCareShift(a==='care-log');return}
+ if(a==='care-jump'){careJump(el);return}
+ if(a==='care-undo'){if(!userCan('edit')||Number(el.dataset.revision)!==state.revision)throw Error('현황이 변경되었습니다. 이력을 다시 확인하세요.');showNextUndo();return}
  if(a==='care-next'||a==='care-choose'){await careNextAction(el,a==='care-next');return;}
  if(a==='care-batch'){careBatch();return;}
  if(a==='care-highlight'){careHighlight(el.dataset.kind);return;}
@@ -1335,7 +1435,7 @@ async function init(){
  if(window.__REFOUM_UNIFIED_CONTEXT__?.chatHost&&new URLSearchParams(location.search).get("staffChat")==="window"){await initStaffChatHost();return;}
  document.documentElement.dataset.flowBoot='starting';
  if(!IS_TRAINING)void loadCustomAlarm();
- if(IS_TRAINING){config={mode:'training',pushEnabled:false,uiRevision:'v1.9.171 · 교육',uiFeatures:['bed-detail','preset-editor','ordered-beds','batch-queue','patient-free','updates-menu']};document.body.classList.add('training-mode');state=seedTraining();trainingPreferences.set('pt-board-work-v3',JSON.stringify({privacy:false}));trainingPreferences.set('pt-board-alarm-v12',JSON.stringify({sound:'chime',volume:25}));}
+ if(IS_TRAINING){config={mode:'training',pushEnabled:false,uiRevision:'v1.9.172 · 교육',uiFeatures:['bed-detail','preset-editor','ordered-beds','batch-queue','patient-free','updates-menu']};document.body.classList.add('training-mode');state=seedTraining();trainingPreferences.set('pt-board-work-v3',JSON.stringify({privacy:false}));trainingPreferences.set('pt-board-alarm-v12',JSON.stringify({sound:'chime',volume:25}));}
  document.documentElement.dataset.flowBoot='interface';
  loadBedBoard();mountWorkNav();initFitEight();initBedDesign();initAppearance();loadCallStationPrefs();drawIcons();wireSplitResize();try{if(!deviceStorage.getItem(SPLIT_KEY)&&bedBoardPrefs.mode==="standard"){splitPercent=62;applySplitPercent();}}catch{}try{const w=JSON.parse(deviceStorage.getItem('pt-board-work-v3')||'{}');workPrefs={privacy:w.privacy!==false,equipmentCollapsed:w.equipmentCollapsed===true,...C.normalizeRoute(w)};}catch{}try{const saved=deviceStorage.getItem('pt-board-alarm-v12');if(saved)alarmPrefs=PTAlarm.normalize(JSON.parse(saved));else{const old=JSON.parse(deviceStorage.getItem('pt-board-alarm-v2')||'null');alarmPrefs={sound:'clinic',volume:old?.volume===0?0:55};}}catch{}
  try{const savedSide=deviceStorage.getItem('pt-board-side-view-v196');if(['all','journal','appointments','alerts'].includes(savedSide))sidePanelMode=savedSide;}catch{}

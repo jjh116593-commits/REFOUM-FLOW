@@ -2,11 +2,11 @@
   "flow": {
     "package-lock.json": {
       "before": "43db0c45b1e799e7feeacb631bf60aca82a67749241dfc0f2c910b96ae7ea619",
-      "after": "8ff296184e91ac46b459e25ada008d4934bed4155bf8fdba6f34ced2c39d8619"
+      "after": "7b5f383b5c0dcd3d6d520ef57c8ebab2440075a9cbd8ae00af02d17b1c9fbec0"
     },
     "package.json": {
       "before": "c55f3b48575c51071ef853a161921c8cd4312c204be3cc237ddda72812baeb92",
-      "after": "c92247dc3ef9587ef38cc82adce54fffee5a74139cb187b26e5203df2a144806"
+      "after": "4170cb614d0445237c18350e2cbbf4f8d877f3e84c157ca27aaf0eb8ed1fdbd2"
     },
     "public/fix67/quick.js": {
       "before": "98f323434057432555a6967b7e35587ee0e1adcc74bd7ef62046bfbdcf82ecc7",
@@ -22,11 +22,11 @@
     },
     "public/index.html": {
       "before": "1182cd0301284a5be7b84effe397f7b5431261cf0ef49ff281112dd41777cc2e",
-      "after": "737414ec6084d5addb961870e9261baf06aeb83bfbd15730ec10b0f32d966c89"
+      "after": "cee0f621b4eec5810fe81600e4c48ba7c45390c96bc4b0a19da63a28f5574ae5"
     },
     "public/sage/theme.css": {
       "before": "b0d3858d223d4806c3e4eeea23827e5f988c8fe51934368aa5b7c646a1c1e3ae",
-      "after": "ff850773c68ace5fda748541c5ab4a8e9de2eeb780a1d90b5d36b51f95dea7cc"
+      "after": "8ee596651246160dbb9a1f036fa12da24e684d0ad9a17510e9d76d6e17a5e652"
     },
     "public/sage/theme.js": {
       "before": "ebcf7ce190fd05b1e769b3dfd5457fb11c9158a26b7e05b6231601b361407ecc",
@@ -38,23 +38,23 @@
     },
     "public/training-board.html": {
       "before": "62d9da7974188cd58f0c92374fcfa61d7a8fff9d71a7ac78dcdecc27601d8bd5",
-      "after": "aa62bef80e1b81086016dba5c3d41ad3578cd1bcb13243c1b93eef21e9d68fee"
+      "after": "027a2add49054e452bf3818a5e8d7f256a409e847199487952cbde1bd7747b27"
     },
     "public/training.html": {
       "before": "7e6f50e1eceb97bc09616da255aa258710d6d02b9ea08b5aea41ce3c854507fb",
-      "after": "9ee5ade14ebcf1daa473d237cb3a1cd8f6866d0f3cff5a1af4e137b9980289fc"
+      "after": "1d5d1903d2e086e115ab384b8d22a489ce827a5a6c49a069b9d6f1eb53ed7a0d"
     },
     "public/ui-polish.css": {
       "before": "b2716b54d7d01c3cece91112e67bb148dbaa89ed6da25c9851a9c0f1f2b5fd10",
-      "after": "d0b1440cf9bd6eb7b5a028db22abd5e117c6ee76ae98a0fac202e377cfcba7f3"
+      "after": "5429b9265d47772d759b69d748a53d450fbed0fb39aac16df722ae7946358429"
     },
     "release.json": {
       "before": "b8cf12f7876ee2a0dc15074c062bc8a1b8b87e5460a44471b4798de7246d7930",
-      "after": "0b5062450eed2a2409f4918ecd039740f01383e6a00f57db201b89ac49a50025"
+      "after": "5b94503864b11d833f53cbdba21c9e03d08b92c72c7211da3e4ec506e2a381fd"
     },
     "scripts/release-check.cjs": {
       "before": "31cee432cce287cbc355512f8f73584e2c9f65c2971bb095267fa3c2f7327a7a",
-      "after": "3224132f5447d4571687827c305454c8bd056c5a4db047710ce8b05ac4381bef"
+      "after": "843540930f939ecfc15a4c6411efd4a2114f4e19aca2ec264774c3dfe03571a0"
     },
     "server/fix67-quick.cjs": {
       "before": "b38a09c649a73efb566c8b5d63733f69b8235529eddd62a0c29f1961b2e4f568",
@@ -62,15 +62,15 @@
     },
     "server/server.cjs": {
       "before": "78ee8619da80bbd8e9312f56dcda03f6e8380c538015874fdec792a58fb13acc",
-      "after": "7920f8a42bf0682bb033804e66f3ce3f3b66a91fb47ec563e6c9ba9e65b0030a"
+      "after": "b280485046afb344ad1edcfe4f1c24a868ce1b65adb88eedbaec4415973a61a7"
     },
     "src/app.js": {
       "before": "44e6df88266c5e8e3dbea58e9923bb72d1a0e87b47c5100716ab60d7a18f31e3",
-      "after": "4718b86a426a2941fe64413518503b4baf36c5a4c124589943fe6d4bdd03078e"
+      "after": "d38d0e4617e89e094f28cd03faafb0dd43cc4bc77bf72b6f9a0bfd2737ed56d8"
     },
     "src/bed-board-ui.js": {
       "before": "b48917ba3af36107769badd71e944f9029447c20b283e75b59d92d30423a31a5",
-      "after": "e415f6ddf1c784b51ade10aba4ea7ca4090f4454dd877da3e2dc048e924d795c"
+      "after": "d86b44b04ef0f3b82e75d3db9f72863c6b15aedbce896ea0ae9e1fd6541c13c7"
     },
     "src/care-areas-v1943.js": {
       "before": "64550f31d1593998a98d1ebe43c5afb7f17f0b054c74ddac5b68835d969e4863",
@@ -94,11 +94,15 @@
     },
     "src/template.html": {
       "before": "923990fe986d78d51b6d6668e4da77d0bf4a7ef9e3d4a0da86cf003cf45afd2e",
-      "after": "919a71105d766038f4bc7c31f99a9f3d0075852dda7588d147037654f174c66d"
+      "after": "a84bb62c788107d40dfe32e5f933874ee4462850525954df78c11697880c9047"
     },
     "src/work-nav.js": {
       "before": "6d0ff30ee933416f2a27b729fcca3fae59699f7e45a0769bdcc1131cefd06e96",
-      "after": "33d6ec4d3231f642c806e5edba9338b5a69edffe5cd2e9f3ce4ae851841e8a81"
+      "after": "7dddfd1d0185180533669673e984faa12c9288103718dbe6cf83b3c516af66c4"
+    },
+    "src/work-next-ui.js": {
+      "before": "fb6b6619668738554825ac2ee90ef4c9490c3830ce49ce01b7f19fb9765a93a0",
+      "after": "f47b992546ea320aa799176d87e30571ebc9c517ba01c23b03c7ffe04de58d9b"
     },
     "src/workflow-fix19.js": {
       "before": "e613257a0c2415e3d38a096a74729756a284879e61b1e42949f58f9c85d1bab4",
