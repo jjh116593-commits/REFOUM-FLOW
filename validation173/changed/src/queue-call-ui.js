@@ -18,7 +18,7 @@ function callBellReady(){return callBell?.enabled&&callBell.context?.state==='ru
 let callAudioBusy=false,callAudioEpoch=0;
 function stopCallAudio(){callAudioEpoch++;callAudioJobs.length=0;callAudioBusy=false;for(const t of callSpeechTimers)clearTimeout(t);callSpeechTimers.clear();callBell?.stop();}
 function saveCareMix(){
- if(IS_TRAINING)return;
+ if(typeof IS_TRAINING!=='undefined'&&IS_TRAINING)return;
  try{deviceStorage.setItem('rf-audio-v2:'+queueCallStation,JSON.stringify({volume:callVolume,preset:callTonePreset,tone:callToneLevel,speech:callSpeechLevel}))}catch{}
 }
 function restoreCareMix(){
@@ -204,14 +204,14 @@ function loadCallStationPrefs(){
  try{const savedStation=deviceStorage.getItem(CARE_STATION_KEY);if(['frontdesk','therapy','manual','radiology'].includes(savedStation))queueCallStation=savedStation;
  const saved=deviceStorage.getItem(DESK_TEMPLATE_KEY);if(saved&&validDeskTemplate(saved))deskCallTemplate=saved;}catch{}
  try{if(!['frontdesk','therapy','manual','radiology'].includes(deviceStorage.getItem(CARE_STATION_KEY))){const view=typeof location==='undefined'?'':new URLSearchParams(location.search).get('view');queueCallStation=view==='manual'||deviceStorage.getItem(FRONTDESK_HOME_KEY)==='manual'?'manual':typeof frontdeskMode!=='undefined'&&frontdeskMode?'frontdesk':'therapy';}}catch{}
- restoreCareMix();applyCallMix();resumeSavedCallAudio();
+ if(typeof restoreCareMix==='function')restoreCareMix();applyCallMix();resumeSavedCallAudio();
 }
 async function setCallStation(station){
  if(!['therapy','frontdesk','manual','radiology'].includes(station))throw Error('호출 수신 장소가 올바르지 않습니다.');
  if(!queueCallCanUse()&&!IS_TRAINING)throw Error('직원 로그인과 서버 연결을 확인하세요.');
  if(busy||drag)throw Error('현재 작업이 끝난 후 수신 장소를 바꾸세요.');
  if(queueCallStation===station)return;
- stopCallAudio();window.speechSynthesis?.cancel();saveCareMix();if(!IS_TRAINING)deviceStorage.setItem(CARE_STATION_KEY,station);queueCallStation=station;restoreCareMix();applyCallMix();
+ stopCallAudio();window.speechSynthesis?.cancel();if(typeof saveCareMix==='function')saveCareMix();if(!IS_TRAINING)deviceStorage.setItem(CARE_STATION_KEY,station);queueCallStation=station;if(typeof restoreCareMix==='function'){restoreCareMix();applyCallMix()}
  if(!IS_TRAINING)connectEvents();paintWorkNav();renderBoard();processAlerts();
  if(modalKind==='work-call-settings')showWorkCallSettings();
  toast('이 PC 수신 장소: '+stationName(station));

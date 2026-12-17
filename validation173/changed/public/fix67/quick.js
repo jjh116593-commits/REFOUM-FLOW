@@ -302,11 +302,11 @@ export async function mountQuick(root, api, me, params) {
   void document.fonts?.ready.then(()=>{if(shelf.isConnected)fitPresets();});
   addEventListener('pagehide',()=>{presetObserver.disconnect();cancelAnimationFrame(presetFrame);});
   addEventListener('pageshow',event=>{if(event.persisted){presetObserver.observe(shelf);fitPresets();}});
-  let previousCall,checkDelivery=0;
+  let checkDelivery=0;
   const reuse=$('.careLast');
   reuse.onclick=()=>{
-    if(privacy||pendingCall||callBusy||!previousCall||field.value.trim()||Date.now()-previousCall.at>600000)return;
-    field.value=previousCall.chart;field.dispatchEvent(new Event('input'));field.focus();
+    if(privacy||pendingCall||callBusy||!field.previousCall||field.value.trim()||Date.now()-field.previousCall.at>600000)return;
+    field.value=field.previousCall.chart;field.dispatchEvent(new Event('input'));field.focus();
   };
   function callBadge(unconfirmed){
     const node=shell.querySelector('.careSent');
@@ -316,7 +316,7 @@ export async function mountQuick(root, api, me, params) {
     const mark=++checkDelivery;
     for(const delay of [900,3100,8000]){
       await new Promise(resolve=>setTimeout(resolve,delay));
-      if(mark!==checkDelivery||!shell.isConnected||!previousCall)return;
+      if(mark!==checkDelivery||!shell.isConnected||!field.previousCall)return;
       try{
         const r=await api.board(true);
         if(mark!==checkDelivery)return;
@@ -327,7 +327,7 @@ export async function mountQuick(root, api, me, params) {
   function drawCallState() {
     for (const btn of [mainCall,...presetNodes]) btn.disabled=callBusy||!field.value.trim();
     field.readOnly = callBusy;
-    reuse.hidden=privacy||!previousCall?.chart||callBusy||!!pendingCall||!!field.value.trim()||Date.now()-previousCall.at>600000;
+    reuse.hidden=privacy||!field.previousCall?.chart||callBusy||!!pendingCall||!!field.value.trim()||Date.now()-field.previousCall.at>600000;
   }
   const receiptButton=button('전송 결과 확인',async()=>{
     if(!pendingCall||callBusy)return;
@@ -381,7 +381,7 @@ export async function mountQuick(root, api, me, params) {
       }
       const key=JSON.stringify([person.name,person.chart,person.id,person.queue,preset.template,preset.targetStation,source]);
       if (pendingCall && pendingCall.key!==key) throw Object.assign(Error('이전 호출 결과를 확인하려면 같은 환자와 문구로 다시 호출하세요.'),{pendingIntent:true});
-      if(!pendingCall&&previousCall?.key===key&&Date.now()-previousCall.at>=10000&&Date.now()-previousCall.at<30000&&
+      if(!pendingCall&&field.previousCall?.key===key&&Date.now()-field.previousCall.at>=10000&&Date.now()-field.previousCall.at<30000&&
          !confirm('30초 이내에 같은 대상에게 같은 문구를 보냈습니다. 다시 호출할까요?'))return;
       pendingCall ||= {key,id:nonce(),intent,person};
       pendingCall.sent=true;
@@ -389,11 +389,11 @@ export async function mountQuick(root, api, me, params) {
       const response=await api.quickCall(person,preset,source,sent.id,()=>pendingCall===sent&&settings.source===source&&field.isConnected);
       if (!response.ok) throw Error('호출 결과를 확인하지 못했습니다.');
       pendingCall=null;
-      if(!api.preview)previousCall={key,chart:person.chart,at:Date.now()};
+      if(!api.preview)field.previousCall={key,chart:person.chart,at:Date.now()};
       field.value='';
       field.dispatchEvent(new Event('input'));
       message(api.preview?'교육용 호출 확인 · 발송 없음':response.replayed?'호출 저장을 확인했습니다.':response.delivered?new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' · '+labels[preset.targetStation]+'로 보냄':'호출을 저장했습니다. 수신 PC 연결을 확인하세요.');
-      if(!api.preview){feedback.dataset.delivery=response.id||'';callBadge(true);if(response.id)void checkSent(response.id)}
+      if(!api.preview&&response.id){feedback.dataset.delivery=response.id;callBadge(true);void checkSent(response.id)}
       void refresh();
     } catch (error) {
       const unknown=callOutcomeUnknown(error);
@@ -590,6 +590,7 @@ export async function mountQuick(root, api, me, params) {
         const controls=el('div','appearance-controls');
         controls.append(
           button('색상 및 유리 효과',()=>window.RFSage?.edit(),'row-call sgQuickColor'),
+          button('설치 버전 확인',()=>{window.RFSage?.edit();document.querySelector('.careBuild')?.scrollIntoView({block:'center'})},'row-call'),
           bind('버튼 스타일',[['soft','부드러운 민트'],['outline','테두리'],['solid','진한 청록']],'style',preview),
           bind('글자 크기',[['small','작게'],['standard','기본'],['large','크게']],'font',preview),
           bind('화면 밀도',[['standard','기본'],['tight','촘촘하게']],'density',preview),
@@ -1109,7 +1110,7 @@ export async function mountQuick(root, api, me, params) {
   const tick=()=>{
     if(sidebar&&(!shell.isConnected||window.frameElement?.hidden))return;
     const now=Date.now()+clock;
-    if(previousCall&&Date.now()-previousCall.at>600000){previousCall=null;reuse.hidden=true;callBadge(false)}
+    if(field.previousCall&&Date.now()-field.previousCall.at>600000){field.previousCall=null;reuse.hidden=true;callBadge(false)}
     for (const tag of shell.querySelectorAll('time[data-until],time[data-since]')) {
       tag.textContent=time(tag.dataset.until?tag.dataset.until-now:now-tag.dataset.since);
       if(tag.dataset.limit){

@@ -1,6 +1,6 @@
 (function(){'use strict';
 const C=PTCore,E=PTExport,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const RELEASE_VERSION='1.9.172';
+const RELEASE_VERSION='1.9.173';
 function createChartExport(){
  const names={manual:'도수치료',eswt:'체외충격파',spray:'신장분사'};
  const str=v=>v==null?'':String(v),num=v=>v!==''&&v!=null&&Number.isFinite(Number(v))?String(v):'';
@@ -1435,7 +1435,7 @@ async function init(){
  if(window.__REFOUM_UNIFIED_CONTEXT__?.chatHost&&new URLSearchParams(location.search).get("staffChat")==="window"){await initStaffChatHost();return;}
  document.documentElement.dataset.flowBoot='starting';
  if(!IS_TRAINING)void loadCustomAlarm();
- if(IS_TRAINING){config={mode:'training',pushEnabled:false,uiRevision:'v1.9.172 · 교육',uiFeatures:['bed-detail','preset-editor','ordered-beds','batch-queue','patient-free','updates-menu']};document.body.classList.add('training-mode');state=seedTraining();trainingPreferences.set('pt-board-work-v3',JSON.stringify({privacy:false}));trainingPreferences.set('pt-board-alarm-v12',JSON.stringify({sound:'chime',volume:25}));}
+ if(IS_TRAINING){config={mode:'training',pushEnabled:false,uiRevision:'v1.9.173 · 교육',uiFeatures:['bed-detail','preset-editor','ordered-beds','batch-queue','patient-free','updates-menu']};document.body.classList.add('training-mode');state=seedTraining();trainingPreferences.set('pt-board-work-v3',JSON.stringify({privacy:false}));trainingPreferences.set('pt-board-alarm-v12',JSON.stringify({sound:'chime',volume:25}));}
  document.documentElement.dataset.flowBoot='interface';
  loadBedBoard();mountWorkNav();initFitEight();initBedDesign();initAppearance();loadCallStationPrefs();drawIcons();wireSplitResize();try{if(!deviceStorage.getItem(SPLIT_KEY)&&bedBoardPrefs.mode==="standard"){splitPercent=62;applySplitPercent();}}catch{}try{const w=JSON.parse(deviceStorage.getItem('pt-board-work-v3')||'{}');workPrefs={privacy:w.privacy!==false,equipmentCollapsed:w.equipmentCollapsed===true,...C.normalizeRoute(w)};}catch{}try{const saved=deviceStorage.getItem('pt-board-alarm-v12');if(saved)alarmPrefs=PTAlarm.normalize(JSON.parse(saved));else{const old=JSON.parse(deviceStorage.getItem('pt-board-alarm-v2')||'null');alarmPrefs={sound:'clinic',volume:old?.volume===0?0:55};}}catch{}
  try{const savedSide=deviceStorage.getItem('pt-board-side-view-v196');if(['all','journal','appointments','alerts'].includes(savedSide))sidePanelMode=savedSide;}catch{}

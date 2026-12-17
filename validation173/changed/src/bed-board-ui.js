@@ -302,7 +302,7 @@ function paintBedBoard(board){
  if(toolbar.innerHTML!==toolbarMarkup)toolbar.innerHTML=toolbarMarkup;
  board.classList.toggle('rb-board',bedBoardEnabled(prefs));
  const summaryToggle=$('#sgSummary');
- const shift=$('#careShift');if(shift)shift.hidden=largeView||!userCan('view');
+ const shift=$('#careShift');if(shift?.id==='careShift')shift.hidden=largeView||!userCan('view');
  if(summaryToggle){
   summaryToggle.hidden=!bedBoardEnabled(prefs)||displayPrefs.bedSummary==='off'||largeView;
   summaryToggle.onclick=()=>{const expand=summaryToggle.getAttribute('aria-expanded')!=='true';summaryToggle.setAttribute('aria-expanded',String(expand));if(expand){renderBedStatusStrip();$('#bedStatusStrip').hidden=false;}};

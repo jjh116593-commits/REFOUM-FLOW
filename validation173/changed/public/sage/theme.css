@@ -1,4 +1,4 @@
-/* 1.9.172 · workspace chrome. Keep clinical colour meanings independent of user tints. */
+/* 1.9.173 · workspace chrome. Keep clinical colour meanings independent of user tints. */
 @font-face{font-family:SageUI;src:url(./pretendard.woff2) format('woff2');font-weight:100 900;font-display:swap}
 html[data-sage]{
  --rf-ui-ko:SageUI,Pretendard,Malgun Gothic,system-ui,sans-serif;--sg-ink:#18211c;--sg-mute:#525f56;
@@ -430,7 +430,7 @@ html[data-sage][data-contrast=high]{--sg-opacity:1!important;--sg-glow:0!importa
 #modal #flowAdmitForm .careCommit button{width:auto!important;min-height:32px;margin:0}
 #flowAdmitForm .careCommit button.primary{margin-left:auto!important;order:5}
 #flowAdmitForm .careCommit .checkbox-line input{width:18px;height:18px}
-#work .quick-green .query .careRoute{grid-column:1/-1;color:var(--sg-sub,currentColor);font:650 12px/1.25 var(--rf-ui-ko);margin-bottom:-3px}
+#work .quick-green .query .careRoute{grid-column:1/-1;color:var(--sg-mute,currentColor);font:650 12px/1.25 var(--rf-ui-ko);margin-bottom:-3px}
 #work .quick-green .legend{display:flex;flex-wrap:wrap;gap:3px 9px;font-variant-numeric:tabular-nums}
 #work .quick-green .legend span[hidden]{display:none!important}
 #work .quick-green .bed[data-paused=true] time{color:#884302!important;background:#ffeed5!important;border-radius:6px;padding-inline:3px}
@@ -461,9 +461,9 @@ html[data-sage] body #work .bed .detail[data-phase=soon] time{color:#704b00;back
 html[data-sage] body #work .bed .detail:is([data-phase=urgent],[data-phase=due]) time{color:#9e2d06;background:#ffebd6}
 html[data-sage] body #board .rb-card[data-rb-status=review]{outline:2px solid #c34831!important}
 html[data-sage] body #board .rb-card:is([data-rb-status=cleaning],[data-rb-status=maintenance]){background-image:repeating-linear-gradient(135deg,#66756912 0 5px,transparent 5px 12px)!important}
-html[data-sage] body :is(#board,#sgStrip) .careHighlight{outline:3px solid var(--sg-key)!important;outline-offset:-3px}
+html[data-sage] body :is(#board,#sgStrip) .careHighlight{outline:3px solid var(--sg-accent)!important;outline-offset:-3px}
 #kpis button.kpi{cursor:pointer;font:inherit;font-size:13px}
-#kpis button.kpi:hover{outline:2px solid var(--sg-key)}
+#kpis button.kpi:hover{outline:2px solid var(--sg-accent)}
 #careSoon strong{color:#995617}
 .careNext{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 0;font-size:14px}
 
@@ -472,20 +472,20 @@ html[data-sage] body :is(#board,#sgStrip) .careHighlight{outline:3px solid var(-
 #workNavSurface .waiting-dock-heading>.flex>button{padding:5px 7px!important;min-height:28px}
 .careReasons{display:flex;flex-wrap:wrap;gap:4px;padding:6px 0}
 .careReasons button{font-size:12px;padding:5px 7px;border-radius:8px;background:var(--sg-tint);color:var(--sg-ink);border:1px solid var(--sg-border)}
-.careWaiting{color:var(--sg-sub);font-size:11px}
+.careWaiting{color:var(--sg-mute);font-size:11px}
 .rf-wait-row[data-delay=red]{box-shadow:inset 3px 0 #bf392a!important}
 .rf-wait-row[data-delay=amber]{box-shadow:inset 3px 0 #daa01d!important}
 #work .wait[data-delay=red]{color:#922c21;background:#ffe6dd;padding:2px;border-radius:4px}
 #work .wait[data-delay=amber]{color:#754900;background:#fff0c1}
 #modal .careAssign,.careCompare{background:var(--sg-face);border:1px solid var(--sg-border);padding:10px 12px;border-radius:12px;margin:8px 0}
 #modal .careAssign{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-#modal .careAssign small{display:block;color:var(--sg-sub)}#modal .careAssign select{max-width:255px}
+#modal .careAssign small{display:block;color:var(--sg-mute)}#modal .careAssign select{max-width:255px}
 #careBatch output{display:block;margin:7px 0;color:#955106}
 .careCompare summary{cursor:pointer;font-weight:700}
 
 
 #work .quick-green .careRoute{display:flex;align-items:center;justify-content:space-between}
-#work .quick-green .careRoute button{font-size:11px;color:var(--sg-key);border:0;background:transparent;padding:0 4px;height:16px;min-height:16px}
+#work .quick-green .careRoute button{font-size:11px;color:var(--sg-accent);border:0;background:transparent;padding:0 4px;height:16px;min-height:16px}
 #work .quick-green[data-view=tiny] .presets{display:none!important}
 #work .quick-green[data-view=tiny] .workbar{grid-template-columns:1fr}
 #work .quick-green .panel-actions .carePending::before,#flowDockCall:is([data-delivery=error],[data-delivery=stored],[data-delivery=pending]) .sgBell:after{content:'';display:inline-block;width:8px;height:8px;background:#d76815;border-radius:50%;box-shadow:0 0 0 2px #ffebdc;flex:none}
@@ -509,12 +509,26 @@ html[data-sage] body :is(#board,#sgStrip) .careHighlight{outline:3px solid var(-
 .careSwitch{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .careSwitch button:last-child{margin-left:auto}
 #modal .careItem,#modal .careHistory{display:grid;width:100%;min-height:50px;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--sg-border);background:var(--sg-face);color:var(--sg-ink);box-shadow:none;text-align:left;border-radius:12px;margin:6px 0;grid-template-columns:minmax(96px,18%) 1fr auto;font-size:14px}
-#modal .careItem:hover{border-color:var(--sg-key);background:var(--sg-tint)}
+#modal .careItem:hover{border-color:var(--sg-accent);background:var(--sg-tint)}
 .careItem[data-kind=alert] b{color:#ae381e}
 .careItem[data-kind=soon] b,.careItem[data-kind=pause] b{color:#925111}
 #modal .careHistory{grid-template-columns:1fr auto;overflow-wrap:anywhere}
 .careHistory div{display:grid;gap:3px}
-.careHistory :is(small,span){font-size:13px;color:var(--sg-sub)}
+.careHistory :is(small,span){font-size:13px;color:var(--sg-mute)}
 .careLogSearch{width:100%;margin-top:12px}
 @media(max-width:1290px){#boardArea .board-heading:has(#careShift){flex-wrap:wrap}#boardArea .board-heading:has(#careShift) h2{font-size:16px!important}}
+
+
+html[data-sage][data-depth=flat] body :is(.rb-card,.kpi,.btn,.sgDialog button,#sgStrip button,#sgNav button,#sgFavorites button,#work button,.quick-green .map .bed){box-shadow:none!important;border-color:var(--sg-border)!important}
+html[data-sage] :is(#kpis,.rb-card,.quick-green .map,.careBuild) :is(strong,time){font-variant-numeric:tabular-nums}
+html[data-sage] .sgDialog .careBuild>div{display:grid;grid-template-columns:minmax(72px,1fr) minmax(65px,1fr) 1.5fr;gap:6px;padding:8px 0;border-bottom:1px solid var(--sg-border);font-size:13px}
+.careBuild span:nth-child(2){font-weight:740}.careBuild span:last-child{text-align:right}
+html[data-sage] body #workNavSurface .waiting-dock-heading>.flex{gap:4px!important;display:flex!important;flex-wrap:wrap!important}
+html[data-sage] body #workNavSurface .waiting-dock-heading>.flex .btn{font-size:12px!important;min-width:0!important;margin:0!important;padding-inline:6px!important}
+html[data-short-queue=true] #workNavSurface .rf-wait-row .careWaiting{display:none}
+html[data-short-queue=true] #workNavSurface .rf-wait-row[data-delay=amber] .rf-wait-alert,html[data-short-queue=true] #workNavSurface .rf-wait-row[data-delay=red] .rf-wait-alert{display:block!important}
+html[data-alert-text=true] :is(#board,#quick-bed-menu) .sgRing:is([data-phase=soon],[data-phase=urgent],[data-phase=due])::after{content:'종료 예정';position:absolute;top:-9px;font-size:11px;line-height:16px;padding:0 5px;border-radius:6px;background:#ffefae;color:#664100}
+html[data-alert-text=true] :is(#board,#quick-bed-menu) .sgRing[data-phase=urgent]::after{content:'종료 임박';background:#ffd1ac;color:#7d3608}
+html[data-alert-text=true] :is(#board,#quick-bed-menu) .sgRing[data-phase=due]::after{content:'종료 확인';background:#fae1df;color:#942d1c}
+@media(prefers-reduced-motion:reduce){#flowDockCall,#board article,#quick-bed-menu,.sgDialog button{transition:none!important;animation:none!important}}
 

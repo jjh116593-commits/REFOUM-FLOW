@@ -106,7 +106,7 @@
   function restore(){document.body.removeAttribute('data-clear-tools');reveal.hidden=true}
   restore();
   const clearFor=card=>{
-   if(!card||!form.isConnected||form.matches(':focus-within')||form.querySelector('input')?.value||form.querySelector('output')?.textContent||$('#r9Access')?.matches(':focus-within,:has(details[open])'))return;
+   if(!window.RFSage?.settings().autoDock||!card||!form.isConnected||form.matches(':focus-within')||form.querySelector('input')?.value||form.querySelector('output')?.textContent||$('#r9Access')?.matches(':focus-within,:has(details[open])'))return;
    const r=card.getBoundingClientRect();
    const overlaps=[form,$('#r9Access')].some(el=>{
     if(!el||!el.offsetWidth)return false;

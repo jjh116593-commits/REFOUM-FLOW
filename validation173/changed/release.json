@@ -1,6 +1,6 @@
 {
   "app": "CARE-BOARD",
-  "version": "1.9.172",
+  "version": "1.9.173",
   "maxSchema": 4,
   "minSchema": 1,
   "features": [
@@ -189,8 +189,8 @@
     "shared-island-theme",
     "care-workspace"
   ],
-  "hotfix": "인수인계 현황 · 기록별 이동 · 변경 전후 및 직전 작업 복구",
+  "hotfix": "업데이트 상태 · 개인별 가독성 · 모니터별 SIGNAL 위치 복원",
   "productName": "리포움 플로우",
   "productNameEn": "RE:FOUM FLOW",
-  "build": "1.9.172"
+  "build": "1.9.173"
 }

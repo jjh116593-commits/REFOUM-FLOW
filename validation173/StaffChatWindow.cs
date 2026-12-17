@@ -105,6 +105,12 @@ namespace RefoumReceiver {
   }
   void FitSaved(){
    if(quick){
+    var monitor=Screen.FromPoint(Cursor.Position);
+    int[] saved;
+    if(options.QuickDisplays!=null&&options.QuickDisplays.TryGetValue(monitor.DeviceName,out saved)&&saved!=null&&saved.Length==4&&saved[2]>=200&&saved[3]>=80){
+     var work=monitor.WorkingArea;
+     FitToArea(new Rectangle(work.Left+saved[0],work.Top+saved[1],saved[2],saved[3]),work);return;
+    }
     if(options.Fix67QuickPlaced||options.DockHasPlacement){
      var old=options.Fix67QuickPlaced?new Rectangle(options.Fix67QuickX,options.Fix67QuickY,options.Fix67QuickWidth,options.Fix67QuickHeight):
       new Rectangle(options.DockX,options.DockY,Math.Max(340,options.DockWidth),240);
@@ -159,6 +165,9 @@ namespace RefoumReceiver {
    if(quick){
     options.Fix67QuickPlaced=true;options.Fix67QuickX=box.X;options.Fix67QuickY=box.Y;
     options.Fix67QuickWidth=box.Width;options.Fix67QuickHeight=box.Height;
+    var monitor=Screen.FromRectangle(box);
+    if(options.QuickDisplays==null)options.QuickDisplays=new Dictionary<string,int[]>();
+    options.QuickDisplays[monitor.DeviceName]=new int[]{box.X-monitor.WorkingArea.Left,box.Y-monitor.WorkingArea.Top,box.Width,box.Height};
     try{Storage.Save(options);}catch(Exception error){Program.Record("FIX67_QUICK_PLACEMENT",error);}return;
    }
    options.StaffChatPlaced=true;options.StaffChatX=box.X;options.StaffChatY=box.Y;
