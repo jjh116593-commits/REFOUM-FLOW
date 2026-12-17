@@ -85,7 +85,9 @@ function getPreferences(api, me, routes) {
       font:['small','standard','large'].includes(legacy?.font) ? legacy.font : 'standard',
       density:legacy?.density==='tight' ? 'tight' : 'standard',
       presetRows:String(legacy?.presetRows)==='2'?'2':'1',
-      bedView:legacy?.bedView==='detail' ? 'detail' : 'simple'
+      bedView:legacy?.bedView==='detail' ? 'detail' : 'simple',
+      display:['tiny','normal','full'].includes(legacy?.display)?legacy.display:'previous',
+      peek:legacy?.peek==='on'?'on':'off'
     }
   };
 }
@@ -116,7 +118,7 @@ export async function mountQuick(root, api, me, params) {
   shell.innerHTML = `
     ${sidebar?'':`<header class="titlebar" ${params.get('embedded')==='1'?'hidden':''}><span class="identity"><img class="brand-mark" alt="" src="/brand-static/symbol.svg">간편업무</span><div class="title-tools"></div></header>`}
     <div class="workbar">
-      <form class="query"><small class="careRoute"></small><label class="input-frame"><i class="search-icon" aria-hidden="true"></i><input aria-label="환자명 또는 차트번호" placeholder="환자명 또는 차트번호" autocomplete="off" maxlength="40"></label><button class="call" type="submit">호출</button></form>
+      <form class="query"><div class="careRoute"><span></span><button type="button" class="careLast" hidden>최근 입력</button></div><label class="input-frame"><i class="search-icon" aria-hidden="true"></i><input aria-label="환자명 또는 차트번호" placeholder="환자명 또는 차트번호" autocomplete="off" maxlength="40"></label><button class="call" type="submit">호출</button></form>
       ${sidebar?panelActions:''}
       <div class="presets"><strong id="quick-preset-title">빠른 호출</strong><div class="preset-items preset-shelf" role="group" aria-labelledby="quick-preset-title"></div></div>
       <div class="candidates" hidden></div>
@@ -209,7 +211,7 @@ export async function mountQuick(root, api, me, params) {
   }
 
   function message(text,error=false) {
-    feedback.textContent = text;
+    delete feedback.dataset.delivery;feedback.textContent = text;
     feedback.toggleAttribute('data-error',error);
   }
   function applyAppearance(value) {
@@ -236,7 +238,7 @@ export async function mountQuick(root, api, me, params) {
     shelf.replaceChildren(...presetNodes,editor,more);
     fitPresets();
     $('.statusbar [data-source]').textContent=labels[settings.source];
-    $('.careRoute').textContent=labels[settings.source]+' → '+(labels[settings.target]||'수신 구역 설정 필요');
+    $('.careRoute span').textContent=labels[settings.source]+' → '+(labels[settings.target]||'수신 구역 설정 필요');
     drawCallState();
     if(focused===editor)editor.focus();
     else if(focused===more&&!more.hidden)more.focus();
@@ -300,9 +302,32 @@ export async function mountQuick(root, api, me, params) {
   void document.fonts?.ready.then(()=>{if(shelf.isConnected)fitPresets();});
   addEventListener('pagehide',()=>{presetObserver.disconnect();cancelAnimationFrame(presetFrame);});
   addEventListener('pageshow',event=>{if(event.persisted){presetObserver.observe(shelf);fitPresets();}});
+  let previousCall,checkDelivery=0;
+  const reuse=$('.careLast');
+  reuse.onclick=()=>{
+    if(privacy||pendingCall||callBusy||!previousCall||field.value.trim()||Date.now()-previousCall.at>600000)return;
+    field.value=previousCall.chart;field.dispatchEvent(new Event('input'));field.focus();
+  };
+  function callBadge(unconfirmed){
+    const node=shell.querySelector('.careSent');
+    if(node){node.classList.toggle('carePending',unconfirmed);node.title=unconfirmed?'수신 확인이 필요한 호출':'최근 호출과 PC별 수신'}
+  }
+  async function checkSent(id){
+    const mark=++checkDelivery;
+    for(const delay of [900,3100,8000]){
+      await new Promise(resolve=>setTimeout(resolve,delay));
+      if(mark!==checkDelivery||!shell.isConnected||!previousCall)return;
+      try{
+        const r=await api.board(true);
+        if(mark!==checkDelivery)return;
+        if(r.delivery?.some(row=>row.id===id&&(row.popup||row.sound))){callBadge(false);if(!field.value&&!callBusy&&feedback.dataset.delivery===id)message('호출 저장 · 수신 PC 확인');return}
+      }catch{}
+    }
+  }
   function drawCallState() {
     for (const btn of [mainCall,...presetNodes]) btn.disabled=callBusy||!field.value.trim();
     field.readOnly = callBusy;
+    reuse.hidden=privacy||!previousCall?.chart||callBusy||!!pendingCall||!!field.value.trim()||Date.now()-previousCall.at>600000;
   }
   const receiptButton=button('전송 결과 확인',async()=>{
     if(!pendingCall||callBusy)return;
@@ -356,15 +381,19 @@ export async function mountQuick(root, api, me, params) {
       }
       const key=JSON.stringify([person.name,person.chart,person.id,person.queue,preset.template,preset.targetStation,source]);
       if (pendingCall && pendingCall.key!==key) throw Object.assign(Error('이전 호출 결과를 확인하려면 같은 환자와 문구로 다시 호출하세요.'),{pendingIntent:true});
+      if(!pendingCall&&previousCall?.key===key&&Date.now()-previousCall.at>=10000&&Date.now()-previousCall.at<30000&&
+         !confirm('30초 이내에 같은 대상에게 같은 문구를 보냈습니다. 다시 호출할까요?'))return;
       pendingCall ||= {key,id:nonce(),intent,person};
       pendingCall.sent=true;
       const sent=pendingCall;
       const response=await api.quickCall(person,preset,source,sent.id,()=>pendingCall===sent&&settings.source===source&&field.isConnected);
       if (!response.ok) throw Error('호출 결과를 확인하지 못했습니다.');
       pendingCall=null;
+      if(!api.preview)previousCall={key,chart:person.chart,at:Date.now()};
       field.value='';
       field.dispatchEvent(new Event('input'));
       message(api.preview?'교육용 호출 확인 · 발송 없음':response.replayed?'호출 저장을 확인했습니다.':response.delivered?new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' · '+labels[preset.targetStation]+'로 보냄':'호출을 저장했습니다. 수신 PC 연결을 확인하세요.');
+      if(!api.preview){feedback.dataset.delivery=response.id||'';callBadge(true);if(response.id)void checkSent(response.id)}
       void refresh();
     } catch (error) {
       const unknown=callOutcomeUnknown(error);
@@ -428,12 +457,15 @@ export async function mountQuick(root, api, me, params) {
         const head=el('header','delivery-head');head.append(heading,tool('보낸 호출 닫기','close',()=>dialog.close()));
         dialog.classList.add('delivery-sheet');dialog.setAttribute('aria-label','보낸 호출 · PC별 수신');dialog.removeAttribute('aria-labelledby');
         dialog.addEventListener('close',()=>{dialog.classList.remove('delivery-sheet');dialog.removeAttribute('aria-label');dialog.setAttribute('aria-labelledby','quick-settings-title');},{once:true});
+        const search=el('input','careSearch');search.type='search';search.placeholder='최근 10분 · 시간, 수신 구역, 호출 문구';search.setAttribute('aria-label','보낸 호출 검색');
+        list.prepend(search);
+        search.oninput=()=>{for(const record of list.querySelectorAll('.delivery-row'))record.hidden=!record.textContent.includes(search.value.trim())};
         dialog.replaceChildren(head,hint,list,close);
         dialog.showModal();
       } catch(error) { message(error.message,true); }
       finally { open.disabled = false; }
     },'tab');
-    shell.querySelector('.panel-actions').append(open);
+    open.classList.add('careSent');shell.querySelector('.panel-actions').append(open);
   }
 
   function editWaitReason(row){
@@ -561,6 +593,8 @@ export async function mountQuick(root, api, me, params) {
           bind('버튼 스타일',[['soft','부드러운 민트'],['outline','테두리'],['solid','진한 청록']],'style',preview),
           bind('글자 크기',[['small','작게'],['standard','기본'],['large','크게']],'font',preview),
           bind('화면 밀도',[['standard','기본'],['tight','촘촘하게']],'density',preview),
+          bind('간편업무 표시',[['previous','기존 열림 상태'],['tiny','초소형 · 호출과 인원'],['normal','기본형 · 대기와 베드'],['full','상세형 · 치료와 시간']],'display',preview),
+          bind('초소형 자동 펼침',[['off','사용 안 함'],['on','포인터를 올리면 펼침']],'peek',preview),
           bind('베드 기본 보기',[['simple','간편'],['detail','상세']],'bedView',preview)
         );
         const sequence=el('ol','preset-order');
@@ -610,7 +644,7 @@ export async function mountQuick(root, api, me, params) {
       }
       draft.presets.forEach(row=>{row.label=row.label.trim();});
       try {preferences.save(draft);} catch {hint.textContent='설정을 저장하지 못했습니다.';return;}
-      settings=draft;detail=settings.bedView==='detail';
+      settings=draft;detail=settings.bedView==='detail';useDisplay();
       applyAppearance(settings);drawPresets();paintBoard();
       dialog.close();
     });
@@ -657,6 +691,10 @@ export async function mountQuick(root, api, me, params) {
     $('.connection').dataset.up='true';
     $('.connection').textContent=api.preview?'교육 모드':'서버 연결';
     if (changed && !drag) paintBoard();
+    const reviews=board.beds.filter(b=>b.needsReview).length;
+    const tab=shell.querySelector('[data-panel="beds"]');
+    tab.classList.toggle('carePending',!!reviews);
+    if(reviews)tab.setAttribute('title','치료 종료 확인 '+reviews+'건');else tab.removeAttribute('title');
   }
   async function refresh() {
     if(sidebar&&(!shell.isConnected||window.frameElement?.hidden))return;
@@ -1031,6 +1069,32 @@ export async function mountQuick(root, api, me, params) {
     } finally {actionBusy=false;}
   }
 
+  function useDisplay(){
+    if(settings.display==='previous'){delete shell.dataset.view;return}
+    shell.dataset.view=settings.display;
+    panels.clear();
+    if(settings.display!=='tiny'){panels.add('queue');panels.add('beds')}
+    detail=settings.display==='full';
+    openPanels();
+    if(api.host)native('quick-auto-fit');
+  }
+  const peek=()=>settings.display==='tiny'&&settings.peek==='on';
+  let peeking=false,peekTimeout;
+  shell.addEventListener('pointerenter',e=>{
+    clearTimeout(peekTimeout);
+    if(e.pointerType!=='mouse'||!peek()||panels.size)return;
+    peekTimeout=setTimeout(()=>{if(!peek()||panels.size||dialog.open)return;
+      peeking=true;panels.add('queue');panels.add('beds');openPanels()},260);
+  });
+  shell.addEventListener('pointerleave',()=>{
+    clearTimeout(peekTimeout);
+    peekTimeout=setTimeout(()=>{
+      if(!peeking||dialog.open||actionBusy||callBusy||activeBed||selected||shell.matches(':focus-within')||shell.matches(':hover'))return;
+      peeking=false;panels.clear();openPanels();
+    },600);
+  });
+  shell.addEventListener('click',e=>{if(e.target.closest('[data-panel]'))peeking=false},true);
+  useDisplay();
   applyAppearance(settings);drawPresets();openPanels();
   void refresh();
   if (api.host||api.preview) {
@@ -1045,6 +1109,7 @@ export async function mountQuick(root, api, me, params) {
   const tick=()=>{
     if(sidebar&&(!shell.isConnected||window.frameElement?.hidden))return;
     const now=Date.now()+clock;
+    if(previousCall&&Date.now()-previousCall.at>600000){previousCall=null;reuse.hidden=true;callBadge(false)}
     for (const tag of shell.querySelectorAll('time[data-until],time[data-since]')) {
       tag.textContent=time(tag.dataset.until?tag.dataset.until-now:now-tag.dataset.since);
       if(tag.dataset.limit){

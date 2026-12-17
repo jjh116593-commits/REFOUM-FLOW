@@ -517,7 +517,7 @@ function mountWorkStatus(){let el=$('#workStatusSurface');if(el)return el;el=doc
  bindWorkIndicators(el);bindWorkPopovers(el);bindTopStrip(el);placeWorkStatusMessages();if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>queueFitEightSizing()).observe(el);return el;
 }
 function workReleaseLabel(serverPatch,mode){
- const client='1.9.170';
+ const client='1.9.171';
  if(IS_TRAINING||mode==='training')return '화면 '+client+' · 교육 화면 · 운영 서버 미연결';
  if(mode==='local')return '화면 '+client+' · 로컬 데모';
  const safe=/^(?:[0-9]+\.[0-9]+\.[0-9]+|Fix[0-9]{1,4}(?:-R[0-9]{1,2})?)$/.test(serverPatch||'')?serverPatch:'확인 불가';

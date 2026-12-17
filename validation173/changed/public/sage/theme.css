@@ -1,4 +1,4 @@
-/* 1.9.170 · workspace chrome. Keep clinical colour meanings independent of user tints. */
+/* 1.9.171 · workspace chrome. Keep clinical colour meanings independent of user tints. */
 @font-face{font-family:SageUI;src:url(./pretendard.woff2) format('woff2');font-weight:100 900;font-display:swap}
 html[data-sage]{
  --rf-ui-ko:SageUI,Pretendard,Malgun Gothic,system-ui,sans-serif;--sg-ink:#18211c;--sg-mute:#525f56;
@@ -482,4 +482,25 @@ html[data-sage] body :is(#board,#sgStrip) .careHighlight{outline:3px solid var(-
 #modal .careAssign small{display:block;color:var(--sg-sub)}#modal .careAssign select{max-width:255px}
 #careBatch output{display:block;margin:7px 0;color:#955106}
 .careCompare summary{cursor:pointer;font-weight:700}
+
+
+#work .quick-green .careRoute{display:flex;align-items:center;justify-content:space-between}
+#work .quick-green .careRoute button{font-size:11px;color:var(--sg-key);border:0;background:transparent;padding:0 4px;height:16px;min-height:16px}
+#work .quick-green[data-view=tiny] .presets{display:none!important}
+#work .quick-green[data-view=tiny] .workbar{grid-template-columns:1fr}
+#work .quick-green .panel-actions .carePending::before,#flowDockCall:is([data-delivery=error],[data-delivery=stored],[data-delivery=pending]) .sgBell:after{content:'';display:inline-block;width:8px;height:8px;background:#d76815;border-radius:50%;box-shadow:0 0 0 2px #ffebdc;flex:none}
+#work .delivery-sheet .careSearch{width:100%;border:1px solid var(--sg-border);border-radius:8px;padding:8px}
+#work .delivery-row[hidden],#work .careLast[hidden]{display:none!important}
+
+
+#work .r9-dock-head[hidden],.chat .careFilter[hidden],.chat .lunch-entry[hidden]{display:none!important}
+.careChatTools{width:min(96%,390px);max-height:90dvh;padding:14px;border-radius:18px;border:1px solid var(--sg-border);background:var(--sg-solid,#fff);color:var(--sg-ink)}
+.careChatTools .settings-content{display:flex;flex-direction:column;gap:10px;padding:9px 0;max-height:72dvh;overflow:auto}
+.careChatTools :is(input,button,select){min-width:0;max-width:100%;border:1px solid var(--sg-border,#c8d7ce);border-radius:9px;padding:7px;font-size:13px}
+.careChatTools p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.careChatTools .careOptions{display:flex;gap:5px;flex-wrap:wrap}
+.careChatTools .careOptions select{flex:1 1 120px}
+.chat .careMore{margin-left:auto;font-weight:800}
+.chat .bubble .careMessage{min-height:22px;min-width:28px;padding:0 4px;border:none;background:transparent;box-shadow:none}
+.chat .bubble[data-notice=true]{border-left:3px solid #b16b09;background:#fff3d9;color:#382305}
 

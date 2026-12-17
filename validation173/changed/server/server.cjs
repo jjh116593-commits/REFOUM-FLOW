@@ -197,7 +197,7 @@ async function main(stopKey){if(!['demo','local-secure','cloud'].includes(proces
    res.once('finish',()=>{shutdown().then(()=>process.exit(process.exitCode||0));});
    return json(res,202,{ok:true});
   }
-  if(pathname==='/api/config'&&req.method==='GET')return json(res,200,{version:RELEASE,patch:'1.9.170',uiRevision:'v1.9.170',uiFeatures:['bed-detail','preset-editor','ordered-beds','batch-queue','patient-free','updates-menu'],googleReservationSync:!!bookingSheets,lunch:(secureLocal||cloud)&&process.env.REFOUM_LUNCH_DISABLED!=='1',fix67QuickWork:secureLocal,fix67QuickProtocol:secureLocal||cloud?1:null,mode:cloud?'cloud':secureLocal?'local-secure':'shared-demo',pushEnabled:!!pushEnabled||!!mobilePush?.status().enabled,vapidPublicKey:mobilePush?.status().publicKey||(pushEnabled?process.env.VAPID_PUBLIC_KEY:null),mobilePushAvailable:!!mobilePush&&mobilePush.status().available});
+  if(pathname==='/api/config'&&req.method==='GET')return json(res,200,{version:RELEASE,patch:'1.9.171',uiRevision:'v1.9.171',uiFeatures:['bed-detail','preset-editor','ordered-beds','batch-queue','patient-free','updates-menu'],googleReservationSync:!!bookingSheets,lunch:(secureLocal||cloud)&&process.env.REFOUM_LUNCH_DISABLED!=='1',fix67QuickWork:secureLocal,fix67QuickProtocol:secureLocal||cloud?1:null,mode:cloud?'cloud':secureLocal?'local-secure':'shared-demo',pushEnabled:!!pushEnabled||!!mobilePush?.status().enabled,vapidPublicKey:mobilePush?.status().publicKey||(pushEnabled?process.env.VAPID_PUBLIC_KEY:null),mobilePushAvailable:!!mobilePush&&mobilePush.status().available});
   if(pathname==='/healthz')return json(res,lastWorkerAt&&Date.now()-lastWorkerAt<30000?200:503,{status:lastWorkerAt&&Date.now()-lastWorkerAt<30000?'ok':'starting-or-degraded',workerLastSeen:lastWorkerAt});
   if(!pathname.startsWith('/api/')){
    if(!['GET','HEAD'].includes(req.method))throw error(405,'허용하지 않는 메서드입니다.');
@@ -296,7 +296,7 @@ async function main(stopKey){if(!['demo','local-secure','cloud'].includes(proces
    throw error(404,'동기화 경로가 없습니다.');
   }
 
-  if(['/api/fix67/quick-action','/api/desk/patient-match','/api/desk/register-waiting','/api/presence','/api/command','/api/restore','/api/update/prepare','/api/update/finish','/api/update/cancel','/api/queue/call','/api/queue/respond','/api/queue/respond-origin','/api/calls/received','/api/treatment-notices/ack','/api/ai/run','/api/desk/announce','/api/desk/chat-call','/api/staff/message','/api/staff/message/read','/api/accounts','/api/profile/nickname'].includes(pathname)&&req.method==='POST'&&(secureLocal||cloud)&&req.headers['x-care-version']!==RELEASE)throw error(426,'화면 버전이 서버와 다릅니다. 저장하지 않은 입력을 확인한 후 모든 이전 탭을 닫고 다시 접속하세요.');
+  if(['/api/fix67/quick-action','/api/desk/patient-match','/api/desk/register-waiting','/api/presence','/api/command','/api/restore','/api/update/prepare','/api/update/finish','/api/update/cancel','/api/queue/call','/api/queue/respond','/api/queue/respond-origin','/api/calls/received','/api/treatment-notices/ack','/api/ai/run','/api/desk/announce','/api/desk/chat-call','/api/staff/message','/api/staff/draft','/api/staff/message/read','/api/accounts','/api/profile/nickname'].includes(pathname)&&req.method==='POST'&&(secureLocal||cloud)&&req.headers['x-care-version']!==RELEASE)throw error(426,'화면 버전이 서버와 다릅니다. 저장하지 않은 입력을 확인한 후 모든 이전 탭을 닫고 다시 접속하세요.');
   if(pathname==='/api/client-status'&&req.method==='POST'){maintenance.heartbeat(user,await body(req,2048));return json(res,200,{ok:true,maintenance:maintenance.status(),version:RELEASE});}
   if(pathname==='/api/update/status'&&req.method==='GET'){return json(res,200,{...maintenance.status(),review:require('./update-safety.cjs').review(await store.read())});}
   if(pathname.startsWith('/api/update/')&&req.method==='POST'){
@@ -768,6 +768,29 @@ async function main(stopKey){if(!['demo','local-secure','cloud'].includes(proces
    const accounts=await serial(()=>localAuth.manageAccount(input));
    for(const c of [...clients,...chatClients])c.res.end();clients.clear();chatClients.clear();
    setSession(res,{});return json(res,200,{ok:true,accounts,relogin:true});
+  }
+  if(pathname==='/api/staff/draft'&&['GET','POST'].includes(req.method)){
+   if(!secureLocal||!hasPermission(user,'message'))throw error(403,'메시지 권한이 필요합니다.');
+   const write=req.method==='POST';
+   const input=write?await body(req,8192):null;
+   if(write){
+    limit(req,'staff-draft',30,60000);
+    if(input?.actor!==user.id||!['chat','notes'].includes(input.tab)||typeof input.text!=='string'||input.text.length>500||typeof input.target!=='string'||input.target.length>120)throw error(400,'직원과 임시 저장 항목을 확인하세요.');
+   }
+   const result=await serial(async()=>{
+    const data=await inbox.read();
+    const at=Date.now(),drafts=(data.drafts||[]).filter(d=>d.at>at-86400000);
+    if(write){
+     if(maintenance.active)throw error(423,'점검 중에는 임시 저장할 수 없습니다.');
+     const prev=drafts.find(d=>d.actor===user.id&&d.tab===input.tab);
+     if((prev?.key||'')!==input.key)throw error(409,'다른 창에서 임시 저장 내용이 변경되었습니다. 다시 불러오세요.');
+     if(prev)drafts.splice(drafts.indexOf(prev),1);
+     if(input.text)drafts.push({actor:user.id,tab:input.tab,key:require('node:crypto').randomUUID(),at,text:input.text,target:input.target});
+     data.drafts=drafts;await inbox.save(data);
+    }
+    return {actor:user.id,drafts:drafts.filter(d=>d.actor===user.id)};
+   });
+   return json(res,200,result);
   }
   if(pathname==='/api/staff/messages'&&req.method==='GET'){
    if(!secureLocal||!hasPermission(user,'message'))throw error(403,'암호화 로컬 서버의 메시지 권한이 필요합니다.');
