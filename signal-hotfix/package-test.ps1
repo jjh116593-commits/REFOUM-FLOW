@@ -20,7 +20,9 @@ $tool=Join-Path $out 'REFOUM-SIGNAL-Update.exe'
 & $csc /nologo /target:exe /platform:x64 /optimize+ /langversion:5 /codepage:65001 "/out:$tool" /reference:System.dll /reference:System.Core.dll /reference:System.Web.Extensions.dll "/win32icon:$stage\SIGNAL_1.9.173\WindowsApp\receiver.ico" "/resource:$stage\standard\$exe,standard" "/resource:$stage\reception\$exe,reception" "/resource:$hashFile,hashes.json" "$here\Installer.cs"
 if($LASTEXITCODE){throw 'Installer compilation failed'}
 $root=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'REFOUM-Flow-Integrated'
-if(Test-Path $root){throw 'An existing profile occupies the isolated test location'}
+if($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted'){throw 'Run the installer acceptance test on the disposable Windows runner.'}
+if(Test-Path "$root\App"){throw 'An existing installation occupies the isolated test location'}
+if(Test-Path $root){Move-Item -LiteralPath $root -Destination "$stage\profile-from-connection-test"}
 
 function Invoke-Update([string[]]$Options,[int]$Expected=0){
     & $tool --no-pause @Options
