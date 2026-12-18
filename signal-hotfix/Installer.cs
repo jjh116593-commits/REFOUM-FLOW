@@ -14,7 +14,6 @@ using System.Web.Script.Serialization;
 // either direction if the process or the workstation stops between files.
 internal static class Installer {
     const string Exe = "REFOUM-Flow-Unified.exe";
-    const string ControllerHash = "54058245dac245951a6750788944fd808b2c670d6ff330f2303eb61c3a585942";
     const string Old = "1.9.173.0", New = "1.9.173.1";
     static readonly string[] Receipts = {"fix67-staff-r10.json","cumulative-verified-fix66-r5.json"};
     static readonly JavaScriptSerializer Json = new JavaScriptSerializer();
@@ -48,7 +47,7 @@ internal static class Installer {
     static Dictionary<string,string> BuildHashes() {
         using(var r=new StreamReader(Resource("hashes.json"))) return Json.Deserialize<Dictionary<string,string>>(r.ReadToEnd());
     }
-    static List<FileChange> Prepare(Dictionary<string,string> hashes,string edition) {
+    static List<FileChange> Prepare(Dictionary<string,string> hashes,string edition,string controllerHash) {
         string src=Path.Combine(App,Exe);
         Require(VersionOf(src)==Old,"이 파일은 현재 Windows 앱 버전 1.9.173.0에 적용합니다. 설치 버전을 확인하세요.");
         string prior=Digest(src);
@@ -58,7 +57,7 @@ internal static class Installer {
             if(!File.Exists(file)) continue;
             PlainPath(file);
             var r=ReadReceipt(file);
-            if(Value(r,"exe")==prior && Value(r,"controller")==ControllerHash &&
+            if(Value(r,"exe")==prior && Value(r,"controller")==controllerHash &&
                Value(r,"nativeFileVersion")==Old && Value(r,"nativeRevision")=="workflow-173") names.Add(name);
         }
         Require(names.Count>1,"현재 앱과 일치하는 v1.9.173 설치 확인 파일을 찾지 못했습니다.");
@@ -101,7 +100,8 @@ internal static class Installer {
         Require(Directory.Exists(App),"평소 앱을 실행하는 Windows 계정으로 업데이트 파일을 열어 주세요. 통합 앱 설치 폴더를 찾지 못했습니다.");
         PlainPath(Root);PlainPath(App);PlainPath(Path.Combine(App,Exe));
         var hashes=BuildHashes();
-        Require(Digest(Path.Combine(App,"server-start.cjs"))==ControllerHash,"설치된 실행기가 v1.9.173과 다릅니다.");
+        string controllerHash=Digest(Path.Combine(App,"server-start.cjs"));
+        Require(controllerHash==hashes["flowController"] || controllerHash==hashes["staffController"],"설치된 실행기가 v1.9.173과 다릅니다.");
         foreach(var file in RuntimeFiles) Require(Digest(Path.Combine(App,file))==hashes[file],"설치된 WebView 구성 파일이 다릅니다. "+file);
         var edition=File.Exists(Path.Combine(App,"reception-profile.txt"))?"reception":"standard";
         List<FileChange> changes;
@@ -110,7 +110,7 @@ internal static class Installer {
             changes=Json.Deserialize<List<FileChange>>(File.ReadAllText(Path.Combine(Backup,"files.json")));
         } else {
             Require(!rollback,"이 업데이트의 복원 기록이 없습니다.");
-            changes=Prepare(hashes,edition);
+            changes=Prepare(hashes,edition,controllerHash);
         }
         Require(changes!=null && changes.Count>=2 && changes.Count<=3 &&
             changes.All(c=>c!=null && (c.Name==Exe || Receipts.Contains(c.Name))) &&
@@ -124,7 +124,12 @@ internal static class Installer {
             Require(Digest(orig)==c.Before && Digest(next)==c.After,"복원 파일 검증 실패. "+c.Name);
             string actual=Digest(live);
             Require(actual==c.Before || actual==c.After,"다른 업데이트가 적용된 파일입니다. "+c.Name);
-            if(c.Name!=Exe) Require(Value(ReadReceipt(orig),"exe")==executable.Before && Value(ReadReceipt(next),"exe")==executable.After,"설치 기록과 실행 파일이 일치하지 않습니다.");
+            if(c.Name!=Exe) {
+                var oldReceipt=ReadReceipt(orig);var newReceipt=ReadReceipt(next);
+                Require(Value(oldReceipt,"exe")==executable.Before && Value(newReceipt,"exe")==executable.After &&
+                        Value(oldReceipt,"controller")==controllerHash && Value(newReceipt,"controller")==controllerHash,
+                        "설치 기록과 실행 파일이 일치하지 않습니다.");
+            }
         }
         // Keep the executable swap last. Both normal launch mutexes are held.
         var initial=changes.ToDictionary(c=>c.Name,c=>Digest(Path.Combine(App,c.Name)));

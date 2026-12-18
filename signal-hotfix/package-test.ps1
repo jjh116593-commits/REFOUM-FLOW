@@ -6,6 +6,9 @@ $out=Join-Path $stage 'delivery'
 New-Item -ItemType Directory $out | Out-Null
 function Digest($file){(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()}
 $hashes=@{}
+$flowController=Join-Path $stage 'FLOW_1.9.173\controllers\current.cjs'
+$hashes.flowController=Digest $flowController
+$hashes.staffController=Digest "$stage\SIGNAL_1.9.173\WindowsApp\server-start.cjs"
 foreach($edition in 'standard','reception') {$hashes[$edition]=Digest "$stage\$edition\$exe"}
 foreach($dll in 'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll'){
     $hashes[$dll]=Digest "$stage\SIGNAL_1.9.173\WindowsApp\StaffRuntime\$dll"
@@ -34,6 +37,10 @@ foreach($role in 'server','staff','reception'){
     if($role -eq 'server'){
         Rename-Item -LiteralPath "$app\$receipt" -NewName 'cumulative-verified-fix66-r5.json'
         $receipt='cumulative-verified-fix66-r5.json'
+        Copy-Item -LiteralPath $flowController -Destination "$app\server-start.cjs" -Force
+        $integrated=Get-Content -LiteralPath "$app\$receipt" -Raw | ConvertFrom-Json
+        $integrated.controller=$hashes.flowController
+        $integrated | ConvertTo-Json | Set-Content -LiteralPath "$app\$receipt" -Encoding UTF8
     }
     $protected=@{}
     foreach($file in 'UserData\settings.json','OneClick\server-profile.json'){

@@ -38,20 +38,29 @@ try {
     $quoted = ($arguments | ForEach-Object { '"'+$_+'"' }) -join ' '
     $proc = Start-Process node -ArgumentList $quoted -PassThru -RedirectStandardOutput "$stage\server.out" -RedirectStandardError "$stage\server.err"
     $ready = $false
-    for ($i=0; $i -lt 100; $i++) {
+    $lastError = ''
+    for ($i=0; $i -lt 50; $i++) {
         if ($proc.HasExited) { throw (Get-Content "$stage\server.err" -Raw) }
         try {
-            if ((Invoke-RestMethod "$uri/api/config" -TimeoutSec 3 -UseBasicParsing).version -eq '1.9.173') { $ready=$true; break }
-        } catch {}
+            $config=Invoke-RestMethod "$uri/api/config" -TimeoutSec 2 -UseBasicParsing
+            if ($config.version -eq '1.9.173') { $ready=$true; break }
+            $lastError="Unexpected version $($config.version)"
+        } catch { $lastError=$_.Exception.Message }
         Start-Sleep -Milliseconds 300
     }
-    if (!$ready) { throw 'Synthetic HTTPS server did not start' }
+    if (!$ready) {
+        Get-Content "$stage\server.out","$stage\server.err"
+        throw "Synthetic HTTPS server did not start: $lastError"
+    }
     foreach ($mode in 'original','patched-server','patched-staff') {
         $out = if ($mode -eq 'original') { "$stage\original" } else { "$stage\standard" }
         $role = if ($mode -eq 'patched-staff') { 'staff' } else { 'server' }
         [IO.File]::WriteAllText("$out\role.txt",$role)
         & "$out\ConnectionTest.exe" $mode $uri "$stage\userdata-$mode"
-        if ($LASTEXITCODE) { throw "Connection regression failed for $mode" }
+        if ($LASTEXITCODE) {
+            Get-Content "$stage\userdata-$mode\startup.log","$stage\server.err" -Tail 25 -ErrorAction SilentlyContinue
+            throw "Connection regression failed for $mode"
+        }
     }
     Get-Content "$stage\server.out"
 } finally {
