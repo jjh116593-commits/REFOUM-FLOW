@@ -1,0 +1,16 @@
+{
+  "files": {
+    "public/index.html": "0ff95f18a6ee8bbb376f81e468f102bcace557b1773069071cb44716a750b8f7",
+    "public/fix67/mini/bridge.js": "ce22da05ea669a872e389a341a53a438bf606ff341f9d0cee8bda2674c26bb3c",
+    "public/fix67/ui.js": "82094cae47f12ad47acbe11633ce26ad9c34fd645d6d29cf5fd1d34e8cbcb56b",
+    "public/sage/theme.css": "81cb7800ad4880eb9915d470c86d27f33dc1776b25d4df69b1b950f2dc39a0a8",
+    "public/sage/theme.js": "5804d4b81df58d3cfa257358dfff348f260511b470a9fa68b92a9c855c67c81c",
+    "public/sage/workspace.js": "9861dce22941dbae740f7349a6213b8005373497abb6c1b781cf56180d361a4d",
+    "server/server.cjs": "7d4255664a497db5aa1e7fe3ef5f41546fef1dc1f76a7ed7f0b1c585557d18fa",
+    "server/work-focus.cjs": "cbe91d58c6eea90cd9ce329410ef78228530ca240fd8c2dc61037a75df4889f0"
+  },
+  "controllers": {
+    "9a8a16a9dc947d63cc30cc756bf579ea1791da460d8d4e295637797e6376284d": "7e4c714168983a75ee5fcdcd97e0acf9969e5c5c0d64cf37d3c0ff7019c636f0",
+    "54058245dac245951a6750788944fd808b2c670d6ff330f2303eb61c3a585942": "bc2b7011b2a4c2f1f884a4b30000d0334131b65e7f13876f8cf8bea3253040cd"
+  }
+}

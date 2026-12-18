@@ -1,0 +1,31 @@
+name: FLOW 1.8.0 Windows SIGNAL
+on:
+  push:
+    branches: ['verify/flow-180-signal-windows']
+    paths: ['flow180/**', '.github/workflows/windows-flow180.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Retrieve the previously shipped native updater
+        uses: actions/download-artifact@v4
+        with:
+          name: REFOUM-SIGNAL-1.9.173.1-Windows
+          run-id: '50203576350'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/native-original
+      - name: Verify both Windows roles against the 1.8.0 server
+        shell: powershell
+        run: ./flow180/win/verify.ps1
