@@ -110,7 +110,16 @@ class ConnectionTest {
             return;
         }
 
-        ((Button)Field(main,"login")).PerformClick();
+        var button=(Button)Field(main,"login");
+        var tabPage=button.Parent;
+        while(tabPage!=null && !(tabPage is TabPage)) tabPage=tabPage.Parent;
+        Require(tabPage!=null,"login button has no connection tab");
+        main.Show();main.Activate();
+        ((TabControl)Field(main,"settingsTabs")).SelectedTab=(TabPage)tabPage;
+        // Dispatch the real button Click event on the UI thread. The desktop
+        // on hosted runners need not grant focus to a foreground window.
+        typeof(Button).GetMethod("OnClick",BindingFlags.Instance|BindingFlags.NonPublic)
+            .Invoke(button,new object[]{EventArgs.Empty});
         Func<string> describe=()=>Describe(main);
         Func<int> connections=()=>{
             string file=Path.Combine(dir,"startup.log");
@@ -132,8 +141,13 @@ class ConnectionTest {
             sourceMode="frontdesk",targetStation="therapy"},CancellationToken.None);
         string id=Protocol.Str(sent,"id");
         Func<List<Notice>> pending=()=>(List<Notice>)Field(main,"pending");
-        await Until(()=>pending().Any(n=>n.Id==id),describe);
+        await Until(()=>pending().Any(n=>n.Id==id && n.PopupShown),describe);
         Require(pending().Count(n=>n.Id==id)==1,"duplicate native notice");
+        if(mode=="patched-staff") {
+            string initial=((Label)Field(main,"status")).Text;
+            Invoke(main,"SetStatus",Field(main,"connectionText"));
+            Require(((Label)Field(main,"status")).Text==initial,"repeated login preference warning");
+        }
         await Until(()=>!(bool)Field(main,"loggingIn"),describe);
         Console.WriteLine("PASS "+mode+" login button, authenticated stream and native notice");
     }

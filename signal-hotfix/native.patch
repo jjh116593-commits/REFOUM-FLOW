@@ -19,7 +19,7 @@
 -  void SetStatus(string text){if(unified!=null&&!unified.IsDisposed)unified.UpdateConnection(text);if(mainNameEntry!=null)mainNameEntry.SetAvailable(connected&&!responding&&!locked);PaintStation();connectionText=text;status.Text=text;status.ForeColor=connected?Color.DarkGreen:Color.Firebrick;tray.Text="RE:FOUM FLOW · "+(connected?"호출 수신 중":"연결 확인 필요");unread.Text="미확인 "+pending.Count+"건"+(overflow>0?" · 표시 한도 초과 "+overflow+"건: 현황판에서 확인":"");}
 -  void Problem(Exception ex){
 +  bool rememberWriteFailed;
-+  void SetStatus(string text){if(connected&&rememberWriteFailed)text+=" · 이 PC의 자동 로그인 저장 상태를 확인하세요.";if(unified!=null&&!unified.IsDisposed)unified.UpdateConnection(text);if(mainNameEntry!=null)mainNameEntry.SetAvailable(connected&&!responding&&!locked);PaintStation();connectionText=text;status.Text=text;status.ForeColor=connected?Color.DarkGreen:Color.Firebrick;tray.Text="RE:FOUM FLOW · "+(connected?"호출 수신 중":"연결 확인 필요");unread.Text="미확인 "+pending.Count+"건"+(overflow>0?" · 표시 한도 초과 "+overflow+"건: 현황판에서 확인":"");}
++  void SetStatus(string text){connectionText=text;if(connected&&rememberWriteFailed)text+=" · 이 PC의 자동 로그인 저장 상태를 확인하세요.";if(unified!=null&&!unified.IsDisposed)unified.UpdateConnection(text);if(mainNameEntry!=null)mainNameEntry.SetAvailable(connected&&!responding&&!locked);PaintStation();status.Text=text;status.ForeColor=connected?Color.DarkGreen:Color.Firebrick;tray.Text="RE:FOUM FLOW · "+(connected?"호출 수신 중":"연결 확인 필요");unread.Text="미확인 "+pending.Count+"건"+(overflow>0?" · 표시 한도 초과 "+overflow+"건: 현황판에서 확인":"");}
 +  void Problem(Exception ex,string display=null,string supportCode=null){
     var http=ex as ApiException;
 -   work19ProblemCode=http!=null?"HTTP "+http.Status:"WORKFLOW_ERROR";
@@ -27,7 +27,7 @@
     work19ProblemAt=DateTime.UtcNow;
     using(var dialog=new BrandWindow{UseCompactHeader=true,Text="리포움 · 오류 확인",ClientSize=new Size(450,220),StartPosition=FormStartPosition.CenterParent}){
      var footer=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=54,Padding=new Padding(8),FlowDirection=FlowDirection.RightToLeft};
-@@ -350,22 +351,75 @@
+@@ -350,22 +351,79 @@
      var copy=new SoftButton{Text="지원 정보 복사",Width=140};
      copy.Click+=(sender,args)=>CopySupportInfo();
      footer.Controls.Add(close);footer.Controls.Add(copy);
@@ -94,8 +94,12 @@
 +    var recoveryPulse=new CallRecoveryPulse();
 +    StartBackground(()=>ReceiveLoop(candidate,options.Station,epoch,token,recoveryPulse),epoch);
 +    StartBackground(()=>Monitor(candidate,epoch,token,recoveryPulse),epoch);
-+    if(dockPermissionUser!=null&&Protocol.Can(dockPermissionUser,"view")&&Protocol.Can(dockPermissionUser,"call"))OpenFix67Quick();
-+    if(openWorkspaceOnLogin){openWorkspaceOnLogin=false;await ShowUnifiedFlow();}
++    bool showWorkspace=openWorkspaceOnLogin;openWorkspaceOnLogin=false;
++    Ui(async ()=>{
++     if(epoch!=generation||token.IsCancellationRequested||exiting)return;
++     if(dockPermissionUser!=null&&Protocol.Can(dockPermissionUser,"view")&&Protocol.Can(dockPermissionUser,"call"))OpenFix67Quick();
++     if(showWorkspace&&epoch==generation&&!token.IsCancellationRequested)await ShowUnifiedFlow();
++    });
 +   }catch(Exception ex){
 +    var auth=ex as ApiException;bool invalid=auth!=null&&(auth.Status==401||auth.Status==403);
 +    string code=LoginFailureCode(stage,ex);
@@ -110,7 +114,7 @@
    async void AuthenticationLost(int epoch,int status){if(epoch!=generation)return;Disconnect(status==403);if(status==401&&options.Remember&&Storage.HasCredential()){await Login(true);}else{autoBlocked=true;SetStatus("로그인 또는 호출 권한을 확인하세요.");OpenSettings();}}
    string Friendly(Exception ex){var a=ex as ApiException;if(a!=null)return a.Message;if(ex is ArgumentException)return ex.Message;return "연결 실패: 서버 실행·병원 네트워크·주소·인증서를 확인하세요. 브라우저에서 같은 주소가 정상 연결되는지 확인해 주세요.";}
    async void ReceiveFix34Test(ReceiverApi active,string json,int epoch,CancellationToken token){
-@@ -414,7 +468,8 @@
+@@ -414,7 +472,8 @@
     Ui(()=>{if(epoch!=generation||token.IsCancellationRequested)return;
      connected=false;
      Program.Record("CALL_DISCONNECTED",error);
@@ -120,7 +124,7 @@
      WarnDisconnected();
     });
    }
-@@ -617,8 +672,7 @@
+@@ -617,8 +676,7 @@
    async Task BeginNoticeSession(ReceiverApi active,int epoch,CancellationToken token){
     string scope=DismissScope;if(noticeSession.HasScope(scope))return;
     // Establish the server clock boundary before starting SSE and all recovery paths.
@@ -156,7 +160,7 @@
     if(String.IsNullOrEmpty(suppliedPassword)&&restored){try{var prior=await Verify(token).ConfigureAwait(false);if(Protocol.Str(prior,"username")==username)return prior;}catch(ApiException ex){if(ex.Status!=401)throw;}Cookies=new CookieContainer();}
 --- a/src/FinishWindow.cs
 +++ b/src/FinishWindow.cs
-@@ -90,7 +90,7 @@
+@@ -90,10 +90,10 @@
     finishWindow=null;finishFilter=null;finishRows=null;pinnedVisit=null;
    }
    void CopySupportInfo(){
@@ -164,4 +168,8 @@
 +   string info="RE:FOUM FLOW v1.9.173.1"+Environment.NewLine+
      "UTC "+(work19ProblemAt??DateTime.UtcNow).ToString("o")+Environment.NewLine+work19ProblemCode+Environment.NewLine+
      "연결 "+(connected?"연결":"미연결")+" · "+(LiveFresh?"최신":"갱신 지연")+Environment.NewLine+
-     "설치 "+(StationPackage.Reception?"직원용":"통합 앱")+" · "+options.Station;
+-    "설치 "+(StationPackage.Reception?"직원용":"통합 앱")+" · "+options.Station;
++    "설치 "+((StationPackage.Reception||IsStaffInstallation())?"직원용":"통합 앱")+" · "+options.Station;
+    try{Clipboard.SetText(info);SetStatus("지원용 정보를 복사했습니다.");}
+    catch(Exception){SetStatus("클립보드에 지원 정보를 복사하지 못했습니다.");}
+   }

@@ -20,6 +20,7 @@ jobs:
         shell: powershell
         run: ./signal-hotfix/windows-test.ps1
       - name: Verify in-place update and rollback, then package the tested Windows binaries
+        if: ${{ !cancelled() }}
         shell: powershell
         run: ./signal-hotfix/package-test.ps1
       - name: Attach verified update
