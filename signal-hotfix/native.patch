@@ -1,0 +1,167 @@
+--- a/src/ReceiverApp.cs
++++ b/src/ReceiverApp.cs
+@@ -17,9 +17,9 @@
+ using Microsoft.Win32;
+ 
+ [assembly: AssemblyTitle("REFOUM FLOW Unified")]
+-[assembly: AssemblyInformationalVersion("1.9.173")]
++[assembly: AssemblyInformationalVersion("1.9.173.1")]
+ [assembly: AssemblyVersion("0.1.2.0")]
+-[assembly: AssemblyFileVersion("1.9.173.0")]
++[assembly: AssemblyFileVersion("1.9.173.1")]
+ [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8",FrameworkDisplayName=".NET Framework 4.8")]
+ namespace RefoumReceiver {
+  public sealed class Options {
+@@ -339,10 +339,11 @@
+    catch(UnauthorizedAccessException){return false;}
+   }
+   void OpenSettings(){Show();WindowState=FormWindowState.Normal;Activate();}
+-  void SetStatus(string text){if(unified!=null&&!unified.IsDisposed)unified.UpdateConnection(text);if(mainNameEntry!=null)mainNameEntry.SetAvailable(connected&&!responding&&!locked);PaintStation();connectionText=text;status.Text=text;status.ForeColor=connected?Color.DarkGreen:Color.Firebrick;tray.Text="RE:FOUM FLOW · "+(connected?"호출 수신 중":"연결 확인 필요");unread.Text="미확인 "+pending.Count+"건"+(overflow>0?" · 표시 한도 초과 "+overflow+"건: 현황판에서 확인":"");}
+-  void Problem(Exception ex){
++  bool rememberWriteFailed;
++  void SetStatus(string text){if(connected&&rememberWriteFailed)text+=" · 이 PC의 자동 로그인 저장 상태를 확인하세요.";if(unified!=null&&!unified.IsDisposed)unified.UpdateConnection(text);if(mainNameEntry!=null)mainNameEntry.SetAvailable(connected&&!responding&&!locked);PaintStation();connectionText=text;status.Text=text;status.ForeColor=connected?Color.DarkGreen:Color.Firebrick;tray.Text="RE:FOUM FLOW · "+(connected?"호출 수신 중":"연결 확인 필요");unread.Text="미확인 "+pending.Count+"건"+(overflow>0?" · 표시 한도 초과 "+overflow+"건: 현황판에서 확인":"");}
++  void Problem(Exception ex,string display=null,string supportCode=null){
+    var http=ex as ApiException;
+-   work19ProblemCode=http!=null?"HTTP "+http.Status:"WORKFLOW_ERROR";
++   work19ProblemCode=supportCode??(http!=null?"HTTP "+http.Status:"WORKFLOW_ERROR");
+    work19ProblemAt=DateTime.UtcNow;
+    using(var dialog=new BrandWindow{UseCompactHeader=true,Text="리포움 · 오류 확인",ClientSize=new Size(450,220),StartPosition=FormStartPosition.CenterParent}){
+     var footer=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=54,Padding=new Padding(8),FlowDirection=FlowDirection.RightToLeft};
+@@ -350,22 +351,75 @@
+     var copy=new SoftButton{Text="지원 정보 복사",Width=140};
+     copy.Click+=(sender,args)=>CopySupportInfo();
+     footer.Controls.Add(close);footer.Controls.Add(copy);
+-    var details=new TextBox{Dock=DockStyle.Fill,Text=ex.Message,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical};
++    var details=new TextBox{Dock=DockStyle.Fill,Text=display??ex.Message,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical};
+     dialog.Controls.Add(details);dialog.Controls.Add(footer);
+     dialog.AcceptButton=close;dialog.CancelButton=close;
+     dialog.ShowDialog(this);
+    }
+   }
+   readonly NumericUpDown popupMessagePoints=new NumericUpDown{Minimum=12,Maximum=48,Increment=2,Width=110};
+-  void SaveOptions(){var quick=ReadQuickCalls();Uri uri=null;if(!String.IsNullOrWhiteSpace(server.Text))uri=Protocol.Origin(server.Text);if(api!=null&&(uri==null||uri.AbsoluteUri!=api.Server.AbsoluteUri||options.Station!=(station.SelectedIndex==3?"radiology":station.SelectedIndex==2?"manual":station.SelectedIndex==1?"frontdesk":"therapy")))throw new ArgumentException("서버 또는 수신 장소를 변경하려면 먼저 로그아웃하세요.");
++  void SaveOptions(bool signingIn=false){var quick=ReadQuickCalls();Uri uri=null;if(!String.IsNullOrWhiteSpace(server.Text))uri=Protocol.Origin(server.Text);if(api!=null&&(uri==null||uri.AbsoluteUri!=api.Server.AbsoluteUri||options.Station!=(station.SelectedIndex==3?"radiology":station.SelectedIndex==2?"manual":station.SelectedIndex==1?"frontdesk":"therapy")))throw new ArgumentException("서버 또는 수신 장소를 변경하려면 먼저 로그아웃하세요.");
+    options.PopupMessagePoints=(int)popupMessagePoints.Value;options.CallPreset=callPresetChoice.SelectedIndex==1?"call-soft":callPresetChoice.SelectedIndex==2?"call-ding":"call";options.TonePercent=(int)toneLevel.Value;options.SpeechPercent=(int)speechLevel.Value;bell.CallPreset=options.CallPreset;bell.TonePercent=options.TonePercent;bell.SpeechPercent=options.SpeechPercent;options.QuickCalls=quick;SaveDevices();options.Server=uri==null?"":uri.AbsoluteUri;options.User=username.Text.Trim();PopupView144.For(options).Points=options.PopupMessagePoints;options.Station=station.SelectedIndex==3?"radiology":station.SelectedIndex==2?"manual":station.SelectedIndex==1?"frontdesk":"therapy";options.Position=position.SelectedIndex==1?"right":"center";if(!options.HasPlacement)options.Width=PopupSizing.WidthAt(size.SelectedIndex);options.TreatmentConfigured=true;options.TreatmentEnabled=treatment.Checked;options.EndByStation[options.Station]=treatment.Checked;options.EndSound=endSound.Checked;options.EndVoice=endVoice.Checked;options.EndRepeat=endRepeat.Checked;options.EndVolume=(int)endVolume.Value;options.ManualVolume=(int)manualVolume.Value;options.ManualKeywords=manualKeywords.Text.Trim();options.CallFile=selectedCall;options.GeneralFile=selectedGeneral;options.ManualFile=selectedManual;options.CallFileName=callName;options.GeneralFileName=generalName;options.ManualFileName=manualName;if(!options.TreatmentEnabled){pending.RemoveAll(n=>n.Treatment);audioHandled.RemoveWhere(id=>id.StartsWith("treatment:")||id.StartsWith("estimate:"));}
+-   options.Sound=sound.Checked;options.Voice=voice.Checked;options.Volume=(int)volume.Value;bool hideChanged=options.Privacy!=privacy.Checked;options.Privacy=privacy.Checked;options.Remember=remember.Checked;options.AutoStart=options.Remember;Storage.Save(options);Storage.Startup(options.AutoStart);if(!options.Remember)Storage.Forget();else if(api!=null&&connected)Storage.SaveSession(api);if(hideChanged)lastCallVoice=null;if(hideChanged&&unified!=null)unified.UpdatePrivacy(options.Privacy);if(hideChanged)CloseFix67Quick();bell.Stop();if(hideChanged&&options.Privacy)foreach(var n in pending)n.Text="호출 안내가 도착했습니다. 현황판에서 확인하세요.";RefreshAlertList();if(popup.Visible)ShowPending();
++   options.Sound=sound.Checked;options.Voice=voice.Checked;options.Volume=(int)volume.Value;bool hideChanged=options.Privacy!=privacy.Checked;options.Privacy=privacy.Checked;options.Remember=remember.Checked;options.AutoStart=options.Remember;Storage.Save(options);if(!options.Remember)Storage.Forget();else if(api!=null&&connected)Storage.SaveSession(api);
++   if(signingIn&&options.Remember)SaveLoginPreference(()=>Storage.Startup(true));else Storage.Startup(options.AutoStart);if(hideChanged)lastCallVoice=null;if(hideChanged&&unified!=null)unified.UpdatePrivacy(options.Privacy);if(hideChanged)CloseFix67Quick();bell.Stop();if(hideChanged&&options.Privacy)foreach(var n in pending)n.Text="호출 안내가 도착했습니다. 현황판에서 확인하세요.";RefreshAlertList();if(popup.Visible)ShowPending();
+   }
+   void StartBackground(Func<Task> work,int epoch){Task.Run(work).ContinueWith(t=>{var ignored=t.Exception;Ui(()=>{if(epoch==generation){connected=false;SetStatus("수신 처리 오류 · 로그아웃 후 다시 연결하세요.");WarnDisconnected();}});},TaskContinuationOptions.OnlyOnFaulted);}
+-  async Task Login(bool restore){if(loggingIn||api!=null)return;loggingIn=true;login.Enabled=false;string supplied=password.Text;password.Clear();try{SaveOptions();if(String.IsNullOrEmpty(options.Server))throw new ArgumentException("현황판 주소를 입력하세요.");var candidate=new ReceiverApi(Protocol.Origin(options.Server));api=candidate;connection=new CancellationTokenSource();int epoch=++generation;SetStatus("서버 연결 확인 중…");bool restored=options.Remember&&Storage.Restore(candidate);if(stationCookies!=null){candidate.Cookies=stationCookies;stationCookies=null;restored=true;}
+-    var chatUser=await candidate.Authenticate(options.User,supplied,restored,()=>options.Remember?Storage.ReadCredential(candidate.Server.AbsoluteUri,options.User):null,connection.Token);
+-    if(epoch!=generation)return;myId=Protocol.Str(chatUser,"id");dockPermissionUser=chatUser;await BeginNoticeSession(candidate,epoch,connection.Token);if(epoch!=generation)return;teamMissing=false;teamChanges.Clear();if(options.Remember){if(!String.IsNullOrEmpty(supplied))Storage.SaveCredential(candidate.Server.AbsoluteUri,options.User,supplied);Storage.SaveSession(candidate);Storage.Startup(true);}autoBlocked=false;if(epoch!=generation)return;server.Enabled=username.Enabled=false;SetStatus(Storage.HasCredential()?"자동 로그인 저장 완료 · 호출 연결 중…":"로그인 완료 · 다음 날 자동 로그인은 비밀번호 입력 후 설정 저장이 필요합니다.");var token=connection.Token;var recoveryPulse=new CallRecoveryPulse();StartBackground(()=>ReceiveLoop(candidate,options.Station,epoch,token,recoveryPulse),epoch);StartBackground(()=>Monitor(candidate,epoch,token,recoveryPulse),epoch);if(dockPermissionUser!=null&&Protocol.Can(dockPermissionUser,"view")&&Protocol.Can(dockPermissionUser,"call"))OpenFix67Quick();if(openWorkspaceOnLogin){openWorkspaceOnLogin=false;await ShowUnifiedFlow();}
+-   }catch(Exception ex){var auth=ex as ApiException;bool invalid=auth!=null&&(auth.Status==401||auth.Status==403);Disconnect(invalid);autoBlocked=invalid||ex is ArgumentException;SetStatus(Friendly(ex)+(autoBlocked?"":" · 자동 재시도 대기"));if(!restore)Problem(new Exception(Friendly(ex)));else if(autoBlocked)OpenSettings();}finally{supplied=null;loggingIn=false;login.Enabled=api==null;PaintStation();}}
++  void SaveLoginPreference(Action save){
++   try{save();}
++   catch(Exception ex){
++    if(!(ex is IOException||ex is UnauthorizedAccessException||ex is CryptographicException||ex is System.Security.SecurityException))throw;
++    rememberWriteFailed=true;
++    Program.Record("LOGIN_PREFERENCE_WRITE_FAILED",ex);
++   }
++  }
++  static string LoginFailureCode(string stage,Exception error){
++   var http=error as ApiException;
++   var web=error as WebException;
++   string kind=http!=null?"HTTP_"+http.Status:web!=null?web.Status.ToString():error.GetType().Name;
++   return stage+"_"+kind;
++  }
++  async Task Login(bool restore){
++   if(loggingIn||api!=null)return;
++   loggingIn=true;login.Enabled=false;rememberWriteFailed=false;
++   string supplied=password.Text,stage="SETTINGS";password.Clear();
++   try{
++    SaveOptions(true);
++    if(String.IsNullOrEmpty(options.Server))throw new ArgumentException("현황판 주소를 입력하세요.");
++    var candidate=new ReceiverApi(Protocol.Origin(options.Server));api=candidate;
++    connection=new CancellationTokenSource();var token=connection.Token;int epoch=++generation;
++    SetStatus("서버 연결 확인 중…");
++    bool restored=options.Remember&&Storage.Restore(candidate);
++    if(stationCookies!=null){candidate.Cookies=stationCookies;stationCookies=null;restored=true;}
++    stage="LOGIN";
++    var chatUser=await candidate.Authenticate(options.User,supplied,restored,()=>options.Remember?Storage.ReadCredential(candidate.Server.AbsoluteUri,options.User):null,token);
++    if(epoch!=generation)return;
++    myId=Protocol.Str(chatUser,"id");dockPermissionUser=chatUser;
++    stage="SIGNAL_CLOCK";
++    await BeginNoticeSession(candidate,epoch,token);
++    if(epoch!=generation)return;
++    teamMissing=false;teamChanges.Clear();
++    if(options.Remember){
++     if(!String.IsNullOrEmpty(supplied))SaveLoginPreference(()=>Storage.SaveCredential(candidate.Server.AbsoluteUri,options.User,supplied));
++     SaveLoginPreference(()=>Storage.SaveSession(candidate));
++    }
++    autoBlocked=false;server.Enabled=username.Enabled=false;
++    SetStatus("로그인 완료 · 호출 연결 중…");
++    var recoveryPulse=new CallRecoveryPulse();
++    StartBackground(()=>ReceiveLoop(candidate,options.Station,epoch,token,recoveryPulse),epoch);
++    StartBackground(()=>Monitor(candidate,epoch,token,recoveryPulse),epoch);
++    if(dockPermissionUser!=null&&Protocol.Can(dockPermissionUser,"view")&&Protocol.Can(dockPermissionUser,"call"))OpenFix67Quick();
++    if(openWorkspaceOnLogin){openWorkspaceOnLogin=false;await ShowUnifiedFlow();}
++   }catch(Exception ex){
++    var auth=ex as ApiException;bool invalid=auth!=null&&(auth.Status==401||auth.Status==403);
++    string code=LoginFailureCode(stage,ex);
++    string hint=Friendly(ex)+" ["+code+"]";
++    Program.Record("SIGNAL_LOGIN_"+code,ex);
++    Disconnect(invalid);autoBlocked=invalid||ex is ArgumentException;
++    work19ProblemCode=code;work19ProblemAt=DateTime.UtcNow;
++    SetStatus(hint+(autoBlocked?"":" · 자동 재시도 대기"));
++    if(!restore)Problem(ex,hint,code);else if(autoBlocked)OpenSettings();
++   }finally{supplied=null;loggingIn=false;login.Enabled=api==null;PaintStation();}
++  }
+   async void AuthenticationLost(int epoch,int status){if(epoch!=generation)return;Disconnect(status==403);if(status==401&&options.Remember&&Storage.HasCredential()){await Login(true);}else{autoBlocked=true;SetStatus("로그인 또는 호출 권한을 확인하세요.");OpenSettings();}}
+   string Friendly(Exception ex){var a=ex as ApiException;if(a!=null)return a.Message;if(ex is ArgumentException)return ex.Message;return "연결 실패: 서버 실행·병원 네트워크·주소·인증서를 확인하세요. 브라우저에서 같은 주소가 정상 연결되는지 확인해 주세요.";}
+   async void ReceiveFix34Test(ReceiverApi active,string json,int epoch,CancellationToken token){
+@@ -414,7 +468,8 @@
+    Ui(()=>{if(epoch!=generation||token.IsCancellationRequested)return;
+     connected=false;
+     Program.Record("CALL_DISCONNECTED",error);
+-    SetStatus("서버 연결 중단 · 자동 재연결 중. 중단 중 호출은 대기 현황에서 확인하세요.");
++    work19ProblemCode=LoginFailureCode("SIGNAL_STREAM",error);work19ProblemAt=DateTime.UtcNow;
++    SetStatus("호출 연결 중단 · 자동 재연결 중 ["+work19ProblemCode+"]");
+     WarnDisconnected();
+    });
+   }
+@@ -617,8 +672,7 @@
+   async Task BeginNoticeSession(ReceiverApi active,int epoch,CancellationToken token){
+    string scope=DismissScope;if(noticeSession.HasScope(scope))return;
+    // Establish the server clock boundary before starting SSE and all recovery paths.
+-   var snapshot=await active.Json("/api/state",null,token);if(epoch!=generation)return;
+-   object raw;long stamp;if(!snapshot.TryGetValue("serverTime",out raw)||!Int64.TryParse(Convert.ToString(raw),out stamp))throw new InvalidDataException("서버 시작 시각을 확인하지 못했습니다. 연결을 다시 시도하세요.");
++   long stamp=await active.NoticeStartTime(token);if(epoch!=generation)return;
+    noticeSession.Begin(scope,stamp);bell.Stop();pending.Clear();popup.Clear();overflow=0;SetStatus("이전 미확인 알림 초기화 완료 · 새 호출 연결 중…");
+   }
+   DismissalLedger localDismissals;readonly HashSet<string> temporaryDismissals=new HashSet<string>();
+--- a/src/ReceiverCore.cs
++++ b/src/ReceiverCore.cs
+@@ -149,6 +149,21 @@
+    try{return await Json(path,null,token).ConfigureAwait(false);}
+    catch{token.ThrowIfCancellationRequested();return null;}
+   }
++  public async Task<long> NoticeStartTime(CancellationToken token){
++   // Only the server clock is needed before opening the stream. An accumulated
++   // clinical board can exceed the receiver's JSON limit even on a healthy LAN.
++   Dictionary<string,object> data=null;
++   try{data=await Json("/api/diagnostics",null,token).ConfigureAwait(false);}
++   catch(ApiException ex){if(ex.Status!=404&&ex.Status!=405)throw;}
++   object value;
++   if(data==null||!data.TryGetValue("serverTime",out value)){
++    data=await Json("/api/state",null,token).ConfigureAwait(false);
++    if(data==null||!data.TryGetValue("serverTime",out value))throw new InvalidDataException("서버 시각 응답이 없습니다.");
++   }
++   long stamp;
++   if(!Int64.TryParse(Convert.ToString(value),out stamp)||stamp<=0)throw new InvalidDataException("서버 시각 응답이 올바르지 않습니다.");
++   return stamp;
++  }
+   public async Task<Dictionary<string,object>> Verify(CancellationToken token){var cfg=await Json("/api/config",null,token).ConfigureAwait(false);Protocol.CheckConfig(cfg);Version=Protocol.Str(cfg,"version");var user=await Json("/api/me",null,token).ConfigureAwait(false);if(!Protocol.Can(user,"call")||!Protocol.Can(user,"view"))throw new ApiException(403,"직원 계정에 호출·조회 권한이 필요합니다.");return user;}
+   public async Task<Dictionary<string,object>> Authenticate(string username,string suppliedPassword,bool restored,Func<string> readSaved,CancellationToken token){
+    if(String.IsNullOrEmpty(suppliedPassword)&&restored){try{var prior=await Verify(token).ConfigureAwait(false);if(Protocol.Str(prior,"username")==username)return prior;}catch(ApiException ex){if(ex.Status!=401)throw;}Cookies=new CookieContainer();}
+--- a/src/FinishWindow.cs
++++ b/src/FinishWindow.cs
+@@ -90,7 +90,7 @@
+    finishWindow=null;finishFilter=null;finishRows=null;pinnedVisit=null;
+   }
+   void CopySupportInfo(){
+-   string info="RE:FOUM FLOW v1.9.173"+Environment.NewLine+
++   string info="RE:FOUM FLOW v1.9.173.1"+Environment.NewLine+
+     "UTC "+(work19ProblemAt??DateTime.UtcNow).ToString("o")+Environment.NewLine+work19ProblemCode+Environment.NewLine+
+     "연결 "+(connected?"연결":"미연결")+" · "+(LiveFresh?"최신":"갱신 지연")+Environment.NewLine+
+     "설치 "+(StationPackage.Reception?"직원용":"통합 앱")+" · "+options.Station;

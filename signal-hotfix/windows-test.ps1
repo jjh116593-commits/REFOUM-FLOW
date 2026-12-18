@@ -1,0 +1,59 @@
+﻿$ErrorActionPreference = 'Stop'
+$here = $PSScriptRoot
+$stage = Join-Path $env:RUNNER_TEMP 'signal-hotfix-173'
+python "$here/prepare.py" $stage
+if ($LASTEXITCODE) { throw 'Could not materialize exact release' }
+$stock = Join-Path $stage 'SIGNAL_1.9.173'
+$new = Join-Path $stage 'candidate'
+$csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+$env:LOCALAPPDATA = Join-Path $stage 'test-user'
+New-Item -ItemType Directory $env:LOCALAPPDATA | Out-Null
+foreach ($build in 'original','standard','reception') {
+    $source = if ($build -eq 'original') { $stock } else { $new }
+    $out = Join-Path $stage $build
+    $argsBuild = @('-Mode','BuildIntegrated','-BuildOutput',$out)
+    if ($build -eq 'reception') { $argsBuild += '-ReceptionBuild' }
+    & powershell.exe -NoProfile -File "$source/STAFF_FIX67_QUICK_WORK.ps1" @argsBuild
+    if ($LASTEXITCODE) { throw "Build failed for $build" }
+    if ($build -ne 'reception') {
+        & $csc /nologo /target:exe /platform:x64 /langversion:5 /codepage:65001 "/out:$out/ConnectionTest.exe" /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Web.Extensions.dll "/reference:$out/REFOUM-Flow-Unified.exe" "$here/ConnectionTest.cs"
+        if ($LASTEXITCODE) { throw 'Test harness compilation failed' }
+    }
+}
+$cert = "$stage/fixture-cert.pem"
+$key = "$stage/fixture-key.pem"
+& openssl req -x509 -newkey rsa:2048 -nodes -keyout $key -out $cert -days 1 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1'
+if ($LASTEXITCODE) { throw 'Fixture certificate generation failed' }
+$der = "$stage/fixture.cer"
+& openssl x509 -in $cert -outform DER -out $der
+if ($LASTEXITCODE) { throw 'Fixture certificate conversion failed' }
+$trusted = Import-Certificate -FilePath $der -CertStoreLocation Cert:\CurrentUser\Root
+$proc = $null
+try {
+    $port = 18787
+    $uri = "https://127.0.0.1:$port"
+    $env:SIGNAL_FIXTURE_PASSWORD = [Guid]::NewGuid().ToString('N')
+    $arguments = @((Join-Path $here 'server-fixture.cjs'),"$stage/runtime","$stage/data",$port,$cert,$key)
+    $quoted = ($arguments | ForEach-Object { '"'+$_+'"' }) -join ' '
+    $proc = Start-Process node -ArgumentList $quoted -PassThru -RedirectStandardOutput "$stage/server.out" -RedirectStandardError "$stage/server.err"
+    $ready = $false
+    for ($i=0; $i -lt 100; $i++) {
+        if ($proc.HasExited) { throw (Get-Content "$stage/server.err" -Raw) }
+        try {
+            if ((Invoke-RestMethod "$uri/api/config" -TimeoutSec 3 -UseBasicParsing).version -eq '1.9.173') { $ready=$true; break }
+        } catch {}
+        Start-Sleep -Milliseconds 300
+    }
+    if (!$ready) { throw 'Synthetic HTTPS server did not start' }
+    foreach ($mode in 'original','patched-server','patched-staff') {
+        $out = if ($mode -eq 'original') { "$stage/original" } else { "$stage/standard" }
+        $role = if ($mode -eq 'patched-staff') { 'staff' } else { 'server' }
+        [IO.File]::WriteAllText("$out/role.txt",$role)
+        & "$out/ConnectionTest.exe" $mode $uri "$stage/userdata-$mode"
+        if ($LASTEXITCODE) { throw "Connection regression failed for $mode" }
+    }
+    Get-Content "$stage/server.out"
+} finally {
+    if ($proc -and !$proc.HasExited) { $proc.Kill(); $proc.WaitForExit() }
+    Remove-Item -LiteralPath ("Cert:\CurrentUser\Root\"+$trusted.Thumbprint)
+}

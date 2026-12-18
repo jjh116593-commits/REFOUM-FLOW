@@ -1,0 +1,21 @@
+name: Windows SIGNAL 1.9.173.1
+on:
+  push:
+    branches: ['fix/v1.9.173-signal-connection']
+    paths: ['signal-hotfix/**', '.github/workflows/signal-173-hotfix.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Reproduce native login failure and verify the patched receivers
+        shell: powershell
+        run: ./signal-hotfix/windows-test.ps1
