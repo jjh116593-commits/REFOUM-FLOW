@@ -14,6 +14,7 @@ using RefoumReceiver;
 class ConnectionTest {
     static volatile string phase;
     static string modalError;
+    static System.Threading.Timer deadline;
     static readonly BindingFlags Fields = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
     static void Step(string value) { phase=value; Console.WriteLine(value); }
@@ -36,7 +37,7 @@ class ConnectionTest {
     }
     [STAThread]
     static int Main(string[] args) {
-        using(var deadline=new System.Threading.Timer(_=>{
+        using(deadline=new System.Threading.Timer(_=>{
             Console.Error.WriteLine("Timed out: "+phase);
             Environment.Exit(2);
         },null,150000,Timeout.Infinite)) {
@@ -77,13 +78,19 @@ class ConnectionTest {
                     Console.Error.WriteLine(Describe(main));
                     Console.Error.WriteLine(ex);
                 } finally {
-                    modalMonitor.Stop();
-                    Invoke(main,"CloseApp");
+                    main.BeginInvoke(new Action(()=>{
+                        Step(mode+" closing the native receiver");
+                        deadline.Change(35000,Timeout.Infinite);
+                        Invoke(main,"CloseApp");
+                        Step(mode+" closed the native receiver");
+                    }));
                 }
             }));
             Application.Run(main);
+            modalMonitor.Stop();
+            Step(mode+" exited the WinForms message loop");
         }
-        return result;
+        return modalError==null?result:1;
     }
     static async Task Exercise(MainWindow main,string mode,string origin,string dir) {
         string login=mode=="patched-staff"?"fixture-staff":"fixture-owner";

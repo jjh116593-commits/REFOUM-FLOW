@@ -59,6 +59,7 @@ try {
         Get-Content "$stage\server.out","$stage\server.err"
         throw "Synthetic HTTPS server did not start: $lastError"
     }
+    $failedModes=@()
     foreach ($mode in 'original','patched-server','patched-staff') {
         $out = if ($mode -eq 'original') { "$stage\original" } else { "$stage\standard" }
         $role = if ($mode -eq 'patched-staff') { 'staff' } else { 'server' }
@@ -66,10 +67,11 @@ try {
         & "$out\ConnectionTest.exe" $mode $uri "$stage\userdata-$mode"
         if ($LASTEXITCODE) {
             Get-Content "$stage\userdata-$mode\startup.log","$stage\server.err" -Tail 25 -ErrorAction SilentlyContinue
-            throw "Connection regression failed for $mode"
+            $failedModes+=$mode
         }
     }
     Get-Content "$stage\server.out"
+    if ($failedModes.Count) {throw ("Connection regression failed for "+($failedModes -join ', '))}
 } finally {
     if ($proc -and !$proc.HasExited) { $proc.Kill(); $proc.WaitForExit() }
     Remove-Item -LiteralPath ("Cert:\LocalMachine\Root\"+$trusted.Thumbprint)

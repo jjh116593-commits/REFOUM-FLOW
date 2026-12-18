@@ -12,7 +12,34 @@
  [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8",FrameworkDisplayName=".NET Framework 4.8")]
  namespace RefoumReceiver {
   public sealed class Options {
-@@ -339,10 +339,11 @@
+@@ -227,11 +227,21 @@
+    if(locked)return;
+    if(api==null||String.IsNullOrEmpty(myId)){OpenSettings();return;}
+    if(dockPermissionUser==null||!Protocol.Can(dockPermissionUser,"view")||!Protocol.Can(dockPermissionUser,"call"))return;
+-   if(fix67Quick==null||fix67Quick.IsDisposed){fix67Quick=new StaffChatWindow(options,true);fix67Quick.OpenChat+=()=>OpenLiveChat();fix67Quick.OpenExistingWork+=OpenLiveDock;fix67Quick.ReplayCall+=ReplayLastCall;fix67Quick.OpenFlow+=()=>ShowUnifiedFlow();}
+-   try{await fix67Quick.Open(api,myId,false,false);}
+-   catch(Exception ex){if(!locked)Problem(ex);}
+-  }
+-  void CloseFix67Quick(){if(fix67Quick!=null){fix67Quick.Shutdown();fix67Quick=null;}}
++   if(exiting)return;
++   int epoch=generation;
++   var current=fix67Quick;
++   try{
++    if(current==null||current.IsDisposed){
++     current=new StaffChatWindow(options,true);fix67Quick=current;
++     current.OpenChat+=()=>OpenLiveChat();current.OpenExistingWork+=OpenLiveDock;
++     current.ReplayCall+=ReplayLastCall;current.OpenFlow+=()=>ShowUnifiedFlow();
++    }
++    await current.Open(api,myId,false,false);
++   }catch(Exception ex){
++    if(!exiting&&!locked&&generation==epoch&&current==fix67Quick)Problem(ex);
++   }
++  }
++  void CloseFix67Quick(){var current=fix67Quick;fix67Quick=null;if(current!=null)current.Shutdown();}
+   async void OpenLiveChat(bool notes=false,bool toggle=false,bool incoming=false){
+    if(api==null||locked){if(!incoming&&!locked)Problem(new Exception("직원 계정으로 연결한 후 사용하세요."));return;}
+    if(dockPermissionUser==null||!Protocol.Can(dockPermissionUser,"message")){if(!incoming)Problem(new Exception("직원 메시지 권한이 필요합니다."));return;}
+@@ -339,10 +349,11 @@
     catch(UnauthorizedAccessException){return false;}
    }
    void OpenSettings(){Show();WindowState=FormWindowState.Normal;Activate();}
@@ -27,7 +54,7 @@
     work19ProblemAt=DateTime.UtcNow;
     using(var dialog=new BrandWindow{UseCompactHeader=true,Text="리포움 · 오류 확인",ClientSize=new Size(450,220),StartPosition=FormStartPosition.CenterParent}){
      var footer=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=54,Padding=new Padding(8),FlowDirection=FlowDirection.RightToLeft};
-@@ -350,22 +351,79 @@
+@@ -350,22 +361,79 @@
      var copy=new SoftButton{Text="지원 정보 복사",Width=140};
      copy.Click+=(sender,args)=>CopySupportInfo();
      footer.Controls.Add(close);footer.Controls.Add(copy);
@@ -114,7 +141,7 @@
    async void AuthenticationLost(int epoch,int status){if(epoch!=generation)return;Disconnect(status==403);if(status==401&&options.Remember&&Storage.HasCredential()){await Login(true);}else{autoBlocked=true;SetStatus("로그인 또는 호출 권한을 확인하세요.");OpenSettings();}}
    string Friendly(Exception ex){var a=ex as ApiException;if(a!=null)return a.Message;if(ex is ArgumentException)return ex.Message;return "연결 실패: 서버 실행·병원 네트워크·주소·인증서를 확인하세요. 브라우저에서 같은 주소가 정상 연결되는지 확인해 주세요.";}
    async void ReceiveFix34Test(ReceiverApi active,string json,int epoch,CancellationToken token){
-@@ -414,7 +472,8 @@
+@@ -414,7 +482,8 @@
     Ui(()=>{if(epoch!=generation||token.IsCancellationRequested)return;
      connected=false;
      Program.Record("CALL_DISCONNECTED",error);
@@ -124,7 +151,15 @@
      WarnDisconnected();
     });
    }
-@@ -617,8 +676,7 @@
+@@ -610,15 +679,14 @@
+    catch(ApiException ex){if(epoch==generation){if(ex.Status<500&&ex.Status!=429)n.ResponseRequest=null;if(ex.Status==401||ex.Status==403){Disconnect(true);OpenSettings();}SetStatus(ex.Message);MessageBox.Show(popup.Visible?(IWin32Window)popup:this,ex.Message+"\n전송 성공 전에는 호출을 처리 완료로 표시하지 않습니다.","응답 확인");}}
+    catch{if(epoch==generation){SetStatus("응답 전송 결과를 확인하지 못했습니다. 현황판 상태를 확인한 후 다시 시도하세요.");MessageBox.Show(popup.Visible?(IWin32Window)popup:this,connectionText,"응답 확인");}}
+    finally{responding=false;if(epoch==generation)ShowPending();}}
+-  void Disconnect(bool forget){lastCallVoice=null;authoritativeReplyEvents145=false;CloseFix67Quick();ClearDismissUndo();if(!preserveUnifiedWorkspace)SuspendUnified();if(liveChat!=null){liveChat.Shutdown();liveChat=null;}staffNoteUnread=-1;staffNoteRefresh=false;if(liveDock!=null&&!liveDock.IsDisposed)liveDock.SetStaffNoteUnread(-1);receivedChatIds.Clear();receivedChatOrder.Clear();ClearLiveData();teamChanges.Clear();sentCalls.Clear();teamMissing=false;myId="";if(alertList!=null)alertList.ClearItems();generation++;connected=false;responding=false;if(connection!=null){connection.Cancel();connection.Dispose();connection=null;}if(api!=null){api.Dispose();api=null;}bell.Stop();popup.Clear();pending.Clear();seen.Clear();seenOrder.Clear();audioHandled.Clear();overflow=0;server.Enabled=username.Enabled=station.Enabled=login.Enabled=true;if(forget)try{Storage.Forget();}catch{}SetStatus("연결 종료");}
++  void Disconnect(bool forget){lastCallVoice=null;authoritativeReplyEvents145=false;CloseFix67Quick();if(exiting)Program.Record("EXIT_QUICK_WINDOW_CLOSED");ClearDismissUndo();if(!preserveUnifiedWorkspace)SuspendUnified();if(liveChat!=null){liveChat.Shutdown();liveChat=null;}staffNoteUnread=-1;staffNoteRefresh=false;if(liveDock!=null&&!liveDock.IsDisposed)liveDock.SetStaffNoteUnread(-1);receivedChatIds.Clear();receivedChatOrder.Clear();ClearLiveData();teamChanges.Clear();sentCalls.Clear();teamMissing=false;myId="";if(alertList!=null)alertList.ClearItems();generation++;connected=false;responding=false;if(connection!=null){connection.Cancel();connection.Dispose();connection=null;}if(exiting)Program.Record("EXIT_REQUESTS_CANCELLED");if(api!=null){api.Dispose();api=null;}bell.Stop();popup.Clear();pending.Clear();seen.Clear();seenOrder.Clear();audioHandled.Clear();overflow=0;server.Enabled=username.Enabled=station.Enabled=login.Enabled=true;if(forget)try{Storage.Forget();}catch{}SetStatus("연결 종료");}
+   async Task Logout(){stationCookies=null;autoBlocked=true;remember.Checked=false;options.Remember=false;options.AutoStart=false;Storage.Startup(false);Storage.Save(options);if(api==null){Disconnect(true);return;}var active=api;try{await active.Json("/api/auth/logout",new {},CancellationToken.None);}catch{}Disconnect(true);password.Clear();SetStatus("로그아웃 완료 · 다시 로그인해야 호출을 받습니다.");}
+   void SessionChanged(object sender,SessionSwitchEventArgs e){Ui(()=>{if(e.Reason==SessionSwitchReason.SessionLock){lastCallVoice=null;locked=true;CloseFix67Quick();ClearFinishWindow();ClearStaffPopup();ClearDismissUndo();Hide();if(unified!=null)unified.HideSensitive();if(liveChat!=null)liveChat.Hide();if(liveDock!=null)liveDock.ClearAndHide();if(alertList!=null){alertList.Hide();alertList.ClearItems();}popup.Clear();bell.Stop();}else if(e.Reason==SessionSwitchReason.SessionUnlock){locked=false;if(pending.Any(x=>x.AwaitingPresentation||!x.AudioAttempted))PresentWaitingCall();else if(pending.Count>0){SafePresent();if(pending[selected].Treatment)PlayNotice(pending[selected]);}}});}
+   readonly NoticeSession noticeSession=new NoticeSession();
    async Task BeginNoticeSession(ReceiverApi active,int epoch,CancellationToken token){
     string scope=DismissScope;if(noticeSession.HasScope(scope))return;
     // Establish the server clock boundary before starting SSE and all recovery paths.
@@ -134,6 +169,15 @@
     noticeSession.Begin(scope,stamp);bell.Stop();pending.Clear();popup.Clear();overflow=0;SetStatus("이전 미확인 알림 초기화 완료 · 새 호출 연결 중…");
    }
    DismissalLedger localDismissals;readonly HashSet<string> temporaryDismissals=new HashSet<string>();
+@@ -675,7 +743,7 @@
+   }
+   void ForceDismiss(bool all){if(locked)return;var items=all?pending.ToArray():pending.Count>0?new[]{pending[Math.Min(selected,pending.Count-1)]}:new Notice[0];if(items.Length>0&&MessageBox.Show(popup.Visible?(IWin32Window)popup:this,(all?"미확인 알람 "+items.Length+"건":"현재 알람")+"을 이 PC에서 강제로 닫을까요?\n24시간 동안 같은 알람은 다시 표시하지 않습니다.\n다른 PC의 확인 상태와 Flow 치료 기록은 바꾸지 않습니다.\n전송 중인 요청은 이미 서버에 저장됐을 수 있습니다.","알람 강제 닫기",MessageBoxButtons.YesNo,MessageBoxIcon.Warning)!=DialogResult.Yes)return;DismissLocally(items);lostWarned=true;}
+   void ResetDismissals(){if(MessageBox.Show(this,"이 PC에서 숨긴 알람의 표시를 다시 허용할까요? 미처리 알람이 다시 나타날 수 있습니다.","강제 숨김 해제",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;ClearDismissUndo();LoadDismissals();localDismissals.Items.Clear();temporaryDismissals.Clear();seen.Clear();seenOrder.Clear();SaveDismissals();liveRevision=-1;SetStatus("숨김을 해제했습니다. 다음 조회에서 미처리 알람을 다시 확인합니다.");}
+-  void CloseApp(){if(exiting)return;exiting=true;if(unified!=null)unified.Shutdown();autoRetry.Stop();autoRetry.Dispose();reminder.Stop();reminder.Dispose();SystemEvents.SessionSwitch-=SessionChanged;Disconnect(false);tray.Visible=false;tray.Dispose();if(alertList!=null)alertList.Dispose();popup.Dispose();if(liveDock!=null)liveDock.Dispose();liveTimer.Stop();liveTimer.Dispose();bell.Dispose();Close();}
++  void CloseApp(){if(exiting)return;exiting=true;Program.Record("EXIT_REQUESTED");if(unified!=null)unified.Shutdown();autoRetry.Stop();autoRetry.Dispose();reminder.Stop();reminder.Dispose();SystemEvents.SessionSwitch-=SessionChanged;Disconnect(false);Program.Record("EXIT_RECEIVER_CLOSED");tray.Visible=false;tray.Dispose();if(alertList!=null)alertList.Dispose();popup.Dispose();if(liveDock!=null)liveDock.Dispose();liveTimer.Stop();liveTimer.Dispose();bell.Dispose();Close();}
+  }
+  public static class Program {
+   public static void Record(string stage,Exception error=null){try{Directory.CreateDirectory(Storage.Dir);string log=Path.Combine(Storage.Dir,"startup.log");if(File.Exists(log)&&new FileInfo(log).Length>1048576)File.Delete(log);var text=DateTime.Now.ToString("s")+" | "+stage;if(error!=null)text+=" | "+error.GetType().FullName+" | HRESULT="+error.HResult.ToString("X8")+Environment.NewLine+error.StackTrace;if(error is TypeLoadException)text+=" | Type="+((TypeLoadException)error).TypeName;File.AppendAllText(Path.Combine(Storage.Dir,"startup.log"),text+Environment.NewLine,Encoding.UTF8);}catch{}}
 --- a/src/ReceiverCore.cs
 +++ b/src/ReceiverCore.cs
 @@ -149,6 +149,21 @@
@@ -158,6 +202,19 @@
    public async Task<Dictionary<string,object>> Verify(CancellationToken token){var cfg=await Json("/api/config",null,token).ConfigureAwait(false);Protocol.CheckConfig(cfg);Version=Protocol.Str(cfg,"version");var user=await Json("/api/me",null,token).ConfigureAwait(false);if(!Protocol.Can(user,"call")||!Protocol.Can(user,"view"))throw new ApiException(403,"직원 계정에 호출·조회 권한이 필요합니다.");return user;}
    public async Task<Dictionary<string,object>> Authenticate(string username,string suppliedPassword,bool restored,Func<string> readSaved,CancellationToken token){
     if(String.IsNullOrEmpty(suppliedPassword)&&restored){try{var prior=await Verify(token).ConfigureAwait(false);if(Protocol.Str(prior,"username")==username)return prior;}catch(ApiException ex){if(ex.Status!=401)throw;}Cookies=new CookieContainer();}
+@@ -163,6 +178,11 @@
+      using(var stream=res.GetResponseStream()){byte[] buf=new byte[4096];char[] chars=new char[4096];var decoder=Encoding.UTF8.GetDecoder();var line=new StringBuilder();var sse=new SseDecoder();while(!token.IsCancellationRequested){var read=stream.ReadAsync(buf,0,buf.Length,token);if(await Task.WhenAny(read,Task.Delay(45000,token)).ConfigureAwait(false)!=read){req.Abort();token.ThrowIfCancellationRequested();throw new IOException("호출 연결 응답이 지연됩니다.");}int n=await read.ConfigureAwait(false);if(n==0){token.ThrowIfCancellationRequested();throw new IOException("호출 알림 연결이 종료되었습니다.");}int count=decoder.GetChars(buf,0,n,chars,0);for(int i=0;i<count;i++){char c=chars[i];if(c=='\n'){sse.Line(line.ToString().TrimEnd('\r'),emit);line.Clear();}else{line.Append(c);if(line.Length>16384)throw new InvalidDataException("호출 행 크기 오류");}}}}
+     }
+    }}finally{Done(req);}}
+-  public void Dispose(){lock(gate){disposed=true;foreach(var req in active)req.Abort();active.Clear();}}
++  public void Dispose(){
++   HttpWebRequest[] pending;
++   lock(gate){disposed=true;pending=active.ToArray();active.Clear();}
++   // Abort can complete another request callback inline. Done takes the same gate.
++   foreach(var request in pending)request.Abort();
++  }
+  }
+ }
 --- a/src/FinishWindow.cs
 +++ b/src/FinishWindow.cs
 @@ -90,10 +90,10 @@
