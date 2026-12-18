@@ -60,6 +60,7 @@ function Compile-Tests(){
 }
 Apply-Server apply
 Apply-Server check
+. "$here\package.ps1"
 Compile-Tests
 $cert="$stage\fixture-cert.pem"
 $key="$stage\fixture-key.pem"
@@ -86,24 +87,40 @@ function Start-Fixture(){
 try{
     $env:SIGNAL_FIXTURE_PASSWORD=[Guid]::NewGuid().ToString('N')
     Start-Fixture
+    $loginClock=[Diagnostics.Stopwatch]::StartNew()
     foreach($mode in 'original-server','original-staff'){Run-Client $mode}
     [IO.File]::WriteAllText("$app\role.txt",'server')
-    & $tool --no-pause
-    if($LASTEXITCODE -ne 1){throw 'Expected original native installer to reject the new controller'}
-    Write-Host 'REPRO original native installer rejects server already at 1.8.0'
-    # Recover an exact copy of the deployed receiver from the verified installer for comparison.
-    $asm=[Reflection.Assembly]::LoadFile($tool)
-    $stream=$asm.GetManifestResourceStream('standard')
-    $output=[IO.File]::Create($exe)
-    try{$stream.CopyTo($output)}finally{$stream.Dispose();$output.Dispose()}
-    $meta=New-Object IO.StreamReader($asm.GetManifestResourceStream('hashes.json'))
-    $digests=$meta.ReadToEnd()|ConvertFrom-Json
-    $meta.Dispose()
-    if((Digest $exe) -ne $digests.standard){throw 'Receiver integrity'}
+    Cmd '05_SIGNAL_ONLY'
+    Assert-App
     Compile-Tests
     Write-Host ("Native file version "+(Get-Item $exe).VersionInfo.FileVersion+" SHA256 "+(Digest $exe))
     $errors=@()
-    foreach($mode in 'patched-server','patched-staff','process-server','process-staff'){
+    try{Run-Client 'patched-server'}catch{Write-Host "FAILED patched-server $_";$errors+='patched-server'}
+    # Keep the real eight logins/minute restriction. Both clients share the same loopback address.
+    Write-Host 'Waiting for the ordinary one-minute sign-in window to close'
+    while($loginClock.Elapsed.TotalSeconds -lt 64){Start-Sleep -Seconds 1}
+    try{Run-Client 'process-server'}catch{Write-Host "FAILED process-server $_";$errors+='process-server'}
+    Start-Sleep -Seconds 2
+    Move-Item -LiteralPath $app -Destination "$stage\server-installed"
+    Move-Item -LiteralPath "$base\Signal-before-FLOW-1.8.0" -Destination "$stage\server-backup"
+    Move-Item -LiteralPath "$base\OneClick" -Destination "$stage\server-profile"
+    Copy-Item -LiteralPath "$stage\original" -Destination $app -Recurse
+    [IO.File]::WriteAllText("$app\role.txt",'staff')
+    $receipt="$app\fix67-staff-r10.json"
+    $oldReceipt=Digest $receipt
+    if((Digest "$app\server-start.cjs") -ne $digests.staffController){throw 'Unexpected staff controller'}
+    Cmd '01_APPLY'
+    Assert-App
+    Cmd '03_CHECK'
+    Cmd '02_RESTORE_SIGNAL'
+    if((Digest $exe) -ne $oldExe -or (Digest $receipt) -ne $oldReceipt){throw 'Staff rollback mismatch'}
+    Cmd '05_SIGNAL_ONLY'
+    Assert-App
+    Cmd '05_SIGNAL_ONLY'
+    Assert-App
+    Write-Host 'PASS independent staff installation, check, byte-exact restore and reapply'
+    Compile-Tests
+    foreach($mode in 'patched-staff','process-staff'){
         try{Run-Client $mode}catch{Write-Host "FAILED $mode $_";$errors+=$mode}
     }
     if($errors.Count){throw ("Failures "+($errors -join ', '))}

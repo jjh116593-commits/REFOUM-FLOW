@@ -29,3 +29,10 @@ jobs:
       - name: Verify both Windows roles against the 1.8.0 server
         shell: powershell
         run: ./flow180/win/verify.ps1
+      - name: Save only the verified application package
+        uses: actions/upload-artifact@v4
+        with:
+          name: REFOUM-FLOW-1.8.0-Windows
+          path: ${{ runner.temp }}/flow180-check/REFOUM_FLOW_v1.8.0_Windows_Update.zip
+          if-no-files-found: error
+          compression-level: 0
