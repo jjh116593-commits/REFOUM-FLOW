@@ -32,7 +32,7 @@ with zipfile.ZipFile(original) as release:
 spec['bases']=[json.loads((root/f'prior-173-{v}.json').read_bytes()) for v in (2,3)]
 for prior in spec['bases']:
     if not set(prior['files'])<=set(spec['files']) or set(prior['controllers'])!=set(spec['controllers']):raise ValueError('baseline')
-script=(root/'install.cjs').read_text()
+script=(root/'install.cjs').read_text(encoding='utf-8')
 assert script.count('/*RELEASE*/null')==1
 payload['install.cjs']=script.replace('/*RELEASE*/null',json.dumps(spec,indent=2)).encode()
 def windows(name):
