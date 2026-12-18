@@ -1,4 +1,7 @@
 ﻿$ErrorActionPreference = 'Stop'
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
+    throw 'Run this integration fixture on a disposable GitHub-hosted Windows runner.'
+}
 $here = $PSScriptRoot
 $stage = Join-Path $env:RUNNER_TEMP 'signal-hotfix-173'
 python "$here\prepare.py" $stage
@@ -23,12 +26,15 @@ foreach ($build in 'original','original-reception','standard','reception') {
 }
 $cert = "$stage\fixture-cert.pem"
 $key = "$stage\fixture-key.pem"
-& openssl req -x509 -newkey rsa:2048 -nodes -keyout $key -out $cert -days 1 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1'
+& openssl req -x509 -newkey rsa:2048 -nodes -keyout $key -out $cert -days 1 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' -addext 'basicConstraints=critical,CA:FALSE' -addext 'extendedKeyUsage=serverAuth'
 if ($LASTEXITCODE) { throw 'Fixture certificate generation failed' }
 $der = "$stage\fixture.cer"
 & openssl x509 -in $cert -outform DER -out $der
 if ($LASTEXITCODE) { throw 'Fixture certificate conversion failed' }
-$trusted = Import-Certificate -FilePath $der -CertStoreLocation Cert:\CurrentUser\Root
+# The current-user root store displays a consent dialog on unattended Windows.
+# Only the disposable runner trusts this short-lived self-signed localhost leaf.
+Write-Host 'Trusting the isolated fixture certificate on the hosted runner'
+$trusted = Import-Certificate -FilePath $der -CertStoreLocation Cert:\LocalMachine\Root -Confirm:$false
 $proc = $null
 try {
     $port = 18787
@@ -36,6 +42,7 @@ try {
     $env:SIGNAL_FIXTURE_PASSWORD = [Guid]::NewGuid().ToString('N')
     $arguments = @((Join-Path $here 'server-fixture.cjs'),"$stage\runtime","$stage\data",$port,$cert,$key)
     $quoted = ($arguments | ForEach-Object { '"'+$_+'"' }) -join ' '
+    Write-Host 'Starting the isolated synthetic HTTPS server'
     $proc = Start-Process node -ArgumentList $quoted -PassThru -RedirectStandardOutput "$stage\server.out" -RedirectStandardError "$stage\server.err"
     $ready = $false
     $lastError = ''
@@ -65,5 +72,5 @@ try {
     Get-Content "$stage\server.out"
 } finally {
     if ($proc -and !$proc.HasExited) { $proc.Kill(); $proc.WaitForExit() }
-    Remove-Item -LiteralPath ("Cert:\CurrentUser\Root\"+$trusted.Thumbprint)
+    Remove-Item -LiteralPath ("Cert:\LocalMachine\Root\"+$trusted.Thumbprint)
 }
