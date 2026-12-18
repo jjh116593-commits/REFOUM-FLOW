@@ -53,7 +53,9 @@ exit /b %FLOW_RESULT%
 payload['SHA256SUMS.txt']=''.join(sha(b)+'  '+n+'\n' for n,b in sorted(payload.items())).encode()
 with zipfile.ZipFile(out,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
     for name,b in sorted(payload.items()):
-        z.writestr(zipfile.ZipInfo('FLOW_1.8.0/'+name,(2026,12,18,0,0,0)),b,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
+        info=zipfile.ZipInfo('FLOW_1.8.0/'+name,(2026,12,18,0,0,0))
+        info.create_system=3  # match the ZIP metadata of the shipped build on all hosts
+        z.writestr(info,b,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
 with zipfile.ZipFile(out) as z:
     assert z.testzip() is None and len(z.namelist())==len(payload)
 print(sha(out.read_bytes()),out,out.stat().st_size)

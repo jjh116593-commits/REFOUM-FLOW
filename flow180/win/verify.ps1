@@ -43,8 +43,9 @@ Write-Host 'PASS all 24 server payload hashes match delivered 1.8.0'
 New-Item -ItemType Directory -Path $data,"$base\OneClick"|Out-Null
 [IO.File]::WriteAllText("$runtime\.env","APP_MODE=local-secure`r`nDATA_DIR=data-secure`r`n")
 @{origin=$uri;folder=$runtime;dataDir=$data} | ConvertTo-Json | Set-Content -Encoding UTF8 "$base\OneClick\server-profile.json"
-& powershell.exe -NoProfile -File "$stage\SIGNAL_1.9.173\STAFF_FIX67_QUICK_WORK.ps1" -Mode BuildIntegrated -BuildOutput $app
+& powershell.exe -NoProfile -File "$stage\SIGNAL_1.9.173\STAFF_FIX67_QUICK_WORK.ps1" -Mode BuildIntegrated -BuildOutput "$stage\original"
 CheckExit 'original receiver'
+Copy-Item -LiteralPath "$stage\original" -Destination $app -Recurse
 $receipt="$app\cumulative-verified-fix66-r5.json"
 Rename-Item "$app\fix67-staff-r10.json" -NewName 'cumulative-verified-fix66-r5.json'
 Copy-Item "$stage\FLOW_1.9.173\controllers\current.cjs" "$app\server-start.cjs" -Force
