@@ -8,14 +8,14 @@ $new = Join-Path $stage 'candidate'
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $env:LOCALAPPDATA = Join-Path $stage 'test-user'
 New-Item -ItemType Directory $env:LOCALAPPDATA | Out-Null
-foreach ($build in 'original','standard','reception') {
-    $source = if ($build -eq 'original') { $stock } else { $new }
+foreach ($build in 'original','original-reception','standard','reception') {
+    $source = if ($build.StartsWith('original')) { $stock } else { $new }
     $out = Join-Path $stage $build
     $argsBuild = @('-Mode','BuildIntegrated','-BuildOutput',$out)
-    if ($build -eq 'reception') { $argsBuild += '-ReceptionBuild' }
+    if ($build.EndsWith('reception')) { $argsBuild += '-ReceptionBuild' }
     & powershell.exe -NoProfile -File "$source\STAFF_FIX67_QUICK_WORK.ps1" @argsBuild
     if ($LASTEXITCODE) { throw "Build failed for $build" }
-    if ($build -ne 'reception') {
+    if (!$build.EndsWith('reception')) {
         Write-Host ('Compiling '+(Resolve-Path "$here\ConnectionTest.cs"))
         & $csc /nologo /target:exe /platform:x64 /langversion:5 /codepage:65001 "/out:$out\ConnectionTest.exe" /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Web.Extensions.dll "/reference:$out\REFOUM-Flow-Unified.exe" "$here\ConnectionTest.cs"
         if ($LASTEXITCODE) { throw 'Test harness compilation failed' }

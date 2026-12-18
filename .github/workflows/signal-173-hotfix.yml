@@ -19,3 +19,12 @@ jobs:
       - name: Reproduce native login failure and verify the patched receivers
         shell: powershell
         run: ./signal-hotfix/windows-test.ps1
+      - name: Verify in-place update and rollback, then package the tested Windows binaries
+        shell: powershell
+        run: ./signal-hotfix/package-test.ps1
+      - name: Attach verified update
+        uses: actions/upload-artifact@v4
+        with:
+          name: REFOUM-SIGNAL-1.9.173.1-Windows
+          path: ${{ runner.temp }}/signal-hotfix-173/REFOUM_SIGNAL_v1.9.173.1_Windows_Update.zip
+          if-no-files-found: error
