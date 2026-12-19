@@ -483,6 +483,7 @@ export async function mountQuick(root, api, me, params) {
     const reasons=el('div','careReasons');
     for(const text of ['환복 중','주사 중','처방 확인 중','장비 대기','일시 보류'])reasons.append(button(text,()=>{field.value=text;field.focus()},'row-call'));
     body.append(reasons);
+    window.RfCare180?.bindDraft(reasons,field,row.id,row.waitReason||'');
     footer.append(button('취소',()=>dialog.close(),'row-call'),save);form.append(body,footer);dialog.replaceChildren(head,form);
     form.onsubmit=async e=>{
       e.preventDefault();

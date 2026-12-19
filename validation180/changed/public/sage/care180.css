@@ -28,6 +28,8 @@ body .c18dialog>header{
 .c18dialog .c18subject{font-size:16px;font-weight:700}
 .c18active,.c18ok{color:#12614d}.c18warn{color:#8a4c12}
 .c18summary,.rf180preview,.c18candidate:not([hidden]){display:block;font-size:13px;color:#204d3e;background:#e4f2eb;border-radius:9px;padding:8px 10px;margin:0}
+.c18prepare{display:grid;gap:5px;padding:11px 12px;background:#eaf4eb;border:1px solid #bed9c9;border-radius:12px}
+.c18prepare strong{font-weight:700;color:#185744}
 .c18list article.c18cluster{border-left:4px solid #d09246;background:#fffaf1}
 .c18meter{flex:1;min-width:32px;height:6px;border-radius:4px;background:#ddeae5}
 .c18meter i{height:100%;display:block;border-radius:inherit;background:var(--c18accent)}
@@ -61,3 +63,7 @@ body button.c18btn:disabled{opacity:.6;cursor:progress}
 #board article[data-rf180-review] .rb-head .rb-status::after{content:"동료 검토 중";font-weight:700;font-size:12px;color:#804010}
 .c18notice:not(:empty){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .c18notice .c18buttons{flex-wrap:wrap}
+
+html body .c18draft{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0;word-break:keep-all}
+html body .c18draft button.c18btn{height:auto;min-height:31px;min-width:0;font-size:12px;padding:5px 9px;line-height:1.35}
+html body .c18draft small{flex:1 1 100px;font:inherit;font-size:12px;line-height:1.45;opacity:.88}

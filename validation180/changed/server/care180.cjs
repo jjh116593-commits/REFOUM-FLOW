@@ -98,6 +98,33 @@ function checkReviews(store,state,who,now,beds){
  }
  return Array.from(map).filter(([,r])=>r.user!==who.id).map(([id])=>id);
 }
+// Explicit, short-lived private drafts. No patient labels, no mutation of the live queue.
+async function waitDraft(store,who,data,now){
+ const fs=require('node:fs/promises'),path=require('node:path'),{unseal}=require('./local-auth.cjs');
+ const {createHash}=require('node:crypto'),file=path.join(store.dir,'private-wait-drafts.enc');
+ const state=await store.read(),row=state.queue.find(r=>r.status==='waiting'&&r.id===data.queueId);
+ if(!row)fail(409,'이미 처리된 대기입니다.');
+ const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+ const tag=hash([who.id,row.id,row.createdAt]),basis=hash(row.waitReason||'');
+ let all=[];
+ try{all=unseal(JSON.parse(await fs.readFile(file,'utf8')),store.key).rows}
+ catch(err){if(err.code!=='ENOENT')fail(503,'보관된 초안을 확인할 수 없습니다.')}
+ if(!Array.isArray(all))fail(503,'보관된 초안을 확인하세요.');
+ const recent=all.filter(r=>r.until>now),found=recent.find(r=>r.tag===tag);
+ if(data.action==='read'){
+  if(recent.length<all.length)await store.atomic(file,{rows:recent});
+  if(found&&found.basis!==basis)fail(409,'저장된 대기 사유가 변경되어 이전 초안을 불러올 수 없습니다.');
+  return {text:found?.text||''};
+ }
+ if(data.action!=='save'||typeof data.text!=='string'||data.text.length>80||/[\x00-\x1f]/.test(data.text))fail(400,'초안은 80자 이내로 입력하세요.');
+ const rows=recent.filter(r=>r.tag!==tag);
+ if(data.text.trim()){
+  if(data.original!==(row.waitReason||''))fail(409,'다른 직원이 변경했습니다. 최신 사유를 확인하세요.');
+  if(rows.length>=1000)fail(409,'보관할 공간이 부족합니다.');
+  rows.push({tag,basis,text:data.text.trim(),until:now+12*3600000});
+ }
+ await store.atomic(file,{rows});return {saved:!!data.text.trim()};
+}
 async function handle({req,res,url,store,user,C,serial,maintenance,limit,body,json,error,secureLocal,cloud,RELEASE,broadcast,callDelivery}){
  if(!(secureLocal||cloud)||!has(user,'view')||!has(user,'call'))throw error(403,'조회와 호출 권한이 필요합니다.');
  const station=url.searchParams.get('station');
@@ -116,6 +143,13 @@ async function handle({req,res,url,store,user,C,serial,maintenance,limit,body,js
  limit(req,'care180',120,60000);
  const data=await body(req,8192);
  if(!data||data.account!==user.id)throw error(403,'직원 계정이 변경되었습니다.');
+ if(data.op==='draft'){
+  if(!secureLocal||!store.key||!has(user,'edit'))throw error(403,'암호화 서버에서 편집 권한이 필요합니다.');
+  return json(res,200,await serial(()=>{
+   if(maintenance.active)throw error(423,'점검 중입니다.');
+   return waitDraft(store,user,data,Date.now());
+  }));
+ }
  if(data.op==='review')return json(res,200,{reviews:checkReviews(store,await store.read(),user,Date.now(),data.beds)});
  const result=await serial(async()=>{
   if(maintenance.active)throw error(423,'점검 중입니다.');

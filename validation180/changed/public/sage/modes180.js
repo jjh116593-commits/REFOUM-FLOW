@@ -14,9 +14,9 @@
  const parentModes=()=>{try{if(standalone&&parent.RFModes180?.user()===id)return parent.RFModes180}catch{}};
  let id='',flow,quick,chatOnly=false,key='',settings,mode='flow',frame,mini,clock,requested,lock,timeKey=0,channel,lastUse=Date.now(),announced=false,lastActivity=0,scopeToken='';
  let timerPopup,chatPopup,activeSheet,autoState='';
- const shortcuts=['빠른 검색','환자 호출 입력','입실 대기','치료 타이머','화면 가리기'];
- const defaults=['Ctrl+Space','Alt+C','Alt+W','Alt+T','Alt+L'];
- const normal=()=>({last:'flow',width:392,idle:0,keys:[...defaults],profile:'',panels:'keep',bedFirst:false,pinned:[],limit:0,keyboard:true});
+ const shortcuts=['빠른 검색','환자 호출 입력','입실 대기','치료 타이머','화면 가리기','즐겨찾는 호출 문구','마지막 베드 보기'];
+ const defaults=['Ctrl+Space','Alt+C','Alt+W','Alt+T','Alt+L','Alt+P','Alt+B'];
+ const normal=()=>({last:'flow',width:392,idle:0,keys:[...defaults],profile:'',panels:'keep',bedFirst:false,pinned:[],limit:0,keyboard:true,rememberBed:false,lastBed:''});
  const clamp=(v,min,max,fallback)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):fallback;
  function get(){
   const s=normal();let raw;
@@ -27,6 +27,8 @@
   if(['beds','queue','both','keep'].includes(raw.panels))s.panels=raw.panels;
   s.width=clamp(raw.width,340,540,392);s.idle=[3,5,10,15,30].includes(raw.idle)?raw.idle:0;
   s.bedFirst=raw.bedFirst===true;s.keyboard=raw.keyboard!==false;
+  s.rememberBed=raw.rememberBed===true;
+  if(s.rememberBed&&typeof raw.lastBed==='string'&&raw.lastBed.length<=96)s.lastBed=raw.lastBed;
   if(Array.isArray(raw.keys))s.keys=s.keys.map((v,i)=>/^(Ctrl|Alt)\+(?:Shift\+)?(?:[A-Z0-9]|Space)$/.test(raw.keys[i])?raw.keys[i]:v);
   if(Array.isArray(raw.pinned))s.pinned=raw.pinned.filter(v=>typeof v==='string'&&v.length<96).slice(0,50);
   if([2,3].includes(raw.limit))s.limit=raw.limit;
@@ -257,6 +259,8 @@
   if(quick||flow?.quick)for(const [i,m] of modes.entries())modesRow.append(btn(names[i],()=>{d.close();set(m)},m===mode?'m180On':''));
   if(quick||innerWidth<=490)add('빠른 검색',search);
   if((native()||standalone||window.RFWeb180)&&(quick||innerWidth<=490))add('업무 웹',web);
+  if(quick||flow?.canPhrase?.())add(shortcuts[5],phrases);
+  if(settings.rememberBed)add(shortcuts[6],lastBedView);
   if(window.RfCare180?.available?.())add('호출과 담당 응답',()=>window.RfCare180.openCalls());
   if(window.RfCare180?.available?.())add('치료 종료 시간표',()=>window.RfCare180.openTimers());
   if(quick||flow?.quick)add('타이머 분리',()=>detach('timer'));
@@ -276,6 +280,7 @@
   select('브라우저 SIGNAL 너비','width',[340,360,372,392,400,420,480,540].map(x=>[x,x+' px']));
   select('열어 둘 위젯','panels',[['keep','기존 설정'],['both','둘 다'],['queue','대기만'],['beds','베드만']]);
   select('먼저 볼 위젯','bedFirst',[[false,'입실 대기'],[true,'베드 현황']]);
+  select('마지막 베드 기억','rememberBed',[[false,'끄기'],[true,'이 PC에서 사용']]);
   select('한영 오타 보완','keyboard',[[true,'사용'],[false,'끄기']]);
   select('미사용 시 화면 가리기','idle',[[0,'사용 안 함'],...[3,5,10,15,30].map(x=>[x,x+'분'])]);
   panel.append(make('p','','단축키를 눌러 변경하세요. PC 환경에서 사용하는 기존 단축키는 피하세요.'));
@@ -288,7 +293,7 @@
   const error=make('p');error.setAttribute('role','alert');
   panel.append(error,btn('저장',()=>{
    if(new Set(keys.map(x=>x.value)).size!==keys.length){error.textContent='동일한 단축키는 두 번 사용할 수 없습니다.';return}
-   const {last,pinned,limit,...rest}=values;save(rest);paint(true);d.close()
+   const {last,pinned,limit,lastBed,...rest}=values;if(!rest.rememberBed)rest.lastBed='';save(rest);paint(true);d.close()
   },'m180Submit'))
  }
  // Internal finder works against the current, permission-filtered view only.
@@ -351,6 +356,8 @@
   const {d,panel}=sheet('빠른 검색'),find=make('input','m180Find'),results=make('div','m180Results');
   find.type='search';find.autocomplete='off';find.placeholder='이름 · 초성 · 차트번호 · 베드 · 메뉴';find.setAttribute('aria-label','업무 빠른 검색');
   const suggestions=[['환자 호출',()=>callFill('')],['입실 대기',()=>jump('queue')],['베드 배정',()=>jump('beds')],['치료 타이머',()=>detach('timer')],['작업환경 · 단축키',customize]];
+  if(quick||flow?.canPhrase?.())suggestions.push([shortcuts[5],phrases]);
+  if(settings.rememberBed)suggestions.push([shortcuts[6],lastBedView]);
   if(flow?.chat||$('.signalChat:not([hidden])'))suggestions.splice(3,0,['직원채팅',()=>quick?$('.signalChat')?.click():flow.open('chat')]);
   if(native()||window.RFWeb180)suggestions.push(['업무 웹',web]);
   const action=fn=>()=>{d.close();fn()};
@@ -381,8 +388,57 @@
   if(quick?.privacy||flow?.masked())panel.append(make('p','','개인정보 가림 상태에서는 환자를 검색하지 않습니다.'));
   resultsNow();find.focus()
  }
+ // Open only the selector. Clicking a SIGNAL preset would send a call.
+ function phrases(){
+  if(!id||lock||mode==='timer'||$('dialog[open]'))return;
+  if(flow){
+   if(!flow.canPhrase?.()){say('현재 화면에서는 호출 문구를 사용할 수 없습니다.');return}
+   try{flow.phrases()}catch{say('호출 문구를 열지 못했습니다. 연결을 확인해 주세요.');return}
+  }else if(quick)reveal('call');
+  const scope=scopeToken;
+  requestAnimationFrame(()=>{
+   if(!id||scope!==scopeToken||lock)return;
+   const saved=$('#savedCallPresets');
+   const zone=quick?$('.preset-shelf',quick.shell):saved&&$('button',saved)?saved:$('#deskCallForm .desk-call-presets');
+   if(zone?.getClientRects().length)spotlight(zone);
+   else if(quick)quick.field.focus();
+  })
+ }
+ function spotlight(el){
+  el.scrollIntoView({block:'center',inline:'nearest'});
+  if(!el.matches('button,input,select,textarea,a')){
+   if(!el.hasAttribute('tabindex'))el.tabIndex=-1;
+   el.focus({preventScroll:true})
+  }
+  el.classList.add('m180Pulse');
+  setTimeout(()=>el.classList.remove('m180Pulse'),2400)
+ }
+ function validBed(value){
+  if(!id||lock||!value||value.length>96)return false;
+  return !!(flow?flow.hasBed?.(value):quick?.board()?.beds?.some(b=>b.id===value))
+ }
+ document.addEventListener('click',e=>{
+  if(!id||!settings.rememberBed||!e.isTrusted||lock||chatOnly||mode==='timer')return;
+  const el=e.target.closest?.(quick?'#work [data-bed-id]':'#board > [data-bed]');
+  const value=quick?el?.dataset.bedId:el?.dataset.bed;
+  if(validBed(value)&&value!==settings.lastBed)save({lastBed:value});
+ },true);
+ function lastBedView(){
+  if(!id||lock||!settings.rememberBed||mode==='timer')return;
+  const value=settings.lastBed;
+  if(!value){say('먼저 베드 현황에서 베드를 선택해 주세요.');return}
+  if(!validBed(value)){say('현재 현황에서 마지막 베드를 찾지 못했습니다.');return}
+  if(quick)reveal('beds');
+  const scope=scopeToken;
+  requestAnimationFrame(()=>{
+   if(scope!==scopeToken||!settings.rememberBed||!validBed(value))return;
+   const card=$(quick?'#work [data-bed-id="'+CSS.escape(value)+'"]':'#board > [data-bed="'+CSS.escape(value)+'"]');
+   if(card?.getClientRects().length)spotlight(card);
+   else say('베드 현황에서 필터와 표시 구역을 확인해 주세요.')
+  })
+ }
  function shortcut(e){
-  if(e.ctrlKey===e.altKey||e.metaKey||e.isComposing||e.repeat)return '';
+  if(e.ctrlKey===e.altKey||e.metaKey||e.isComposing||e.repeat||e.keyCode===229||e.getModifierState?.('AltGraph'))return '';
   const code=e.code==='Space'?'Space':e.code.replace(/^(?:Key|Digit)/,'');
   if(!/^(?:[A-Z0-9]|Space)$/.test(code))return '';
   return (e.ctrlKey?'Ctrl+':'Alt+')+(e.shiftKey?'Shift+':'')+code
@@ -396,9 +452,10 @@
   if(chatOnly||$('dialog[open]'))return;
   if(e.key==='Escape'&&mode==='mini'&&html.dataset.m180Expanded&&!$('.bed-menu:not([hidden])')){expand('');return}
   const i=settings.keys.indexOf(shortcut(e));if(i<0)return;
-  if(e.target.closest?.('input,textarea,select,[contenteditable=true]')&&i!==4)return;
+  if(e.target.isContentEditable||e.target.closest?.('input,textarea,select,[role=textbox]'))return;
+  if(i===6&&!settings.rememberBed||mode==='timer'&&i!==4)return;
   e.preventDefault();e.stopImmediatePropagation();
-  [search,()=>callFill(''),()=>jump('queue'),()=>detach('timer'),()=>lockAll(true)][i]()
+  [search,()=>callFill(''),()=>jump('queue'),()=>detach('timer'),()=>lockAll(true),phrases,lastBedView][i]()
  },true);
  function cover(on){
   if(!on){if(!lock)return;lock.remove();lock=null;delete html.dataset.m180Cover;lastUse=Date.now();window.refoumMiniVisibility?.(true);return}

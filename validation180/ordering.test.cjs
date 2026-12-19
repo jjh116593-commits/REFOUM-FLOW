@@ -1,0 +1,20 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const base=process.env.REFOUM_RUNTIME||__dirname+'/../app';
+const C=require(base+'/src/core.js'),FLOW=require(base+'/src/flow-v1933.js'),care=require(base+'/server/care180.cjs');
+const text=fs.readFileSync(base+'/src/popup-r7.js','utf8');
+const boardSlots=vm.runInNewContext('('+text.slice(text.indexOf('function popup7WaitingSlots'),text.indexOf('function popup7BedDetail'))+')',{FLOW});
+test('bed estimate slots preserve the current staff order and original arrival times',()=>{
+ let s=C.createState(1000,false);
+ for(let i=0;i<3;i++)s=C.reduce(s,{type:'QUEUE_ADD',name:'연습'+['가','나','다'][i],chart:'10'+i},2000+i,'owner');
+ const ids=s.queue.map(q=>q.id),prior=FLOW.availability(s,3000).waiting;
+ assert.deepEqual([...boardSlots(s,3000)].map(s=>s.queueId),ids);
+ const next=care.reorder(s,{revision:s.revision,queueId:ids[2],to:0,reason:'일정 확인'}, {role:'owner',id:'owner'},4000,C);
+ C.validate(next);
+ const copy=JSON.stringify(next),ordered=boardSlots(next,3000);
+ assert.deepEqual([...ordered].map(s=>s.queueId),[ids[2],ids[0],ids[1]]);
+ assert.deepEqual([...ordered].map(s=>s.slot),prior.map(s=>s.slot));
+ assert.equal(JSON.stringify(next),copy);
+ assert.deepEqual(next.queue.map(q=>q.createdAt),[2002,2000,2001]);
+ next.queue[0].away={since:5000};assert.deepEqual([...boardSlots(next,6000)].map(s=>s.queueId),ids.slice(0,2));
+});

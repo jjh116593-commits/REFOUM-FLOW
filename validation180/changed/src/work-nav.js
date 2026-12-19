@@ -534,6 +534,12 @@ function updateWorkStatus(){if(!$('#workStatusSurface'))return;
    id:modeUser||'',ctx:session,secure:config.mode==='local-secure',chat:staffChatAllowed(),
    quick:config.mode==='local-secure'&&config.fix67QuickWork&&active()&&userCan('call')?quickWorkLaunch('&mode=all'):'',
    active,masked:()=>!active()||workPrefs.privacy,away:()=>work19Away,
+   hasBed:id=>active()&&state.beds.some(b=>b.id===id),
+   canPhrase:()=>active()&&userCan('call')&&queueCallCanUse(),
+   phrases:()=>{
+    if(!active()||!userCan('call')||!queueCallCanUse()||document.querySelector('dialog[open]'))return;
+    showDeskCall();
+   },
    open:tab=>{if(active()&&(!tab||tab==='chat'||tab==='quick'))showFlowTools(tab,null,false)},
    lookup:match=>{
     if(!active()||workPrefs.privacy)return [];

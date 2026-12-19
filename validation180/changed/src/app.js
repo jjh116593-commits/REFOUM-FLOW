@@ -361,6 +361,7 @@ function bindWaitingMemo(root){
   }
   f.querySelector('.rf-memo-ops').before(presets);
   input.value=copy?copy.value:f.original;
+  window.RfCare180?.bindDraft(presets,input,id,f.original);
   anchor.setAttribute('aria-expanded','true');article.draggable=false;article.append(f);
   const error=f.querySelector('.rf-error');
   function busy(on){

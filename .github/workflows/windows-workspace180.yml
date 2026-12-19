@@ -27,7 +27,7 @@ jobs:
       - run: python validation180/prepare.py releases/v1.9.173 "$RUNNER_TEMP/part-check" && node validation180/part.cjs "$RUNNER_TEMP/part-check/FLOW_1.9.180/files"
       - run: python validation180/functional.py "$RUNNER_TEMP/runtime180" reports/functional
       - run: node --test validation168/arcade.test.cjs
-      - run: REFOUM_RUNTIME="$RUNNER_TEMP/runtime180" node --test validation180/party.test.cjs validation180/pc180.test.cjs
+      - run: REFOUM_RUNTIME="$RUNNER_TEMP/runtime180" node --test validation180/party.test.cjs validation180/pc180.test.cjs validation180/ordering.test.cjs
       - run: node validation180/travel.test.cjs "$RUNNER_TEMP/runtime180"
       - name: Test web audio playback readiness without a physical output claim
         run: |

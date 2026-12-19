@@ -262,6 +262,22 @@ function openTimers(){
    prior=signature;list.replaceChildren();
    const summary=make('div','c18summary','10분 내 '+soon.length+'건'+(group.length>=2?' · 그중 2분 사이 '+group.length+'건':''));
    list.append(summary);
+   // Use only sessions from the currently occupied bed. No treatment is
+   // started or acknowledged by this read-only preparation reminder.
+   const ready=c.privacy?[]:data.beds.filter(b=>b.visitId&&!b.away&&
+    (filter.value!=='pinned'||pins.has(b.id))&&
+    b.therapies.some(t=>t.status==='completed')&&b.therapies.some(t=>t.status==='ready')&&
+    (b.needsReview||!b.therapies.some(t=>t.status==='running'||t.status==='paused')));
+   if(ready.length){
+    const prep=make('section','c18prepare');
+    prep.append(make('strong','','치료 종료 후 준비'));
+    for(const b of ready){
+     const names=b.therapies.filter(t=>t.status==='ready').map(t=>t.label);
+     prep.append(make('div','',b.label+' · '+names.join(' · ')));
+    }
+    prep.append(make('small','c18hint','환자와 처방, 치료 부위, 기기 준비 상태를 확인한 후 베드에서 직접 시작하거나 시행을 기록하세요.'));
+    list.append(prep);
+   }
    if(!rows.length)list.append(make('p','c18empty',filter.value==='pinned'?'전체에서 자주 보는 베드를 고정하세요.':'해당 범위에 타이머가 없습니다.'));
    rows.forEach(({b,t})=>{
     const entry=make('article'),line=make('div','c18row');
@@ -275,7 +291,7 @@ function openTimers(){
     meter.append(bar);lower.append(meter,make('time'));
     entry.append(line,lower);
     const next=b.therapies.filter(t=>t.status==='ready').map(t=>t.label);
-    if(next.length)entry.append(make('small','c18hint','다음 준비 · '+next.join(' · ')));
+    if(!c.privacy&&next.length&&!ready.includes(b))entry.append(make('small','c18hint','다음 준비 · '+next.join(' · ')));
     list.append(entry);
    });
   }
@@ -304,7 +320,30 @@ function openTimers(){
  filter.onchange=()=>{writePref(c,'timerView',filter.value);render()};
  const interval=setInterval(tick,1000);void tick();
 }
-W.RfCare180={available:()=>!!context(),openCalls,openTimers,review,watchAdmission,reorder,bindNotice};
+function bindDraft(root,field,id,original){
+ const c=context();if(!c||c.privacy||!c.edit)return;
+ const tools=make('div','c18draft'),status=make('small','','내 계정에 12시간 보관');
+ status.setAttribute('role','status');
+ let pending=false;
+ const run=async action=>{
+  if(pending||!field.isConnected||field.disabled||key(c)!==key(context()))return;
+  const text=field.value;
+  if(action==='save'&&!text.trim()&&!confirm('이 대기의 내 초안을 지울까요?'))return;
+  pending=true;status.textContent='확인 중…';
+  try{
+   const r=await request(c,{op:'draft',action,queueId:id,...action==='save'?{text,original}:{}});
+   if(!field.isConnected||field.disabled)return;
+   if(action==='save'){status.textContent=r.saved?'내 초안 보관됨 · 12시간':'내 초안을 지웠습니다.';return}
+   if(!r.text){status.textContent='보관한 초안이 없습니다.';return}
+   if(field.value!==text||text!==original&&!confirm('입력한 내용을 내 초안으로 바꿀까요?')){status.textContent='입력한 내용을 유지했습니다.';return}
+   field.value=r.text;field.focus();status.textContent='불러온 내용을 확인 후 저장하세요.';
+  }catch(e){status.textContent=e.message}
+  finally{pending=false}
+ };
+ tools.append(btn('초안 보관',()=>run('save')),btn('불러오기',()=>run('read')),status);
+ root.after(tools);
+}
+W.RfCare180={bindDraft,available:()=>!!context(),openCalls,openTimers,review,watchAdmission,reorder,bindNotice};
 setInterval(()=>{void poll()},4500);
 D.addEventListener('visibilitychange',()=>void poll());
 W.addEventListener('rfQuick180',()=>void poll());

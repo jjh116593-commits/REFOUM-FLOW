@@ -34,7 +34,7 @@
     },
     "public/fix67/quick.js": {
       "before": "1847a50451df9ccc3d3ccaf8794e7a8438d2647509ab07df81d1ad1a775baa36",
-      "after": "621b457b1242b3420c032c26166c0e7340424f1949fa8fcfe57fcc065deaa882"
+      "after": "08edd7bc930fa6daa1efad30ac8fba715081c1369743b7145c1b1e1dd81d13eb"
     },
     "public/fix67/transport.js": {
       "before": "2f59bf920826f68e7db8e4234e8f5434e628cf0aac5455a8f6a0919825e0fac9",
@@ -46,7 +46,7 @@
     },
     "public/index.html": {
       "before": "551a88845e79ea0a1ac6578371822b22f42214b7ec9bcf391f7834aec4d9c521",
-      "after": "41941ec9e9bc00c8bdc4fcc149dac20a74ab441e5551956f053a2024de79ac50"
+      "after": "96451d7190cf26767943d5e1c35e26a8ca1e3e0ffd4724ef826bc778e77b3331"
     },
     "public/sage/theme.css": {
       "before": "11ee4ddd8ffd255e1d1bfe088924659764932e5167d8d489ac2227e1629c9a81",
@@ -62,11 +62,11 @@
     },
     "public/training-board.html": {
       "before": "20dfdfa9aeadda8b442a8c46bc774a5008880660ca0df8abbef9decc7def23e3",
-      "after": "9071318477b3bf627b13577d704ed8d432b8e64e40e7919723301fdd82a60265"
+      "after": "859b810d545d2d290c020e00981cbb19de7dedab5dc01490d577225cd85d7c5b"
     },
     "public/training.html": {
       "before": "f09243f7381bba745cd8f9e90a0b39db22e41f4dd76af8d4d6d7df42d682f6d5",
-      "after": "91b42bc8fea162da4dc7ac7d79234259b4d7ebf44d23a1bf17eb796402c4c229"
+      "after": "a2dc421ecf5870fc156e6841a9fa51fbb73a45a154b1a27db73ff733d7ddc2e9"
     },
     "public/ui-polish.css": {
       "before": "788bcb48d24b4220aef57a5064085435bd6c8fdc3c87e4e624bb3cf68055914c",
@@ -98,7 +98,7 @@
     },
     "src/app.js": {
       "before": "9439a8ab3ecf591ca713d5db8380998de28aeccce9229c4aba915309d5716db6",
-      "after": "e99516b26873bd00e349e8da17c76cc7cf1a4cb35642215c59ec0b78df78fc07"
+      "after": "be1ad369a5ba3e2405e86dd15c455b78f98cce20c2eee60caff40921d72cc8d4"
     },
     "src/flow-ui-v1933.js": {
       "before": "e56585df7e534eb622b105075c3723f3aad36aedd9ffeab50bb501abd723389b",
@@ -112,6 +112,10 @@
       "before": "a69e54cb5c116839e68ea359600b9a70d3a8569a1240743e8d6ee340c718c7b0",
       "after": "75c5b3b5c78179e4417b13a83b076f5eac4dc76f570064a1f9f30c3da507cdfd"
     },
+    "src/popup-r7.js": {
+      "before": "9895aca77d2aa2fb2cc16942f86698b3742daca3cdc32ffb607c63747bb126e3",
+      "after": "ec727305b85fd27d088cd1f2c118d3a7a91da71ff1c837c3125a5497729ebe0a"
+    },
     "src/staff-tools.js": {
       "before": "d28e16f9e069cd521eebb53fe8ab35557196433605c2251a5c76907932fe2e3e",
       "after": "3f72f3a757966b1fca18634015d8c607f4ba94a79fbcc8334db1e9e3be63a8f0"
@@ -122,7 +126,7 @@
     },
     "src/work-nav.js": {
       "before": "6e66faad86c92feda5bcb609b54ecad22ccff426c0367804c6785a21e9ce0bad",
-      "after": "831655311ff74079e653e7e4f4324bf8a054ea2ee593b7e95dbbe1410be48ef4"
+      "after": "48b2469f63b887ffc30beb362da8e08a905860bf6c41a4528775a20810afede5"
     },
     "public/fix67/mini/journey180.css": {
       "before": null,
@@ -142,11 +146,11 @@
     },
     "public/sage/care180.css": {
       "before": null,
-      "after": "d52806383a618bc194c1a792991025fc3877a898f48e65d5fdb2ebe6c2740ef2"
+      "after": "16008d8a90a117865d3a0e207a77058c881f97ec5b6c6e3a72106c6b25b30dcc"
     },
     "public/sage/care180.js": {
       "before": null,
-      "after": "94ed330cff6766397112c760935d877f64003b90a669e7a99a31a2e325ac673b"
+      "after": "932be744689de3174f1a4c183c09ee2cbf437e99b846718659d8a55652f32941"
     },
     "public/sage/desk180.css": {
       "before": null,
@@ -162,7 +166,7 @@
     },
     "public/sage/modes180.js": {
       "before": null,
-      "after": "e417500b86d029647a8e058a81d53df6582cb81bfbe66490d09c89de90e2e309"
+      "after": "d09331d6809b5750a28cae14aa2fcdaa000215f92b961811dda45e1e8728b5c2"
     },
     "public/sage/social180.css": {
       "before": null,
@@ -174,7 +178,7 @@
     },
     "server/care180.cjs": {
       "before": null,
-      "after": "1437310f52878592301cc3efa99b180b752d3c836ac6048e6d07792ae5f0a50e"
+      "after": "59cff34fe7d1b49f2d7646e02912e33ad84b8fe35bb4f24afad95ef7f52e0a9e"
     },
     "server/pc180.cjs": {
       "before": null,
