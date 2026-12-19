@@ -24,3 +24,9 @@ for name in ['functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
 
 cs=here/'connected.cs'
 cs.write_text(cs.read_text().replace(".querySelectorAll('.gamecard').length===5",".querySelectorAll('.gamecard').length===8").replace('Five game launchers','Eight game launchers'))
+
+# Exercise covered calls in addition to the original WinMM and session lock contract.
+ps=here/'test.ps1'
+content=ps.read_text(encoding='utf-8-sig')
+assert content.count('validation158/native-audio.py')==1
+ps.write_text(content.replace('validation158/native-audio.py','validation180/audio-coverage.py'),encoding='utf-8-sig')
