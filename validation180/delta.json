@@ -22,11 +22,15 @@
     },
     "public/fix67/mini/app.js": {
       "before": "30b2e519124cf478d5c5063002ae27ccf76891b9a28c880b076b563536545ed1",
-      "after": "2473df64b2d4106b6e5822d7417246832f23215e3fbbee53585667597ef85727"
+      "after": "76e5579882a9323775078e4b2e50128f390fa50cb8e4b990168f9cf0b9238a3e"
     },
     "public/fix67/mini/arcade.js": {
       "before": "f8317501ed72fb7fe4cc61f87eaa662881e86757eff63692c31072a2682c1482",
       "after": "80817af6fd32b5baa7d265b45430878aa5bdc1dc02a9e645ef55dcaf8f229574"
+    },
+    "public/fix67/mini/channel.js": {
+      "before": "f1339b0c4ec930c218d33f19f4950e438df6af833bc03ad56e661b3cc9bb8c31",
+      "after": "fd95d40de83835c255d2cb02f13e5f6fc631d03e03908b02da60a250b84eb246"
     },
     "public/fix67/mini/journey.js": {
       "before": "94ec40ea33df2c0eecdb7cdfc0bdb759cfa3e89055ac228c6d6f4d9b335fe734",

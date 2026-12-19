@@ -100,6 +100,17 @@ try:
         pair=pieces.evaluate_all('els=>els.map(e=>e.dataset.m)')
         click(a,*pair);a.wait_for_timeout(420)
         assert game(a,'links')['remaining']==39
+        # Delay only the old theme request to reproduce a quick preference change over slow LAN.
+        a.evaluate("""() => {
+          const f=window.fetch;
+          window.fetch=async(...args)=>{
+            if(typeof args[1]?.body==='string' && args[1].body.includes('"prefs"') && args[1].body.includes('"night"')){
+              window.fetch=f;
+              await new Promise(resolve=>setTimeout(resolve,1050));
+            }
+            return f(...args);
+          }
+        }""")
         click(a,'arc-style-1','theme','theme-night','arc-undo')
         expect(a.locator('.kanji')).to_have_count(80)
         assert game(a,'links')['remaining']==40
@@ -110,7 +121,7 @@ try:
         click(a,'work')
         expect(a.locator('.query input')).to_have_value('only-test-draft')
         el=game(a,'links')['elapsed'];a.wait_for_timeout(1200);assert el==game(a,'links')['elapsed']
-        launch(a);click(a,'arc-setup','arc-mode-2','arc-size-0','arc-shape-1','arc-limit-0','arc-begin')
+        launch(a);check_theme(a,'wave');click(a,'arc-setup','arc-mode-2','arc-size-0','arc-shape-1','arc-limit-0','arc-begin')
         assert game(a,'links')['seconds']==60 and game(a,'links')['w']==6
         click(a,'menu','go','pair','pt-112','put','pt-113','put')
         expect(a.locator('.pt.occupied .wavePic')).to_have_count(2)

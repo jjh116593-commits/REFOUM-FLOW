@@ -113,3 +113,25 @@ test('mafia resolves for one through eight players, every difficulty and bot-onl
   assert(['mafia','town','draw'].includes(s.outcome));
  }
 });
+test('slow preference writes preserve only newest queued settings and never replay game actions',async()=>{
+ const src=require('node:fs').readFileSync(path.join(base,'public/fix67/mini/channel.js'));
+ const {createDuelChannel}=await import('data:text/javascript;base64,'+src.toString('base64'));
+ const seen=[],idle=[];
+ let release;
+ const gate=new Promise(resolve=>{release=resolve});
+ const c=createDuelChannel(async cmd=>{
+  seen.push(cmd.prefs.theme);
+  await gate;
+  return {travel:{prefs:cmd.prefs}};
+ });
+ c.subscribe(s=>{if(!s.pending&&s.data)idle.push(s.data.travel.prefs.theme)});
+ const select=theme=>c.send({op:'travel',action:'prefs',prefs:{theme}});
+ const promises=[select('night'),select('cozy'),select('wave')];
+ assert.equal(await c.send({op:'move',index:42}),false);
+ assert.deepEqual(seen,['night']);
+ release();
+ assert.deepEqual(await Promise.all(promises),[true,true,true]);
+ assert.deepEqual(seen,['night','wave']);
+ assert.deepEqual(idle,['wave']);
+ assert.equal(c.data.travel.prefs.theme,'wave');c.dispose();
+});

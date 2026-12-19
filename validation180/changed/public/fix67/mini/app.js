@@ -67,9 +67,12 @@ export function mountMini(host,{id,channel,back,onFailure=()=>{},ready=()=>true}
  function writeSettings(){
   db.set('config',cfg);
   if(!channel)return;
-  preferencePending=true;
+  const change=++settingChange;preferencePending=true;
   void pushPrefs(channel,id,cfg).then(ok=>{
-   preferencePending=false;if(!ok){notice='이 기기에 저장했습니다. 다른 PC와의 동기화를 다시 확인하세요.';if(playing())paint();}
+   if(change!==settingChange)return;
+   preferencePending=false;
+   if(ok){remote=JSON.stringify(channel.data?.travel?.prefs);return}
+   if(!ok){notice='이 기기에 저장했습니다. 다른 PC와의 동기화를 다시 확인하세요.';if(playing())paint();}
   });
  }
  function updateRecords(key,won=false){
@@ -216,7 +219,7 @@ export function mountMini(host,{id,channel,back,onFailure=()=>{},ready=()=>true}
    <div>${page!=='menu'?ico('menu','home','게임 선택'):''}${ico('sound',cfg.sound?'volume':'volume-off',cfg.sound?'효과음 끄기':'효과음 켜기')}</div></div>`;
  }
  const worldNames=['세계 도시','세계 나라','대한민국','우주 탐험','판타지 왕국','바닷속 탐험'],modeNames=['초고속','일반','여유','세계 대장정'];
- let trip,opening=0,filter=0,search='',remote,preferencePending=false;
+ let trip,opening=0,filter=0,search='',remote,preferencePending=false,settingChange=0;
  const arc=createArcadeUI({id,cfg,db,button,esc,uid,today,clock,root,channel,net:()=>net,go,paint,
   live:()=>playing()&&!pane&&page==='arcade',tone,celebration});
  const registry=catalogue([
@@ -568,7 +571,7 @@ export function mountMini(host,{id,channel,back,onFailure=()=>{},ready=()=>true}
   const prevTheme=cfg.theme;
   net=state;arc.ingest();
   const serverPref=state.data?.travel?.prefs;
-  if(!preferencePending&&serverPref&&remote!==JSON.stringify(serverPref)){
+  if(!preferencePending&&!state.pending&&serverPref&&remote!==JSON.stringify(serverPref)){
    remote=JSON.stringify(serverPref);
    for(const k of ['theme','sound','reduced','auto'])cfg[k]=serverPref[k];
    db.set('config',cfg);if(!cfg.sound)stopAudio();
@@ -594,7 +597,7 @@ export function mountMini(host,{id,channel,back,onFailure=()=>{},ready=()=>true}
  }
  const offNet=channel?.subscribe(s=>guard(()=>ingest(s)));
  function restore(){
-  Object.assign(cfg,db.get('config',{}));records=db.get('records',records);
+  if(!preferencePending)Object.assign(cfg,db.get('config',{}));records=db.get('records',records);
   g=db.get('go',g);p=db.get('puzzle',p);daily=db.get('daily',daily);
   if(page==='go'&&g)focus=g.focus;
  }
