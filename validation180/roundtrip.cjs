@@ -47,5 +47,20 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
    }
    console.log('PASS A caller, B peer, C shared login, D respondent. SSE + pending + SIGNAL + duplicate',direct?'sender':'department',expected);
   }
+  // Simulate many concurrent read-only panels on a single staff account.
+  const peer=clients[1];
+  let count=0,readStatus=0;
+  for(;count<=300;count++){
+   const r=await fetch(origin+'/api/care180?station=frontdesk',{headers:{Cookie:peer,Origin:origin}});
+   await r.arrayBuffer();readStatus=r.status;
+   if(readStatus===429)break;
+   assert.equal(readStatus,200);
+  }
+  assert.equal(readStatus,429);assert(count>250&&count<=300);
+  const fresh=await json('/api/desk/announce',peer,{name:'직원 안내',template:'{name} 가상 혼잡 검사',targetStation:'therapy',callKind:'general'});
+  assert.ok(fresh.id);
+  await waitFor(()=>streams[3].all.filter(x=>x.type==='desk-call'&&x.data.id===fresh.id).length===1);
+  await json('/api/calls/pending?station=frontdesk&client='+pages[1],peer);
+  console.log('PASS polling rate cap preserves delivery and recovery on the same staff account');
  }finally{for(const a of connections)a.abort();if(child.exitCode===null){child.kill('SIGTERM');await new Promise(r=>child.once('exit',r));}await fs.rm(tmp,{recursive:true,force:true});}
 })().catch(e=>{console.error(e);process.exitCode=1;});

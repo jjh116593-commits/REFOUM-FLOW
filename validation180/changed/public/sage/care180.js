@@ -129,10 +129,15 @@ function paintReviews(ids){
   }
  }
 }
-async function poll(){
+let passiveDue=0;
+async function poll(passive=false){
  const c=context();
  if(key(c)!==cacheKey){resetSession();cacheKey=key(c)}
  if(!c||D.hidden||W.rfQuick180?.sidebar&&W.frameElement?.hidden)return;
+ // Active notices and explicit actions refresh immediately. A passive embedded
+ // panel doesn't need a second stream of reminders from its visible parent.
+ if(passive&&(!callDialog&&!noticeMounts.size&&W.parent!==W||Date.now()<passiveDue))return;
+ passiveDue=Date.now()+(callDialog||noticeMounts.size?4400:8800);
  const stamp=++generation;
  try{
   const data=await request(c);
@@ -344,7 +349,7 @@ function bindDraft(root,field,id,original){
  root.after(tools);
 }
 W.RfCare180={bindDraft,available:()=>!!context(),openCalls,openTimers,review,watchAdmission,reorder,bindNotice};
-setInterval(()=>{void poll()},4500);
+setInterval(()=>{void poll(true)},4500);
 D.addEventListener('visibilitychange',()=>void poll());
 W.addEventListener('rfQuick180',()=>void poll());
 W.addEventListener('pagehide',()=>{

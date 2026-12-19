@@ -148,6 +148,13 @@ async function authorize(req){if(secureLocal){const u=localAuth.get(cookie(req,'
 function broadcast(){for(const c of clients)if(!c.res.writableEnded&&!c.res.destroyed&&hasPermission(c.user,'view'))try{c.res.write('event: update\ndata: {}\n\n');}catch{clients.delete(c);}}
 function broadcastQueueCall(payload){let sent=0;const packet='event: queue-call\ndata: '+JSON.stringify(payload)+'\n\n';for(const c of clients)if(!c.res.writableEnded&&(cloud||secureLocal)&&c.user?.id&&hasPermission(c.user,'call')&&c.station===(payload.targetStation||'therapy')){try{c.res.write(packet);sent++;}catch{clients.delete(c);}}return sent;}
 function broadcastDeskCall(payload){const packet='event: desk-call\ndata: '+JSON.stringify(payload)+'\n\n';let sent=0;for(const c of clients)if(!c.res.writableEnded&&(cloud||secureLocal)&&c.user?.id&&hasPermission(c.user,'call')&&c.station===(payload.targetStation||'frontdesk')){try{c.res.write(packet);sent++;}catch{clients.delete(c);}}return sent;}
+// Periodic reads share a bounded budget per authenticated account across all
+// windows. Do not let those refreshes consume the call and receipt budget.
+// Network and login limits and each endpoint's own write limits still apply.
+const refreshingViews=new Set(['/api/fix67/quick-board','/api/care180','/api/staff/social180',
+ '/api/staff/gomoku','/api/staff/directory','/api/staff/messages','/api/signal/sync',
+ '/api/reply-operations','/api/staff/pc180','/api/update/status','/api/presence','/api/signal/dock-work',
+ '/api/fix34/call-stations','/api/treatment-native-status','/api/calls/native-status']);
 const rate=new Map();function limit(req,bucket,max=15,ms=60000,user){const key=JSON.stringify([bucket,user?.id?'actor':'ip',user?.id||req.socket.remoteAddress]),now=Date.now();let r=rate.get(key);if(!r||r.until<now)r={count:0,until:now+ms};r.count++;rate.set(key,r);if(r.count>max)throw error(429,'요청이 너무 많습니다. 잠시 후 다시 시도하세요.');}
 function validateSubscription(sub){
  if(!sub||typeof sub.endpoint!=='string'||sub.endpoint.length>4096)throw error(400,'잘못된 푸시 구독입니다.');
@@ -235,7 +242,10 @@ async function main(stopKey){if(!['demo','local-secure','cloud'].includes(proces
    return;
   }
   const user=await authorize(req);
-  if(secureLocal||cloud)limit(req,'api-staff',300,60000,user);
+  if(secureLocal||cloud){
+   if(req.method==='GET'&&refreshingViews.has(pathname))limit(req,'api-view',300,60000,user);
+   else limit(req,'api-staff',300,60000,user);
+  }
   if(pathname==='/api/staff/social180')return await require('./social180.cjs').handle({req,res,secureLocal,store,localAuth,user,hasPermission,body,json,error,serial,maintenance,RELEASE,readLiveChat,liveChatFile,clients,chatClients,limit,url,authorize});
   if(pathname==='/api/staff/pc180')return await require('./pc180.cjs').handle({req,res,secureLocal,user,hasPermission,body,json,error,maintenance,RELEASE,limit,url,store,authorize});
   if(pathname.startsWith('/api/lunch/')){
