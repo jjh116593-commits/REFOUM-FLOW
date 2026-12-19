@@ -1,0 +1,86 @@
+/* The compact view reuses the live SIGNAL controller. No duplicate controls can receive focus. */
+body :is(.m180Mini,.m180Sheet,.m180Cover,.m180Toast,.m180Bar){box-sizing:border-box;font-family:var(--rf-ui-ko,SageUI,'Malgun Gothic',sans-serif);font-size:14px;line-height:1.45;letter-spacing:-.012em;color:var(--sg-ink,#20362d);text-align:start;word-break:keep-all;color-scheme:light}
+body :is(.m180Bar,.m180Mini,.m180Sheet,.m180Cover) *{box-sizing:border-box;font-family:inherit;letter-spacing:inherit}
+body :is(.m180Bar,.m180Mini,.m180Sheet,.m180Cover) button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:34px;max-width:100%;font-size:14px;font-weight:680;line-height:1.35;padding:6px 10px;border-radius:9px;border:1px solid #dee8e2;margin:0;background:white;color:#27463a;box-shadow:0 1px 2px #172e2110;cursor:pointer;white-space:normal}
+body :is(.m180Bar,.m180Mini,.m180Sheet,.m180Cover) button:hover{background:#eff8f2;color:#144734;border-color:#9fc2ad}
+body :is(.m180Bar,.m180Mini,.m180Sheet,.m180Cover) button:focus-visible{outline:2px solid #2087d7;outline-offset:1px}
+body :is(.m180Mini,.m180Sheet,.m180Cover) :is(.m180Submit,.m180On,button[aria-pressed=true]){background:var(--sg-accent,#236249);color:var(--sg-ai,#fff);border-color:transparent}
+body :is(.m180Bar,.m180Mini,.m180Sheet,.m180Cover,.m180Frame)[hidden],body :is(.m180Bar,.m180Mini,.m180Sheet) [hidden]{display:none!important}
+html[data-sage] body :is(#workStatusSurface,#r9QuickLayout) .m180Bar{display:flex;align-items:center;gap:2px;flex-shrink:0;padding:3px;border-radius:10px;background:#12281d42}
+html[data-sage] body :is(#workStatusSurface,#r9QuickLayout) .m180Bar button{background:none!important;border:0!important;box-shadow:none!important;min-height:26px;min-width:30px;color:#fff!important;line-height:1.25;letter-spacing:0;font-size:12px;font-weight:700;padding:5px 9px;border-radius:7px;white-space:nowrap}
+html[data-sage] body :is(#workStatusSurface,#r9QuickLayout) .m180Bar button:hover{background:#fff2!important}
+html[data-sage] body :is(#workStatusSurface,#r9QuickLayout) .m180Bar button[aria-pressed=true]{background:#fff!important;color:#1c5441!important;box-shadow:0 1px 4px #10292028!important}
+html[data-sage] body #workStatusSurface .m180Bar :is(.m180More,.m180Search){font-size:19px;line-height:1;padding:3px 4px}
+html[data-sage] body #workStatusSurface .m180Bar .m180Web{box-shadow:-1px 0 #ffffff4d!important;border-radius:0}
+html[data-sage] body #r9QuickLayout .r10-shared-header:has(.m180Bar){padding:6px 8px;gap:6px;align-items:center;flex-wrap:nowrap}
+html[data-sage] body #r9QuickLayout .r10-shared-header:has(.m180Bar) .identity{font-size:0;gap:0;flex:1;min-width:24px}
+html[data-sage] body #r9QuickLayout .m180Bar button{padding:5px 7px;font-size:11px}
+html[data-sage] body #r9QuickLayout .r10-shared-header:has(.m180Bar) .title-tools{display:flex;flex-wrap:nowrap;align-items:center;gap:1px}
+html[data-sage] body #r9QuickLayout .r10-shared-header:has(.m180Bar) .title-tools>button{width:30px;min-width:30px;height:30px;min-height:30px}
+@media(max-width:376px){
+ html[data-sage] body #r9QuickLayout .m180Bar button{padding:4px;min-width:25px;font-size:10.8px}
+ html[data-sage] body #r9QuickLayout .r10-shared-header:has(.m180Bar){padding:6px;gap:4px}
+ html[data-sage] body #r9QuickLayout .r10-shared-header:has(.m180Bar) .title-tools>button{width:28px;min-width:28px}
+}
+@media(max-width:320px){html[data-sage] body #r9QuickLayout .r10-shared-header:has(.m180Bar){flex-wrap:wrap}}
+html[data-sage] body #r9QuickLayout .m180BedFirst [data-area=beds]{order:-1}
+html[data-m180-frame] body .m180Frame{display:block;position:fixed;z-index:412;inset:10px 10px auto auto;max-width:calc(100vw - 20px);width:var(--m180-width,392px);height:calc(100dvh - 20px);border-radius:15px;border:1px solid #b4ccbe;background:#f3f7f5;box-shadow:0 16px 58px -8px #092d2047,0 1px 5px #16281c1a}
+html[data-m180-frame=mini] body .m180Frame{height:min(calc(100dvh - 20px),var(--m180-height,62px))}
+@media(max-width:420px){html[data-m180-frame] body .m180Frame{max-width:100%;width:100%;border-radius:10px;inset:0 0 auto;height:100dvh}}
+html body dialog.m180Sheet{margin:auto;padding:0;width:min(402px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 20px);border:1px solid #dde6e0;border-radius:18px;box-shadow:0 15px 62px #0820173d;background:#fff;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+body dialog.m180Sheet::backdrop{background:#11292052;backdrop-filter:blur(4px)}
+body .m180Sheet header{display:flex;align-items:center;gap:6px;justify-content:space-between;padding:12px 15px;position:sticky;top:0;background:#f4f8f5;border-bottom:1px solid #e0ede6;z-index:1}
+body .m180Sheet h2{margin:0;font-size:17px;letter-spacing:-.025em;color:#18392c;line-height:1.45}
+body .m180Sheet .m180X{font-size:20px;line-height:1;min-width:34px;border:0;background:transparent;box-shadow:none}
+.m180Content,.m180Results,.m180Times{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+.m180Content,.m180Times{padding:13px}
+body :is(.m180Sheet,.m180Mini) .m180Item{justify-content:flex-start;background:#f5f8f5;box-shadow:none;border:none;min-height:38px;padding-inline:13px}
+body :is(.m180Sheet,.m180Mini) .m180Item:hover{background:#e6f2e8}
+body .m180Sheet .m180Find,body .m180Sheet .m180Field :is(input,select){min-height:37px;border:1px solid #c8d9ce;width:100%;font-size:14px;padding:7px 10px;border-radius:9px;background:#fafcfb;color:#1d372d;box-shadow:none}
+body .m180Sheet .m180Find{margin-bottom:6px}
+body .m180Sheet .m180Field{display:grid;grid-template-columns:minmax(0,1fr) minmax(106px,45%);align-items:center;gap:6px;padding:3px 0;font-weight:630;color:#344e42;font-size:13px}
+body .m180Sheet p,body .m180Mini p{font-size:13.5px;line-height:1.55;color:#4e655a;margin:4px 0}
+.m180Hit,.m180Time{display:flex;align-items:center;gap:7px;padding:8px 3px;border-bottom:1px solid #dae6de}
+.m180Hit>div,.m180Time>div{flex:1;min-width:0;overflow-wrap:anywhere}
+body :is(.m180Hit,.m180Time) small{display:block;color:#476255;margin-top:2px;font-size:12px}
+body :is(.m180Sheet,.m180Mini) :is(.m180Hit,.m180Time) button{font-size:12px;padding:5px 8px}
+.m180Tabs{display:flex;padding:3px;gap:2px;margin:3px 0 9px;background:#eef3ef;border-radius:11px}
+.m180Tabs:empty{display:none}
+body .m180Tabs button{flex:1;border:none;box-shadow:none;font-size:13px}
+body :is(.m180Sheet,.m180Mini) .m180Tabs button:not(.m180On){background:transparent;box-shadow:none;border:none}
+body .m180Mini{background:#fdfefd;border-radius:12px;max-width:100%;overflow:hidden;border:1px solid #cadecf}
+body .m180MiniBar,.m180TimerTitle{display:flex;align-items:center;gap:3px;padding:5px;background:var(--sg-bar,#275744);color:var(--sg-ti,#fff)}
+body .m180Mini .m180MiniBar button,body .m180Mini .m180TimerTitle button{min-width:26px;border:0;box-shadow:none;padding:4px 5px;font-size:14px;min-height:36px;background:#ffffff15;color:inherit}
+body .m180Mini .m180MiniBar button[data-m180-open]{min-width:0;flex:auto;font-size:11.5px;flex-direction:column;gap:1px}
+body .m180Mini .m180MiniBar button:hover,body .m180Mini .m180MiniBar button[aria-pressed=true]{background:#f5fcf6;color:#215239}
+body .m180Mini .m180MiniBar button[data-urgent=true]{background:#ffe9ca;color:#824211}
+body .m180Mini .m180MiniBar b{font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums}
+.m180Grip,.m180TimerTitle strong{cursor:grab;user-select:none;touch-action:none}
+.m180TimerTitle strong{font-size:16px;flex:1;padding:4px 9px}
+body .m180Mini .m180TimerTitle button{font-size:12px;padding:5px 8px}
+.m180Times time{font-variant-numeric:tabular-nums;font-weight:770;color:#25634d;font-size:20px}
+.m180Times time[data-phase=urgent]{color:#a72a32}
+.m180Times time[data-phase=soon]{color:#995102}
+.m180Times time[data-phase=pause]{color:#526964}
+body .m180Mini .m180Note,.m180Warn{background:#fff1dc;color:#834213;font-size:13px;font-weight:650;width:100%;border:none}
+html[data-m180-mode=mini]:not([data-m180-expanded]) #work,html[data-m180-mode=timer] #work,
+html[data-m180-mode=timer] .m180MiniBar,html[data-m180-mode=timer] .m180Note,
+html[data-m180-mode=mini][data-m180-expanded=timer] #work,html[data-m180-mode=mini]:not([data-m180-expanded=timer]) .m180Times{display:none!important}
+html[data-m180-mode=mini] body .m180Mini{position:sticky;top:0;z-index:90}
+body .m180Toast{position:fixed;z-index:2147482635;bottom:14px;max-width:calc(100% - 20px);left:50%;transform:translateX(-50%);padding:10px 15px;background:#17553f;color:white;border-radius:12px}
+html[data-m180-cover] body>*:not(.m180Cover),html[data-m180-cover] body>*:not(.m180Cover) *{visibility:hidden!important}
+html[data-m180-cover] body .m180Cover{background:#f3f8f4;display:grid;justify-items:center;align-content:center;gap:10px;width:100vw;height:100dvh;max-width:none;max-height:none;padding:14px;margin:0;border:none;text-align:center;box-shadow:none;border-radius:0}
+body .m180Cover strong{font-size:23px}
+body .m180Cover p{margin:0}
+body .m180Cover::backdrop{background:#f3f8f4}
+body .m180Pulse{outline:3px solid #25855f;outline-offset:-4px}
+@media(max-height:190px){html[data-m180-cover] body .m180Cover{display:flex;justify-content:center;padding:2px}body .m180Cover p{display:none}body .m180Cover strong{font-size:13px}}
+body .chat .tools button.m180Back{width:auto;min-width:62px;min-height:30px;font-size:12px;padding:3px 5px;letter-spacing:-.01em;white-space:nowrap}
+html[data-m180-mode=mini][data-m180-expanded] #r9QuickLayout .r10-shared-header:has(.m180Bar){display:none!important}
+html[data-m180-mode=mini][data-m180-expanded] #work{max-height:calc(100dvh - 55px);overflow-y:auto;overscroll-behavior:contain}
+html[data-m180-mode=mini][data-m180-expanded]:has(.m180Note:not([hidden])) #work{max-height:calc(100dvh - 90px)}
+@media(max-width:490px){
+ html[data-sage] body #workStatusSurface .m180Bar :is(.m180Search,.m180Web){display:none!important}
+ html[data-sage] body #workStatusSurface .m180Bar button{padding:5px 4px;font-size:11px;min-width:25px}
+}
+@media(max-width:330px){html[data-sage] body #workStatusSurface .m180Bar [data-m180=flow]{display:none!important}}

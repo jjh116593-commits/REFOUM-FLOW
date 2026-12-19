@@ -1,0 +1,63 @@
+/* FLOW & SIGNAL · shared, bounded controls. Keep long Korean labels on-screen. */
+.c18dialog,.c18notice,.c18remind,.rf180preview,.c18candidate{
+ --c18accent:var(--sage-strong,#196553);--c18line:#ceded9;--c18text:#173830;
+ word-break:keep-all;overflow-wrap:anywhere;line-height:1.5;letter-spacing:normal;
+ color:var(--c18text);text-align:left;font-size:14px;
+}
+body dialog.c18dialog{
+ position:fixed;inset:0;box-sizing:border-box;width:min(435px,calc(100vw - 20px));min-width:0;max-height:min(740px,95dvh);
+ margin:auto;padding:0;border:1px solid var(--c18line);border-radius:16px;overflow:hidden;
+ background:#f7fbf9;color:var(--c18text);box-shadow:0 20px 68px #102b2638;
+}
+body dialog.c18dialog[open]{display:flex;flex-direction:column}
+dialog.c18dialog::backdrop{background:#123c354a}
+body .c18dialog>header,.c18row,.c18buttons,.c18remind{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+body .c18dialog>header{
+ position:static;inset:auto;min-height:0;width:auto;background:#e6f1ec;color:#184439;
+ padding:12px 16px;border:0;border-bottom:1px solid var(--c18line);font-size:16px;box-shadow:none;
+}
+.c18body,.c18list,.c18list article,.c18notice{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.c18body{padding:14px;overflow:auto;min-height:0;overscroll-behavior:contain}
+.c18output,.c18candidate,.c18empty,.c18hint,.c18dialog small,.c18row time{color:#426259;font-size:13px;line-height:1.5}
+.c18output{border-top:1px solid var(--c18line);padding:10px 16px;background:#eff6f2}
+.c18output:empty,.c18buttons:empty,.c18hint:empty,.c18notice:empty,.c18candidate[hidden]{display:none}
+.c18list article,.c18notice{border:1px solid var(--c18line);padding:12px;background:#fff;border-radius:12px;gap:7px}
+.c18notice{margin:6px 0;gap:6px;padding:8px 10px;background:#f6faf8}
+.c18row>*{min-width:0;max-width:100%;margin:0}
+.c18buttons{justify-content:flex-start;gap:6px}
+.c18dialog .c18subject{font-size:16px;font-weight:700}
+.c18active,.c18ok{color:#12614d}.c18warn{color:#8a4c12}
+.c18summary,.rf180preview,.c18candidate:not([hidden]){display:block;font-size:13px;color:#204d3e;background:#e4f2eb;border-radius:9px;padding:8px 10px;margin:0}
+.c18list article.c18cluster{border-left:4px solid #d09246;background:#fffaf1}
+.c18meter{flex:1;min-width:32px;height:6px;border-radius:4px;background:#ddeae5}
+.c18meter i{height:100%;display:block;border-radius:inherit;background:var(--c18accent)}
+.c18cluster .c18meter i{background:#a75e1c}
+.c18meter+time{font-size:18px;font-weight:700;color:#193f35;font-variant-numeric:tabular-nums}
+body .c18dialog :is(select,input),body button.c18btn{
+ display:inline-flex;justify-content:center;align-items:center;box-sizing:border-box;width:auto;max-width:100%;min-width:0;
+ white-space:normal;height:auto;min-height:36px;line-height:1.4;letter-spacing:0;font-size:14px;font-weight:600;
+ border:1px solid #b6cec5;border-radius:10px;box-shadow:0 1px 2px #19372f0d;padding:6px 12px;
+ background:#fff;color:#1e4e43;cursor:pointer;
+}
+body .c18dialog :is(input,select){min-height:40px;cursor:auto;font-weight:500;text-overflow:ellipsis}
+body button.c18btn.c18primary,body button.c18btn[aria-pressed=true]{background:var(--c18accent);border-color:transparent;color:white}
+body button.c18btn:hover{box-shadow:0 0 0 2px #61968854}
+body button.c18btn:focus-visible,.c18dialog :focus-visible{outline:3px solid #3d8a74;outline-offset:2px}
+body button.c18btn:disabled{opacity:.6;cursor:progress}
+.c18remind{position:fixed;right:10px;bottom:60px;z-index:10020;max-width:calc(100vw - 40px);padding:8px;background:white;border:1px solid var(--c18line);border-radius:13px;box-shadow:0 6px 22px #17342b29}
+#board [data-rf180-review],.quick-green [data-rf180-review]{outline:2px dashed #b96923!important;outline-offset:-2px}
+.quick-green .bed[data-rf180-review] .detail::after{content:"동료 검토 중";color:#894408;font-size:12px;font-weight:700}
+.quick-green .bed[data-rf180-review] .detail .bed-icon{display:none!important}
+#board [data-rf180-review] .bed-status::after,#board [data-rf180-review] .bed-state::after{content:" · 동료 검토 중";color:#894408}
+@media(max-width:380px){
+ .c18body{padding:10px}
+ .c18list article{padding:10px}
+ .c18remind{bottom:12px}
+ body .c18dialog select{padding-inline:6px}
+ body .c18dialog>header{font-size:15px;padding:10px}
+}
+#board article[data-rf180-review] .rb-head .rb-status{background:#ffeed8!important;color:#804010!important}
+#board article[data-rf180-review] .rb-head .rb-status b{display:none!important}
+#board article[data-rf180-review] .rb-head .rb-status::after{content:"동료 검토 중";font-weight:700;font-size:12px;color:#804010}
+.c18notice:not(:empty){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.c18notice .c18buttons{flex-wrap:wrap}

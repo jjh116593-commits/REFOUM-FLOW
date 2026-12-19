@@ -1,0 +1,91 @@
+/* Shared travel controls use the user's current mini-game theme. */
+.journey{letter-spacing:-.018em;line-height:1.52;font-variant-numeric:tabular-nums}
+.jSetup,.jSide,.jRest,.jTalk{grid-template-columns:minmax(0,1fr)}
+.jSetup{gap:10px;padding-block:10px}
+.jSetup>.spread>.jChoice{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(73%,390px)}
+.jSetup>.spread>.jChoice>.opt{font-size:max(.93em,12px);padding:5px 2px}
+.jSetup>.spread>.jChoice:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+.jSetup>.spread>.jChoice:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.jSetup>.jChoice>.opt{padding-inline:3px}
+.jSetup>.spread{gap:5px}
+.jSetup>.spread>h3{flex-shrink:0}
+.jCode{padding-bottom:9px;border-bottom:1px dashed var(--fine)}
+.jPlace,.jChoice>.opt{border-radius:10px}
+.jPlace[aria-pressed=true]{box-shadow:0 0 0 1px var(--accent),0 3px 7px #3625151a}
+.jInviteCode{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px dashed var(--fine);border-radius:12px;background:var(--tile)}
+.jInviteCode>div{flex:1}
+.jDigits{display:block;user-select:all;line-height:1.3}
+.jBar{gap:5px;padding:4px 0}
+.jBar .icon{flex-shrink:0}
+.jBar [data-journey-time]{color:var(--key)}
+.jProgress{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin:0 0 10px}
+.jProgress i{display:block;height:100%;background:var(--accent);border-radius:inherit}
+.jBody{grid-template-columns:minmax(0,1fr)}
+.jBody .jSide{gap:8px}
+.jBoard{max-width:570px}
+.jBoard .jTile>span{letter-spacing:-.035em;font-size:clamp(9px,calc(20cqi / var(--count)),15px)}
+.jTile[aria-pressed=true]{outline:2px solid var(--focus);outline-offset:-1px;z-index:2;background:#f3fbff}
+.jCenter{align-items:flex-start}
+.jCenter .jPlane{aspect-ratio:1;object-fit:contain}
+.jDestination{position:absolute;bottom:6%;padding:4px 9px;max-width:96%;border-radius:20px;background:var(--tile);color:var(--key);box-shadow:0 2px 6px #3625153d;text-align:center;font-size:clamp(12px,4cqi,17px)}
+.jDice{bottom:10%;gap:1.2cqi;transform:none}
+.jDice b{transform:rotate(-9deg);font-size:11cqi}
+.jDice b+b{transform:rotate(9deg)}
+.jDice svg{width:92%;height:92%}
+.jCenter .jDetail{align-self:center;display:grid;gap:3px;justify-items:center;text-align:center;background:var(--tile);border-color:var(--fine);box-shadow:0 3px 18px #20192133;padding:7px;max-width:94%;max-height:95%;font-size:clamp(12px,3.7cqi,17px);overflow:auto}
+.jDetail .quiet{min-height:30px;padding:3px 12px}
+.jPlayer{background:var(--tile);grid-template-columns:minmax(0,1fr);border-color:var(--line);padding:6px 2px;line-height:1.35;font-weight:600}
+.jPlayer .jAvatar{width:32px;height:32px}
+.jPlayer b{border-bottom:0}
+.jPlayer b::before{content:'';display:inline-block;border-radius:50%;width:.6em;height:.6em;background:var(--seat);margin-right:3px}
+.jPlayer.turn{box-shadow:inset 0 0 0 1px var(--seat)}
+.jPlayer[aria-expanded=true]{background:var(--peer)}
+.jPlayer strong{font-size:max(.95em,12px);color:var(--key)}
+.jPlayer small{white-space:nowrap}
+.jLedger,.jOffer{border:1px solid var(--line);border-radius:13px;padding:10px;background:var(--tile)}
+.jLedger .spread{gap:6px}
+.jLedger .quiet{flex-shrink:0}
+.jLedger p{margin-bottom:6px}
+.jCourse{display:flex;align-items:baseline;gap:8px;border-top:1px solid var(--line);padding:6px 0;font-size:.94em}
+.jCourse>b{flex:none;color:var(--key)}
+.jOffer{display:grid;gap:3px;text-align:center}
+.jOffer>.jChoice{margin-top:5px;display:grid;grid-template-columns:1fr 1fr}
+.jOffer>.jChoice>button{min-height:44px}
+.jMinor{justify-content:center;gap:12px;border-top:1px solid var(--line);padding-top:4px}
+.jMinor button,.jRules button{font-size:1em}
+.jRules .quiet{width:100%}
+.jHistory summary{padding:7px 0}
+.jRules p,.jHistory p{line-height:1.65}
+@container mini (min-width:600px){
+ .jBody{grid-template-columns:minmax(0,1.5fr) minmax(258px,1fr)}
+ .jBody .jSide{gap:10px}
+ .jSide{container:travel-side/inline-size}
+ .jSetup{gap:12px}
+ .jBar{padding-block:10px}
+ .jProgress{margin-bottom:15px}
+}
+@container mini (max-width:599px){
+ .jSide>.jPlayers+.jRest{grid-template-columns:repeat(2,minmax(0,1fr));padding:9px;gap:7px}
+ .jPlayers+.jRest>:is(b,small){grid-column:1/-1}
+ .jPlayers+.jRest>button{min-height:44px;padding-inline:5px}
+}
+@container mini (max-width:380px){
+ .jPlayers{gap:4px}
+ .jPlayer{padding:4px 1px}
+ .jPlayer .jAvatar{width:28px;height:28px}
+ .jMinor{gap:6px}
+}
+@container travel-side (max-width:332px){
+ .jPlayers{gap:4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .jPlayer{display:grid;grid-template-columns:29px minmax(0,1fr);font-size:13px;gap:0 2px}
+ .jPlayer .jAvatar{grid-row:1/4;width:28px;height:28px}
+ .jMinor{gap:5px;font-size:14px}
+}
+@media(hover:hover){
+ .jPlace:hover,.jPlayer:hover,.jTile:hover{outline:2px solid var(--focus);outline-offset:-2px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .game:not(.reduce) .jDice{animation:rfDiceIn .2s ease-out}
+}
+@keyframes rfDiceIn{from{transform:translateY(-6%) rotate(-5deg);opacity:.5}to{transform:none;opacity:1}}
+
