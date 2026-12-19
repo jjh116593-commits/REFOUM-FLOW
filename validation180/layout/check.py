@@ -26,11 +26,15 @@ try:
         headers={'Origin':origin,'X-Care-Version':'1.9.180'}
         url=origin+'/api/staff/gomoku'
         import json, time, re
+        sessions={}
         def auth_quick(username,w=390,h=836,scale=1,native=True):
-            cx=b.new_context(viewport=dict(width=w,height=h),locale='ko-KR',timezone_id='Asia/Seoul',device_scale_factor=scale,has_touch=True)
+            cx=b.new_context(storage_state=sessions.get(username),viewport=dict(width=w,height=h),locale='ko-KR',timezone_id='Asia/Seoul',device_scale_factor=scale,has_touch=True)
             if native:cx.add_init_script('window.__REFOUM_UNIFIED_CONTEXT__={station:"therapy",topMost:false};')
-            auth=cx.request.post(origin+'/api/auth/login',headers=headers,data={'email':username,'password':password})
-            assert auth.ok,(username,auth.status)
+            # Authenticate once. Repeated geometry checks must respect the server login limit.
+            if username not in sessions:
+                auth=cx.request.post(origin+'/api/auth/login',headers=headers,data={'email':username,'password':password})
+                assert auth.ok,(username,auth.status)
+                sessions[username]=cx.storage_state()
             pg=cx.new_page()
             pg.set_default_timeout(12000)
             pg.on('pageerror',lambda e:(errors.append(str(e)),print(username,e,e.stack[:380])))
@@ -80,9 +84,11 @@ try:
             for w in [340,360,390,420,740,1060]:
                 size(pg,w,760 if w<740 else 825)
                 verify_tabs(pg);fit(pg)
-                expect(pg.locator('.collection>.gamecard')).to_have_count(5)
+                expect(pg.locator('.collection>.gamecard')).to_have_count(8)
+                expected=['버블팡','사천성','캐릭터 카드 뒤집기','틀린 그림 찾기','마피아','오목','스도쿠','두근두근 세계여행']
+                assert sorted(pg.locator('.collection>.gamecard .cardtext b').all_text_contents())==sorted(expected)
                 rects=pg.locator('.collection>.gamecard').evaluate_all('els=>els.map(x=>x.getBoundingClientRect().left)')
-                assert len(set(rects))==(2 if w<740 else 4),(w,rects)
+                assert len(set(rects))==(2 if w<650 else 3 if w<810 else 4),(w,rects)
             click(pg,'travel')
             for w in [340,360,390,420,740,1060]:
                 size(pg,w,660 if w<740 else 800)
@@ -90,12 +96,14 @@ try:
                 expect(pg.locator('.jPlace')).to_have_count(6)
             print('PASS SIGNAL work / chat / games / travel, scale',scale)
             pg.context.close()
-        for n in [6,7,10]:
+        for n in [6,7,8,9,10,13]:
             pg=auth_quick('owner',340,735)
             def inject(route):
                 response=route.fetch()
                 js=response.text()
-                body="""for(let q=6;q<=%d;q++)registry.register({id:'sample'+q,name:'연습 '+q,order:30+q,modes:q%%2?1:2,cover:()=>'',status:()=>['검사용',false],launch:()=>{},suspend:()=>{}});
+                # Keep the historical six- and seven-entry responsive fixtures.
+                if n<8:js=js.replace('...arc.newEntries(),',f'...arc.newEntries().slice(0,{n-5}),')
+                body="""for(let q=9;q<=%d;q++)registry.register({id:'sample'+q,name:'연습 '+q,order:30+q,modes:q%%2?1:2,cover:()=>'',status:()=>['검사용',false],launch:()=>{},suspend:()=>{}});
                 async function visit(){"""%n
                 route.fulfill(response=response,body=js.replace("async function visit(){",body))
             pg.route('**/mini/app.js',inject)
@@ -110,9 +118,9 @@ try:
                 search.fill('세계 여행');expect(cards).to_have_count(1)
                 search.fill('')
                 click(pg,'filter-1')
-                expect(cards).to_have_count(5+(n-5)//2)
+                expect(cards).to_have_count(min(8,n)+max(0,n-7)//2)
                 click(pg,'filter-2')
-                expect(cards).to_have_count(4+(n-4)//2)
+                expect(cards).to_have_count(min(8,n)-1+max(0,n-8)//2)
                 click(pg,'filter-0')
                 expect(cards).to_have_count(n)
             else:expect(search).to_have_count(0)
