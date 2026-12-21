@@ -1,0 +1,23 @@
+name: REFOUM 1.9.181 published receiver restart and reconnect
+on:
+  push:
+    branches: ['verify/v1.9.181-receiver-check']
+    paths: ['.github/workflows/windows-receiver181.yml', 'validation181/reconnect/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  receiver:
+    if: github.ref == 'refs/heads/verify/v1.9.181-receiver-check'
+    runs-on: windows-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install the published update and wait for the actual receiver online event
+        shell: powershell
+        run: ./validation181/reconnect/verify.ps1
