@@ -104,16 +104,19 @@
   // A compact return tab stays outside the active card. Never move a live call draft.
   const reveal=button('도구 펼치기',restore,'sgReturnTools');
   document.body.append(reveal);
-  function restore(){document.body.removeAttribute('data-clear-tools');reveal.hidden=true}
+  function restore(){document.body.removeAttribute('data-clear-tools');document.body.removeAttribute('data-clear-mode');reveal.hidden=true}
   restore();
   const clearFor=card=>{
    if(!window.RFSage?.settings().autoDock||!card||!form.isConnected||form.matches(':focus-within')||form.querySelector('input')?.value||form.querySelector('output')?.textContent||$('#r9Access')?.matches(':focus-within,:has(details[open])'))return;
    const r=card.getBoundingClientRect();
-   const overlaps=[form,$('#r9Access'),$('#stdDock')].some(el=>{
+   const intersects=el=>{
     if(!el||!el.offsetWidth)return false;
     const t=el.getBoundingClientRect();
     return r.bottom>t.top&&r.top<t.bottom&&r.left<t.right&&r.right>t.left;
-   });
+   };
+   const mode=intersects($('#stdDock'));
+   if(mode)document.body.dataset.clearMode='true';else delete document.body.dataset.clearMode;
+   const overlaps=mode||[form,$('#r9Access')].some(intersects);
    if(!overlaps){restore();return}
    if(overlaps){
     document.body.dataset.clearTools='true';reveal.hidden=false;

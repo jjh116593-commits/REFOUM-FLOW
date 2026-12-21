@@ -51,9 +51,14 @@ class FrameTest {
     var quickInfo=q.CoreWebView2.ExecuteScriptAsync("['.bed','.txDetail','#quick-bed-menu'].map(s=>[s,document.querySelector(s)?.offsetWidth])");Wait(quickInfo);Console.WriteLine(quickInfo.Result);
     bool detail=Js(q,"!!document.querySelector('#quick-bed-menu .txDetail')");
     Shot(quick,q,args[1],"SIGNAL-detail");
-    Wait((Task)Call(main,"ShowUnifiedFlow",false));
+    Check(Js(q,"!!document.querySelector('#quick-bed-menu [data-form=discharge]')?.offsetWidth"),"Native discharge shortcut");
+    Wait(q.CoreWebView2.ExecuteScriptAsync("document.querySelector('#quick-bed-menu [data-form=discharge]').click()"));
+    Until(()=>Field(main,"unified") is UnifiedWindow && ((UnifiedWindow)Field(main,"unified")).Visible,"SIGNAL handoff did not open FLOW");
     var u=(UnifiedWindow)Field(main,"unified");var w=(WebView2)Field(u,"web");
     Until(()=>w.CoreWebView2!=null&&w.Visible&&Js(w,"!!document.querySelector('#board .rb-card')"),"Board not rendered");
+    Until(()=>Js(w,"document.querySelector('#modal[open] #dischargeForm')?.dataset.bed==='bed-1'"),"SIGNAL discharge form did not reach the intended bed");
+    Shot(u,w,args[1],"SIGNAL-discharge");
+    Wait(w.CoreWebView2.ExecuteScriptAsync("document.querySelector('#modal .modal-head [data-action=close-modal]').click()"));
     Settle(800);
     Console.WriteLine("Board page "+w.Source.AbsolutePath+" width "+w.Width);
     var info=w.CoreWebView2.ExecuteScriptAsync("['#sgNav','#stdDock','#stdCaption','#board article'].map(s=>[s,document.querySelector(s)?.offsetWidth])");Wait(info);Console.WriteLine(info.Result);

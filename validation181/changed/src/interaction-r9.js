@@ -208,7 +208,7 @@ function syncDockCall(access){
 // The same-origin, authenticated QuickWork iframe can fill a draft only.
 function sgOpenClinicalForm(req){
  if(!booted||IS_TRAINING||!currentUser||req?.account!==currentUser.id||work19Away||workPrefs.privacy||frontdeskMode||largeView||busy||clientDirty||effInline||!userCan('view')||!userCan('edit')||document.querySelector('dialog[open]'))return false;
- if(!['add','away','discharge','admit'].includes(req.op))return false;
+ if(!['add','away','discharge','admit','memo','caution','delete'].includes(req.op)||(req.op==='delete'&&!canManageStaff()))return false;
  const b=state.beds.find(x=>x.id===req.bed);
  if(!b||(b.visitId||'')!==req.visit||!boardCommands(b,state.patients.find(p=>p.id===b.patientId),state.visits.find(v=>v.id===b.visitId),false).some(x=>x.id===req.op))return false;
  const target=document.createElement('button');

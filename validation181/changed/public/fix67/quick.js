@@ -237,6 +237,9 @@ export async function mountQuick(root, api, me, params) {
       if(dest!==settings.target)node.textContent+=' → '+labels[dest];
       return node;
     });
+    const empty=!presetNodes.length;
+    if(empty&&!editor.querySelector('span.sgEmptyLabel'))editor.append(el('span','sgEmptyLabel','빠른 호출 설정'));
+    if(!empty)editor.querySelector('.sgEmptyLabel')?.remove();
     shelf.dataset.rows=settings.presetRows;
     shelf.replaceChildren(...presetNodes,editor,more);
     fitPresets();
@@ -1073,7 +1076,8 @@ export async function mountQuick(root, api, me, params) {
     } else content.append(el('p','','현재 실행할 수 있는 작업이 없습니다.'));
     if(!privacy&&canEdit()&&(sidebar||api.host&&root.querySelector('[data-open-flow]'))&&(row.visitId||row.actions.assign)){
       const actions=el('div','sgBedButtons');
-      for(const [op,label] of row.visitId?[['add','＋ 치료 추가'],['away','자리 비움·복귀'],['discharge','퇴실']]:[['admit','＋ 환자 등록']]){
+      const items=row.visitId?[['memo','메모'],['caution','주의'],['add','＋ 치료 추가'],['away','자리 비움·복귀'],...(me.role==='owner'?[['delete','입실 삭제']]:[]),['discharge','퇴실']]:[['admit','＋ 환자 등록']];
+      for(const [op,label] of items){
         const ctl=button(label,()=>requestForm(row,op),'row-call');ctl.title='FLOW에서 '+label+' 화면 열기';ctl.dataset.form=op;
         actions.append(ctl);
       }

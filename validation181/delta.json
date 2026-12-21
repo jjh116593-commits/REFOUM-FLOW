@@ -30,7 +30,7 @@
     },
     "src/app.js": {
       "before": "be1ad369a5ba3e2405e86dd15c455b78f98cce20c2eee60caff40921d72cc8d4",
-      "after": "4556285ce9191e4a570c9d8ea7ede916a06f1455807740c1775af1f2e598c996"
+      "after": "cb4ca76fb2708d46dcce345e3ae9844fa6844163394305836d9e394ad81ade23"
     },
     "src/ux-v12.js": {
       "before": "01fb7556c45319f7955e841e7cef6d3d8dd655794ed6b4085b78310a6102257c",
@@ -42,7 +42,7 @@
     },
     "src/interaction-r9.js": {
       "before": "75c5b3b5c78179e4417b13a83b076f5eac4dc76f570064a1f9f30c3da507cdfd",
-      "after": "8c680b35930d40f1d77ad72d20be71205e2021c20402aa1503ad2875be4a64cd"
+      "after": "ccf3e12da64a7199d8831a7b9a4148366e4efa64610eb8c677cd78d188b8f2e4"
     },
     "scripts/release-check.cjs": {
       "before": "e364726f2b46b5750d9ce3906ffac2841063cc625372eeb59e064e59c24aede8",
@@ -66,15 +66,15 @@
     },
     "public/training.html": {
       "before": "a2dc421ecf5870fc156e6841a9fa51fbb73a45a154b1a27db73ff733d7ddc2e9",
-      "after": "01660fd0544a36c603a74759acab58a04e5fd25a5f10dc2f04370f03fff6ced3"
+      "after": "c6494d7a3ac2445c640c5fae7b7bdbd8b6f98a7d2e784ed66e44b237e4fde833"
     },
     "public/training-board.html": {
       "before": "859b810d545d2d290c020e00981cbb19de7dedab5dc01490d577225cd85d7c5b",
-      "after": "39256415011195a0a46cb4ae2fbb48e7d20207be9c65dd00793667f27e114d76"
+      "after": "6d4cbf81fbdbb87a491fc2250c05b771233267dd781ef3ec3261871903462f88"
     },
     "public/index.html": {
       "before": "96451d7190cf26767943d5e1c35e26a8ca1e3e0ffd4724ef826bc778e77b3331",
-      "after": "99cef110c2a2221832ee043f6e528076bb0a6434aafe1b571d367a1f5fdb2cab"
+      "after": "684523fbc2efd6449629dc57fb09b716cc401771f923a67efd8d06ca06284952"
     },
     "public/fix67/chat-shell.html": {
       "before": "20d4e81cc9f8c7d08eac73e8e04cabc51311bb6694d7838057f2fb71890376b1",
@@ -82,7 +82,7 @@
     },
     "public/fix67/quick.js": {
       "before": "08edd7bc930fa6daa1efad30ac8fba715081c1369743b7145c1b1e1dd81d13eb",
-      "after": "ea56bf005dcce69767b9eb91d9325ab9d1d40cb20388c7f74508b0d0c01c4610"
+      "after": "ecdba3556b604ff73e0ef9094567cc063e71e1eeac485dfdaf035008038385fe"
     },
     "public/fix67/index.html": {
       "before": "a661d33682b6f879360d60dec506fdeb10cf335798ff3ef575eb573f4bba65ef",
@@ -102,7 +102,7 @@
     },
     "public/sage/workspace.js": {
       "before": "55d6f6e04e83fdd4995b3e5cb3b9366ca3c51be12b319b72657773019283ad9f",
-      "after": "224b3c6f684afef4dcf31ae149144ebc715f3331a4ae8580fec1b6df7198ed69"
+      "after": "575ed06a6dc183645f98fc9ec7681f5f6e95235bfe2af67b6723033223b6c213"
     },
     "public/sage/modes180.js": {
       "before": "d09331d6809b5750a28cae14aa2fcdaa000215f92b961811dda45e1e8728b5c2",
@@ -114,7 +114,7 @@
     },
     "public/sage/standard181.css": {
       "before": null,
-      "after": "90a12491be474a47036f2eba175ce7cc010a3ade8fd573f1fbc812b9778507be"
+      "after": "e2688287430a2127e1172fd7d0f79dfbc509ad538aa658579565861b68e9789c"
     },
     "public/sage/standard181.js": {
       "before": null,

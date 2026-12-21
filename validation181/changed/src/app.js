@@ -642,7 +642,8 @@ function showAddTherapy(bedId){
  const b=state.beds.find(b=>b.id===bedId);
  if(!b?.visitId)throw Error('입실 중인 베드를 선택하세요.');
  if(!userCan('edit')||clientDirty)throw Error('수정 권한과 작성 중인 내용을 확인하세요.');
- openModal(bedTitle(b)+' · 치료 추가',`<form id="addTherapyForm" data-bed="${esc(b.id)}" data-visit="${esc(b.visitId)}" data-revision="${state.revision}">${sageTherapyBundles(therapyPicker('bedTherapies','추가할 치료','therapy'))}<p class="small">선택한 치료는 미시작·미체크 상태로 추가됩니다.</p><button class="btn primary full" type="submit">${icon('plus')}선택 치료 추가</button></form>`,'add-therapy',true);
+ const patient=state.patients.find(p=>p.id===b.patientId);
+ openModal(bedTitle(b)+' · 치료 추가',`<form id="addTherapyForm" data-bed="${esc(b.id)}" data-visit="${esc(b.visitId)}" data-revision="${state.revision}">${workPrefs.privacy?'':`<div class="discharge-identity"><strong>${esc(displayName(patient?.name||''))}</strong><span>차트 ${esc(displayChart(patient?.chart||''))}</span></div>`}${sageTherapyBundles(therapyPicker('bedTherapies','추가할 치료','therapy'))}<p class="small">선택한 치료는 미시작·미체크 상태로 추가됩니다.</p><button class="btn primary full" type="submit">${icon('plus')}선택 치료 추가</button></form>`,'add-therapy',true);
 }
 
 function showExtend(id){const t=state.sessions.find(t=>t.id===id);if(!t)return;if(C.trackingMode(t)==='check'){showCheckDetail(id);return;}openModal('추가 치료 시간',`<p>${esc(C.alertBedLabel(state,{...t,sessionId:t.id}))} · ${esc(t.label)}<br>원래 치료 기록은 그대로 보존하고, 별도의 연장 치료를 시작합니다. 아래 버튼을 누르면 이 치료의 종료 알림도 확인 처리합니다.</p><div class="field"><label for="extendMinutes">추가 시간(분)</label><input type="number" id="extendMinutes" min="1" max="240" value="5"></div><button class="btn primary full" data-action="confirm-extend" data-id="${esc(id)}">${icon('play')}종료 확인 후 추가 치료 시작</button>`,'extend');}

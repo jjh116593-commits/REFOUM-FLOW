@@ -46,7 +46,7 @@ try:
   if btn.get_attribute('aria-expanded')=='false':btn.click()
   frame.locator('.bed').first.click()
   expect(frame.locator('#quick-bed-menu')).to_be_visible()
-  for op in ['add','away','discharge']:
+  for op in ['memo','caution','add','away','delete','discharge']:
    frame.locator('#quick-bed-menu [data-form='+op+']').click()
    expect(p.locator('#modal')).to_be_visible()
    if op=='add':
@@ -74,7 +74,8 @@ try:
   def perform(op,after):
    before=revision()
    L('.txDetail [data-tx="'+op+'"]').first.click(timeout=3800)
-   expect(L('.txDetail [data-tx="'+after+'"]').first).to_be_visible(timeout=4000)
+   if op=='undo-check':expect(L('.txRow').nth(1).locator('[data-tx=check]')).to_be_visible()
+   else:expect(L('.txDetail [data-tx="'+after+'"]').first).to_be_visible(timeout=6000)
    assert revision()>before,(op,after)
    print('PASS tx',op)
   perform('pause','start')
@@ -91,6 +92,44 @@ try:
   expect(L('.txRow').nth(1)).to_contain_text('중도 종료')
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
   print('PASS footer, hover, SIGNAL timer, check/correct and early stop operations')
+  p.goto(url+'/')
+  expect(L('#board article')).to_have_count(10)
+  L=p.locator
+  def read_state():
+   return c.request.get(url+'/api/state').json()['state']
+  before=read_state()
+  p.set_viewport_size(dict(width=1024,height=768))
+  def visit(s,id):
+   return next(b for b in s['beds'] if b['id']==id).get('visitId')
+  for op in ['memo','caution','add','delete','discharge']:
+   card=L('#board article[data-bed=bed-1]')
+   card.locator('.rb-head').hover()
+   card.locator('footer [data-command='+op+']').click()
+   expect(L('#modal')).to_be_visible()
+   expect(L('#modal')).to_contain_text('예시가')
+   if op=='discharge':
+    assert L('#dischargeConfirmed').evaluate('b=>b.required&&!b.checked&&!b.form.checkValidity()')
+    expect(L('#modal')).to_contain_text('00042')
+   p.keyboard.press('Escape')
+   expect(L('#modal')).to_be_hidden()
+   assert before['revision']==read_state()['revision']
+   print('PASS cancel',op)
+  card=L('#board article[data-bed=bed-3]')
+  card.locator('.rb-bed-name').hover()
+  card.locator('footer [data-command=discharge]').click()
+  expect(L('#modalTitle')).to_contain_text('3번')
+  expect(L('#modal')).to_contain_text('예시나')
+  assert L('#dischargeConfirmed').evaluate('b=>b.required&&!b.checked')
+  if L('#forceDischarge').is_visible(): L('#forceDischarge').check()
+  if L('#dischargeReason').is_visible(): L('#dischargeReason').fill('격리된 시험 환경 퇴실 점검')
+  L('#dischargeConfirmed').check()
+  L('#dischargeSave').click()
+  expect(L('#modal')).to_be_hidden()
+  after=read_state()
+  assert visit(after,'bed-1')==visit(before,'bed-1') and visit(after,'bed-2')==visit(before,'bed-2')
+  assert visit(before,'bed-3') and not visit(after,'bed-3')
+  assert any(v['id']==visit(before,'bed-3') and v['dischargedAt'] for v in after['visits'])
+  print('PASS discharge only bed 3 with record preserved')
   assert not errors,errors
   browser.close()
   print('PASS Sage palette, two clocks, 340–1585 px, quick forms and cancelled edits')

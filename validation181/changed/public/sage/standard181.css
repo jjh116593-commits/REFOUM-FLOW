@@ -228,4 +228,19 @@ html[data-sage].flow-subpage body #work .quick-green.txOpen #quick-bed-menu .txD
 .d18box .stdPolicy [role=switch]:checked:before{left:auto;right:3px}
 
 
-html[data-sage] body[data-clear-tools] #workStatusSurface #stdDock:not(:focus-within){opacity:0!important;pointer-events:none!important}
+html[data-sage] body[data-clear-mode] #workStatusSurface #stdDock:not(:focus-within){opacity:0!important;pointer-events:none!important}
+
+html[data-sage].flow-subpage body #work .preset-shelf>.preset-edit-trigger:has(.sgEmptyLabel){width:auto!important;min-width:112px;gap:5px;padding:0 9px;font-size:13px}
+html[data-sage].flow-subpage body #work #quick-bed-menu .txDetail .sgBedButtons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:9px 0 4px;border-top:1px solid var(--std-rule)}
+html[data-sage].flow-subpage body #work #quick-bed-menu .txDetail .sgBedButtons button{white-space:normal!important;word-break:keep-all;font-size:13px!important;min-width:0;min-height:34px;padding:4px 2px!important;border-radius:8px!important;box-shadow:none!important}
+html[data-sage].flow-subpage body #work #quick-bed-menu .txDetail .sgBedButtons [data-form=discharge]{grid-column:-2;background:#fff1eb!important;color:#a73925!important;border-color:#ffc6b4!important;font-weight:750}
+html[data-sage].flow-subpage body #work #quick-bed-menu .txDetail .sgBedButtons [data-form=delete]{color:#a44034!important}
+@media(min-width:961px) and (max-height:820px){
+ html[data-sage].flow-polish body .topbar{padding-block:0!important;margin-block:5px!important}
+ html[data-sage].flow-polish body #boardArea #sgStrip:not([hidden]){padding-bottom:4px!important;gap:4px}
+ html[data-sage].flow-polish body #boardArea #sgStrip button{height:30px;padding-block:3px}
+ html[data-sage].flow-polish body #boardArea .board-heading{margin-block:1px 3px!important}
+ html[data-sage].flow-polish body #board.rb-board .rb-card[data-rb-view=standard] .rb65-row{padding:1px 0!important;min-height:32px!important}
+ html[data-sage].flow-polish body #boardArea .care-area-heading{margin-block:4px!important}
+ html[data-sage].flow-polish body #flowDockCall{padding-block:5px!important}
+}
