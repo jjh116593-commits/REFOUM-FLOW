@@ -164,6 +164,22 @@ namespace RefoumReceiver {
    catch(InvalidOperationException){return false;}
   }
   bool WorkspaceAlive(WebView2 active,int generation){return !shutdown&&!IsDisposed&&!Disposing&&generation==epoch&&active!=null&&active==web&&!active.IsDisposed&&active.CoreWebView2!=null;}
+  internal async Task<bool> OpenForm181(string body){
+   SelectBoard180();var active=web;int generation=epoch;
+   string arg=new JavaScriptSerializer().Serialize(body);
+   for(int retry=0;retry<44;retry++){
+    if(!WorkspaceAlive(active,generation)||!Visible||protect180||privacy180)return false;
+    var source=active.Source;
+    if(source!=null&&UnifiedCore.SameOrigin(origin,source.AbsoluteUri)&&(source.AbsolutePath=="/"||source.AbsolutePath=="/index.html")){
+     var result=await active.CoreWebView2.ExecuteScriptAsync("typeof window.rfOpenForm181==='function'?window.rfOpenForm181(JSON.parse("+arg+")):null");
+     if(!WorkspaceAlive(active,generation))return false;
+     if(result=="true"){Activate();active.Focus();return true;}
+     if(result=="false")return false;
+    }
+    await Task.Delay(250);
+   }
+   return false;
+  }
   public async Task<bool> NavigateTarget(Dictionary<string,object> target){
    SelectBoard180();var active=web;int generation=epoch;if(!WorkspaceAlive(active,generation))return false;
    Dictionary<string,object> d=null;
@@ -214,6 +230,24 @@ namespace RefoumReceiver {
    var before=prefs.Copy();prefs.GlassDesignV2=true;prefs.GlassBetaOn=on;prefs.GlassBetaReduce=reduce;
    try{Storage.Save(options);}catch(Exception ex){prefs.GlassDesignV2=before.GlassDesignV2;prefs.GlassBetaOn=before.GlassBetaOn;prefs.GlassBetaReduce=before.GlassBetaReduce;Program.Record("NATIVE_GLASS_PREF_SAVE",ex);return;}
    popup.RefreshGlassBeta(options);NativeGlassBeta.RefreshWindows();
+  }
+  async Task OpenBedForm181(StaffChatWindow from,string body){
+   int epoch=generation;string request="";bool ok=false;
+   try{
+    var serializer=new JavaScriptSerializer{MaxJsonLength=1600,RecursionLimit=3};
+    var input=serializer.Deserialize<Dictionary<string,object>>(body);
+    Guid nonce;request=Protocol.Str(input,"request");
+    if(!Guid.TryParse(request,out nonce)||Protocol.Str(input,"account")!=myId||!CanQuick180||from!=fix67Quick||options.Privacy||locked||lock180||exiting)return;
+    var op=Protocol.Str(input,"op");
+    if(!new HashSet<string>{"memo","caution","add","away","discharge","delete","admit"}.Contains(op))return;
+    await ShowUnifiedFlow();
+    if(epoch!=generation||from!=fix67Quick||unified==null||unified.IsDisposed||locked||lock180||options.Privacy||exiting)return;
+    ok=await unified.OpenForm181(body);
+   }catch(Exception ex){Program.Record("SIGNAL_OPEN_BED_FORM",ex);}
+   finally{
+    if(epoch==generation&&from==fix67Quick&&!from.IsDisposed)
+     from.Send180("window.refoumFormAnswer181?.("+new JavaScriptSerializer().Serialize(request)+","+(ok?"true":"false")+")");
+   }
   }
   async Task ShowUnifiedFlow(bool radiology=false){if(locked)return;if(api==null||String.IsNullOrEmpty(myId)){OpenSettings();return;}try{if(unified==null||unified.IsDisposed){unified=new UnifiedWindow();unified.ModeCommand180+=RunMode180;unified.QuickBridge180=()=>CanQuick180?UnifiedCore.ChatHostScript(options.Station,false,options):null;unified.NativeGlassPreferenceChanged+=SaveNativeGlassPreference;unified.Command+=async action=>{try{if(lock180&&action!="logout")return;if(action.StartsWith("privacy-",StringComparison.Ordinal)){privacy.Checked=action=="privacy-toggle"?!privacy.Checked:action=="privacy-on";SaveOptions();}else if(action=="settings")OpenSettings();else if(action=="sound-settings")OpenSoundSettings();else if(action=="mini")OpenFix67Quick();else if(action=="logout")await Logout();else if(action=="chat")OpenLiveChat();else if(action=="radiology")await ShowUnifiedFlow(true);else if(action=="flow"){unified.SelectBoard180();await unified.NavigateTarget(new Dictionary<string,object>{{"mode",options.Station=="frontdesk"?"frontdesk":options.Station=="manual"?"manual":"board"}});}}catch(Exception ex){Problem(ex);}};unified.AuthenticationRequired+=async status=>{if(unifiedAuthenticationBusy||api==null)return;unifiedAuthenticationBusy=true;AuthenticationLost(generation,status);await Task.Delay(1500);unifiedAuthenticationBusy=false;};}
     await unified.OpenWorkspace(api,myId,options.Device,radiology?"radiology":StationPackage.Reception?(options.Station=="radiology"?"radiology":"reception"):options.Station,options.Privacy);unified.UpdateConnection(connectionText);if(radiology&&unified.Visible&&!unified.IsRadiology)await unified.NavigateTarget(new Dictionary<string,object>{{"mode","radiology"}});

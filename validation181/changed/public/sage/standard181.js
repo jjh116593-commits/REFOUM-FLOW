@@ -75,11 +75,10 @@
   const gear=$('#rfTopSettings');
   if(gear){gear.title='상단 메뉴 및 대기 버튼 설정';line.append(gear)}
   const strip=$('#rfTopStrip');if(strip)nav.append(strip);
-  const panel=btn('panels','업무 패널',()=>{
+  const panel=()=>{
    if($('#flowToolsSide.stdChat'))click('[data-action=split-tools-close]');
    $('#sidePanelList')?.scrollIntoView({block:'nearest'})
-  });
-  nav.append(panel);
+  };
   const edit=$('.sgEdit',nav);
   if(edit)edit.title='화면 설정';
   const place=document.createElement('div');place.className='stdDrag';line.insertBefore(place,search);
@@ -89,7 +88,7 @@
    if(open){open.remove();return}
    const pop=document.createElement('div');pop.id='stdMore';pop.popover='auto';
    const add=(title,run)=>pop.append(btn('choice',title,()=>{pop.hidePopover();run()}));
-   add('빠른 검색 · 업무 도구',()=>click('.m180More'));add('화면 설정',()=>edit.click());
+   add('빠른 검색 · 업무 도구',()=>click('.m180More'));add('업무 패널',panel);add('화면 설정',()=>edit.click());
    add('상단 메뉴 및 대기 버튼 설정',()=>click('#rfTopSettings'));
    if(window.RFWeb180?.pc&&ctxNative())add('직원 PC 업데이트',()=>window.RFWeb180.pc());
    add('새로고침',()=>click('#r9Refresh'));
@@ -102,6 +101,12 @@
  function rows(){
   const strip=$('#sgStrip'),heading=$('.beds-region .board-heading');
   if(!strip||!heading)return;
+  const kpis=$('#kpis'),recap=$('#sgSummary'),shift=$('#careShift');
+  if(kpis&&recap&&shift&&!$('#stdRoomLinks')){
+   const links=document.createElement('div');links.id='stdRoomLinks';links.setAttribute('role','group');links.setAttribute('aria-label','치료실 업무');
+   recap.insertAdjacentHTML('afterbegin',svg('quick'));shift.insertAdjacentHTML('afterbegin',svg('chat'));
+   links.append(recap,shift);kpis.after(links);
+  }
   let chooser=$('#stdRows');
   if(!chooser){
    chooser=document.createElement('div');chooser.id='stdRows';chooser.setAttribute('role','group');chooser.setAttribute('aria-label','베드 바로가기 줄 수');

@@ -22,7 +22,7 @@
     },
     "src/bed-board-ui.js": {
       "before": "3add563582a9fd1a666ed5af70ddf41c9b5c500da365848eb00dbc2cfdcd031b",
-      "after": "16bcdfcfd8ad6c74878aee565c9f51396995d51fa50d035d8f5b8cfcff13c1d9"
+      "after": "911f86bd24d5be9c5930a00c963d721d256901a874611aa1a6e26415d5cc0534"
     },
     "src/work-nav.js": {
       "before": "48b2469f63b887ffc30beb362da8e08a905860bf6c41a4528775a20810afede5",
@@ -42,7 +42,7 @@
     },
     "src/interaction-r9.js": {
       "before": "75c5b3b5c78179e4417b13a83b076f5eac4dc76f570064a1f9f30c3da507cdfd",
-      "after": "ccf3e12da64a7199d8831a7b9a4148366e4efa64610eb8c677cd78d188b8f2e4"
+      "after": "6e44435c0f489d4253ca3188fa5a692811df325956decae53ba06191a276fc71"
     },
     "scripts/release-check.cjs": {
       "before": "e364726f2b46b5750d9ce3906ffac2841063cc625372eeb59e064e59c24aede8",
@@ -66,15 +66,15 @@
     },
     "public/training.html": {
       "before": "a2dc421ecf5870fc156e6841a9fa51fbb73a45a154b1a27db73ff733d7ddc2e9",
-      "after": "c6494d7a3ac2445c640c5fae7b7bdbd8b6f98a7d2e784ed66e44b237e4fde833"
+      "after": "3d14d13f42bb22f26009238ec8e71253269f9c6a72cc7757f57ee7d745b9e892"
     },
     "public/training-board.html": {
       "before": "859b810d545d2d290c020e00981cbb19de7dedab5dc01490d577225cd85d7c5b",
-      "after": "6d4cbf81fbdbb87a491fc2250c05b771233267dd781ef3ec3261871903462f88"
+      "after": "d48f1039e0762aa5b2ab03a2d1901dbcc92d1bec684c12252c2fd26bdf3790b5"
     },
     "public/index.html": {
       "before": "96451d7190cf26767943d5e1c35e26a8ca1e3e0ffd4724ef826bc778e77b3331",
-      "after": "684523fbc2efd6449629dc57fb09b716cc401771f923a67efd8d06ca06284952"
+      "after": "a67290ef42c8dfe5d903f09caf3c8dc2afdfe5ffc4ff7c679be2f81ef8ed1804"
     },
     "public/fix67/chat-shell.html": {
       "before": "20d4e81cc9f8c7d08eac73e8e04cabc51311bb6694d7838057f2fb71890376b1",
@@ -82,7 +82,7 @@
     },
     "public/fix67/quick.js": {
       "before": "08edd7bc930fa6daa1efad30ac8fba715081c1369743b7145c1b1e1dd81d13eb",
-      "after": "ecdba3556b604ff73e0ef9094567cc063e71e1eeac485dfdaf035008038385fe"
+      "after": "9a7d0c473d46f629adc602cef058e9238f43bf0043d963483355dd7df59cdf2b"
     },
     "public/fix67/index.html": {
       "before": "a661d33682b6f879360d60dec506fdeb10cf335798ff3ef575eb573f4bba65ef",
@@ -114,11 +114,11 @@
     },
     "public/sage/standard181.css": {
       "before": null,
-      "after": "e2688287430a2127e1172fd7d0f79dfbc509ad538aa658579565861b68e9789c"
+      "after": "d6605991dd9945fbd42dc7b895938916179c8558d67c2d5fe4959de88972563c"
     },
     "public/sage/standard181.js": {
       "before": null,
-      "after": "b130ce8fcdca1a74b5ed7045a9ac7a8f7f73a55332ba30b616bbe77a816ae549"
+      "after": "5beec2c9999f2a0df8c3c04ea451ebdc4987d0fde9392b4b54f1f51127aa29a2"
     }
   },
   "native": {
@@ -128,7 +128,7 @@
     },
     "src/ReceiverApp.cs": {
       "before": "b76ff691710a0dff14d9f8829894a38cb431093f1af8253cb785da58c9cfe8b6",
-      "after": "e9bbc5c275e7993847ce8660dae269efb64aeb80397a0371e9a6edd75d9d0915"
+      "after": "15f9813e07c1aff29381cf3ef9ca704369ea47c0e2ffccfe692e9be33d9429f9"
     },
     "src/FinishWindow.cs": {
       "before": "9620d4253c9b2f852a4ddeb90d1c3987014a6aa06ecc52080fa8031482391eb8",
@@ -138,9 +138,13 @@
       "before": "5747fce45c24fb10b74053abfe59fc03a5388c56b06a8f514b3d133439581a14",
       "after": "9be4889ac41c57d155a7facc5a89421d723428b62400eb5e4a2ca0edf1b29fc4"
     },
+    "src/StaffChatWindow.cs": {
+      "before": "23f996ec537241e76efc5ffa9d4eb984b994f4200e51b6ef1d58367880f7f16b",
+      "after": "caf40cebee8023f8d250fa12658634afc4ea0578b98cd0d03d015f3935a89ef2"
+    },
     "src/UnifiedWindow.cs": {
       "before": "d293736c98651c056a1d6b8ba7c13d77701c280b0e81e848964d0bc0f196b76a",
-      "after": "4a6ad68ea3b873d8d009e2878183c3a669aa772a10b4fb34422fb361713e62f8"
+      "after": "161ba6761066b6b7ff545f846473b54b66e05cd67cb23e927c0cc43d41c54105"
     },
     "src/Header142.cs": {
       "before": "8cdf4fd28ea1858571fb4ee25fba07257f69af3eea1742d46d1cb565223a76c3",

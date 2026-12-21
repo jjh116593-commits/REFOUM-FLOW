@@ -216,6 +216,12 @@ function sgOpenClinicalForm(req){
  void boardRunCommand(target).catch(fail);
  return true;
 }
+// The Windows host forwards only the selected bed, visit, actor and operation to its own board.
+if(window.__REFOUM_UNIFIED_CONTEXT__&&window.top===window)window.rfOpenForm181=req=>{
+ if(!booted||!currentUser||!state?.beds?.length||busy)return null;
+ if(!Number.isSafeInteger(req?.at)||Math.abs(Date.now()-req.at)>15000||req.account!==currentUser.id)return false;
+ return sgOpenClinicalForm(req);
+};
 window.refoumBedForm=(child,req)=>{
  const frame=document.getElementById('flowQuickFrame');
  return Boolean(frame&&!frame.hidden&&frame.contentWindow===child&&sgOpenClinicalForm(req));

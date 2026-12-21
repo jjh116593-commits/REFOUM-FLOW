@@ -56,7 +56,12 @@ class FrameTest {
     Until(()=>Field(main,"unified") is UnifiedWindow && ((UnifiedWindow)Field(main,"unified")).Visible,"SIGNAL handoff did not open FLOW");
     var u=(UnifiedWindow)Field(main,"unified");var w=(WebView2)Field(u,"web");
     Until(()=>w.CoreWebView2!=null&&w.Visible&&Js(w,"!!document.querySelector('#board .rb-card')"),"Board not rendered");
-    Until(()=>Js(w,"document.querySelector('#modal[open] #dischargeForm')?.dataset.bed==='bed-1'"),"SIGNAL discharge form did not reach the intended bed");
+    try{Until(()=>Js(w,"document.querySelector('#modal[open] #dischargeForm')?.dataset.bed==='bed-1'"),"SIGNAL discharge form did not reach the intended bed");}
+    catch{
+     var forms=w.CoreWebView2.ExecuteScriptAsync("[location.pathname,typeof window.rfOpenForm181,document.hasFocus(),document.hidden,document.querySelector('#modal')?.dataset.kind,document.querySelectorAll('#board [data-command=discharge]').length]");Wait(forms);Console.WriteLine(forms.Result);
+     var qforms=q.CoreWebView2.ExecuteScriptAsync("[typeof window.refoumFormAnswer181,window.__REFOUM_UNIFIED_CONTEXT__?.installedBuild,document.querySelector('[role=status]')?.textContent]");Wait(qforms);Console.WriteLine(qforms.Result);
+     throw;
+    }
     Shot(u,w,args[1],"SIGNAL-discharge");
     Wait(w.CoreWebView2.ExecuteScriptAsync("document.querySelector('#modal .modal-head [data-action=close-modal]').click()"));
     Settle(800);

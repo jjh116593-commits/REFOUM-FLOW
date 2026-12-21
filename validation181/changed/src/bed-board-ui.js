@@ -344,7 +344,7 @@ function paintBedBoard(board){
    if(patient&&!workPrefs.privacy)details.push('차트 '+displayChart(patient.chart)+' · '+displayName(patient.name));
    if(!workPrefs.privacy)for(const t of rows){const [,value,hint]=boardTherapyState(t);details.push(t.label+'  '+(t.status==='paused'?'일시정지 '+value:t.status==='running'?value:hint));}
    const live=rows.find(t=>t.status==='running'||t.status==='paused');
-   return '<button type="button" data-action="bed-status-jump" data-id="'+esc(b.id)+'" data-tone="'+tone+'" data-stage="'+key+'" aria-label="'+esc(details.join(' · '))+'" data-brief="'+esc(details.join('\n'))+'"><b>'+icon(symbol)+esc(short)+'</b>'+(live?'<time data-remain="'+esc(live.id)+'">'+esc(fmt(C.remaining(live,now())))+'</time>':'')+'</button>';
+   return '<button type="button" data-action="bed-status-jump" data-id="'+esc(b.id)+'" data-tone="'+tone+'" data-stage="'+key+'" aria-label="'+esc(details.join(' · '))+'" data-brief="'+esc(details.join('\n'))+'"><b>'+icon(symbol)+esc(short)+'</b>'+(patient&&!workPrefs.privacy?'<span class="stdPatient">'+esc(displayName(patient.name))+'</span>':'')+(live?'<time data-remain="'+esc(live.id)+'">'+esc(fmt(C.remaining(live,now())))+'</time>':'')+'</button>';
   }).join('');
   sgStrip.dataset.count=String(summary.length);
   sgStrip.style.setProperty('--strip-count',summary.length||1);

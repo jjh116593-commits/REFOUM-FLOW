@@ -335,6 +335,7 @@ namespace RefoumReceiver {
      current=new StaffChatWindow(options,true);fix67Quick=current;current.ModeCommand180+=RunMode180;
      current.OpenChat+=()=>OpenLiveChat();current.OpenExistingWork+=OpenLiveDock;
      current.ReplayCall+=ReplayLastCall;current.OpenFlow+=()=>ShowUnifiedFlow();
+     current.BedForm181=json=>OpenBedForm181(current,json);
     }
     current.Set180(quickState180,Scope180);await current.Open(api,myId,false,false);
    }catch(Exception ex){

@@ -945,7 +945,22 @@ export async function mountQuick(root, api, me, params) {
       return;
     }
     const open=root.querySelector('[data-open-flow]');
-    if(!api.host||!open||open.disabled||typeof BroadcastChannel!=='function'){fallback();return;}
+    if(!api.host||!open||open.disabled){fallback();return;}
+    const build=window.__REFOUM_UNIFIED_CONTEXT__?.installedBuild||'';
+    if(Number(build.split('.')[2])>=181&&window.chrome?.webview){
+      pendingForm=true;
+      let expiry;
+      window.refoumFormAnswer181=(id,ok)=>{
+        if(id!==req.request)return;
+        clearTimeout(expiry);pendingForm=false;
+        delete window.refoumFormAnswer181;
+        if(!ok)fallback();
+      };
+      expiry=setTimeout(()=>window.refoumFormAnswer181?.(req.request,false),15500);
+      native('quick-bed:'+JSON.stringify(req));
+      return;
+    }
+    if(typeof BroadcastChannel!=='function'){fallback();return;}
     const channel=new BroadcastChannel('refoum-sage-forms-v1');
     pendingForm=true;
     const finish=opened=>{

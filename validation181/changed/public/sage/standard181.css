@@ -244,3 +244,34 @@ html[data-sage].flow-subpage body #work #quick-bed-menu .txDetail .sgBedButtons 
  html[data-sage].flow-polish body #boardArea .care-area-heading{margin-block:4px!important}
  html[data-sage].flow-polish body #flowDockCall{padding-block:5px!important}
 }
+
+html[data-sage] body #boardArea .beds-region .board-heading #boardWidthHint{display:none!important}
+html[data-sage] body:has(#sgSummary[aria-expanded=false]:not([hidden])) #bedStatusStrip{display:none!important}
+html[data-sage].flow-polish body .topbar #stdRoomLinks{display:flex;gap:5px;align-items:center;margin:0 auto 0 3px;flex:0 0 auto;padding:0 0 0 11px;border-left:1px solid var(--std-rule)}
+html[data-sage].flow-polish body .topbar #stdRoomLinks:not(:has(button:not([hidden]))){display:none!important}
+html[data-sage].flow-polish body .topbar #stdRoomLinks button:not([hidden]){display:inline-flex!important;align-items:center;gap:6px;padding:7px 10px;min-height:34px;white-space:nowrap;font:660 13px/1.35 var(--rf-ui-ko)!important;border-radius:9px!important;color:var(--std-muted)!important;background:var(--std-paper)!important;box-shadow:none!important;border:1px solid var(--std-rule)!important}
+html[data-sage].flow-polish body .topbar #stdRoomLinks button:is(:hover,[aria-expanded=true]){background:var(--std-key)!important;color:white!important}
+html[data-sage].flow-polish body .topbar #stdRoomLinks svg{width:15px;height:15px;flex:none}
+html[data-sage].flow-polish body #boardArea #board>.care-area-heading{justify-content:flex-start!important;gap:7px!important}
+html[data-sage].flow-polish body #boardArea #board>.care-area-heading>div:first-child{margin-right:auto!important}
+html[data-sage].flow-polish body #boardArea #board>.care-area-heading>button{margin-inline:0!important;min-height:30px!important;box-shadow:none!important;white-space:nowrap}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line #workCallStatus,
+html[data-sage].flow-polish body #workStatusSurface .work-status-line #workCallStatus :is(span,svg){box-shadow:none!important;filter:none!important;text-shadow:none!important;animation:none!important}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line #workCallStatus[data-warning=true]{background:#fff1e3!important;border:1px solid #ffd9b8!important;color:#923508!important;border-radius:9px!important}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line #workCallStatus:focus-visible{outline:2px solid white!important;outline-offset:2px}
+html[data-sage] body #boardArea #sgStrip button[data-id]{container:bedCell / inline-size;gap:5px;min-width:0!important}
+html[data-sage] body #boardArea #sgStrip button[data-id] b{flex:0 1 auto;min-width:0}
+html[data-sage] body #boardArea #sgStrip button[data-id] time{flex:none;margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px}
+html[data-sage] body #boardArea #sgStrip button[data-id] .stdPatient{display:none;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font:660 13px/1.3 var(--rf-ui-ko);letter-spacing:-.012em;flex:1 1 0}
+@container bedCell (min-width:132px){
+ html[data-sage] body #boardArea #sgStrip button[data-id] .stdPatient{display:block}
+}
+@container bedCell (max-width:96px){
+ html[data-sage] body #boardArea #sgStrip button[data-id]:has(time) b svg{display:none!important}
+ html[data-sage] body #boardArea #sgStrip button[data-id] time{font-size:12px}
+}
+@media(max-width:960px){
+ html[data-sage].flow-polish body .topbar #stdRoomLinks{gap:4px;border:0;margin:0 auto 0 0;padding:0}
+ html[data-sage].flow-polish body .topbar #stdRoomLinks button svg{display:none!important}
+}
+.d18box .stdPolicy .d18line input[role=switch]{flex:0 0 42px!important;max-width:42px!important}
