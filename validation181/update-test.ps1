@@ -13,8 +13,9 @@ $version='1.9.180'
 $digest='401f72f155bca7b750bcbffc9850033bbc06c524e519f29e7668f0ee8e89ac5b'
 try{
  New-Item -ItemType Directory -Path $base -Force|Out-Null
- & powershell.exe -NoProfile -File "$prior\STAFF_FIX67_QUICK_WORK.ps1" -Mode BuildIntegrated -BuildOutput $app
+ & powershell.exe -NoProfile -File "$prior\STAFF_FIX67_QUICK_WORK.ps1" -Mode BuildIntegrated -BuildOutput "$root\testbuild"
  if($LASTEXITCODE){throw 'Baseline build failed'}
+ Move-Item -LiteralPath "$root\testbuild" -Destination $app
  Set-Content -LiteralPath "$app\role.txt" -Value staff -Encoding utf8
  $before=(Get-FileHash $exe).Hash
  New-Item -ItemType Directory -Path "$base\UserData"|Out-Null
@@ -51,5 +52,6 @@ try{
  }
 }finally{
  if(Test-Path "$base\staff-update.log"){Get-Content "$base\staff-update.log"}
+ Get-ChildItem "$root\*\StaffUpgrade.log" -ErrorAction SilentlyContinue | ForEach-Object {Get-Content $_.FullName -Tail 8}
  $env:LOCALAPPDATA=$old
 }

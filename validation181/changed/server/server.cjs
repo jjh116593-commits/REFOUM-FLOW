@@ -361,7 +361,7 @@ async function main(stopKey){if(!['demo','local-secure','cloud'].includes(proces
   if(pathname==='/api/fix67/quick-action'&&req.method==='POST'){
    if(!(secureLocal||cloud)||!hasPermission(user,'view')||!hasPermission(user,'call'))throw error(403,'조회 및 호출 권한이 필요합니다.');
    const b=await body(req,4096);
-   if(!Number.isSafeInteger(b.revision)||b.revision<0||!['assign','clean','acknowledge','start','pause','wait-reason','cancel-queue','restore-queue'].includes(b.op)||typeof b.requestId!=='string'||!(/^[a-f0-9-]{36}$/i).test(b.requestId))throw error(400,'업무 요청을 확인하세요.');
+   if(!Number.isSafeInteger(b.revision)||b.revision<0||!['assign','clean','acknowledge','start','pause','check','undo-check','mode','stop','end','wait-reason','cancel-queue','restore-queue'].includes(b.op)||typeof b.requestId!=='string'||!(/^[a-f0-9-]{36}$/i).test(b.requestId))throw error(400,'업무 요청을 확인하세요.');
    const current=await store.read();
    if(current.revision!==b.revision)throw error(409,'다른 직원이 현황을 변경했습니다. 최신 상태를 확인하세요.');
    if(!['cancel-queue','restore-queue'].includes(b.op)&&!hasPermission(user,'edit'))throw error(403,'베드 및 치료 정보 수정 권한이 필요합니다.');

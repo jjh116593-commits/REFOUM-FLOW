@@ -77,6 +77,7 @@ P.json_write(flow/'manifest.json',m)
 old_start=P.digest(old/'NativeHost/WindowsApp/StaffRuntime/START_ALL.ps1')
 for pkg in (native,staff):
  ps=pkg/'STAFF_FIX67_QUICK_WORK.ps1'
+ touch(ps,"if($Mode -notin @('VerifyBuild','BuildIntegrated')){[Windows.Forms.MessageBox]", "if($Mode -notin @('VerifyBuild','BuildIntegrated') -and $env:REFOUM_UPDATE_BACKGROUND -ne '1'){[Windows.Forms.MessageBox]")
  touch(ps,"'1.9.181' {'V1_9_180_CONTROLLER_SHA256.txt'}","'1.9.180' {'V1_9_180_CONTROLLER_SHA256.txt'}\n  '1.9.181' {'V1_9_181_CONTROLLER_SHA256.txt'}")
  touch(ps,"'1.9.173','1.9.181'","'1.9.173','1.9.180','1.9.181'")
  touch(ps,"$allowed=if($Release -eq '1.9.173')","$allowed=if($Release -eq '1.9.180'){@('"+old_start+"')} elseif($Release -eq '1.9.173')")

@@ -109,7 +109,7 @@
   const clearFor=card=>{
    if(!window.RFSage?.settings().autoDock||!card||!form.isConnected||form.matches(':focus-within')||form.querySelector('input')?.value||form.querySelector('output')?.textContent||$('#r9Access')?.matches(':focus-within,:has(details[open])'))return;
    const r=card.getBoundingClientRect();
-   const overlaps=[form,$('#r9Access')].some(el=>{
+   const overlaps=[form,$('#r9Access'),$('#stdDock')].some(el=>{
     if(!el||!el.offsetWidth)return false;
     const t=el.getBoundingClientRect();
     return r.bottom>t.top&&r.top<t.bottom&&r.left<t.right&&r.right>t.left;

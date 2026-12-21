@@ -63,6 +63,9 @@ class FrameTest {
     Check(w.PointToScreen(Point.Empty).Y-u.Top<22,"Native fallback header removed after app handshake");
     Wait(w.CoreWebView2.ExecuteScriptAsync("document.querySelector('#stdCaption .s-max').click()"));
     Until(()=>u.WindowState==FormWindowState.Maximized,"Window did not maximize");
+    Wait(w.CoreWebView2.ExecuteScriptAsync("document.querySelector('#board article footer [data-command=discharge]').focus()"));
+    Settle(550);
+    Check(Js(w,"[...document.querySelectorAll('#board article:first-of-type footer [data-command=discharge]')].some(b=>{const r=b.getBoundingClientRect();return r.width>0&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})"),"Accessible discharge button in maximized window");
     Shot(u,w,args[1],"FLOW-max");
     Wait(w.CoreWebView2.ExecuteScriptAsync("document.querySelector('#stdCaption .s-max').click()"));
     Until(()=>u.WindowState==FormWindowState.Normal,"Window did not restore");
@@ -70,7 +73,11 @@ class FrameTest {
     Until(()=>u.WindowState==FormWindowState.Minimized,"Window did not minimize");
     u.WindowState=FormWindowState.Normal;u.Activate();Settle(400);
     Check(u.Visible&&Js(w,"!!document.querySelector('#stdCaption .s-close')?.offsetWidth"),"Restore and close command present");
-    Check(detail,"SIGNAL treatment details");u.Shutdown();quick.Dispose();return 0;
+    Check(detail,"SIGNAL treatment details");
+    Wait(w.CoreWebView2.ExecuteScriptAsync("document.querySelector('#stdCaption .s-close').click()"));
+    Until(()=>u.IsDisposed||!u.Visible,"Close command did not dismiss the board");
+    Check(!main.IsDisposed,"Receiver preserved after board close");
+    if(!u.IsDisposed)u.Shutdown();quick.Dispose();return 0;
    }
   }catch(Exception e){Console.WriteLine(e.ToString());return 1;}
  }

@@ -879,7 +879,7 @@ namespace RefoumReceiver {
    return GetLastInputInfo(ref value)?unchecked((uint)Environment.TickCount-value.tick)/1000.0:0;
   }
   readonly System.Windows.Forms.Timer updatePulse181=new System.Windows.Forms.Timer{Interval=60000};
-  bool updating181;
+  bool updating181,explicit181;
   string planned181="",expected181="",folder181="",phase181="waiting",ticket181="";
   DateTime next181=DateTime.MinValue;
   static string UpdateHome181 {get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"REFOUM-Flow-Integrated","StaffUpdates");}}
@@ -996,7 +996,7 @@ namespace RefoumReceiver {
     var message=new Label{Location=new Point(20,61),Size=new Size(398,110),ForeColor=Color.FromArgb(25,57,48)};
     var cancel=new Button{Text="내일로 연기",Location=new Point(165,175),Size=new Size(116,36)};
     var now=new Button{Text="지금 설치",Location=new Point(294,175),Size=new Size(120,36),BackColor=title.BackColor,ForeColor=Color.White,FlatStyle=FlatStyle.Flat};
-    bool later=false,accepted=false;
+    explicit181=false;bool later=false,accepted=false;
     cancel.Click+=(s,e)=>later=true;now.Click+=(s,e)=>accepted=true;
     form.Controls.AddRange(new Control[]{title,message,cancel,now});form.Show();
     var until=DateTime.UtcNow.AddMinutes(1);
@@ -1005,9 +1005,9 @@ namespace RefoumReceiver {
       next181=DateTime.Today.AddDays(1);phase181="deferred";
       File.WriteAllText(Path.Combine(UpdateHome181,"later.txt"),DateTime.Today.ToString("yyyyMMdd"));return false;
      }
-     if(accepted)return true;
+     if(accepted){explicit181=true;return true;}
      message.Text="SIGNAL   "+UnifiedCore.InstalledBuild+"  →  "+planned181+"\r\n\r\n"+Math.Ceiling((until-DateTime.UtcNow).TotalSeconds)+"초 후 앱을 다시 시작합니다. 업무를 시작하거나 새 호출을 받으면 설치를 미룹니다.";
-     if(IdleSeconds181()<3)return false;
+     if(IdleSeconds181()<3&&!form.Bounds.Contains(Control.MousePosition))return false;
      await Task.Delay(450);
     }
     return DateTime.UtcNow>=until&&epoch==generation&&Ready181();
@@ -1018,7 +1018,17 @@ namespace RefoumReceiver {
    var server=api;int epoch=generation;
    updating181=true;
    try{
-    var rule=await Poll181(server,phase181);
+    Dictionary<string,object> rule=null;
+    try{rule=await Poll181(server,phase181);}
+    catch(ApiException old){
+     if(old.Status!=426||epoch!=generation)throw;
+    }
+    if(rule==null){
+     // Revalidate the same user and permissions on the upgraded server.
+     var principal=await server.Verify(connection.Token);
+     if(epoch!=generation||Protocol.Str(principal,"id")!=myId)return;
+     rule=await Poll181(server,phase181);
+    }
     if(epoch!=generation||exiting)return;
     string goal=Protocol.Str(rule,"version");
     if(!Release181(goal,UnifiedCore.InstalledBuild)){phase181="current";return;}
@@ -1028,7 +1038,14 @@ namespace RefoumReceiver {
     if(planned181!=goal||String.IsNullOrEmpty(expected181)){
      phase181="downloading";await Poll181(server,phase181);
      var path=Path.Combine(UpdateHome181,Guid.NewGuid().ToString("N"));
-     string hash=await Task.Run(()=>Fetch181(goal,path));
+     string hash;
+     try {hash=await Task.Run(()=>Fetch181(goal,path));}
+     catch {
+      // Only remove incomplete downloads from our fresh, random attempt.
+      foreach(string item in new[]{"staff.zip","SHA256SUMS.txt"})try{File.Delete(Path.Combine(path,item));}catch(IOException){}
+      if(Directory.Exists(path))Directory.Delete(path,false);
+      throw;
+     }
      if(epoch!=generation||exiting)return;
      planned181=goal;expected181=hash;folder181=path;
     }
@@ -1041,9 +1058,11 @@ namespace RefoumReceiver {
     if(epoch!=generation||!Ready181()||!IsOn181(fresh)||Protocol.Str(fresh,"version")!=goal||
      !fresh.ContainsKey("hold")||Protocol.Str(fresh,"hold")!=""||!Equals(fresh["idle"],rule["idle"])||
      !Equals(fresh["hour"],rule["hour"])||DateTime.Now.Hour<Convert.ToInt32(fresh["hour"]))return;
+    if(!explicit181&&!Due181(fresh))return;
     var helper=Path.Combine(folder181,"StaffUpdate.ps1");
     File.WriteAllText(helper,Script181,Encoding.UTF8);
     if(Hash181(Path.Combine(folder181,"staff.zip"))!=expected181){expected181="";throw new InvalidDataException("Invalid staff archive");}
+    if(epoch!=generation||!Ready181()||!explicit181&&!Due181(fresh))return;
     var start=new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory,@"WindowsPowerShell\v1.0\powershell.exe"),
      "-STA -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \""+helper+"\" -Version "+goal+" -Digest "+expected181+" -Receiver "+System.Diagnostics.Process.GetCurrentProcess().Id);
     start.UseShellExecute=false;start.CreateNoWindow=true;start.WorkingDirectory=folder181;
@@ -1081,6 +1100,7 @@ function Test-StaffArchive {
  }finally{$zip.Dispose()}
 }
 function Invoke-StaffInstall([string]$Mode) {
+ $env:REFOUM_UPDATE_BACKGROUND='1'
  & $ps -STA -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $scriptFile -Mode $Mode *> (Join-Path $PSScriptRoot ""$Mode.log"")
  if($LASTEXITCODE -ne 0){throw ""Staff installer failed in $Mode""}
 }
@@ -1125,7 +1145,7 @@ try {
  }
  throw 'No verified reconnection'
 }catch{
- Write-Stage 'failed'
+ Write-Stage ('failed at line '+$_.InvocationInfo.ScriptLineNumber+' '+$_.Exception.GetType().Name)
  if($installed){Invoke-StaffInstall Rollback;Write-Stage 'rolled-back'}
  if(Test-Path -LiteralPath $exe){$null=Start-Receiver}
  exit 1
