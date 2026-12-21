@@ -27,3 +27,12 @@ for name in ['functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
 p=here/'cases.py'
 s=p.read_text().replace('fresh.locator(\'[data-action="split-tools-quick"]\').click()', "fresh.locator('#sgNav .s-quick').click()")
 p.write_text(s)
+
+# Exercise the visible header shortcuts from a known collapsed state. The old drawer actions
+# are still present as command targets, but intentionally hidden in the default workspace.
+p=here/'connected.cs'
+s=p.read_text().replace("window.__workspaceMarker=1;document.querySelector('[data-action=split-tools-quick]').click()", "window.__workspaceMarker=1;if(document.querySelector('#flowToolLayout').dataset.tools)document.querySelector('[data-action=split-tools-close]').click();document.querySelector('#sgNav .s-quick').click()")
+s=s.replace("document.querySelector('[data-action=split-tools-chat]').click();return window.__workspaceMarker", "document.querySelector('#sgNav .s-chat').click();return window.__workspaceMarker")
+s=s.replace("const root=document.querySelector('#flowToolButtons'),buttons=[...root.querySelectorAll('button:not([hidden])')]", "const root=document.querySelector('#sgNav'),buttons=[...root.querySelectorAll(':is(.s-chat,.s-game,.s-quick):not([hidden])')]")
+s=s.replace("buttons.map(x=>x.dataset.action).join(',')==='split-tools-quick,split-tools-chat,split-tools-games'", "buttons.length===3&&buttons[0].matches('.s-chat')&&buttons[1].matches('.s-game')&&buttons[2].matches('.s-quick')")
+p.write_text(s)
