@@ -284,7 +284,7 @@ function renderWaitingDock(){
  bindWaitingMemo(root);
  const drafts=root.rfDrafts();
  const prefs=readMiniPrefs();
- root.innerHTML=`<div class="waiting-dock-heading"><div><span class="waiting-dock-eyebrow">BEFORE ADMISSION</span><h3>입실 대기 <span class="waiting-count">${patients.length}명</span></h3><p>베드를 차지하지 않습니다 · 카드를 빈 베드 위로 끌어 놓으세요</p></div><div class="flex"><button class="btn soft" data-action="queue">${icon('plus')}대기 환자 등록</button><button class="btn soft" data-action="batch-queue">일괄 등록</button>${patients.length>1&&userCan('edit')&&!workPrefs.privacy?'<button class="btn soft" data-action="care-batch">일괄 배정</button>':''}</div></div>
+ root.innerHTML=`<div class="waiting-dock-heading"><div><span class="waiting-dock-eyebrow">BEFORE ADMISSION</span><h3 tabindex="0" aria-describedby="waitingDockHelp">입실 대기 <span class="waiting-count">${patients.length}명</span></h3><span id="waitingDockHelp" hidden>베드를 차지하지 않습니다. 카드를 빈 베드 위로 끌어 놓으세요.</span></div><div class="flex"><button class="btn soft" data-action="queue">${icon('plus')}대기 환자 등록</button><button class="btn soft" data-action="batch-queue">일괄 등록</button>${patients.length>1&&userCan('edit')&&!workPrefs.privacy?'<button class="btn soft" data-action="care-batch">일괄 배정</button>':''}</div></div>
  <div class="waiting-ticket-list">${patients.map((q,i)=>waitingTicketHTML(q,i,prefs)).join('')||'<p class="waiting-empty">예상 입실 환자를 미리 등록해 두면 이곳에 표시됩니다.</p>'}</div>`;
  root.rfResume(drafts);
 }

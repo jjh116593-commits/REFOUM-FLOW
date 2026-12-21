@@ -20,7 +20,7 @@ function applyPresentation(){
  const intake=$('#sgIntake');
  const useRail=intake&&useBedCards&&innerWidth>=1180&&!largeView&&!frontdeskMode&&!document.body.classList.contains('r9-drawer-closed')&&!workspace8Draft&&!workspace8Value().enabled;
  const rail=$('#flowToolsSide');
- const adjacent=rail&&toolsActive&&$('#flowToolLayout').dataset.tools==='chat'&&document.body.classList.contains('r9-drawer-closed')&&innerWidth>=1180&&innerHeight>=640&&useBedCards&&!largeView&&!workspace8Draft&&!workspace8Value().enabled;
+ const adjacent=rail&&toolsActive&&$('#flowToolLayout').dataset.tools==='chat'&&document.body.classList.contains('r9-drawer-closed')&&innerWidth>=980&&innerHeight>=640&&useBedCards&&!largeView&&!workspace8Draft&&!workspace8Value().enabled;
  if(rail)rail.classList.toggle('stdChat',!!adjacent);
  if(dock&&right&&left){if(adjacent){if(dock.parentElement!==rail)rail.prepend(dock);}else if(useRail){if(dock.parentElement!==intake)intake.append(dock);}else if(dockOnRight&&dock.parentElement!==right)right.insertBefore(dock,right.firstElementChild);else if(!dockOnRight&&dock.parentElement!==left)left.insertBefore(dock,note||left.firstElementChild);}
  if(typeof placeEquipmentDock==='function')placeEquipmentDock();

@@ -30,15 +30,19 @@
     },
     "src/app.js": {
       "before": "be1ad369a5ba3e2405e86dd15c455b78f98cce20c2eee60caff40921d72cc8d4",
-      "after": "cb4ca76fb2708d46dcce345e3ae9844fa6844163394305836d9e394ad81ade23"
+      "after": "a001c74eb3e7a3277347badd7515ee26f2b82ca1e71c225367a73ac4a3486155"
     },
     "src/ux-v12.js": {
       "before": "01fb7556c45319f7955e841e7cef6d3d8dd655794ed6b4085b78310a6102257c",
-      "after": "8df9c5f51cee08437dd70892dc80dece70983806c95ba3176bd56af4b48f4538"
+      "after": "ff1e6f34f3d08944865d30fc8de0f4e3e6fa28753cd4446f476d697dfad2062b"
     },
     "src/template.html": {
       "before": "faaafb40135772218c568c438b1775827d5321d51e1388d93a2eafca0e5853e1",
       "after": "6508c1553f6422610a91a3e754df92e82b00f2b24dfd3d8f1ba905634b4dff73"
+    },
+    "src/care-areas-v1943.js": {
+      "before": "ade48442ebbd4579f07cb526c3d4849d009a6904ccde6df6f457d3a5a5917674",
+      "after": "93f9c2ca7d39b8f30480592bd0a517962d65d484bf1fabf92c8aaa028a15773f"
     },
     "src/interaction-r9.js": {
       "before": "75c5b3b5c78179e4417b13a83b076f5eac4dc76f570064a1f9f30c3da507cdfd",
@@ -66,15 +70,15 @@
     },
     "public/training.html": {
       "before": "a2dc421ecf5870fc156e6841a9fa51fbb73a45a154b1a27db73ff733d7ddc2e9",
-      "after": "3d14d13f42bb22f26009238ec8e71253269f9c6a72cc7757f57ee7d745b9e892"
+      "after": "9e168bcd51b59bcc3a73eaebc052279bfc67c77c6e101b4fecd41c643f80ac40"
     },
     "public/training-board.html": {
       "before": "859b810d545d2d290c020e00981cbb19de7dedab5dc01490d577225cd85d7c5b",
-      "after": "d48f1039e0762aa5b2ab03a2d1901dbcc92d1bec684c12252c2fd26bdf3790b5"
+      "after": "4aeafd8dbf82baf08432b95561add4d097bdb9b83fef987f716bf7584241b4b9"
     },
     "public/index.html": {
       "before": "96451d7190cf26767943d5e1c35e26a8ca1e3e0ffd4724ef826bc778e77b3331",
-      "after": "a67290ef42c8dfe5d903f09caf3c8dc2afdfe5ffc4ff7c679be2f81ef8ed1804"
+      "after": "36221c2edd989ff261d756779dfec3cbd372b131bee29126b7c6bbd1e0eda878"
     },
     "public/fix67/chat-shell.html": {
       "before": "20d4e81cc9f8c7d08eac73e8e04cabc51311bb6694d7838057f2fb71890376b1",
@@ -114,11 +118,11 @@
     },
     "public/sage/standard181.css": {
       "before": null,
-      "after": "d6605991dd9945fbd42dc7b895938916179c8558d67c2d5fe4959de88972563c"
+      "after": "fcd9fef2b35ce6cb9eb205f1b222e21367d02943b306a0ab071304c9d73b8f7e"
     },
     "public/sage/standard181.js": {
       "before": null,
-      "after": "5beec2c9999f2a0df8c3c04ea451ebdc4987d0fde9392b4b54f1f51127aa29a2"
+      "after": "10fc39e93a59280e7a9fdc4dc851068d9adaeca2c835edc2941a82daab558481"
     }
   },
   "native": {

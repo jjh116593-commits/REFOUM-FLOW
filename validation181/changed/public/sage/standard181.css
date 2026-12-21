@@ -10,8 +10,8 @@ html[data-sage] body :is(.stdBtn,.txOp,.rb-control):focus-visible{outline:3px so
 html[data-sage] body #workStatusSurface :is(.stdBtn,.s-more,#stdCaption)[hidden]{display:none!important}
 html[data-sage].flow-polish body #workStatusSurface .work-status-top{background:var(--std-bar)!important;padding:0 14px!important;min-height:50px;gap:6px}
 html[data-sage].flow-polish body #workStatusSurface .work-status-line{overflow:visible;min-height:48px;gap:6px;align-items:center;flex:1 1 0;min-width:0;user-select:none}
-html[data-sage].flow-polish body #workStatusSurface .work-status-line :is(#sgBrand,.s-station){display:flex!important;align-items:center;gap:7px}
-html[data-sage].flow-polish body #workStatusSurface .work-status-line #sgBrand{font-size:18px;font-weight:800;padding-inline:4px 12px!important;border:0!important;box-shadow:1px 0 #fff3!important;border-radius:0!important}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line :where(#sgBrand,.s-station){display:flex!important;align-items:center;gap:7px}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line #sgBrand{display:flex!important;font-size:18px;font-weight:800;padding-inline:4px 12px!important;border:0!important;box-shadow:1px 0 #fff3!important;border-radius:0!important}
 html[data-sage] body #workStatusSurface .stdDrag{flex:1 1 30px;height:42px}
 html[data-sage].flow-polish body #workStatusSurface #r9Refresh{display:none!important}
 html[data-sage].flow-polish body #workStatusSurface .work-status-line .stdBtn{color:var(--sg-ti)!important;background:none!important;box-shadow:none!important;border:none!important;border-radius:7px;white-space:nowrap;font-size:13px;padding:6px 8px;min-height:32px;display:inline-flex;justify-content:center;align-items:center}
@@ -80,7 +80,7 @@ html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb65-row .
 html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb65-row .rb-control:not(.rb-control-more){padding:3px 8px!important;font-size:12.5px!important;min-height:28px!important;min-width:62px!important;box-shadow:none!important}
 html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb65-row .r9-check{border:1px solid #cdded6!important;color:#435b50!important;background:var(--std-paper)!important}
 html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb65-row .r9-check.is-done{color:#006540!important;background:#e2f5e8!important;border-color:#a6dab7!important}
-html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-card-tools{display:flex!important;flex-wrap:wrap!important;align-items:center;row-gap:5px!important;column-gap:4px!important;border-top:1px solid var(--std-rule);padding:8px 0 0!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-card-tools{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center;gap:5px!important;border-top:1px solid var(--std-rule);padding:8px 0 0!important}
 html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-card-tools button.rb-control{background:var(--std-paper)!important;box-shadow:0 1px 2px #153e2412!important;border:1px solid var(--std-rule)!important;min-height:31px!important;min-width:27px;font-size:12px!important;padding:4px 6px!important;line-height:1.35!important;color:var(--std-ink)!important;border-radius:8px!important}
 html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-card-tools button.rb-control:is([data-command=admit],.rb-menu-emphasis){background:var(--std-key)!important;color:white!important}
 html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-card-tools button.rb-control[data-command=discharge]{background:#fff1eb!important;color:#a73925!important;border-color:#f4bead!important;font-weight:750}
@@ -101,8 +101,9 @@ html[data-sage] body :is(#flowToolsSide,#sidePanelList) #waitingDock .waiting-ti
 html[data-sage] body #flowToolsSide.stdChat{background:transparent!important;padding:0 1px 7px!important;box-shadow:none!important;border:none!important}
 html[data-sage] body #flowToolsSide.stdChat .flow-tools-header{background:var(--std-paper);border-radius:14px 14px 0 0;padding:4px 7px}
 html[data-sage] body #flowToolsSide.stdChat #flowToolStack{background:var(--std-paper);border-radius:0 0 14px 14px}
-@media(min-width:1180px) and (min-height:640px){
- html[data-sage] body #flowToolLayout[data-tools=chat]:has(.stdChat) #boardArea.split-workspace{display:block!important}
+@media(min-width:980px) and (min-height:640px){
+ html[data-sage].flow-polish body #flowToolLayout[data-tools=chat]:has(#flowToolsSide.stdChat) #flowToolMain #boardArea{display:block!important;grid-template-columns:minmax(0,1fr)!important}
+ html[data-sage].flow-polish body #flowToolLayout[data-tools=chat]:has(#flowToolsSide.stdChat) #flowToolMain #boardArea .beds-region{grid-column:1/-1!important;width:100%!important;min-width:0!important}
  html[data-sage] body #flowToolLayout[data-tools=chat]:has(.stdChat) #boardArea :is(#splitResizeHandle,#sidePanelList){display:none!important}
 }
 html[data-sage].flow-subpage body #work .quick-green.txOpen .workspace{display:block!important;height:auto;overflow:auto!important;padding:0 5px!important}
@@ -184,7 +185,7 @@ html[data-sage][data-theme=dark]{--std-paper:#1c302c;--std-rule:#365149;--std-mu
 html[data-sage][data-theme=dark] body :is(.txTimer,#stdMore){background:var(--std-paper)}
 
 
-@media(min-width:1180px) and (min-height:640px){
+@media(min-width:980px) and (min-height:640px){
  html[data-sage] body #flowToolLayout[data-tools=chat][data-tools-compact=false]:has(.stdChat){--flow-sidebar-floor:66px}
  html[data-sage] body #flowToolLayout[data-tools=chat][data-tools-compact=false]:has(.stdChat)>#flowToolMain{max-height:calc(var(--flow-sidebar-height) + 58px)!important}
  html[data-sage] body .shell:has(#flowToolsSide.stdChat){padding-bottom:10px!important}
@@ -254,7 +255,7 @@ html[data-sage].flow-polish body .topbar #stdRoomLinks button:is(:hover,[aria-ex
 html[data-sage].flow-polish body .topbar #stdRoomLinks svg{width:15px;height:15px;flex:none}
 html[data-sage].flow-polish body #boardArea #board>.care-area-heading{justify-content:flex-start!important;gap:7px!important}
 html[data-sage].flow-polish body #boardArea #board>.care-area-heading>div:first-child{margin-right:auto!important}
-html[data-sage].flow-polish body #boardArea #board>.care-area-heading>button{margin-inline:0!important;min-height:30px!important;box-shadow:none!important;white-space:nowrap}
+html[data-sage].flow-polish body #boardArea #board>.care-area-heading>.stdAreaActions button{margin-inline:0!important;min-height:30px!important;box-shadow:none!important;white-space:nowrap}
 html[data-sage].flow-polish body #workStatusSurface .work-status-line #workCallStatus,
 html[data-sage].flow-polish body #workStatusSurface .work-status-line #workCallStatus :is(span,svg){box-shadow:none!important;filter:none!important;text-shadow:none!important;animation:none!important}
 html[data-sage].flow-polish body #workStatusSurface .work-status-line #workCallStatus[data-warning=true]{background:#fff1e3!important;border:1px solid #ffd9b8!important;color:#923508!important;border-radius:9px!important}
@@ -275,3 +276,40 @@ html[data-sage] body #boardArea #sgStrip button[data-id] .stdPatient{display:non
  html[data-sage].flow-polish body .topbar #stdRoomLinks button svg{display:none!important}
 }
 .d18box .stdPolicy .d18line input[role=switch]{flex:0 0 42px!important;max-width:42px!important}
+
+html[data-sage].flow-polish body #boardArea #board>.care-area-heading>.stdAreaActions{gap:6px;align-items:center;flex-wrap:nowrap;display:flex!important;margin-left:auto!important}
+html[data-sage].flow-polish body #boardArea #board>.care-area-heading>.stdAreaActions button{position:static!important;transform:none!important;margin-block:0!important;padding:4px 9px!important;font-size:13px!important}
+@media(max-width:565px){
+ html[data-sage].flow-polish body #workStatusSurface .work-status-line .stdBtn.s-station:not([hidden]){display:none!important}
+ html[data-sage].flow-polish body #workStatusSurface .work-status-line #workServerSummary{max-width:48px!important}
+}
+@media(min-width:961px){
+ html[data-sage].flow-polish body .shell .topbar:has(#stdRoomLinks) #kpis{order:0!important;flex:1 1 auto!important;width:auto!important}
+}
+
+/* Keep the actions grouped at the centre, including short and empty cards. */
+html[data-sage].flow-polish body #boardArea #board.rb-board article.rb-card footer.rb-card-tools{justify-content:center!important;gap:5px!important}
+html[data-sage].flow-polish body #boardArea #board.rb-board article.rb-card footer.rb-card-tools>button{margin-inline:0!important;flex:0 0 auto!important}
+html[data-sage].flow-polish body #flowToolLayout :is(#boardArea .board-heading h2,#board .care-area-heading>div:first-child>strong,#waitingDock .waiting-dock-heading h3,#sidePanelList .box-head h2,#sidePanelList .side-panel-toolbar>strong,#equipmentDock .equipment-heading .equipment-toggle strong){
+ font:740 17px/1.4 var(--rf-ui-ko)!important;letter-spacing:-.025em!important;color:var(--std-ink)!important;word-break:keep-all
+}
+html[data-sage].flow-polish body #flowToolLayout #waitingDock .waiting-dock-heading h3{align-items:center!important;gap:8px!important;margin:0!important;width:fit-content;cursor:help}
+html[data-sage].flow-polish body #flowToolLayout #waitingDock .waiting-dock-heading h3:focus-visible{outline:2px solid #1877c3;outline-offset:2px;border-radius:5px}
+html[data-sage].flow-polish body #flowToolLayout #waitingDock .waiting-dock-heading h3 .waiting-count{font:700 14px/1.4 var(--rf-ui-ko)!important;margin:0!important;padding:2px 9px!important}
+html[data-sage].flow-polish body #flowToolLayout #waitingDock .waiting-dock-heading #waitingDockHelp[hidden]{display:none!important}
+html[data-sage].flow-polish body #flowToolLayout #waitingDock .waiting-dock-heading{gap:10px!important;align-items:center!important}
+html[data-sage].flow-polish body #flowToolLayout #waitingDock .waiting-dock-heading .flex{gap:6px!important}
+html[data-sage].flow-polish body #flowToolLayout #waitingDock .waiting-dock-heading .flex button{font-size:13px!important;min-height:32px!important;padding:4px 8px!important}
+html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock{padding:13px 14px 10px!important}
+html[data-sage] body #staffChatWindow [data-chat-page=chat]{box-sizing:border-box!important;padding:0 12px 12px!important;min-width:0}
+html[data-sage] body #staffChatWindow [data-chat-page=chat] .staff-chat-history{padding-block:10px!important}
+html[data-sage] body #staffChatWindow [data-chat-lines][data-empty=true]>p.small{margin:0!important;padding:10px 4px!important;color:var(--std-muted)!important;font:500 13px/1.55 var(--rf-ui-ko)!important;overflow-wrap:anywhere;word-break:keep-all}
+html[data-sage] body #staffChatWindow [data-chat-page=chat] form[data-chat-form=chat]{padding:8px 0 0!important;gap:7px!important;align-items:end!important;min-width:0}
+html[data-sage] body #staffChatWindow [data-chat-form=chat] label{min-width:0!important}
+html[data-sage] body #staffChatWindow [data-chat-form=chat] textarea[name=message]{box-sizing:border-box!important;font:500 14px/1.5 var(--rf-ui-ko)!important;border:1px solid var(--std-rule)!important;box-shadow:none!important;min-height:40px!important;padding:8px 11px!important;border-radius:11px!important}
+html[data-sage] body #staffChatWindow [data-chat-form=chat] button[type=submit]{height:40px!important;box-shadow:none!important;border-radius:11px!important}
+@media(max-height:665px),(max-width:420px){
+ html[data-sage] body #staffChatWindow [data-chat-page=chat]{padding-inline:9px!important;padding-bottom:9px!important}
+ html[data-sage] body #staffChatWindow [data-chat-page=chat] .staff-chat-history{padding-block:6px!important}
+}
+

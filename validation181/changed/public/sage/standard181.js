@@ -151,15 +151,15 @@
  window.RFStandard181={schedule};
  function hide(){tool?.remove();tool=null;active=null}
  function brief(e){
-  const b=e.target.closest?.('#sgStrip [data-brief]');
+  const b=e.target.closest?.('#sgStrip [data-brief],#waitingDock h3[aria-describedby=waitingDockHelp]');
   if(!b||active===b)return;
   hide();active=b;tool=document.createElement('div');tool.id='stdBrief';tool.setAttribute('role','tooltip');
-  tool.textContent=b.dataset.brief;document.body.append(tool);
+  tool.textContent=b.dataset.brief||$('#waitingDockHelp')?.textContent;document.body.append(tool);
   const r=b.getBoundingClientRect();tool.style.left=Math.max(5,Math.min(innerWidth-tool.offsetWidth-6,r.left))+'px';tool.style.top=Math.max(4,r.bottom+tool.offsetHeight+14>innerHeight?r.top-tool.offsetHeight-6:r.bottom+6)+'px'
  }
  for(const event of ['pointerover','focusin'])document.addEventListener(event,brief);
  for(const event of ['pointerout','focusout'])document.addEventListener(event,e=>{if(active&&!active.contains(e.relatedTarget))hide()});
  document.addEventListener('scroll',hide,true);document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
- document.addEventListener('click',()=>{hide();schedule()});
+ document.addEventListener('click',e=>{if(e.target.closest?.('#waitingDock h3[aria-describedby=waitingDockHelp]'))brief(e);else hide();schedule()});
  addEventListener('resize',schedule);schedule()
 })();

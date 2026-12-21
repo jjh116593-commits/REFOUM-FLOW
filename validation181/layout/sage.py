@@ -23,6 +23,38 @@ try:
   expect(p.locator('#board article')).to_have_count(10)
   expect(p.locator('#sgStrip button')).to_have_count(10)
   assert p.evaluate('RFSage.settings().title')=='#506B59'
+  p.evaluate('document.fonts.ready')
+  expect(p.locator('#flowToolsSide.stdChat')).to_be_visible()
+  L=p.locator
+  head=L('#waitingDock .waiting-dock-heading h3')
+  expect(head).to_be_visible()
+  expect(L('#waitingDockHelp')).to_be_hidden()
+  head.hover(position={'x':11,'y':9})
+  expect(L('#stdBrief')).to_contain_text('베드를 차지하지 않습니다')
+  p.keyboard.press('Escape')
+  expect(L('#stdBrief')).to_have_count(0)
+  p.mouse.move(1,1)
+  L('#waitingDock .waiting-count').hover()
+  expect(L('#stdBrief')).to_contain_text('빈 베드')
+  p.mouse.move(1,1)
+  expect(L('#stdBrief')).to_have_count(0)
+  head.focus()
+  expect(L('#stdBrief')).to_contain_text('빈 베드')
+  p.keyboard.press('Escape')
+  expect(head).to_have_css('font-size','17px')
+  expect(L('#waitingDock .waiting-dock-heading [data-action=queue]')).to_have_css('font-size','13px')
+  expect(L('#boardArea .board-heading h2')).to_have_css('font-size','17px')
+  expect(L('#board .care-area-heading strong').first).to_have_css('font-size','17px')
+  expect(L('#flowToolsSide #staffChatWindow [data-chat-form=chat] textarea')).to_be_visible()
+  assert p.evaluate("""()=>{
+   const el=s=>document.querySelector(s).getBoundingClientRect(),panel=el('#staffChatWindow'),input=el('[data-chat-form=chat] textarea'),submit=el('[data-chat-form=chat] button[type=submit]'),msg=el('[data-chat-lines]');
+   return input.left-panel.left>=10&&msg.left-panel.left>=10&&panel.right-submit.right>=10&&panel.bottom-input.bottom>=10&&input.width>140&&Math.abs(input.bottom-submit.bottom)<3&&el('.beds-region').width>el('#flowToolMain').width-6;
+  }""")
+  assert L('#board footer.rb-card-tools').evaluate_all("""fs=>fs.length===10&&fs.every(f=>{
+   const b=Array.from(f.querySelectorAll('button')).filter(el=>el.offsetWidth>0).map(el=>el.getBoundingClientRect()),r=f.getBoundingClientRect();
+   return getComputedStyle(f).justifyContent==='center'&&b.length>1&&b.every((v,i)=>!i||v.top!==b[i-1].top||Math.abs(v.left-b[i-1].right-5)<1)&&Math.abs(b[0].left-r.left-(r.right-b[b.length-1].right))<2;
+  })""")
+  print('PASS waiting tooltip on title, count and focus, heading scale, centred controls and chat insets')
   def revision():return c.request.get(url+'/api/state').json()['state']['revision']
   initial=revision()
   p.locator('.sgEdit').click()
