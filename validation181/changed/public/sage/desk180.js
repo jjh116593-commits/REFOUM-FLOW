@@ -76,6 +76,39 @@ async function admin(){
   await ping();msg.textContent='서버 연결 정상 · '+(pref('test')>Date.now()-86400000?'테스트 소리 확인':'소리 점검 필요');
   if(!owner)return;
   const info=await api();
+  if(info.policy){
+   const rule=info.policy,control=node('section','stdPolicy');
+   const enabled=node('input');enabled.type='checkbox';enabled.checked=rule.enabled;enabled.setAttribute('role','switch');enabled.setAttribute('aria-label','직원용 자동 설치');
+   const hour=node('select');hour.setAttribute('aria-label','설치 시작 시각');
+   for(let i=0;i<24;i++){const opt=node('option','',String(i).padStart(2,'0')+':00 이후');opt.value=i;hour.append(opt)}
+   hour.value=rule.hour;
+   const idle=node('input');idle.type='number';idle.min=10;idle.max=120;idle.value=rule.idle;idle.setAttribute('aria-label','미사용 시간(분)');
+   const status=node('p','d18status');
+   const apply=btn('예약 설정 저장',async()=>{
+    if(!idle.checkValidity()||!idle.value){idle.reportValidity();return}
+    apply.disabled=true;
+    try{
+     await api({op:'policy',id:device,enabled:enabled.checked,hour:+hour.value,idle:+idle.value});
+     status.textContent=enabled.checked?'직원 PC가 연결되면 자동 설치 조건을 확인합니다.':'자동 설치를 껐습니다.';
+    }catch(e){status.textContent=e.message}finally{apply.disabled=false}
+   },'d18ok');
+   control.append(line(node('strong','','직원 PC 자동 업데이트'),enabled),
+    node('p','','직원용 1.9.181 이상에서 사용합니다. 서버 버전에 맞는 검증된 직원용 패치만 미리 받습니다.'),
+    line(node('b','','설치 시작'),hour),line(node('b','','PC 미사용 시간(분)'),idle),
+    node('p','','치료·대기·호출, 작성 중인 내용, 업무 웹 또는 연결 문제가 있으면 보류합니다. 설치 1분 전 알려 드리며 앱만 다시 시작합니다.'),
+    line(apply),status);
+   d.append(control);
+   const stages={current:'적용 완료',waiting:'설치 대기',working:'업무 중',downloading:'패치 받는 중',ready:'설치 준비 완료',deferred:'내일로 연기',installing:'설치 중',error:'업데이트 확인 필요',login:'자동 로그인 필요',recovered:'이전 버전 복구',offline:'연결 확인 필요'};
+   const list=node('section','stdAgents'),agents=info.agents||[];
+   list.append(line(node('strong','','직원용 앱 · '+agents.filter(a=>a.online&&a.stage==='current').length+' / '+agents.length+'대 최신'),btn('새로고침',admin)));
+   if(!agents.length)list.append(node('p','','자동 업데이트를 지원하는 직원용 앱의 연결을 기다립니다.'));
+   for(const a of agents){
+    const group=node('article','d18item'),station=({therapy:'물리치료실',frontdesk:'안내데스크',manual:'도수치료실',radiology:'방사선실'})[a.station]||'직원';
+    group.append(line(node('b','',station+' · '+a.id.slice(-6).toUpperCase()),node('span','',a.app),node('strong','',a.online?stages[a.stage]:'연결 확인 필요')),node('p','',[a.hold,stamp(a.at)].filter(Boolean).join(' · ')));
+    list.append(group);
+   }
+   d.append(list,node('h3','','화면별 수동 점검 예약'));
+  }
   msg.textContent='서버 '+info.version+' · '+(info.stop||'예약 가능')+' · '+(info.verified?'백업 검증 '+stamp(info.verified):'준비 백업 전');
   d.append(node('p','','최근 24시간 접속한 화면을 기준으로 표시합니다. 같은 PC라도 브라우저 프로필마다 번호가 다를 수 있습니다. 예약 시각에 접속·업무 상태를 다시 확인하고 설치 준비 알림을 보냅니다. 실제 설치는 관리자가 승인된 파일로 진행하세요.'));
   const input=node('input');input.type='datetime-local';input.setAttribute('aria-label','업데이트 점검 시각');
@@ -149,7 +182,7 @@ function browser(){
  w.append(line(node('strong','d18title','업무 웹'),range,btn('접기',()=>{w.hidden=true}),btn('닫기',()=>{w.remove();web=null})),line(box,btn('열기',()=>open(box.value,false),'d18ok'),btn('새 탭 ↗',()=>open(box.value,true))),line(btn('홈',()=>select(null)),btn('닫은 탭 복원',()=>{if(closed.length)open(closed.shift());else msg.textContent='복원할 탭이 없습니다.'})),strip,msg,home,frames);
  draw();select(null);box.focus()
 }
-window.RFWeb180={open:browser};
+window.RFWeb180={open:browser,pc:()=>{if(device&&currently())admin()}};
 function clear(){
  clearInterval(pulse);session++;account='';owner=false;web?.remove();web=null;pet?.remove();dialog?.close();announced=0
 }

@@ -22,3 +22,8 @@ for name in ['functional.py','test.ps1','staff.ps1','cycle.cjs','connected.cs','
  (here/name).write_bytes(s.encode('utf-8-sig' if name.endswith('.ps1') else 'utf8'))
 
 
+
+# Follow the visible primary shortcut when the workspace drawer starts closed.
+p=here/'cases.py'
+s=p.read_text().replace('fresh.locator(\'[data-action="split-tools-quick"]\').click()', "fresh.locator('#sgNav .s-quick').click()")
+p.write_text(s)

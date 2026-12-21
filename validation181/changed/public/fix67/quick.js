@@ -962,7 +962,7 @@ export async function mountQuick(root, api, me, params) {
     activeBed=id;
     for (const tile of map.children) tile.setAttribute('aria-expanded',String(tile.dataset.bedId===id));
     paintMenu();
-    menu.querySelector('button')?.focus();
+    menu.querySelector('button')?.focus({preventScroll:true});
   }
   function closeMenu(restore=false) {
     const id=activeBed;
@@ -1082,7 +1082,11 @@ export async function mountQuick(root, api, me, params) {
     const first=menu.hidden,focus=menu.contains(document.activeElement)?[...menu.querySelectorAll('button')].indexOf(document.activeElement):-1;
     menu.replaceChildren(head,content);
     shell.classList.toggle('txOpen',!!row.visitId);
-    if(first&&row.visitId)requestAnimationFrame(()=>{if(activeBed===row.id)menu.scrollIntoView({block:'nearest'})});
+    if(first&&row.visitId)requestAnimationFrame(()=>{
+      if(activeBed!==row.id)return;
+      shell.querySelector('.workspace').scrollTop=0;
+      if(!sidebar)scrollTo(0,0)
+    });
     menu.hidden=false;
     if(focus>=0)menu.querySelectorAll('button')[focus]?.focus({preventScroll:true});
     if(first&&api.host)native('quick-layout');

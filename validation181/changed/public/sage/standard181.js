@@ -20,6 +20,7 @@
   if(!iconOnly)b.append(document.createTextNode(label));return b
  };
  const post=action=>window.chrome?.webview?.postMessage('rf181:'+action);
+ const ctxNative=()=>!!window.RFModes180?.user?.();
  const click=selector=>$(selector)?.click();
  let active,tool,token='',caption=false,full=false,queued=false;
  function winState(){
@@ -90,6 +91,7 @@
    const add=(title,run)=>pop.append(btn('choice',title,()=>{pop.hidePopover();run()}));
    add('빠른 검색 · 업무 도구',()=>click('.m180More'));add('화면 설정',()=>edit.click());
    add('상단 메뉴 및 대기 버튼 설정',()=>click('#rfTopSettings'));
+   if(window.RFWeb180?.pc&&ctxNative())add('직원 PC 업데이트',()=>window.RFWeb180.pc());
    add('새로고침',()=>click('#r9Refresh'));
    if(caption){add('통합앱 설정',()=>post('settings'));add('로그아웃',()=>post('logout'))}
    for(const a of nav.querySelectorAll('.sgCategory:not([hidden])'))add(a.textContent,()=>a.click());
@@ -118,6 +120,12 @@
   const nav=$('#sgNav'),line=$('#workStatusSurface .work-status-line');
   if(!line||!nav)return;
   if(!nav.dataset.standard)openNav(nav,line);
+  const available=Math.max(0,nav.clientWidth-Array.from(nav.children).filter(b=>b.id!=='rfTopStrip'&&!b.hidden).reduce((n,b)=>n+(b.offsetWidth?b.offsetWidth+6:0),0)-40);
+  const strip=$('#rfTopStrip');
+  if(strip&&strip.dataset.room!==String(available)){
+   strip.dataset.room=String(available);
+   strip.dispatchEvent(new Event('std-fit'));
+  }
   const bar=$('#workStatusSurface .m180Bar');modeDock(bar);
   const ctx=window.RFModes180?.user?.()||'local';
   token='refoum-rows-181:'+ctx;

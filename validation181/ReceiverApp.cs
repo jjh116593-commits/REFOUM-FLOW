@@ -434,7 +434,7 @@ namespace RefoumReceiver {
      WindowState=FormWindowState.Minimized;await Task.Delay(700);if(IsDisposed)return;
      AddNotice(new Notice{Id=Guid.NewGuid().ToString(),Text="자가점검 환자 호출입니다.",AnnouncedName="자가점검",Name="자가점검",TargetStation=options.Station,At=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),Demo=true});}catch(Exception ex){Problem(ex);}};open.Click+=(s,e)=>OpenAlertList();
    BindNameEntry(popup.NameEntry);popup.ForceDismiss+=()=>ForceDismiss(false);popup.ForceDismissAll+=()=>ForceDismiss(true);popup.Claim+=async()=>await ClaimCurrent();popup.WorkReply+=async text=>await SendWorkReply(text);popup.ReadNotice+=async()=>await TrackSelectedRead();popup.ManageReplies+=async()=>await ShowReplyManagement();popup.OpenFlow+=async()=>await OpenFlowCurrent();popup.SavePlacement+=(bounds,monitor)=>{options.PopupX=bounds.X;options.PopupY=bounds.Y;options.Width=bounds.Width;if(options.PopupToolsExpanded)options.PopupHeight=bounds.Height;else options.PopupCompactHeight=bounds.Height;options.Monitor=monitor;options.HasPlacement=true;int monitorIndex=monitorChoice.Items.IndexOf(monitor);if(monitorIndex>=0)monitorChoice.SelectedIndex=monitorIndex;Storage.Save(options);};popup.Register+=async()=>await RegisterWaiting();popup.Dismiss+=()=>{if(pending.Count>0){var n=pending[Math.Min(selected,pending.Count-1)];TrackClosed(n);DismissLocally(new[]{n});SafePresent();}else{bell.Stop();popup.Clear();}};popup.ReadTreatment+=async()=>{if(pending.Count>0){var n=pending[Math.Min(selected,pending.Count-1)];if(n.Treatment)await ConfirmTreatments(new[]{n});}};popup.DismissTreatments+=async()=>await ConfirmTreatments(pending.Where(n=>n.Treatment).ToArray());popup.Next+=()=>OpenAlertList();
-   Shown+=async(s,e)=>{Hide();if(options.Remember&&!String.IsNullOrEmpty(options.Server))await Login(true);else OpenSettings();};FormClosing+=(s,e)=>{if(!exiting&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();}};
+   Shown+=async(s,e)=>{Hide();InitStaff181();if(options.Remember&&!String.IsNullOrEmpty(options.Server))await Login(true);else OpenSettings();};FormClosing+=(s,e)=>{if(!exiting&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();}};
    reminder.Interval=15000;reminder.Tick+=(s,e)=>{if(!locked&&pending.Count>0&&!responding){SafePresent();if(options.EndRepeat){var kinds=pending.Where(x=>x.Treatment).GroupBy(x=>Protocol.ManualTherapy(x.Therapy,options.ManualKeywords)).Select(g=>g.First()).ToArray();if(kinds.Length>0)PlayNotice(kinds[(reminderKind++&Int32.MaxValue)%kinds.Length]);}}};reminder.Start();
    autoRetry.Interval=15000;autoRetry.Tick+=async(s,e)=>{if(!exiting&&!autoBlocked&&!loggingIn&&api==null&&options.Remember&&Storage.HasCredential())await Login(true);};autoRetry.Start();
    SystemEvents.SessionSwitch+=SessionChanged;SetStatus("연결 전 · 주소와 직원 계정으로 로그인하세요.");var area=Screen.PrimaryScreen.WorkingArea;Size=new Size(Math.Min(760,area.Width-40),Math.Min(800,area.Height-40));
@@ -568,7 +568,7 @@ namespace RefoumReceiver {
       if(openedBefore&&!token.IsCancellationRequested)recoveryPulse.Reconnected();
       openedBefore=true;
      }
-     Ui(()=>{if(epoch!=generation||token.IsCancellationRequested)return;if(kind=="receiver-connected"){connected=true;lostWarned=false;SetStatus("호출 수신 중 · "+StationName(route));Program.Record("CALL_CONNECTED");RefreshStaffNoteUnread();if(pending.Count>0)SafePresent();return;}if(kind=="fix34-call-test"){ReceiveFix34Test(active,json,epoch,token);return;}if(kind=="staff-message"){RefreshStaffNoteUnread();var note=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(json);if(Protocol.Str(note,"target")=="station:frontdesk")ReceiveStaffPopup(json);else if(options.SmallNotifications&&!locked&&!exiting&&(liveChat==null||!liveChat.ContainsFocus))tray.ShowBalloonTip(4000,"리포움 시그널 · 업무 메시지","새 쪽지가 도착했습니다.",ToolTipIcon.Info);return;}if(kind=="signal-chat"){ReceiveLiveChat(json);return;}if(kind=="signal-change"){ApplyTeamChange(new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(json));return;}if(kind=="maintenance"){SetStatus("서버 점검 안내 · 현황판의 점검 상태를 확인하세요.");return;}try{var n=Protocol.Parse(kind,json,route,options.Privacy);if(n!=null)AddNotice(n);}catch{SetStatus("일부 호출 형식을 확인하지 못했습니다. 현황판을 확인하세요.");}});},token);}
+     Ui(()=>{if(epoch!=generation||token.IsCancellationRequested)return;if(kind=="receiver-connected"){connected=true;lostWarned=false;SetStatus("호출 수신 중 · "+StationName(route));Program.Record("CALL_CONNECTED");Online181();RefreshStaffNoteUnread();if(pending.Count>0)SafePresent();return;}if(kind=="fix34-call-test"){ReceiveFix34Test(active,json,epoch,token);return;}if(kind=="staff-message"){RefreshStaffNoteUnread();var note=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(json);if(Protocol.Str(note,"target")=="station:frontdesk")ReceiveStaffPopup(json);else if(options.SmallNotifications&&!locked&&!exiting&&(liveChat==null||!liveChat.ContainsFocus))tray.ShowBalloonTip(4000,"리포움 시그널 · 업무 메시지","새 쪽지가 도착했습니다.",ToolTipIcon.Info);return;}if(kind=="signal-chat"){ReceiveLiveChat(json);return;}if(kind=="signal-change"){ApplyTeamChange(new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(json));return;}if(kind=="maintenance"){SetStatus("서버 점검 안내 · 현황판의 점검 상태를 확인하세요.");return;}try{var n=Protocol.Parse(kind,json,route,options.Privacy);if(n!=null)AddNotice(n);}catch{SetStatus("일부 호출 형식을 확인하지 못했습니다. 현황판을 확인하세요.");}});},token);}
     catch(ApiException ex){
      if(token.IsCancellationRequested)return;
      if(ex.Status==401||ex.Status==403){Ui(()=>AuthenticationLost(epoch,ex.Status));return;}
@@ -864,5 +864,275 @@ namespace RefoumReceiver {
     }
    }catch(Exception ex){Failure(ex);}
   }
+ }
+}
+
+// v181. Only an installed staff receiver can arm this path. The authenticated local server
+// sets a policy and target version. Executable content is fetched independently from the
+// product repository, verified again in the helper, then run through the existing staff gate.
+namespace RefoumReceiver {
+ public sealed partial class MainWindow {
+  [StructLayout(LayoutKind.Sequential)] struct IdleInput181 {public uint cbSize;public uint tick;}
+  [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref IdleInput181 value);
+  static double IdleSeconds181(){
+   var value=new IdleInput181{cbSize=(uint)Marshal.SizeOf(typeof(IdleInput181))};
+   return GetLastInputInfo(ref value)?unchecked((uint)Environment.TickCount-value.tick)/1000.0:0;
+  }
+  readonly System.Windows.Forms.Timer updatePulse181=new System.Windows.Forms.Timer{Interval=60000};
+  bool updating181;
+  string planned181="",expected181="",folder181="",phase181="waiting",ticket181="";
+  DateTime next181=DateTime.MinValue;
+  static string UpdateHome181 {get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"REFOUM-Flow-Integrated","StaffUpdates");}}
+  bool InstalledStaff181(){
+   var installed=Path.Combine(Path.GetDirectoryName(UpdateHome181),"App","REFOUM-Flow-Unified.exe");
+   return IsStaffInstallation()&&String.Equals(installed,Application.ExecutablePath,StringComparison.OrdinalIgnoreCase)
+    &&File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"fix67-staff-r10.json"));
+  }
+  void InitStaff181(){
+   if(!InstalledStaff181())return;
+   Guid id;
+   if(Guid.TryParseExact(Environment.GetEnvironmentVariable("RF_STAFF_UPDATE_TICKET"),"N",out id)){
+    ticket181=Path.Combine(UpdateHome181,id.ToString("N"));
+    Environment.SetEnvironmentVariable("RF_STAFF_UPDATE_TICKET",null);
+    var startup=new System.Windows.Forms.Timer{Interval=105000};
+    startup.Tick+=(s,e)=>{
+     startup.Stop();startup.Dispose();
+     if(!exiting&&!connected&&ticket181!=""&&IdleSeconds181()>110&&pending.Count==0&&!responding&&!Visible&&!loggingIn&&!switching)
+      CloseApp();
+    };startup.Start();
+   }
+   try{
+    var path=Path.Combine(UpdateHome181,"later.txt");DateTime date;
+    if(File.Exists(path)&&DateTime.TryParseExact(File.ReadAllText(path),"yyyyMMdd",null,System.Globalization.DateTimeStyles.None,out date)&&date==DateTime.Today){next181=date.AddDays(1);phase181="deferred";}
+   }catch(Exception ex){Program.Record("UPDATE_SCHEDULE",ex);}
+   updatePulse181.Tick+=async(s,e)=>await StaffUpdate181();
+   FormClosed+=(s,e)=>{updatePulse181.Stop();updatePulse181.Dispose();};
+  }
+  void Online181(){
+   if(!InstalledStaff181())return;
+   try{
+    if(ticket181!=""){
+     if(Directory.Exists(ticket181))File.WriteAllText(Path.Combine(ticket181,"connected"),UnifiedCore.InstalledBuild,Encoding.ASCII);
+     ticket181="";
+    }
+    if(!updatePulse181.Enabled){updatePulse181.Start();var initial=StaffUpdate181();}
+   }catch(Exception ex){Program.Record("STAFF_UPDATE_CHECK",ex);}
+  }
+  static bool Release181(string release,string installed){
+   Version v,local;
+   return !String.IsNullOrEmpty(release)&&System.Text.RegularExpressions.Regex.IsMatch(release,@"\A1\.9\.[1-9][0-9]{2,3}\z")
+    &&Version.TryParse(release+".0",out v)&&Version.TryParse(installed,out local)&&v>local;
+  }
+  static string Hash181(string path){
+   using(var file=File.OpenRead(path))using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(file)).Replace("-","").ToLowerInvariant();
+  }
+  static void Receive181(string uri,string file,long max){
+   var request=(HttpWebRequest)WebRequest.Create(uri);
+   request.Method="GET";request.AllowAutoRedirect=false;request.Timeout=30000;request.ReadWriteTimeout=30000;
+   request.UserAgent="REFOUM-Staff-Update";request.UseDefaultCredentials=false;
+   using(var response=(HttpWebResponse)request.GetResponse()){
+    if(response.StatusCode!=HttpStatusCode.OK||response.ContentLength>max)throw new InvalidDataException("Unexpected release response");
+    using(var source=response.GetResponseStream())using(var output=new FileStream(file,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
+     byte[] buffer=new byte[32768];int read;
+     while((read=source.Read(buffer,0,buffer.Length))>0){
+      if(output.Length+read>max)throw new InvalidDataException("Package limit exceeded");
+      output.Write(buffer,0,read);
+     }
+    }
+   }
+  }
+  static string Fetch181(string version,string folder){
+   if(!Release181(version,UnifiedCore.InstalledBuild))throw new InvalidDataException("Not a new staff build");
+   var prefix="https://raw.githubusercontent.com/jjh116593-commits/REFOUM-FLOW/verify/v"+version+"-standard/releases/v"+version+"/";
+   var name="REFOUM_SIGNAL_v"+version+"_Install_Update.zip";
+   Directory.CreateDirectory(folder);
+   var manifest=Path.Combine(folder,"SHA256SUMS.txt");
+   Receive181(prefix+"SHA256SUMS.txt",manifest,8192);
+   var line=File.ReadAllLines(manifest).Single(l=>l.EndsWith("  "+name,StringComparison.Ordinal));
+   var digest=line.Substring(0,64);
+   if(line!=digest+"  "+name||!System.Text.RegularExpressions.Regex.IsMatch(digest,@"\A[0-9a-f]{64}\z"))throw new InvalidDataException("Invalid staff manifest");
+   var archive=Path.Combine(folder,"staff.zip");Receive181(prefix+name,archive,64000000);
+   if(Hash181(archive)!=digest)throw new InvalidDataException("Staff digest mismatch");
+   return digest;
+  }
+  static IEnumerable<Microsoft.Web.WebView2.WinForms.WebView2> Views181(Control c){
+   var web=c as Microsoft.Web.WebView2.WinForms.WebView2;
+   if(web!=null){yield return web;yield break;}
+   foreach(Control x in c.Controls)foreach(var child in Views181(x))yield return child;
+  }
+  async Task<bool> Clear181(){
+   if(!Ready181())return false;
+   if(unified!=null&&!unified.IsDisposed&&unified.WebWork181)return false;
+   foreach(var w in Application.OpenForms.Cast<Form>().SelectMany(f=>Views181(f)).ToArray()){
+    if(w.IsDisposed||w.CoreWebView2==null||w.Source==null||!UnifiedCore.SameOrigin(api.Server,w.Source.AbsoluteUri))return false;
+    var task=w.CoreWebView2.ExecuteScriptAsync(@"(()=>{
+     function safe(d){
+      if(!d||d.readyState!=='complete'||d.querySelector('dialog[open],.m180Sheet:not([hidden]),.d18box[open]'))return false;
+      if(Array.from(d.querySelectorAll('textarea,input:not([type]),input[type=text],input[type=search],input[type=password],[contenteditable=true]')).some(n=>(n.value||n.textContent||'').trim()&&(!n.defaultValue||n.value!==n.defaultValue)))return false;
+      return Array.from(d.querySelectorAll('iframe')).every(f=>safe(f.contentDocument));
+     }
+     try{return safe(document)}catch{return false}
+    })()");
+    if(await Task.WhenAny(task,Task.Delay(3000))!=task||await task!="true")return false;
+   }
+   return Ready181();
+  }
+  bool Ready181(){
+   return !exiting&&!IsDisposed&&api!=null&&connected&&!loggingIn&&!switching&&!responding&&!locked&&!lock180&&pending.Count==0&&overflow==0&&!Visible&&options.Remember&&Storage.HasCredential();
+  }
+  static bool IsOn181(Dictionary<string,object> cfg){object v;return cfg.TryGetValue("enabled",out v)&&v is bool&&(bool)v;}
+  async Task<Dictionary<string,object>> Poll181(ReceiverApi server,string stage){
+   Guid id;if(!Guid.TryParse(options.Device,out id))throw new InvalidDataException();
+   return await server.Json("/api/staff/pc180",new{op="agent",actor=myId,id=id.ToString("N").Substring(0,24),station=options.Station,app=UnifiedCore.InstalledBuild,stage=stage},connection.Token);
+  }
+  bool Due181(Dictionary<string,object> rule){
+   int hour=Convert.ToInt32(rule["hour"]),idle=Convert.ToInt32(rule["idle"]);
+   return IsOn181(rule)&&planned181==Protocol.Str(rule,"version")&&rule.ContainsKey("hold")&&Protocol.Str(rule,"hold")==""&&hour>=0&&hour<=23&&DateTime.Now.Hour>=hour
+    &&idle>=10&&idle<=120&&IdleSeconds181()>=idle*60&&DateTime.Now>=next181&&Ready181();
+  }
+  async Task<bool> Warn181(int epoch){
+   using(var form=new Form{Text="직원 PC 업데이트",StartPosition=FormStartPosition.CenterScreen,Size=new Size(454,270),MaximizeBox=false,MinimizeBox=false,TopMost=true,FormBorderStyle=FormBorderStyle.FixedDialog,BackColor=Color.White,Font=new Font("Malgun Gothic",10)}){
+    var title=new Label{Text="직원 PC 업데이트",Dock=DockStyle.Top,Height=46,Padding=new Padding(16,0,0,0),TextAlign=ContentAlignment.MiddleLeft,ForeColor=Color.White,BackColor=Color.FromArgb(33,88,70)};
+    var message=new Label{Location=new Point(20,61),Size=new Size(398,110),ForeColor=Color.FromArgb(25,57,48)};
+    var cancel=new Button{Text="내일로 연기",Location=new Point(165,175),Size=new Size(116,36)};
+    var now=new Button{Text="지금 설치",Location=new Point(294,175),Size=new Size(120,36),BackColor=title.BackColor,ForeColor=Color.White,FlatStyle=FlatStyle.Flat};
+    bool later=false,accepted=false;
+    cancel.Click+=(s,e)=>later=true;now.Click+=(s,e)=>accepted=true;
+    form.Controls.AddRange(new Control[]{title,message,cancel,now});form.Show();
+    var until=DateTime.UtcNow.AddMinutes(1);
+    while(DateTime.UtcNow<until&&Ready181()&&epoch==generation){
+     if(later||form.IsDisposed||!form.Visible){
+      next181=DateTime.Today.AddDays(1);phase181="deferred";
+      File.WriteAllText(Path.Combine(UpdateHome181,"later.txt"),DateTime.Today.ToString("yyyyMMdd"));return false;
+     }
+     if(accepted)return true;
+     message.Text="SIGNAL   "+UnifiedCore.InstalledBuild+"  →  "+planned181+"\r\n\r\n"+Math.Ceiling((until-DateTime.UtcNow).TotalSeconds)+"초 후 앱을 다시 시작합니다. 업무를 시작하거나 새 호출을 받으면 설치를 미룹니다.";
+     if(IdleSeconds181()<3)return false;
+     await Task.Delay(450);
+    }
+    return DateTime.UtcNow>=until&&epoch==generation&&Ready181();
+   }
+  }
+  async Task StaffUpdate181(){
+   if(updating181||!connected||exiting||api==null||connection==null||!InstalledStaff181())return;
+   var server=api;int epoch=generation;
+   updating181=true;
+   try{
+    var rule=await Poll181(server,phase181);
+    if(epoch!=generation||exiting)return;
+    string goal=Protocol.Str(rule,"version");
+    if(!Release181(goal,UnifiedCore.InstalledBuild)){phase181="current";return;}
+    if(!IsOn181(rule)){phase181="waiting";return;}
+    if(DateTime.Now<next181)return;
+    if(!options.Remember||!Storage.HasCredential()){phase181="login";return;}
+    if(planned181!=goal||String.IsNullOrEmpty(expected181)){
+     phase181="downloading";await Poll181(server,phase181);
+     var path=Path.Combine(UpdateHome181,Guid.NewGuid().ToString("N"));
+     string hash=await Task.Run(()=>Fetch181(goal,path));
+     if(epoch!=generation||exiting)return;
+     planned181=goal;expected181=hash;folder181=path;
+    }
+    phase181=Protocol.Str(rule,"hold")!=""?"working":"ready";
+    if(!Due181(rule)||!await Clear181()||epoch!=generation)return;
+    bool ok=await Warn181(epoch);
+    if(!ok||epoch!=generation||!await Clear181())return;
+    // A deliberate press on Install now is allowed to reset Windows idle time.
+    var fresh=await Poll181(server,"installing");
+    if(epoch!=generation||!Ready181()||!IsOn181(fresh)||Protocol.Str(fresh,"version")!=goal||
+     !fresh.ContainsKey("hold")||Protocol.Str(fresh,"hold")!=""||!Equals(fresh["idle"],rule["idle"])||
+     !Equals(fresh["hour"],rule["hour"])||DateTime.Now.Hour<Convert.ToInt32(fresh["hour"]))return;
+    var helper=Path.Combine(folder181,"StaffUpdate.ps1");
+    File.WriteAllText(helper,Script181,Encoding.UTF8);
+    if(Hash181(Path.Combine(folder181,"staff.zip"))!=expected181){expected181="";throw new InvalidDataException("Invalid staff archive");}
+    var start=new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory,@"WindowsPowerShell\v1.0\powershell.exe"),
+     "-STA -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \""+helper+"\" -Version "+goal+" -Digest "+expected181+" -Receiver "+System.Diagnostics.Process.GetCurrentProcess().Id);
+    start.UseShellExecute=false;start.CreateNoWindow=true;start.WorkingDirectory=folder181;
+    using(var child=System.Diagnostics.Process.Start(start)){if(child==null)throw new IOException("Updater failed to launch");}
+    CloseApp();
+   }catch(Exception ex){phase181="error";next181=DateTime.Now.AddMinutes(15);Program.Record("UPDATE_181",ex);}
+   finally{updating181=false;}
+  }
+  const string Script181=@"# Run from an isolated, per-attempt directory. No URL, command, or install path is supplied by the server.
+param([Parameter(Mandatory=$true)][string]$Version,
+      [Parameter(Mandatory=$true)][string]$Digest,
+      [Parameter(Mandatory=$true)][int]$Receiver)
+$ErrorActionPreference='Stop'
+if($Version -cnotmatch '^1\.9\.[0-9]{3,4}$' -or $Digest -cnotmatch '^[a-f0-9]{64}$'){throw 'Invalid release'}
+$base=Join-Path $env:LOCALAPPDATA 'REFOUM-Flow-Integrated'
+$app=Join-Path $base 'App'
+$exe=Join-Path $app 'REFOUM-Flow-Unified.exe'
+$archive=Join-Path $PSScriptRoot 'staff.zip'
+$unpacked=Join-Path $PSScriptRoot 'stage'
+$ack=Join-Path $PSScriptRoot 'connected'
+$ps=Join-Path $PSHOME 'powershell.exe'
+$scriptFile=Join-Path $unpacked ""SIGNAL_$Version\STAFF_FIX67_QUICK_WORK.ps1""
+function Test-StaffArchive {
+ if((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $Digest){throw 'Archive changed'}
+ Add-Type -AssemblyName System.IO.Compression.FileSystem
+ $zip=[IO.Compression.ZipFile]::OpenRead($archive)
+ try {
+  $bytes=[long]0
+  foreach($file in $zip.Entries){
+   $name=$file.FullName
+   if(!$name.StartsWith(""SIGNAL_$Version/"",[StringComparison]::Ordinal) -or $name -match '[:\\]|(^|/)\.{1,2}(/|$)' -or ($file.ExternalAttributes -band 0xf0000000) -eq 0xa0000000){throw 'Unexpected archive path'}
+   $bytes+=$file.Length
+   if($bytes -gt 268435456){throw 'Unexpected expanded size'}
+  }
+ }finally{$zip.Dispose()}
+}
+function Invoke-StaffInstall([string]$Mode) {
+ & $ps -STA -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $scriptFile -Mode $Mode *> (Join-Path $PSScriptRoot ""$Mode.log"")
+ if($LASTEXITCODE -ne 0){throw ""Staff installer failed in $Mode""}
+}
+function Start-Receiver {
+ Start-Process -FilePath $exe -ArgumentList '--tray' -WorkingDirectory $app -PassThru
+}
+function Test-Source {
+ if((Get-Content -LiteralPath (Join-Path $app 'role.txt') -Raw).Trim() -cne 'staff'){throw 'Staff role required'}
+ if([version]((Get-Item -LiteralPath $exe).VersionInfo.FileVersion) -ge [version]""$Version.0""){throw 'Newer version required'}
+}
+$installed=$false
+$activity=Join-Path $base 'staff-update.log'
+function Write-Stage([string]$step) {
+ Add-Content -LiteralPath $activity -Value (""{0:u} {1} {2}"" -f [datetime]::UtcNow,$Version,$step) -Encoding UTF8
+}
+$old=Get-Process -Id $Receiver -ErrorAction SilentlyContinue
+if($old -and !$old.WaitForExit(60000)){throw 'Receiver still active'}
+try {
+ Test-Source
+ Test-StaffArchive
+ [IO.Compression.ZipFile]::ExtractToDirectory($archive,$unpacked)
+ $proof=Get-Content -LiteralPath (Join-Path (Split-Path $scriptFile) 'RELEASE_APPROVAL.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+ if($proof.version -cne $Version -or $proof.platform -cne 'win32' -or $proof.sourceCommit -cnotmatch '^[0-9a-f]{40}$' -or $proof.checks.'staff-cycle' -ne 'pass' -or $proof.runUrl -cnotmatch '^https://github.com/jjh116593-commits/REFOUM-FLOW/actions/runs/[0-9]+$'){throw 'Missing Windows release approval'}
+ # The shipped staff installer verifies its inventory and the old installation before its atomic swap.
+ Test-Source
+ Invoke-StaffInstall StaffUpgrade
+ $installed=$true
+ Invoke-StaffInstall VerifyInstalled
+ if((Get-Item -LiteralPath $exe).VersionInfo.FileVersion -ne ""$Version.0""){throw 'Installed version mismatch'}
+ Write-Stage 'verified'
+ $env:RF_STAFF_UPDATE_TICKET=Split-Path -Leaf $PSScriptRoot
+ $child=Start-Receiver
+ Remove-Item Env:\RF_STAFF_UPDATE_TICKET
+ for($i=0;$i -lt 150;$i++){
+  if((Test-Path -LiteralPath $ack) -and (Get-Content -LiteralPath $ack -Raw) -eq ""$Version.0""){Write-Stage 'connected';exit 0}
+  if($child.HasExited){break}
+  Start-Sleep -Seconds 1
+ }
+ if(!$child.HasExited){
+  # Never terminate an app in which somebody might now be working.
+  Write-Stage 'reconnect-check-required';exit 2
+ }
+ throw 'No verified reconnection'
+}catch{
+ Write-Stage 'failed'
+ if($installed){Invoke-StaffInstall Rollback;Write-Stage 'rolled-back'}
+ if(Test-Path -LiteralPath $exe){$null=Start-Receiver}
+ exit 1
+}
+";
+ }
+ public sealed partial class UnifiedWindow {
+  internal bool WebWork181{get{return launch180.Count>0||beside180!=null||auxiliary.Count>0;}}
  }
 }

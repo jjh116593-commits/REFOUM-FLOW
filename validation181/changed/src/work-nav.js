@@ -722,11 +722,12 @@ function bindTopStrip(header){
  const more=$('#rfTopMore'),list=$('#rfTopList'),settings=$('#rfTopSettings');
  const external=$('#workExternalTop'),mini=$('#workMiniMenu'),guide=$('#dailyStaffGuide'),backup=$('#workCloudSync');
  const pin=rfPinAlerts(row,strip);
+ strip.addEventListener('std-fit',()=>{signature='';fit()});
  let frame=0,signature='';
  function fit(){
   frame=0;
   const p=readMiniPrefs(),items=topCandidates(p);
-  const sig=JSON.stringify([pin(),miniKey(),p.limit,items.map(x=>[x.id,x.label,x.inMore]),row.clientWidth,line.scrollWidth,external.dataset.signature,mini.dataset.signature,mini.hidden,document.documentElement.dataset.theme,document.documentElement.className,innerWidth]);
+  const sig=JSON.stringify([pin(),miniKey(),p.limit,items.map(x=>[x.id,x.label,x.inMore]),row.clientWidth,line.scrollWidth,strip.dataset.room,external.dataset.signature,mini.dataset.signature,mini.hidden,document.documentElement.dataset.theme,document.documentElement.className,innerWidth]);
   if(signature===sig)return;
   signature=sig;
   if(list.matches(':popover-open'))list.hidePopover();
@@ -737,12 +738,14 @@ function bindTopStrip(header){
   controls.set('work19-rules',guide);controls.set('backup-center',backup);
   const rows=items.map(x=>({...x,el:controls.get(x.id)})).filter(x=>x.el);
   for(const el of controls.values())el.classList.add('rf-fold');
-  const direct=rows.filter(x=>!x.inMore).slice(0,p.limit);
+  const direct=rows.filter(x=>!x.inMore&&(!strip.dataset.room||x.id!=='appointments')).slice(0,p.limit);
   direct.forEach(({el},i)=>{el.classList.remove('rf-fold');el.style.order=String(i);});
   more.hidden=direct.length===rows.length;
   row.querySelectorAll('.work-scroll-arrow').forEach(b=>b.hidden=true);
   // Let the status line scroll only after all optional shortcuts have been folded.
-  while(direct.length&&line.scrollWidth>line.clientWidth+1){
+  const room=strip.dataset.room?Number(strip.dataset.room):Infinity;
+  const needed=()=>direct.reduce((sum,c)=>sum+c.el.offsetWidth+5,40);
+  while(direct.length&&(needed()>room||line.scrollWidth>line.clientWidth+1)){
    direct.pop().el.classList.add('rf-fold');more.hidden=false;
   }
   const extra=rows.filter(x=>!direct.includes(x));

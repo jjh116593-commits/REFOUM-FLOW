@@ -70,6 +70,9 @@ jobs:
       - name: Exercise the actual 181 receiver against 14000 synthetic visits, reconnect and persistence failures
         shell: powershell
         run: ./validation181/connection/windows-test.ps1
+      - name: Verify approved staff install, tamper rejection and recovery
+        shell: powershell
+        run: ./validation181/update-test.ps1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
