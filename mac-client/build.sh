@@ -15,7 +15,7 @@ for cpu in arm64 x86_64; do
 done
 bin="$app/Contents/MacOS/REFOUM-FLOW"
 xcrun lipo -create "$out/flow-arm64" "$out/flow-x86_64" -output "$bin"
-xcrun lipo -verify_arch arm64 x86_64 "$bin"
+xcrun lipo "$bin" -verify_arch arm64 x86_64
 file "$bin"
 xcrun swift "$M/icon.swift" "$PWD/public/brand-static/symbol.svg" "$out/AppIcon.iconset"
 iconutil --convert icns "$out/AppIcon.iconset" -o "$app/Contents/Resources/AppIcon.icns"
