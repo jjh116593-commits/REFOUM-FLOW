@@ -1,0 +1,74 @@
+using System;using System.Linq;using System.IO;using System.Drawing;using System.Reflection;using System.Diagnostics;using System.Threading;using System.Threading.Tasks;using System.Windows.Forms;using System.Collections.Generic;using System.Web.Script.Serialization;using Microsoft.Web.WebView2.Core;using Microsoft.Web.WebView2.WinForms;using RefoumReceiver;
+using System.Runtime.InteropServices;
+class FrameTest {
+ static object Field(object o,string n){return o.GetType().GetField(n,BindingFlags.Instance|BindingFlags.NonPublic).GetValue(o);}
+ static object Call(object o,string n,params object[] a){return o.GetType().GetMethod(n,BindingFlags.Instance|BindingFlags.NonPublic).Invoke(o,a);}
+ static void Pump(){Application.DoEvents();Thread.Sleep(15);}
+ static void Wait(Task t){var s=Stopwatch.StartNew();while(!t.IsCompleted&&s.ElapsedMilliseconds<90000)Pump();if(!t.IsCompleted)throw new Exception("Task timeout");if(t.IsFaulted)throw t.Exception.GetBaseException();}
+ static void Until(Func<bool> f,string why){var s=Stopwatch.StartNew();while(!f()&&s.ElapsedMilliseconds<30000)Pump();if(!f())throw new Exception(why);}
+ static void Check(bool value,string why){if(!value)throw new Exception(why);Console.WriteLine("PASS "+why);}
+ [STAThread]static int Main(string[] args){Application.EnableVisualStyles();int result=1;using(var pump=new Form{ShowInTaskbar=false,Opacity=0,Size=new Size(1,1)}){pump.Shown+=(s,e)=>pump.BeginInvoke(new Action(()=>{pump.Hide();SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());result=Run(args);pump.Close();}));Application.Run(pump);}return result;}
+ static bool Js(WebView2 web,string script){var r=web.CoreWebView2.ExecuteScriptAsync(script);Wait(r);return r.Result=="true";}
+ [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr hwnd, IntPtr dc, uint flags);
+ [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr hwnd, int index);
+ static void Settle(int ms){var t=Stopwatch.StartNew();while(t.ElapsedMilliseconds<ms)Pump();}
+ static void Shot(Form f, WebView2 web, string dir,string name){
+  f.Activate();f.BringToFront();Settle(900);
+  Check((GetWindowLong(f.Handle,-16)&0x00c00000)==0,"No duplicate OS caption on "+name);
+  Console.WriteLine(name+" "+f.Bounds+" WebView top "+(web.PointToScreen(Point.Empty).Y-f.Top));
+  using(var bitmap=new Bitmap(f.Width,f.Height)){
+   using(var g=Graphics.FromImage(bitmap)){
+    var dc=g.GetHdc();
+    try{Check(PrintWindow(f.Handle,dc,2),"Win32 PrintWindow captures the entire HWND");}
+    finally{g.ReleaseHdc(dc);}
+   }
+   bitmap.Save(Path.Combine(dir,name+".png"),System.Drawing.Imaging.ImageFormat.Png);
+   Check(Enumerable.Range(0,1000).Select(i=>bitmap.GetPixel((i*47)%f.Width,(i*31)%f.Height).ToArgb()).Distinct().Count()>15,"Rendered frame contains content");
+  }
+ }
+ static int Run(string[] args){
+  try{
+   Directory.CreateDirectory(args[1]);
+   string store=Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"),"Frame181");
+   Directory.CreateDirectory(store);typeof(Storage).GetField("Dir",BindingFlags.Public|BindingFlags.Static).SetValue(null,store);
+   using(var main=new MainWindow(true)){
+    var o=(Options)Field(main,"options");o.Remember=false;o.Sound=false;o.Voice=false;o.EndSound=false;o.EndVoice=false;
+    ((CheckBox)Field(main,"remember")).Checked=false;
+    main.Show();Pump();
+    ((TextBox)Field(main,"server")).Text=args[0];((TextBox)Field(main,"username")).Text="owner";
+    ((TextBox)Field(main,"password")).Text=Environment.GetEnvironmentVariable("SIGNAL_FIXTURE_PASSWORD");
+    ((ComboBox)Field(main,"station")).SelectedIndex=0;
+    Wait((Task)Call(main,"Login",true));
+    Check(Field(main,"api")!=null&&!String.IsNullOrEmpty((string)Field(main,"myId")),"Login to isolated test server");
+    Until(()=>Field(main,"fix67Quick") is Form && ((Form)Field(main,"fix67Quick")).Visible,"Quick work not shown");
+    var quick=(Form)Field(main,"fix67Quick");var q=(WebView2)Field(quick,"web");
+    Until(()=>q.CoreWebView2!=null&&q.Visible&&Js(q,"!!document.querySelector('.bed')"),"SIGNAL is unavailable");
+    quick.TopMost=false;quick.Bounds=new Rectangle(12,12,404,810);
+    Shot(quick,q,args[1],"SIGNAL");
+    Wait(q.CoreWebView2.ExecuteScriptAsync("document.querySelector('.bed').click()"));
+    Until(()=>Js(q,"!!document.querySelector('#quick-bed-menu .txDetail')"),"SIGNAL detail is unavailable");
+    Shot(quick,q,args[1],"SIGNAL-detail");
+    Wait((Task)Call(main,"ShowUnifiedFlow",false));
+    var u=(UnifiedWindow)Field(main,"unified");var w=(WebView2)Field(u,"web");
+    Until(()=>w.CoreWebView2!=null&&w.Visible&&Js(w,"!!document.querySelector('#board .rb-card')"),"Board not rendered");
+    Settle(800);
+    Console.WriteLine("Board page "+w.Source.AbsolutePath+" width "+w.Width);
+    var info=w.CoreWebView2.ExecuteScriptAsync("['#sgNav','#stdDock','#stdCaption','#board article'].map(s=>[s,document.querySelector(s)?.offsetWidth])");Wait(info);Console.WriteLine(info.Result);
+    Until(()=>Js(w,"!!document.querySelector('#stdCaption .s-max')?.offsetWidth"),"Unified title controls unavailable");
+    u.WindowState=FormWindowState.Normal;u.Bounds=new Rectangle(15,15,1550,970);Settle(500);
+    Shot(u,w,args[1],"FLOW");
+    Check(w.PointToScreen(Point.Empty).Y-u.Top<22,"Native fallback header removed after app handshake");
+    Wait(w.CoreWebView2.ExecuteScriptAsync("document.querySelector('#stdCaption .s-max').click()"));
+    Until(()=>u.WindowState==FormWindowState.Maximized,"Window did not maximize");
+    Shot(u,w,args[1],"FLOW-max");
+    Wait(w.CoreWebView2.ExecuteScriptAsync("document.querySelector('#stdCaption .s-max').click()"));
+    Until(()=>u.WindowState==FormWindowState.Normal,"Window did not restore");
+    Wait(w.CoreWebView2.ExecuteScriptAsync("document.querySelector('#stdCaption .s-min').click()"));
+    Until(()=>u.WindowState==FormWindowState.Minimized,"Window did not minimize");
+    u.WindowState=FormWindowState.Normal;u.Activate();Settle(400);
+    Check(u.Visible&&Js(w,"!!document.querySelector('#stdCaption .s-close')?.offsetWidth"),"Restore and close command present");
+    u.Shutdown();quick.Dispose();return 0;
+   }
+  }catch(Exception e){Console.WriteLine(e.ToString());return 1;}
+ }
+}

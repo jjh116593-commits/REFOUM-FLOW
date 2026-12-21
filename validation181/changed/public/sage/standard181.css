@@ -1,0 +1,60 @@
+/* FLOW and SIGNAL — shared Sage workspace, 1.9.181 */
+html[data-sage]{
+ --std-bar:linear-gradient(110deg,color-mix(in srgb,var(--sg-title) 56%,#166648),color-mix(in srgb,var(--sg-title) 60%,#023f35));
+ --std-paper:#fff;--std-ink:#172f29;--std-muted:#46635a;--std-rule:#d9e6df;--std-shadow:0 2px 4px #18442f0a,0 6px 15px #12382807;
+ --std-key:#1d624e
+}
+html[data-sage] body{font-family:var(--rf-ui-ko);font-variant-numeric:tabular-nums}
+html[data-sage] body :is(.stdBtn,.txOp,.rb-control,.rb-treatment-name,.rb-status,.rb-patient){font-family:var(--rf-ui-ko);letter-spacing:-.015em;line-height:1.35;word-break:keep-all}
+html[data-sage] body :is(.stdBtn,.txOp,.rb-control):focus-visible{outline:3px solid #1877c3!important;outline-offset:1px}
+html[data-sage] body #workStatusSurface :is(.stdBtn,.s-more,#stdCaption)[hidden]{display:none!important}
+html[data-sage].flow-polish body #workStatusSurface .work-status-top{background:var(--std-bar)!important;padding:0 14px!important;min-height:50px;gap:6px}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line{overflow:visible;min-height:48px;gap:6px;align-items:center;flex:1 1 0;min-width:0;user-select:none}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line :is(#sgBrand,.s-station){display:flex!important;align-items:center;gap:7px}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line #sgBrand{font-size:18px;font-weight:800;padding-inline:4px 12px!important;border:0!important;box-shadow:1px 0 #fff3!important;border-radius:0!important}
+html[data-sage] body #workStatusSurface .stdDrag{flex:1 1 30px;height:42px}
+html[data-sage].flow-polish body #workStatusSurface :is(#workSidebarToggle,#r9Refresh){display:none!important}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line .stdBtn{color:var(--sg-ti)!important;background:none!important;box-shadow:none!important;border:none!important;border-radius:7px;white-space:nowrap;font-size:13px;padding:6px 8px;min-height:32px;display:inline-flex;justify-content:center;align-items:center}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line :is(.stdBtn,#mobileInboxShortcut):hover{background:#ffffff24!important}
+html[data-sage] body #workStatusSurface .s-station{font-weight:650}
+html[data-sage] body #workStatusSurface .s-more{letter-spacing:.06em}
+html[data-sage] body #workStatusSurface :is(#mobileInboxShortcut,.s-more,.s-search,#stdCaption){order:10}
+html[data-sage] body #workStatusSurface #stdCaption{display:flex;align-items:center;order:21;gap:0;border-left:1px solid #ffffff44;padding-left:7px}
+html[data-sage].flow-polish body #workStatusSurface #stdCaption .stdBtn{width:40px;height:42px;padding:0}
+html[data-sage].flow-polish body #workStatusSurface #stdCaption .s-close:hover{background:#c94240!important;color:white!important}
+html[data-sage].flow-polish body #workStatusSurface .work-status-top #rfTopStrip{order:0;max-width:38%;gap:5px;border-left:0!important}
+html[data-sage].flow-polish body #workStatusSurface .work-status-top:has(#stdCaption:not([hidden])) #rfTopStrip{margin-right:128px}
+html[data-sage].flow-polish body #workStatusSurface .work-status-top:has(#stdCaption:not([hidden])) #stdCaption{position:absolute;right:6px;top:4px}
+html[data-sage].flow-polish body #workStatusSurface #rfTopStrip :is(button:not(.rf-fold),.external-shortcut:not(.rf-fold)){background:#ffffff15!important;color:var(--sg-ti)!important;font-size:12.5px;border:0!important;box-shadow:none!important}
+html[data-sage].flow-polish body #workStatusSurface :is(#rfTopMore,#rfTopSettings){min-width:31px}
+html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard]{display:flex!important;flex-wrap:nowrap;gap:6px;padding:0 14px;min-height:46px;background:#fffffff2;justify-content:flex-start;align-items:center;box-shadow:0 1px var(--std-rule);border-radius:0;overflow-x:auto;scrollbar-width:none}
+html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] .sgCategory{display:none!important}
+html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] button:not([hidden]){flex-shrink:0;color:var(--std-muted);padding:0 12px;min-height:44px;box-shadow:none;border:0;border-radius:0;background:none;font-size:14px;line-height:1.4;font-weight:650;gap:7px;white-space:nowrap}
+html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] :is(button.s-bed,button[aria-pressed=true],button:hover){box-shadow:inset 0 -3px var(--std-key);color:var(--std-key)}
+html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] .sgEdit{margin-left:auto;font-size:13px}
+html[data-sage] body #stdMore{position:fixed;margin:0;padding:6px;border:1px solid var(--std-rule);border-radius:14px;box-shadow:0 8px 32px #0c2d2026;background:#fff;width:235px;max-height:70vh;overflow:auto}
+html[data-sage] body #stdMore button{display:block;background:transparent;border:none;text-align:left;padding:8px 14px;box-shadow:none;color:var(--std-ink);width:100%;font-size:14px}
+html[data-sage] body #stdMore button:hover{background:#e9f3ec}
+html[data-sage] body #workStatusSurface #stdDock{display:flex;position:fixed!important;inset:auto 18px 18px auto!important;border-radius:15px;padding:5px 6px;background:var(--std-bar)!important;box-shadow:0 4px 18px #103d3140,inset 0 0 0 1px #ffffff44;z-index:67;gap:2px}
+html[data-sage] body #workStatusSurface #stdDock button{height:34px;padding:0 11px;gap:6px;border-radius:10px;font-weight:700;font-size:13.5px}
+html[data-sage] body #workStatusSurface #stdDock button svg{width:16px}
+html[data-sage] body #workStatusSurface #stdDock :is(.m180Web,.m180Search,.m180More),html[data-sage] body #workStatusSurface #stdDock.short button[aria-pressed=false],html[data-sage][data-m180-frame] body #workStatusSurface #stdDock{display:none!important}
+html[data-sage] body #workStatusSurface #stdDock .s-fold{padding-inline:6px;font-size:17px}
+html[data-sage] body #stdBrief{white-space:pre-line;max-width:min(350px,94vw);overflow:auto;max-height:64vh;position:fixed;pointer-events:none;color:white;background:#15372ff7;border-radius:12px;box-shadow:0 8px 25px #18383135;padding:11px 15px;font:530 13px/1.65 var(--rf-ui-ko);z-index:900}
+html[data-sage] body #stdBrief:first-line{font-weight:760;color:#c4f5d7}
+html[data-sage] body #boardArea .board-heading{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:3px 0 8px}
+html[data-sage] body :is(#boardArea,#flowToolsSide,#waitingDock) :is(h2,.box-head h2,.waiting-head strong,.flow-tools-title h2,.side-panel-toolbar strong){font:730 16px/1.4 var(--rf-ui-ko)!important;letter-spacing:-.025em!important;color:var(--std-ink)!important}
+html[data-sage] body #boardArea .board-heading :is(button,.btn){font-size:13px;min-height:31px;padding:5px 9px;box-shadow:none;border:1px solid var(--std-rule);border-radius:9px;white-space:nowrap;background:#fff;color:var(--std-muted);display:inline-flex;align-items:center;gap:5px}
+html[data-sage] body #boardArea .board-heading button[aria-pressed=true]{color:white!important;background:var(--std-key)!important}
+html[data-sage] body #boardArea .board-heading #stdRows{display:flex;gap:3px;align-items:center}
+html[data-sage] body #boardArea #sgStrip:not([hidden]){display:grid;grid-template-columns:repeat(var(--strip-count),minmax(64px,1fr));gap:6px;overflow:auto;padding:0 1px 12px}
+html[data-sage] body #boardArea #sgStrip[data-rows="2"]{grid-template-columns:repeat(round(up,calc(var(--strip-count) / 2),1),minmax(82px,1fr))}
+html[data-sage] body #boardArea #sgStrip button{border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:6px 10px;height:34px;gap:3px;box-shadow:none;background:var(--scol,#fff);border:1px solid color-mix(in srgb,currentColor 20%,transparent);color:var(--sfg,#46645a);min-width:0}
+html[data-sage] body #boardArea #sgStrip button b{font-size:14px;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-sage] body #boardArea #sgStrip button time{font-size:12px;font-weight:680}
+html[data-sage] body #boardArea #sgStrip button:hover{box-shadow:inset 0 0 0 1px currentColor}
+#sgStrip [data-stage=run]{--scol:#dff4e9;--sfg:#066a50}
+#sgStrip [data-stage=near],#sgStrip [data-stage=warn],#sgStrip [data-stage=off]{--scol:#ffead7;--sfg:#a54109}
+#sgStrip [data-stage=hold],#sgStrip [data-stage=clean]{--scol:#fff0da;--sfg:#805000}
+#sgStrip [data-stage=end]{--scol:#ede9fa;--sfg:#6547a1}
+#sgStrip [data-stage=wait]{--scol:#e4f0fc;--sfg:#225793}
