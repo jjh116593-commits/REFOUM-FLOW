@@ -139,6 +139,7 @@
   }
   document.addEventListener('pointermove',hit,{signal,passive:true});
   document.addEventListener('pointerleave',()=>{inside=false;depart()},{signal});
+  form.addEventListener('focusout',()=>{if(!inside)depart()},{signal});
   document.addEventListener('pointerdown',e=>{
    if(!form.contains(e.target)&&!reveal.contains(e.target)&&policy==='button'){latched=false;schedule182()}
   },{signal});
