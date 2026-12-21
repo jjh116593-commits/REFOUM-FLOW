@@ -32,7 +32,7 @@ class FrameTest {
    string store=Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"),"Frame181");
    Directory.CreateDirectory(store);typeof(Storage).GetField("Dir",BindingFlags.Public|BindingFlags.Static).SetValue(null,store);
    using(var main=new MainWindow(true)){
-    var o=(Options)Field(main,"options");o.Remember=false;o.Sound=false;o.Voice=false;o.EndSound=false;o.EndVoice=false;
+    var o=(Options)Field(main,"options");o.Remember=false;o.Privacy=false;((CheckBox)Field(main,"privacy")).Checked=false;o.Sound=false;o.Voice=false;o.EndSound=false;o.EndVoice=false;
     ((CheckBox)Field(main,"remember")).Checked=false;
     main.Show();Pump();
     ((TextBox)Field(main,"server")).Text=args[0];((TextBox)Field(main,"username")).Text="owner";
@@ -43,10 +43,13 @@ class FrameTest {
     Until(()=>Field(main,"fix67Quick") is Form && ((Form)Field(main,"fix67Quick")).Visible,"Quick work not shown");
     var quick=(Form)Field(main,"fix67Quick");var q=(WebView2)Field(quick,"web");
     Until(()=>q.CoreWebView2!=null&&q.Visible&&Js(q,"!!document.querySelector('.bed')"),"SIGNAL is unavailable");
-    quick.TopMost=false;quick.Bounds=new Rectangle(12,12,404,810);
+    Wait(q.CoreWebView2.ExecuteScriptAsync("document.querySelector('[data-panel=beds][aria-expanded=false]')?.click();document.querySelector('[data-panel=queue][aria-expanded=false]')?.click()"));
+    Settle(1000);quick.TopMost=false;quick.Bounds=new Rectangle(12,12,404,810);
     Shot(quick,q,args[1],"SIGNAL");
-    Wait(q.CoreWebView2.ExecuteScriptAsync("document.querySelector('.bed').click()"));
-    Until(()=>Js(q,"!!document.querySelector('#quick-bed-menu .txDetail')"),"SIGNAL detail is unavailable");
+    Wait(q.CoreWebView2.ExecuteScriptAsync("document.querySelector('.map .bed[data-bed-id=bed-1]').click()"));
+    Settle(700);
+    var quickInfo=q.CoreWebView2.ExecuteScriptAsync("['.bed','.txDetail','#quick-bed-menu'].map(s=>[s,document.querySelector(s)?.offsetWidth])");Wait(quickInfo);Console.WriteLine(quickInfo.Result);
+    bool detail=Js(q,"!!document.querySelector('#quick-bed-menu .txDetail')");
     Shot(quick,q,args[1],"SIGNAL-detail");
     Wait((Task)Call(main,"ShowUnifiedFlow",false));
     var u=(UnifiedWindow)Field(main,"unified");var w=(WebView2)Field(u,"web");
@@ -67,7 +70,7 @@ class FrameTest {
     Until(()=>u.WindowState==FormWindowState.Minimized,"Window did not minimize");
     u.WindowState=FormWindowState.Normal;u.Activate();Settle(400);
     Check(u.Visible&&Js(w,"!!document.querySelector('#stdCaption .s-close')?.offsetWidth"),"Restore and close command present");
-    u.Shutdown();quick.Dispose();return 0;
+    Check(detail,"SIGNAL treatment details");u.Shutdown();quick.Dispose();return 0;
    }
   }catch(Exception e){Console.WriteLine(e.ToString());return 1;}
  }

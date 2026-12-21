@@ -217,7 +217,7 @@ try:
         for p in peers:p.context.close()
         a.set_viewport_size(dict(width=1440,height=920));a.goto(origin+'/')
         a.locator('#board article').first.wait_for(state='attached')
-        a.locator('[data-action=split-sidebar-games]:visible,[data-action=split-tools-games]:visible').first.click()
+        a.locator('#sgNav .s-game:visible,[data-action=split-sidebar-games]:visible,[data-action=split-tools-games]:visible').first.click()
         expect(a.locator('#rfGamesHost .gamecard')).to_have_count(8)
         click(a,'bubble');expect(a.locator('.range')).to_be_visible()
         check_theme(a,'wave')

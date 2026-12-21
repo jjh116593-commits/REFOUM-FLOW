@@ -61,17 +61,24 @@
   const games=link('game','미니게임',()=>show('games'));
   const quick=link('quick','간편업무',()=>show('quick'));
   nav.prepend(beds,booking,web,chat,games,quick);
-  const all=$('.sgAll',nav);
+  const all=$('#workSidebarToggle');
+  all.innerHTML=svg('quick')+'전체 메뉴';$('.sgAll',nav).replaceWith(all);
   all.title='전체 메뉴 · 즐겨찾기 · 업무 모드';
   const brand=$('#sgBrand');
   if(brand?.lastChild?.nodeType===3)brand.lastChild.nodeValue='FLOW';
-  const station=link('station','업무 위치',()=>{$('#workSidebarToggle')?.click();const picker=$('#workModePicker');if(picker&&picker.offsetWidth)picker.open=true});
+  const station=link('station','업무 위치',()=>{if($('#workSidebarToggle')?.getAttribute('aria-expanded')!=='true')$('#workSidebarToggle')?.click();const picker=$('#workModePicker');if(picker&&picker.offsetWidth)picker.open=true});
   brand?.after(station);
   const search=btn('search','빠른 검색',()=>click('.m180Search'),true);
   const inbox=$('#mobileInboxShortcut');if(inbox){inbox.setAttribute('aria-label','알림함');inbox.title='알림함'}
   line.append(search);
   const gear=$('#rfTopSettings');
-  if(gear)gear.title='상단 메뉴 및 대기 버튼 설정';
+  if(gear){gear.title='상단 메뉴 및 대기 버튼 설정';line.append(gear)}
+  const strip=$('#rfTopStrip');if(strip)nav.append(strip);
+  const panel=btn('panels','업무 패널',()=>{
+   if($('#flowToolsSide.stdChat'))click('[data-action=split-tools-close]');
+   $('#sidePanelList')?.scrollIntoView({block:'nearest'})
+  });
+  nav.append(panel);
   const edit=$('.sgEdit',nav);
   if(edit)edit.title='화면 설정';
   const place=document.createElement('div');place.className='stdDrag';line.insertBefore(place,search);
@@ -98,6 +105,7 @@
    chooser=document.createElement('div');chooser.id='stdRows';chooser.setAttribute('role','group');chooser.setAttribute('aria-label','베드 바로가기 줄 수');
    for(const n of [1,2])chooser.append(btn('lines',n+'줄',()=>{try{localStorage.setItem(token,String(n))}catch{}selectRows(n)}));
    heading.append(chooser,btn('timer','타이머 분리',()=>window.RFModes180?.detach?.('timer')));
+   const controls=$('#bedBoardControls');if(controls){heading.append(controls);controls.style.setProperty('margin','0 0 0 auto','important')}
    heading.after(strip);
   }
   function selectRows(n){
@@ -123,6 +131,7 @@
   }
   $('.s-date',nav).hidden=!$('#workNavSurface [data-action=appointments],#workMiniMenu [data-action=appointments]');
   $('.s-web',nav).hidden=$('.s-search',line).hidden=!bar;
+  if(active&&!active.isConnected)hide();
   rows()
  }
  function schedule(){if(!queued){queued=true;requestAnimationFrame(sync)}}

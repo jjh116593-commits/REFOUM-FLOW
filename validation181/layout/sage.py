@@ -40,7 +40,7 @@ try:
      return a.width>=95&&b.width>0&&b.width/a.width<.67&&Math.abs(a.width-a.height)<1.1
    })""")
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-  p.locator('#flowToolButtons [data-action=split-tools-quick]').click()
+  p.locator('#sgNav .s-quick').click()
   frame=p.frame_locator('#flowQuickFrame')
   btn=frame.locator('[data-panel=beds]')
   if btn.get_attribute('aria-expanded')=='false':btn.click()

@@ -11960,7 +11960,10 @@ let equipmentDrag=null,equipmentPaintKey='';
 function equipmentBadge(u){const name=NEXT.EQUIPMENT[u.kind]+' '+u.number;return `<button type="button" class="equipment-badge" data-action="equipment-place" data-equipment="${esc(u.id)}" draggable="${userCan('edit')}" title="${esc(name)} · 드래그로 이동${u.bedId?' · 우클릭으로 대기공간 반환':''}" aria-label="${esc(name)} ${u.bedId?'사용 중':'대기'} · 눌러 위치 변경"><span>${icon(u.kind)}</span><b>${esc(name)}</b></button>`;}
 function placeEquipmentDock(){
  const dock=$('#equipmentDock'),waiting=$('#waitingDock');
- if(dock&&waiting&&waiting.nextElementSibling!==dock)waiting.after(dock);
+ if(!dock||!waiting)return;
+ if(waiting.closest('.stdChat')){
+  const side=$('#sidePanelList');if(side&&dock.parentElement!==side)side.prepend(dock);
+ }else if(waiting.nextElementSibling!==dock)waiting.after(dock);
 }
 function paintEquipment(force=false){
  const waiting=$('#waitingDock');
@@ -14114,7 +14117,10 @@ function applyPresentation(){
  const dockOnRight=toolsActive||split||useBedCards&&!largeView;
  const intake=$('#sgIntake');
  const useRail=intake&&useBedCards&&innerWidth>=1180&&!largeView&&!frontdeskMode&&!document.body.classList.contains('r9-drawer-closed')&&!workspace8Draft&&!workspace8Value().enabled;
- if(dock&&right&&left){if(useRail){if(dock.parentElement!==intake)intake.append(dock);}else if(dockOnRight&&dock.parentElement!==right)right.insertBefore(dock,right.firstElementChild);else if(!dockOnRight&&dock.parentElement!==left)left.insertBefore(dock,note||left.firstElementChild);}
+ const rail=$('#flowToolsSide');
+ const adjacent=rail&&toolsActive&&$('#flowToolLayout').dataset.tools==='chat'&&innerWidth>=1180&&innerHeight>=640&&useBedCards&&!largeView&&!workspace8Draft&&!workspace8Value().enabled;
+ if(rail)rail.classList.toggle('stdChat',!!adjacent);
+ if(dock&&right&&left){if(adjacent){if(dock.parentElement!==rail)rail.prepend(dock);}else if(useRail){if(dock.parentElement!==intake)intake.append(dock);}else if(dockOnRight&&dock.parentElement!==right)right.insertBefore(dock,right.firstElementChild);else if(!dockOnRight&&dock.parentElement!==left)left.insertBefore(dock,note||left.firstElementChild);}
  if(typeof placeEquipmentDock==='function')placeEquipmentDock();
  document.documentElement.dataset.therapyView=displayPrefs.therapyView||'full';
  const viewButton=$('#therapyViewButton');if(viewButton){const compact=displayPrefs.therapyView==='compact';viewButton.setAttribute('aria-pressed',String(compact));viewButton.classList.toggle('active',compact);$('#therapyViewLabel').textContent=compact?'전체 보기':'간단 보기';}
@@ -16839,14 +16845,14 @@ function refreshFlowTools(){
   flowToolsSplit=Number.isFinite(saved?.split)&&saved.split>0&&saved.split<1?saved.split:.36;
   sizeFlowTools(Number.isFinite(saved?.width)?saved.width:360);
   const savedQuick=!quick.hidden&&panelOpen('quick',saved?.tab||'');
-  const savedChat=!chat.hidden&&panelOpen('chat',saved?.tab||'');
+  const savedChat=!chat.hidden&&(panelOpen('chat',saved?.tab||'')||(!saved&&innerWidth>=1180&&innerHeight>=660&&!frontdeskMode&&!workPrefs.privacy));
   showFlowTools(savedQuick&&savedChat?'both':savedQuick?'quick':savedChat?'chat':'',null,false);
  }
  if(panelOpen('quick')&&quick.hidden)closeFlowPanel('quick');
  if(panelOpen('chat')&&chat.hidden)closeFlowPanel('chat');
  syncFlowQuickFrame();
  paintFlowQuick();
- scheduleFlowTools();
+ scheduleFlowTools();window.RFStandard181?.schedule();
 }
 let flowChoiceOpener=null;
 function dismissFlowChoice(restore=false){

@@ -966,7 +966,7 @@ export async function mountQuick(root, api, me, params) {
   }
   function closeMenu(restore=false) {
     const id=activeBed;
-    activeBed=null;menu.hidden=true;
+    activeBed=null;menu.hidden=true;shell.classList.remove("txOpen");
     if(id&&api.host)native('quick-layout');
     for (const tile of map.children) {
       tile.setAttribute('aria-expanded','false');
@@ -981,6 +981,17 @@ export async function mountQuick(root, api, me, params) {
     if (!row||!tile||!panels.has('beds')) {closeMenu();return;}
     const head=el('header','bed-menu-head');
     head.append(el('strong','',row.label||row.number),tool('베드 메뉴 닫기','close',()=>closeMenu(true)));
+    if(row.visitId){
+      for(const [label,delta] of [['이전 베드',-1],['다음 베드',1]]){
+        const next=button(delta<0?'‹':'›',()=>{
+          const beds=board.beds.filter(x=>x.visitId),at=beds.findIndex(x=>x.id===row.id);
+          const dest=beds[(at+delta+beds.length)%beds.length];
+          Array.from(map.children).find(n=>n.dataset.bedId===dest?.id)?.click()
+        },'txArrow');next.title=label;next.setAttribute('aria-label',label);
+        next.disabled=board.beds.filter(x=>x.visitId).length<2;
+        head.append(next);
+      }
+    }
     const close=head.querySelector('button');
     close.prepend(document.createTextNode('상세 접기 '));close.classList.add('sgFold');
     const content=el('div','bed-menu-body');
@@ -1070,6 +1081,8 @@ export async function mountQuick(root, api, me, params) {
     }
     const first=menu.hidden,focus=menu.contains(document.activeElement)?[...menu.querySelectorAll('button')].indexOf(document.activeElement):-1;
     menu.replaceChildren(head,content);
+    shell.classList.toggle('txOpen',!!row.visitId);
+    if(first&&row.visitId)requestAnimationFrame(()=>{if(activeBed===row.id)menu.scrollIntoView({block:'nearest'})});
     menu.hidden=false;
     if(focus>=0)menu.querySelectorAll('button')[focus]?.focus({preventScroll:true});
     if(first&&api.host)native('quick-layout');
