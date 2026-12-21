@@ -54,19 +54,29 @@ extension FlowClient {
         print("PASS two distinct sessions")
         front()
         try await snapshot("02-FLOW")
+        let original=window.frame.size
         let menu=NSMenuItem()
         for (tag,name) in [(1,"signal"),(2,"mini"),(0,"flow")] {
-            if tag==1 { panel(420,790) }
-            if tag==2 { panel(355,650) }
-            if tag==0 { panel(1370,895) }
             menu.tag=tag;changeMode(menu)
             if tag==0 {
                 try await waitPage("!document.documentElement.dataset.m180Frame && "+board,"FLOW return")
             } else {
                 try await waitPage("document.documentElement.dataset.m180Frame==='\(name)' && document.querySelector('iframe.m180Frame')?.contentDocument?.querySelector('.quick-green')",name)
+                try await waitPage(tag==1 ? "innerWidth<=420 && innerHeight>360":"innerHeight<=105 && innerWidth<=420",name+" native size")
                 try await snapshot(tag==1 ? "03-SIGNAL" : "04-Mini")
+                if tag==2 {
+                    let toggle="document.querySelector('iframe.m180Frame').contentDocument.querySelector('[data-m180-open=queue]').click();true"
+                    _ = try await web.evaluateJavaScript(toggle)
+                    try await waitPage("innerHeight>=380","mini queue expanded")
+                    try await snapshot("05-Queue")
+                    _ = try await web.evaluateJavaScript(toggle)
+                    try await waitPage("innerHeight<=105","mini queue collapsed")
+                }
             }
         }
+        try await Task.sleep(nanoseconds:500_000_000)
+        guard abs(window.frame.width-original.width)<2,abs(window.frame.height-original.height)<2 else {throw QAError.invalid("FLOW size")}
+        print("PASS restored original FLOW dimensions")
         let post="return (await fetch('/api/signal/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Care-Version':'1.9.181'},body:JSON.stringify({text:'연습 메시지',requestId:crypto.randomUUID()})})).status"
         let read="return (await (await fetch('/api/signal/chat')).json()).messages.length"
         let code=try await web.callAsyncJavaScript(post,arguments:[:],in:nil,contentWorld:.page)

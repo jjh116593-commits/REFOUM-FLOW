@@ -9,6 +9,7 @@ final class FlowClient: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScr
     var extra:[NSWindow]=[]
     weak var colleague:NSWindow?
     var colleagueSession:WKWebViewConfiguration?
+    var expandedFrames:[ObjectIdentifier:NSRect]=[:]
     var pairing=false
     var downloads:[ObjectIdentifier:WKDownload]=[:]
     var startupIssue=""
@@ -36,6 +37,7 @@ final class FlowClient: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScr
     }
     func windowWillClose(_ notification:Notification) {
         if let closing=notification.object as? NSWindow {
+            expandedFrames.removeValue(forKey:ObjectIdentifier(closing))
             if closing === colleague {colleague=nil}
             extra.removeAll{$0===closing}
         }
@@ -56,6 +58,9 @@ final class FlowClient: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScr
         return v
     }
     func stop(){
+        web?.configuration.userContentController.removeScriptMessageHandler(forName:"labSize")
+        colleagueSession?.userContentController.removeScriptMessageHandler(forName:"labSize")
+        expandedFrames.removeAll()
         let old=lab;lab=nil;server=nil;pairing=false;colleagueSession=nil
         web?.configuration.userContentController.removeScriptMessageHandler(forName:"demo")
         web?.stopLoading()
@@ -86,6 +91,7 @@ final class FlowClient: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScr
         web.evaluateJavaScript("window.updateForm(..."+text+")",completionHandler:nil)
     }
     func userContentController(_ controller:WKUserContentController,didReceive message:WKScriptMessage) {
+        if message.name=="labSize" {sizeForMode(message);return}
         guard lab==nil,server==nil,message.name=="demo",message.webView===web,message.frameInfo.isMainFrame,
               message.frameInfo.request.url?.standardizedFileURL==startupPage.standardizedFileURL,
               let choice=message.body as? String,["single","pair"].contains(choice) else {return}
@@ -109,6 +115,7 @@ final class FlowClient: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScr
                         self.window.subtitle="물리치료실 · 서윤  |  가상 데이터"
                         if !self.window.setFrameUsingName("RFLabBoard"){self.panel(1440,952)}
                         self.web.configuration.userContentController.removeScriptMessageHandler(forName:"demo")
+                        self.observeMode(config)
                         self.web=self.view(config,in:self.window)
                         self.web.load(URLRequest(url:info.root))
                         if pair {self.peer()}
@@ -137,6 +144,7 @@ final class FlowClient: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScr
                 if let existing=self.colleagueSession {config=existing}
                 else {config=try await info.newSession(peer:true)}
                 guard self.lab===current else{return}
+                if self.colleagueSession==nil {self.observeMode(config)}
                 self.colleagueSession=config
                 let screen=self.window.screen?.visibleFrame ?? self.window.frame
                 let size=NSSize(width:min(900,screen.width*0.64),height:min(780,screen.height-60))
@@ -155,7 +163,7 @@ final class FlowClient: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScr
         }
     }
     func windowDidResize(_ notification:Notification) {
-        guard let win=notification.object as? NSWindow,win===window,server != nil,!win.styleMask.contains(.fullScreen) else{return}
+        guard let win=notification.object as? NSWindow,win===window,server != nil,expandedFrames[ObjectIdentifier(win)]==nil,!win.styleMask.contains(.fullScreen) else{return}
         window.saveFrame(usingName:"RFLabBoard")
     }
     func windowDidMove(_ notification:Notification){windowDidResize(notification)}
