@@ -7,7 +7,8 @@ if(Test-Path (Join-Path $base 'UserData')){throw 'Refusing to use existing setti
 $assembly=[Reflection.Assembly]::LoadFrom((Join-Path $base 'App\REFOUM-Flow-Unified.exe'))
 $options=New-Object RefoumReceiver.Options
 $options.User='fixture-staff'
-$options.Server=$Origin
+# v180 SaveOptions stores the canonical origin including the trailing slash.
+$options.Server=([Uri]$Origin).AbsoluteUri
 $options.Remember=$true
 $options.Station='therapy'
 $options.Volume=43
