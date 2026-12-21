@@ -22,7 +22,7 @@ struct Endpoint: Decodable {
         req.httpMethod="POST"
         req.setValue("application/json",forHTTPHeaderField:"Content-Type")
         req.setValue(display,forHTTPHeaderField:"Origin")
-        req.setValue("1.9.181",forHTTPHeaderField:"X-Care-Version")
+        req.setValue("1.9.182",forHTTPHeaderField:"X-Care-Version")
         req.httpBody=try JSONSerialization.data(withJSONObject:["email":peer ? "staff2":"owner","password":key])
         let (_,response)=try await session.data(for:req)
         guard (response as? HTTPURLResponse)?.statusCode==200, response.url==req.url,

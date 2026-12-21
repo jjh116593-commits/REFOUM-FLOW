@@ -16,7 +16,8 @@ final class FlowClient: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScr
     var startupPage:URL { Bundle.main.url(forResource:"Connect", withExtension:"html")! }
     func applicationDidFinishLaunching(_ note:Notification){
         installMenus()
-        window=NSWindow(contentRect:NSRect(x:0,y:0,width:568,height:596),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
+        window=NSWindow(contentRect:NSRect(x:0,y:0,width:568,height:596),styleMask:[.titled,.closable,.miniaturizable,.resizable,.fullSizeContentView],backing:.buffered,defer:false)
+        integrateCaption(window)
         window.isReleasedWhenClosed=false
         window.tabbingMode = .disallowed
         window.delegate=self
@@ -51,7 +52,7 @@ final class FlowClient: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScr
         }
     }
     func view(_ config:WKWebViewConfiguration,in win:NSWindow)->WKWebView {
-        let v=WKWebView(frame:NSRect(origin:.zero,size:win.contentLayoutRect.size),configuration:config)
+        let v=WKWebView(frame:NSRect(origin:.zero,size:win.frame.size),configuration:config)
         v.navigationDelegate=self;v.uiDelegate=self
         v.autoresizingMask=[.width,.height]
         win.contentView=v; win.makeFirstResponder(v)
@@ -74,8 +75,9 @@ final class FlowClient: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScr
     func setup(error:String=""){
         stop()
         startupIssue=error
+        window.level = .normal
         window.title="RE:FOUM FLOW 테스트"
-        window.subtitle="v1.9.181"
+        window.subtitle="v1.9.182"
         panel(568,596)
         let config=WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
@@ -148,9 +150,10 @@ final class FlowClient: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScr
                 self.colleagueSession=config
                 let screen=self.window.screen?.visibleFrame ?? self.window.frame
                 let size=NSSize(width:min(900,screen.width*0.64),height:min(780,screen.height-60))
-                let win=NSWindow(contentRect:NSRect(origin:.zero,size:size),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
+                let win=NSWindow(contentRect:NSRect(origin:.zero,size:size),styleMask:[.titled,.closable,.miniaturizable,.resizable,.fullSizeContentView],backing:.buffered,defer:false)
                 win.title="RE:FOUM FLOW 테스트"
                 win.subtitle="안내데스크 · 민준  |  가상 데이터"
+                integrateCaption(win)
                 win.isReleasedWhenClosed=false;win.delegate=self;win.contentMinSize=NSSize(width:340,height:380)
                 win.tabbingMode = .disallowed
                 self.extra.append(win);self.colleague=win

@@ -13,8 +13,9 @@ for folder in src public server scripts; do
   ditto "$folder" "$R/$folder"
   if test -d "$files/$folder"; then ditto "$files/$folder" "$R/$folder"; fi
 done
-cp "$files/package.json" "$R/"
+ditto validation182/changed "$R"
 cp validation181/layout/sage-seed.cjs mac-client/Resources/launch.cjs "$R/layout/"
+sed -i '' 's/1.9.181/1.9.182/g' "$R/layout/sage-seed.cjs"
 # The external lunch service is always off in this isolated copy.
 sed -i '' "s/FLOW_LUNCH_ENABLED:'0'/FLOW_LUNCH_ENABLED:'0',REFOUM_LUNCH_DISABLED:'1'/" "$R/layout/sage-seed.cjs"
 cd "$out"
