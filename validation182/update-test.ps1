@@ -27,7 +27,7 @@ try{
  $t=$assembly.GetType('RefoumReceiver.MainWindow')
  $script=$t.GetField('Script181',[System.Reflection.BindingFlags]'NonPublic,Static').GetRawConstantValue()
  $test=$t.GetMethod('Release181',[System.Reflection.BindingFlags]'NonPublic,Static')
- if(!$test.Invoke($null,@('1.9.182','1.9.182.0')) -or $test.Invoke($null,@('1.9.181','1.9.182.0')) -or $test.Invoke($null,@('https://invalid','1.9.182.0'))){throw 'Release selector failed'}
+ if(!$test.Invoke($null,@('1.9.182','1.9.181.0')) -or $test.Invoke($null,@('1.9.182','1.9.182.0')) -or $test.Invoke($null,@('1.9.181','1.9.182.0')) -or $test.Invoke($null,@('https://invalid','1.9.182.0'))){throw 'Release selector failed'}
  $key=" Start-Process -FilePath "+'$exe'+" -ArgumentList '--tray' -WorkingDirectory "+'$app'+" -PassThru"
  if(!$script.Contains($key)){throw 'Unexpected restart code'}
  foreach($case in 'tampered','disconnect','connected'){

@@ -14,7 +14,7 @@ for file in [p/n for n in 'functional.py test.ps1 staff.ps1 cycle.cjs connected.
   data=data[:b]+data[a:b].replace(b'180',b'181').replace(b'prior173 $prior181',b'prior180 $prior181')+data[b:]
   data=data.replace(b"@('180',$build180)))",b"@('180',$build180),@('181',$build181)))")
   data=data.replace(b'$build173,$build180)){',b'$build173,$build180,$build181)){')
-  data=data.replace(b'@($build180,$stage)',b'@($build180,$build181,$stage)')
+  data=data.replace(b'$build173,$build180,$stage)){',b'$build173,$build180,$build181,$stage)){')
  if file.name in ['cycle.cjs','promote.py']:
   data=data.replace(b'168,173,180]',b'168,173,180,181]')
  if file.name=='cycle.cjs':
