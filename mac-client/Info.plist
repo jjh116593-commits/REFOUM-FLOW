@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>REFOUM FLOW</string>
+<key>CFBundleDisplayName</key><string>REFOUM FLOW</string>
+<key>CFBundleIdentifier</key><string>com.refoum.flow.staff.mac</string>
+<key>CFBundleExecutable</key><string>REFOUM-FLOW</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundleDevelopmentRegion</key><string>ko</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>1.9.181</string>
+<key>CFBundleVersion</key><string>181.1</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+<key>NSLocalNetworkUsageDescription</key><string>병원 내부망의 FLOW 서버에 연결해 베드 현황, 호출과 직원 채팅을 표시합니다.</string>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
+</dict></plist>

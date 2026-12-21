@@ -1,0 +1,37 @@
+name: REFOUM FLOW 1.9.181 macOS staff client
+on:
+  push:
+    branches: [verify/v1.9.181-mac]
+    paths: [mac-client/**, .github/workflows/mac-staff181.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    if: github.ref == 'refs/heads/verify/v1.9.181-mac'
+    runs-on: macos-15
+    timeout-minutes: 19
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Compile Universal 2 app
+        run: bash mac-client/build.sh
+      - name: Exercise the Mac client with an isolated local FLOW server
+        run: bash mac-client/tests/smoke.sh
+      - name: Create and verify installation media
+        run: bash mac-client/package.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Mac181-screens
+          path: mac-output/screens/*.png
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: REFOUM-FLOW-181-mac
+          path: mac-output/delivery/*
+          if-no-files-found: error

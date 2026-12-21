@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; frame-src 'none'">
+<title>병원 서버 연결</title>
+<style>
+:root{color-scheme:light dark;--bg:#f0f5f2;--paper:#fff;--text:#142e26;--sub:#476359;--tint:#e5f2eb;--key:#146046;--hair:#d9e5de;--stroke:#a8bfb3;--err:#a83720;--focus:#1c7651}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;letter-spacing:-.018em;word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(100%,546px);padding:24px}
+header{display:flex;align-items:center;justify-content:space-between;margin:0 3px 19px;gap:12px}
+.brand{display:flex;align-items:center;gap:9px;letter-spacing:.01em;font-weight:790;font-size:20px;line-height:1;color:var(--key)}
+.brand svg{width:34px;display:block}header span{color:var(--sub);font-size:13px;font-weight:550}
+section{border-radius:21px;background:var(--paper);border:1px solid var(--hair);padding:30px 32px 26px;box-shadow:0 12px 40px #1636250a,0 2px 6px #16362505}
+h1{font-size:26px;letter-spacing:-.035em;line-height:1.35;margin:0 0 9px;font-weight:730}
+p{margin:0;color:var(--sub)}
+label[for=server]{font-size:14px;display:block;font-weight:680;margin:23px 0 7px}
+.entry{display:flex;background:var(--bg);gap:10px;align-items:center;border-radius:11px;padding:0 13px;border:1px solid var(--stroke)}
+.entry svg,summary svg{height:19px;width:19px;flex:none;stroke:var(--sub);fill:none;stroke-width:1.8}
+input[type=text]{border:0;outline:none;min-width:0;font:inherit;letter-spacing:0;width:100%;height:46px;background:transparent;color:var(--text);padding:0}
+input::placeholder{color:var(--sub);opacity:.92}
+.entry:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px var(--tint)}
+.save{margin:13px 0 20px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px}
+.save input{accent-color:var(--key);width:16px;height:16px;margin:0}
+button{font:inherit;background:#175f47;border:0;font-weight:680;letter-spacing:-.012em;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;border-radius:11px;cursor:pointer;width:100%;min-height:46px;padding:10px 14px}
+button:hover{background:#104d39}button:active{background:#103e31}
+button:disabled{opacity:.74;cursor:progress}
+button:focus-visible,summary:focus-visible,input[type=checkbox]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+#status:not(:empty){margin:0 0 13px;color:var(--err);font-size:14px}
+#status.busy{color:var(--key)}
+details{border-top:1px solid var(--hair);margin-top:23px;padding-top:16px;font-size:14px}
+summary{cursor:pointer;color:var(--sub);font-weight:620;display:flex;align-items:center;gap:7px;list-style:none}
+summary::-webkit-details-marker{display:none}summary:after{content:'＋';margin-left:auto;font-size:16px}details[open] summary:after{content:'−'}
+details p{margin:9px 2px 0}
+footer{margin:17px 3px 0;color:var(--sub);text-align:center;font-size:13px}
+@media(max-width:440px){main{padding:15px}section{padding:22px 18px}h1{font-size:23px}.brand{font-size:18px}.brand svg{width:29px}}
+@media(prefers-color-scheme:dark){:root{--bg:#13231e;--paper:#1e322a;--text:#f2f7f3;--sub:#bbd0c6;--tint:#26453a;--key:#a8e9c3;--stroke:#5f8274;--hair:#354f46;--err:#ffb6a5;--focus:#8edcb9}button{background:#9ee4c2;color:#09291d}button:hover,button:active{background:#b7eed2}}
+</style></head>
+<body><main>
+<header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 600" role="img" aria-label="RE:FOUM"><g fill="currentColor"><path d="M4 0H392L470 98V236L386 326H334L550 600H382L150 328H135V600H0V208Q0 204 4 204H320C376 204 376 121 320 121H4Q0 121 0 117V4Q0 0 4 0Z"/><path d="M446 0H856Q860 0 860 4V117Q860 121 856 121H510V93Z"/><path d="M514 204H856Q860 204 860 208V326H640V596Q640 600 636 600H594L510 488V208Q510 204 514 204Z"/></g></svg> FLOW</div><span>Mac 직원용 · v1.9.181</span></header>
+<section>
+<h1>병원 서버에 연결</h1>
+<p>병원 내부망에 연결한 뒤 다른 직원 PC에서 사용하는 현황판 주소를 입력하세요.</p>
+<form id="connect" autocomplete="off">
+<label for="server">현황판 주소</label>
+<div class="entry"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><input id="server" type="text" inputmode="url" placeholder="https://서버주소:포트" maxlength="300" autocapitalize="none" spellcheck="false" required autofocus></div>
+<label class="save"><input id="remember" type="checkbox" checked>이 Mac에 서버 주소 기억하기</label>
+<p id="status" aria-live="polite" role="status"></p>
+<button type="submit" id="go"><span>연결하고 로그인하기</span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+</form>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.83c-1 .43-1 1-1 2M12 16v2"/></svg>주소는 어디서 확인하나요?</summary>
+<p>기존 Windows 직원 앱의 ‘병원 현황판에 연결’에서 현황판 주소를 확인하세요. 직원 계정과 비밀번호는 연결 후 로그인 화면에서 입력합니다.</p>
+</details>
+</section>
+<footer>서버 주소는 언제든 ‘연결’ 메뉴에서 변경할 수 있습니다.</footer>
+</main><script>
+const el=id=>document.getElementById(id);
+window.updateForm=(s,remember,text,pending)=>{
+ el('server').value=s;el('remember').checked=remember;el('status').textContent=text;
+ el('status').classList.toggle('busy',pending);
+ el('server').disabled=el('remember').disabled=el('go').disabled=pending;
+ el('go').querySelector('span').textContent=pending?'연결 확인 중…':'연결하고 로그인하기';
+ if(!pending)el('server').focus()
+};
+el('connect').onsubmit=e=>{
+ e.preventDefault();
+ const address=el('server').value.trim(),save=el('remember').checked;
+ const handler=window.webkit?.messageHandlers?.server;
+ if(handler)handler.postMessage({address,save});
+ else updateForm(address,save,'Mac 앱에서 연결해 주세요.',false);
+};
+</script></body></html>
