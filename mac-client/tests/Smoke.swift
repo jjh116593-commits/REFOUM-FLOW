@@ -10,7 +10,7 @@ extension FlowClient {
             do { try await self.exercise(); exit(0) }
             catch {
                 let diagnostic = try? await self.web.evaluateJavaScript(
-                  "JSON.stringify({state:document.readyState,local:location.protocol==='file:',status:document.querySelector('#status')?.innerText,login:!!document.querySelector('#loginForm'),beds:document.querySelectorAll('#board article').length,mode:document.documentElement.dataset.m180Frame})")
+                  "JSON.stringify({state:document.readyState,local:location.protocol==='file:',status:document.querySelector('#status')?.innerText,login:!!document.querySelector('#loginForm'),request:window.__qaFetch,feedback:window.__qaFeedback,beds:document.querySelectorAll('#board article').length,mode:document.documentElement.dataset.m180Frame})")
                 print("QA failed", String(describing: error), diagnostic as? String ?? "")
                 exit(1)
             }
@@ -62,12 +62,24 @@ extension FlowClient {
         try await waitPage("document.querySelector('#loginForm [name=email]')","FLOW login form")
         guard server?.display == origin,version=="1.9.181",preferences.string(forKey:addressKey)==origin else { throw QAError.invalid("remember") }
         print("PASS server configuration and remembered address")
+        try await Task.sleep(nanoseconds:1_000_000_000)
         _ = try await web.evaluateJavaScript("""
+        window.__qaFetch=[];
+        window.__qaFeedback=[];
+        const originalFetch=window.fetch;
+        window.fetch=async function(...args){
+            const path=typeof args[0]==='string'?args[0].split('?')[0]:'request';
+            const result=await originalFetch.apply(this,args);
+            if(path==='/api/auth/login' || result.status>=400)window.__qaFetch.push([path,result.status]);
+            return result;
+        };
+        new MutationObserver(()=>{const val=document.querySelector('#toasts .error')?.innerText;
+          if(val)window.__qaFeedback.push(val.slice(0,135));}).observe(document.querySelector('#toasts'),{childList:true});
         localStorage.setItem('pt-board-station-v1910','therapy');
         localStorage.setItem('pt-board-work-v3',JSON.stringify({privacy:false}));
         document.querySelector('#loginForm [name=email]').value='staff2';
         document.querySelector('#loginForm [name=password]').value='\(token)';
-        document.querySelector('#loginForm').requestSubmit();true
+        document.querySelector('#loginForm button[type=submit]').click();true
         """)
         let board="!document.querySelector('#loginForm') && document.querySelectorAll('#board article').length===10 && document.querySelectorAll('#sgStrip button').length===10 && window.RFModes180?.user()"
         try await waitPage(board,"staff login, board and ten bed shortcuts")
