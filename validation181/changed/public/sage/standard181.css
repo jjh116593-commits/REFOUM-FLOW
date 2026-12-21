@@ -313,3 +313,24 @@ html[data-sage] body #staffChatWindow [data-chat-form=chat] button[type=submit]{
  html[data-sage] body #staffChatWindow [data-chat-page=chat] .staff-chat-history{padding-block:6px!important}
 }
 
+
+/* The send receipt stays aligned with the composer even as it appears or clears. */
+html[data-sage] body #staffChatWindow .staff-chat-status:not(:empty){flex:none!important;box-sizing:border-box!important;margin:0!important;padding:0 13px 10px!important;font-size:12px!important;line-height:1.45!important}
+html[data-sage] body #staffChatWindow:has(.staff-chat-status:not(:empty)) [data-chat-page=chat]{padding-bottom:7px!important}
+html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock .waiting-ticket-list>.rf-wait-row{grid-template-columns:minmax(0,1fr)!important;gap:4px!important}
+html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock .rf-wait-row .rf-wait-line{gap:3px 6px!important}
+html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock .rf-wait-row .rf-wait-line button{padding:2px!important}
+html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock .rf-wait-row .rf-wait-line .waiting-patient-name{font-size:15px!important;font-weight:730!important}
+html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock .rf-wait-row .waiting-ticket-actions{grid-column:1!important;grid-row:auto!important;justify-content:flex-end!important}
+
+
+@container (min-width:275px){
+ html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock .waiting-ticket-list>.rf-wait-row:not(:has(.rf-editor,.waiting-ticket-actions>.btn:nth-child(3))){
+   grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto!important;gap:0 5px!important;
+   & .waiting-ticket-copy{display:contents!important}
+   & .waiting-ticket-copy>*{grid-column:1!important;min-width:0;overflow-wrap:anywhere}
+   & .waiting-ticket-copy>.rf-wait-line{grid-column:1/-1!important;grid-row:1!important;margin-bottom:4px}
+   & .waiting-ticket-actions{grid-column:2!important;grid-row:2/span 5!important;align-self:center!important}
+ }
+}
+
