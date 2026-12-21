@@ -7,29 +7,20 @@ extension FlowClient: WKNavigationDelegate,WKUIDelegate,WKDownloadDelegate {
         guard v === web, server == nil, v.url?.isFileURL == true else { return }
         let error=startupIssue; startupIssue=""
         display(error)
-        if error.isEmpty && !initial.isEmpty && preferences.string(forKey:addressKey) == initial {connect()}
     }
-    func loadFailed(_ v: WKWebView,_ error:Error) {
-        guard v === web,server != nil,!handlingFailure else {return}
+    func loadFailed(_ v:WKWebView,_ error:Error) {
+        guard v===web,server != nil else {return}
         let err=error as NSError
         if (err.domain==NSURLErrorDomain && err.code==NSURLErrorCancelled) || (err.domain=="WebKitErrorDomain" && err.code==102) {return}
-        handlingFailure=true
-        let problem=ConnectFailure.classify(error)
         DispatchQueue.main.async { [weak self,weak v] in
-            guard let self=self else{return}
-            self.handlingFailure=false
-            if v === self.web { self.setup(error:problem.rawValue) }
+            if let self=self,let v=v,v===self.web {self.setup(error:"테스트 화면을 불러오지 못했습니다. 다시 시작해 주세요.")}
         }
     }
     func webView(_ v:WKWebView,didFail navigation:WKNavigation!,withError error:Error){loadFailed(v,error)}
     func webView(_ v:WKWebView,didFailProvisionalNavigation navigation:WKNavigation!,withError error:Error){loadFailed(v,error)}
     func webViewWebContentProcessDidTerminate(_ v:WKWebView) {
-        if v === web {setup(error:"업무 화면이 종료되었습니다. 다시 연결한 뒤 마지막 작업을 확인하세요.")}
+        if v === web {setup(error:"테스트 화면이 종료됐습니다. 다시 시작해 주세요.")}
         else {v.window?.close()}
-    }
-    func openExternal(_ url:URL) {
-        guard url.scheme=="https",url.user==nil,url.password==nil,let host=url.host else {return}
-        if confirm("기본 브라우저에서 열까요?",host+"에서 페이지를 엽니다. 외부 사이트에 환자 정보를 입력하지 마세요.","열기") { NSWorkspace.shared.open(url) }
     }
     func webView(_ v:WKWebView,decidePolicyFor action:WKNavigationAction,decisionHandler:@escaping (WKNavigationActionPolicy)->Void) {
         guard let u=action.request.url else {decisionHandler(.cancel);return}
@@ -41,10 +32,7 @@ extension FlowClient: WKNavigationDelegate,WKUIDelegate,WKDownloadDelegate {
         let originBlob = u.scheme=="blob" && URL(string:String(u.absoluteString.dropFirst(5))).map(endpoint.owns)==true
         if action.shouldPerformDownload && (owned || originBlob) {decisionHandler(.download);return}
         if owned || originBlob || u.absoluteString=="about:blank" {decisionHandler(.allow);return}
-        if action.targetFrame?.isMainFrame == false && u.scheme=="https" {decisionHandler(.allow);return}
-        let external=(action.targetFrame==nil || action.navigationType == .linkActivated) && u.scheme=="https"
         decisionHandler(.cancel)
-        if external {DispatchQueue.main.async{[weak self] in self?.openExternal(u)}}
     }
     func webView(_ v:WKWebView,decidePolicyFor response:WKNavigationResponse,decisionHandler:@escaping (WKNavigationResponsePolicy)->Void){
         if !response.canShowMIMEType,let u=response.response.url, server?.owns(u)==true {decisionHandler(.download)}
@@ -57,7 +45,7 @@ extension FlowClient: WKNavigationDelegate,WKUIDelegate,WKDownloadDelegate {
         let child=WKWebView(frame:NSRect(origin:.zero,size:size),configuration:configuration)
         child.navigationDelegate=self;child.uiDelegate=self
         child.autoresizingMask=[.width,.height]
-        popup.contentView=child;popup.title="RE:FOUM FLOW";popup.subtitle=server.display
+        popup.contentView=child;popup.title="RE:FOUM FLOW";popup.subtitle="가상 데이터 · 테스트"
         popup.isReleasedWhenClosed=false;popup.delegate=self;popup.contentMinSize=NSSize(width:340,height:330)
         extra.append(popup);popup.center();popup.makeKeyAndOrderFront(nil)
         return child
@@ -82,9 +70,7 @@ extension FlowClient: WKNavigationDelegate,WKUIDelegate,WKDownloadDelegate {
         completionHandler(a.runModal() == .alertFirstButtonReturn ? f.stringValue:nil)
     }
     func webView(_ v:WKWebView,runOpenPanelWith parameters:WKOpenPanelParameters,initiatedByFrame frame:WKFrameInfo,completionHandler:@escaping ([URL]?)->Void){
-        guard trusted(frame) else{completionHandler(nil);return}
-        let panel=NSOpenPanel();panel.allowsMultipleSelection=parameters.allowsMultipleSelection;panel.canChooseDirectories=false
-        completionHandler(panel.runModal() == .OK ? panel.urls:nil)
+        completionHandler(nil)
     }
     func webView(_ v:WKWebView,navigationAction:WKNavigationAction,didBecome download:WKDownload){
         downloads[ObjectIdentifier(download)]=download;download.delegate=self
@@ -95,7 +81,7 @@ extension FlowClient: WKNavigationDelegate,WKUIDelegate,WKDownloadDelegate {
     func download(_ download:WKDownload,decideDestinationUsing response:URLResponse,suggestedFilename:String,completionHandler:@escaping (URL?)->Void){
         let save=NSSavePanel()
         save.nameFieldStringValue=(suggestedFilename as NSString).lastPathComponent
-        save.message="환자 정보가 포함된 파일은 병원이 허용한 위치에 저장하세요."
+        save.message="내보낸 파일은 테스트 초기화 후에도 이 Mac에 남습니다."
         if save.runModal() == .OK,let url=save.url {
             if FileManager.default.fileExists(atPath:url.path) {
                 showError("다른 이름을 선택하세요.","기존 파일을 유지했습니다. 새 이름으로 다시 저장하세요.")

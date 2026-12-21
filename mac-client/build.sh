@@ -3,13 +3,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 M="$PWD/mac-client"
 out="$PWD/mac-output"
-app="$out/REFOUM FLOW.app"
+app="$out/REFOUM FLOW Test.app"
 echo "Verifying on $(sw_vers -productVersion) / $(uname -m)"
 xcodebuild -version
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$out/screens"
 cp "$M/Info.plist" "$app/Contents/"
 plutil -lint "$app/Contents/Info.plist"
 cp "$M/Resources/Connect.html" "$app/Contents/Resources/"
+bash mac-client/runtime.sh
 for cpu in arm64 x86_64; do
   xcrun swiftc -swift-version 5 -O -target "$cpu-apple-macos14.0" -sdk "$(xcrun --show-sdk-path)" "$M"/Sources/*.swift -o "$out/flow-$cpu"
 done

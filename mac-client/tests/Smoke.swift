@@ -10,7 +10,7 @@ extension FlowClient {
             do { try await self.exercise(); exit(0) }
             catch {
                 let diagnostic = try? await self.web.evaluateJavaScript(
-                  "JSON.stringify({state:document.readyState,local:location.protocol==='file:',status:document.querySelector('#status')?.innerText,login:!!document.querySelector('#loginForm'),request:window.__qaFetch,feedback:window.__qaFeedback,beds:document.querySelectorAll('#board article').length,mode:document.documentElement.dataset.m180Frame})")
+                  "JSON.stringify({state:document.readyState,local:location.protocol==='file:',status:document.querySelector('#status')?.innerText,login:!!document.querySelector('#loginForm'),beds:document.querySelectorAll('#board article').length,mode:document.documentElement.dataset.m180Frame})")
                 print("QA failed", String(describing: error), diagnostic as? String ?? "")
                 exit(1)
             }
@@ -37,53 +37,22 @@ extension FlowClient {
         print("PASS \(name) WebKit render \(image.size)")
     }
     @MainActor func exercise() async throws {
-        let env=ProcessInfo.processInfo.environment
-        guard let origin=env["RF_ORIGIN"],let token=env["RF_PASS"],
-              token.range(of:"^Ui![0-9a-f]{24}$",options:.regularExpression) != nil,
-              origin.range(of:"^http://127[.]0[.]0[.]1:[0-9]+$",options:.regularExpression) != nil
-        else {throw QAError.invalid("fixture")}
-        let example=try Endpoint("board.example:443")
-        guard example.owns(URL(string:"https://board.example/path")!),
-            !example.owns(URL(string:"https://other.example/")!),
-            !example.owns(URL(string:"http://board.example/")!) else {throw QAError.invalid("origin")}
-        for text in ["http://board.example","https://user@board.example","ftp://host","file:///","https://test/path","https://test?abc","test:99999","test#bad"] {
-            if (try? Endpoint(text)) != nil {throw QAError.invalid("url policy")}
-        }
-        let old=Data(#"{"mode":"local-secure","version":"1.9.180","fix67QuickWork":true}"#.utf8)
-        if (try? example.config(old)) != nil || (try? example.config(Data("{}".utf8))) != nil {
-            throw QAError.invalid("version")
-        }
-        print("PASS endpoint, transport, version and origin restrictions")
-        try await waitPage("document.querySelector('#server') && window.updateForm","first run")
-        try await snapshot("01-Connect")
-        _ = try await web.evaluateJavaScript("document.querySelector('#server').value='http://test.example';document.querySelector('#go').click();true")
-        try await waitPage("document.querySelector('#status')?.textContent.includes('https://')","insecure address rejected")
-        _ = try await web.evaluateJavaScript("document.querySelector('#server').value='\(origin)';document.querySelector('#remember').checked=true;document.querySelector('#go').click();true")
-        try await waitPage("document.querySelector('#loginForm [name=email]')","FLOW login form")
-        guard server?.display == origin,version=="1.9.181",preferences.string(forKey:addressKey)==origin else { throw QAError.invalid("remember") }
-        print("PASS server configuration and remembered address")
-        try await Task.sleep(nanoseconds:1_000_000_000)
-        _ = try await web.evaluateJavaScript("""
-        window.__qaFetch=[];
-        window.__qaFeedback=[];
-        const originalFetch=window.fetch;
-        window.fetch=async function(...args){
-            const path=typeof args[0]==='string'?args[0].split('?')[0]:'request';
-            const result=await originalFetch.apply(this,args);
-            if(path==='/api/auth/login' || result.status>=400)window.__qaFetch.push([path,result.status]);
-            return result;
-        };
-        new MutationObserver(()=>{const val=document.querySelector('#toasts .error')?.innerText;
-          if(val)window.__qaFeedback.push(val.slice(0,135));}).observe(document.querySelector('#toasts'),{childList:true});
-        localStorage.setItem('pt-board-station-v1910','therapy');
-        localStorage.setItem('pt-board-work-v3',JSON.stringify({privacy:false}));
-        document.querySelector('#loginForm [name=email]').value='staff2';
-        document.querySelector('#loginForm [name=password]').value='\(token)';
-        document.querySelector('#loginForm button[type=submit]').click();true
-        """)
-        let board="!document.querySelector('#loginForm') && document.querySelectorAll('#board article').length===10 && document.querySelectorAll('#sgStrip button').length===10 && window.RFModes180?.user()"
+        try await waitPage("document.querySelector('#pair') && window.updateForm","fresh local welcome")
+        try await snapshot("01-Welcome")
+        _ = try await web.evaluateJavaScript("document.querySelector('#pair').click();true")
+        let board="!document.querySelector('#loginForm')?.getClientRects().length && document.querySelectorAll('#board article').length===10 && document.querySelectorAll('#sgStrip button').length===10 && window.RFModes180?.user()"
         try await waitPage(board,"staff login, board and ten bed shortcuts")
         try await waitPage("document.querySelectorAll('#board .sgRing').length===2","two timer rings")
+        guard let info=server, !info.owns(URL(string:"https://test.example/")!), let process=lab?.process else {throw QAError.invalid("origin")}
+        for _ in 0..<70 {
+            if let v=colleague?.contentView as? WKWebView, (try? await v.evaluateJavaScript("Boolean("+board+")")) as? Bool==true {break}
+            try await Task.sleep(nanoseconds:200_000_000)
+        }
+        guard let other=colleague?.contentView as? WKWebView, let a=try await web.evaluateJavaScript("RFModes180.user()") as? String,
+              let b=try await other.evaluateJavaScript("RFModes180.user()") as? String, !a.isEmpty,!b.isEmpty,a != b
+        else {throw QAError.invalid("two employees")}
+        print("PASS two distinct sessions")
+        front()
         try await snapshot("02-FLOW")
         let menu=NSMenuItem()
         for (tag,name) in [(1,"signal"),(2,"mini"),(0,"flow")] {
@@ -98,10 +67,20 @@ extension FlowClient {
                 try await snapshot(tag==1 ? "03-SIGNAL" : "04-Mini")
             }
         }
+        let post="return (await fetch('/api/signal/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Care-Version':'1.9.181'},body:JSON.stringify({text:'연습 메시지',requestId:crypto.randomUUID()})})).status"
+        let read="return (await (await fetch('/api/signal/chat')).json()).messages.length"
+        let code=try await web.callAsyncJavaScript(post,arguments:[:],in:nil,contentWorld:.page)
+        let count=try await other.callAsyncJavaScript(read,arguments:[:],in:nil,contentWorld:.page)
+        guard code as? Int==200,count as? Int==1 else {throw QAError.invalid("chat")}
+        print("PASS local message received by other account")
         setup()
-        try await waitPage(board,"remembered address reconnect and session reuse")
-        preferences.removeObject(forKey:addressKey)
-        print("PASS staff workflow complete")
+        try await waitPage("document.querySelector('#go') && window.updateForm","reset")
+        _ = try await web.evaluateJavaScript("document.querySelector('#go').click();true")
+        try await waitPage(board,"restarted board")
+        let fresh=try await web.callAsyncJavaScript(read,arguments:[:],in:nil,contentWorld:.page)
+        guard fresh as? Int==0, !process.isRunning,colleague==nil,server?.key != info.key else {throw QAError.invalid("isolation")}
+        print("PASS new instance, fresh chat and previous server shutdown")
+        stop()
     }
 }
 #endif

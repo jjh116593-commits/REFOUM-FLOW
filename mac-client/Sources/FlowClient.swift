@@ -5,34 +5,20 @@ final class FlowClient: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScr
     var window: NSWindow!
     var web: WKWebView!
     var server: Endpoint?
-    var version = ""
-    let probe = Probe()
-    var pending: URLSessionTask?
-    var generation = 0
-    var initial = ""
-    var remember = true
-    var startupIssue = ""
-    let addressKey = "flowServerOrigin"
-    let preferences = UserDefaults.standard
-    var extra: [NSWindow] = []
-    var startupPage: URL { Bundle.main.url(forResource:"Connect", withExtension:"html")! }
-    lazy var store = WKWebsiteDataStore.default()
-    var downloads: [ObjectIdentifier: WKDownload] = [:]
-    var handlingFailure = false
-    var activity: NSObjectProtocol?
-    func applicationDidFinishLaunching(_ note: Notification) {
-        self.installMenus()
-        window = NSWindow(contentRect: NSRect(x:0,y:0,width:568,height:584),
-                          styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
-        window.isReleasedWhenClosed = false
-        window.delegate = self
-        window.title = "RE:FOUM FLOW"
+    var lab: Lab?
+    var extra:[NSWindow]=[]
+    weak var colleague:NSWindow?
+    var colleagueSession:WKWebViewConfiguration?
+    var pairing=false
+    var downloads:[ObjectIdentifier:WKDownload]=[:]
+    var startupIssue=""
+    var startupPage:URL { Bundle.main.url(forResource:"Connect", withExtension:"html")! }
+    func applicationDidFinishLaunching(_ note:Notification){
+        installMenus()
+        window=NSWindow(contentRect:NSRect(x:0,y:0,width:568,height:596),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
+        window.isReleasedWhenClosed=false
         window.tabbingMode = .disallowed
-        window.center()
-        initial = preferences.string(forKey: addressKey) ?? ""
-        #if VALIDATION
-        initial = ""
-        #endif
+        window.delegate=self
         setup()
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps:true)
@@ -41,147 +27,171 @@ final class FlowClient: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScr
         #endif
     }
     func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows flag:Bool)->Bool {
-        window.makeKeyAndOrderFront(nil); return true
+        window.makeKeyAndOrderFront(nil);return true
     }
-    func applicationWillTerminate(_ notification: Notification) {
-        pending?.cancel()
-        if let activity = activity { ProcessInfo.processInfo.endActivity(activity) }
-    }
-    func windowShouldClose(_ sender: NSWindow) -> Bool {
-        if sender === window {
-            if server == nil { NSApp.terminate(nil) }
-            else { sender.orderOut(nil) }
-            return false
-        }
+    func applicationWillTerminate(_ notification: Notification){ stop() }
+    func windowShouldClose(_ sender:NSWindow)->Bool {
+        if sender === window { NSApp.terminate(nil);return false }
         return true
     }
     func windowWillClose(_ notification:Notification) {
-        if let closing = notification.object as? NSWindow { extra.removeAll{$0 === closing} }
+        if let closing=notification.object as? NSWindow {
+            if closing === colleague {colleague=nil}
+            extra.removeAll{$0===closing}
+        }
     }
-    func panel(_ width:CGFloat, _ height:CGFloat) {
-        let visible = window.screen?.visibleFrame ?? NSScreen.main?.visibleFrame ?? NSRect(x:0,y:0,width:1200,height:800)
-        window.contentMinSize = NSSize(width:340,height:390)
+    func panel(_ width:CGFloat,_ height:CGFloat){
+        let visible=window.screen?.visibleFrame ?? NSScreen.main?.visibleFrame ?? NSRect(x:0,y:0,width:1200,height:800)
+        window.contentMinSize=NSSize(width:340,height:385)
         if !window.styleMask.contains(.fullScreen) {
-            window.setContentSize(NSSize(width:min(visible.width - 18,width),height:min(max(410,visible.height - 66),height)))
+            window.setContentSize(NSSize(width:min(visible.width-18,width),height:min(max(410,visible.height-66),height)))
             window.center()
         }
     }
-    func swap(_ configuration: WKWebViewConfiguration) {
+    func view(_ config:WKWebViewConfiguration,in win:NSWindow)->WKWebView {
+        let v=WKWebView(frame:NSRect(origin:.zero,size:win.contentLayoutRect.size),configuration:config)
+        v.navigationDelegate=self;v.uiDelegate=self
+        v.autoresizingMask=[.width,.height]
+        win.contentView=v; win.makeFirstResponder(v)
+        return v
+    }
+    func stop(){
+        let old=lab;lab=nil;server=nil;pairing=false;colleagueSession=nil
+        web?.configuration.userContentController.removeScriptMessageHandler(forName:"demo")
         web?.stopLoading()
-        web?.configuration.userContentController.removeScriptMessageHandler(forName: "server")
-        let view = WKWebView(frame:NSRect(origin:.zero,size:window.contentLayoutRect.size),configuration:configuration)
-        view.navigationDelegate = self
-        view.uiDelegate = self
-        view.autoresizingMask = [.width,.height]
-        web = view; window.contentView = view
-        window.makeFirstResponder(view)
-    }
-    func setup(error:String = "") {
-        generation += 1
-        pending?.cancel(); pending = nil
-        if let activity = activity { ProcessInfo.processInfo.endActivity(activity); self.activity = nil }
-        for item in extra { item.close() }
+        web?.navigationDelegate=nil
+        for child in extra {child.close()}
         extra.removeAll()
-        if let server = server { initial = server.display }
-        server = nil; version = ""; startupIssue = error
-        window.title = "RE:FOUM FLOW"; window.subtitle = "직원용"
-        panel(568,584)
-        let config = WKWebViewConfiguration()
-        config.websiteDataStore = .nonPersistent()
-        config.userContentController.add(self,name:"server")
-        swap(config)
-        web.loadFileURL(startupPage, allowingReadAccessTo:startupPage)
+        for download in Array(downloads.values){download.cancel({_ in})}
+        downloads.removeAll()
+        old?.stop()
     }
-    func display(_ message:String, busy:Bool = false) {
-        guard server == nil,web.url?.isFileURL == true else { return }
-        let values:[Any] = [initial, remember, message, busy]
-        guard let data = try? JSONSerialization.data(withJSONObject:values),
-              let text = String(data:data,encoding:.utf8) else {return}
+    func setup(error:String=""){
+        stop()
+        startupIssue=error
+        window.title="RE:FOUM FLOW 테스트"
+        window.subtitle="v1.9.181"
+        panel(568,596)
+        let config=WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
+        config.userContentController.add(self,name:"demo")
+        web=view(config,in:window)
+        web.loadFileURL(startupPage,allowingReadAccessTo:startupPage)
+        window.makeKeyAndOrderFront(nil)
+    }
+    func display(_ message:String,busy:Bool=false){
+        guard server==nil,web.url?.isFileURL==true,
+              let data=try? JSONSerialization.data(withJSONObject:[message,busy]),
+              let text=String(data:data,encoding:.utf8) else{return}
         web.evaluateJavaScript("window.updateForm(..."+text+")",completionHandler:nil)
     }
-    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard server == nil, message.name == "server", message.webView === web, message.frameInfo.isMainFrame,
-              message.frameInfo.request.url?.standardizedFileURL == startupPage.standardizedFileURL,
-              let map = message.body as? [String:Any], let input = map["address"] as? String,
-              let save = map["save"] as? Bool, pending == nil else { return }
-        initial=input;remember=save;connect()
+    func userContentController(_ controller:WKUserContentController,didReceive message:WKScriptMessage) {
+        guard lab==nil,server==nil,message.name=="demo",message.webView===web,message.frameInfo.isMainFrame,
+              message.frameInfo.request.url?.standardizedFileURL==startupPage.standardizedFileURL,
+              let choice=message.body as? String,["single","pair"].contains(choice) else {return}
+        begin(pair:choice=="pair")
     }
-    func connect() {
-        let endpoint:Endpoint
-        do { endpoint = try Endpoint(initial) }
-        catch { display((error as? ConnectFailure ?? .address).rawValue);return }
-        display("서버와 버전을 확인하고 있습니다.",busy:true)
-        let token = generation
-        pending = probe.run(endpoint) { [weak self] outcome in
-            guard let self = self, token == self.generation else { return }
-            self.pending = nil
-            switch outcome {
-            case .failure(let problem): self.display(problem.rawValue)
-            case .success(let version): self.open(endpoint,version:version)
+    func begin(pair:Bool){
+        guard lab==nil else {return}
+        let session=Lab(); lab=session
+        display("이 Mac에 가상 데이터를 준비하고 있습니다.",busy:true)
+        do {
+            try session.start(onExit:{[weak self,weak session] in
+                guard let self=self,let session=session,self.lab===session else{return}
+                self.setup(error:"테스트 서버가 종료됐습니다. 다시 시작해 주세요.")
+            },ready:{[weak self,weak session] info in
+                Task { @MainActor in
+                    guard let self=self,let session=session,self.lab===session else{return}
+                    do {
+                        let config=try await info.newSession(peer:false)
+                        guard self.lab===session else{return}
+                        self.server=info
+                        self.window.subtitle="물리치료실 · 서윤  |  가상 데이터"
+                        if !self.window.setFrameUsingName("RFLabBoard"){self.panel(1440,952)}
+                        self.web.configuration.userContentController.removeScriptMessageHandler(forName:"demo")
+                        self.web=self.view(config,in:self.window)
+                        self.web.load(URLRequest(url:info.root))
+                        if pair {self.peer()}
+                    } catch {
+                        if self.lab===session {
+                            self.setup(error:"테스트 계정을 열지 못했습니다. 다시 시작해 주세요.")
+                        }
+                    }
+                }
+            })
+        } catch {setup(error:"앱의 실행 파일을 확인하지 못했습니다. 응용 프로그램 폴더로 다시 복사해 주세요.")}
+        DispatchQueue.main.asyncAfter(deadline:.now()+25){[weak self,weak session] in
+            if let self=self,let session=session,self.lab===session,self.server==nil {
+                self.setup(error:"시작 시간이 길어져 중단했습니다. 다시 시도해 주세요.")
             }
         }
     }
-    func open(_ endpoint: Endpoint,version:String) {
-        self.server=endpoint; self.version=version
-        if remember { preferences.set(endpoint.display,forKey:addressKey) }
-        else { preferences.removeObject(forKey:addressKey) }
-        window.title="RE:FOUM FLOW";window.subtitle="\(endpoint.display)   ·   v\(version)"
-        if !window.setFrameUsingName("RFBoard") { panel(1440,952) }
-        let config = WKWebViewConfiguration()
-        config.websiteDataStore = store
-        config.preferences.javaScriptCanOpenWindowsAutomatically = false
-        config.mediaTypesRequiringUserActionForPlayback = []
-        swap(config)
-        activity=ProcessInfo.processInfo.beginActivity(options:[.userInitiatedAllowingIdleSystemSleep],reason:"FLOW 업무 알림 수신")
-        web.load(URLRequest(url:endpoint.root, cachePolicy:.reloadIgnoringLocalCacheData))
+    @objc func peer(){
+        if let win=colleague {win.makeKeyAndOrderFront(nil);return}
+        guard let current=lab,let info=server,!pairing else{return}
+        pairing=true
+        Task { @MainActor in
+            defer {if self.lab===current {self.pairing=false}}
+            do {
+                let config:WKWebViewConfiguration
+                if let existing=self.colleagueSession {config=existing}
+                else {config=try await info.newSession(peer:true)}
+                guard self.lab===current else{return}
+                self.colleagueSession=config
+                let screen=self.window.screen?.visibleFrame ?? self.window.frame
+                let size=NSSize(width:min(900,screen.width*0.64),height:min(780,screen.height-60))
+                let win=NSWindow(contentRect:NSRect(origin:.zero,size:size),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
+                win.title="RE:FOUM FLOW 테스트"
+                win.subtitle="안내데스크 · 민준  |  가상 데이터"
+                win.isReleasedWhenClosed=false;win.delegate=self;win.contentMinSize=NSSize(width:340,height:380)
+                win.tabbingMode = .disallowed
+                self.extra.append(win);self.colleague=win
+                win.setFrameTopLeftPoint(NSPoint(x:screen.maxX-size.width-12,y:screen.maxY-28))
+                self.view(config,in:win).load(URLRequest(url:info.root))
+                win.makeKeyAndOrderFront(nil)
+            } catch {
+                if self.lab===current {self.showError("동료 창을 열지 못했습니다.","테스트 메뉴에서 동료 창 열기를 다시 눌러 주세요.")}
+            }
+        }
     }
-    func windowDidResize(_ notification: Notification) {
-        guard let win=notification.object as? NSWindow,win === window,server != nil,!win.styleMask.contains(.fullScreen) else{return}
-        window.saveFrame(usingName:"RFBoard")
+    func windowDidResize(_ notification:Notification) {
+        guard let win=notification.object as? NSWindow,win===window,server != nil,!win.styleMask.contains(.fullScreen) else{return}
+        window.saveFrame(usingName:"RFLabBoard")
     }
     func windowDidMove(_ notification:Notification){windowDidResize(notification)}
-    func showError(_ title:String,_ detail:String) {
-        let a = NSAlert(); a.messageText=title;a.informativeText=detail;a.addButton(withTitle:"확인")
-        a.runModal()
+    func showError(_ title:String,_ detail:String){
+        let a=NSAlert();a.messageText=title;a.informativeText=detail;a.addButton(withTitle:"확인");a.runModal()
     }
-    func confirm(_ title:String,_ detail:String,_ action:String) -> Bool {
+    func confirm(_ title:String,_ detail:String,_ action:String)->Bool {
         let a=NSAlert();a.messageText=title;a.informativeText=detail
         a.addButton(withTitle:action);a.addButton(withTitle:"취소").keyEquivalent="\u{1b}"
         return a.runModal() == .alertFirstButtonReturn
     }
     func applicationShouldTerminate(_ sender:NSApplication)->NSApplication.TerminateReply {
-        if server == nil || confirm("FLOW를 종료할까요?","종료하면 이 Mac에서 호출과 치료 알림을 받지 못합니다. 작업을 먼저 저장하세요.","종료") { return .terminateNow }
+        if server==nil || confirm("테스트를 종료할까요?","가상 환자와 연습 기록은 다음에 실행할 때 초기화됩니다.","종료"){return .terminateNow}
         return .terminateCancel
     }
-    @objc func changeServer() {
-        window.makeKeyAndOrderFront(nil)
-        if server != nil && !confirm("서버 연결을 변경할까요?","열린 직원 창을 닫습니다. 작성 중인 내용은 먼저 저장하세요.","연결 변경"){return}
-        preferences.removeObject(forKey:addressKey)
-        remember=true;initial="";setup()
+    @objc func resetLab(){
+        if lab != nil && confirm("연습 내용을 초기화할까요?","두 창을 닫고 가상 데이터를 초기 상태로 되돌립니다. 내보낸 파일은 유지됩니다.","초기화"){setup()}
     }
-    @objc func forget() {
-        if !confirm("이 Mac의 FLOW 접속 정보를 지울까요?","로그인 세션과 서버 주소, 이 앱에 저장된 화면 설정 및 임시 입력이 지워집니다. 서버 기록은 유지됩니다.","지우기"){return}
-        preferences.removeObject(forKey:addressKey)
-        preferences.removeObject(forKey:"NSWindow Frame RFBoard")
-        setup();initial="";remember=false
-        let local=web
-        store.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince:.distantPast){ [weak self] in
-            if let self=self,self.web === local {self.display("기기에 저장된 접속 정보를 지웠습니다.")}
+    @objc func reload(){
+        guard let server=server else{return}
+        if confirm("현재 테스트 화면을 다시 불러올까요?","저장하지 않은 입력은 사라질 수 있습니다.","다시 불러오기"){
+            activeBoard().load(URLRequest(url:server.root,cachePolicy:.reloadIgnoringLocalCacheData))
         }
     }
-    @objc func reload() {
-        guard let server=server else {return}
-        if confirm("업무 화면을 다시 불러올까요?","아직 저장하지 않은 입력이 사라질 수 있습니다.","다시 불러오기") {
-            web.load(URLRequest(url:server.root,cachePolicy:.reloadIgnoringLocalCacheData))
-        }
+    func activeBoard()->WKWebView {
+        if let other=colleague,other===NSApp.keyWindow,let v=other.contentView as? WKWebView{return v}
+        return web
     }
     @objc func front(){window.makeKeyAndOrderFront(nil)}
-    @objc func changeMode(_ sender:NSMenuItem) {
-        guard let server=server,let current=web.url,server.owns(current) else {return}
+    @objc func changeMode(_ sender:NSMenuItem){
+        let v=activeBoard()
+        guard let server=server,let current=v.url,server.owns(current) else{return}
         let modes=["flow","signal","mini"]
-        guard modes.indices.contains(sender.tag) else {return}
-        window.makeKeyAndOrderFront(nil)
-        web.evaluateJavaScript("if(window.RFModes180?.user()) window.RFModes180.set('\(modes[sender.tag])')", completionHandler:nil)
+        guard modes.indices.contains(sender.tag) else{return}
+        v.window?.makeKeyAndOrderFront(nil)
+        v.evaluateJavaScript("if(window.RFModes180?.user()) window.RFModes180.set('\(modes[sender.tag])')",completionHandler:nil)
     }
     @objc func zoomPage(_ sender:NSMenuItem){
         let target=(NSApp.keyWindow?.contentView as? WKWebView) ?? web!
@@ -202,10 +212,10 @@ final class FlowClient: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScr
         main.addItem(.separator())
         action(main,"FLOW 가리기",#selector(NSApplication.hide(_:)),"h",false)
         action(main,"FLOW 종료",#selector(NSApplication.terminate(_:)),"q",false)
-        let connect=group("연결")
-        action(connect,"서버 주소 변경…",#selector(changeServer),",")
-        action(connect,"다시 불러오기…",#selector(reload),"r")
-        action(connect,"이 Mac의 접속 정보 지우기…",#selector(forget))
+        let connect=group("테스트")
+        action(connect,"동료 창 열기",#selector(peer),"4")
+        action(connect,"현재 화면 다시 불러오기…",#selector(reload),"r")
+        action(connect,"연습 내용 초기화…",#selector(resetLab))
         let edit=group("편집")
         for (label,op,k) in [("실행 취소","undo:","z"),("오려두기","cut:","x"),("복사","copy:","c"),("붙여넣기","paste:","v"),("모두 선택","selectAll:","a")] {
             action(edit,label,NSSelectorFromString(op),k,false)

@@ -1,86 +1,93 @@
 import Foundation
+import WebKit
 
-enum ConnectFailure: String, Error {
-    case address = "현황판 주소만 입력하세요. 포트 번호가 있다면 함께 입력해 주세요."
-    case insecure = "병원 서버는 https://로 시작하는 주소를 사용하세요."
-    case trust = "이 Mac이 서버 인증서를 확인할 수 없습니다. 관리자에게 서버 주소와 인증서 설정을 확인해 주세요."
-    case offline = "서버에 연결하지 못했습니다. 병원 네트워크와 서버 주소를 확인하세요."
-    case wrongApp = "FLOW 직원용 서버를 확인할 수 없습니다. 현황판 주소와 서버 상태를 확인하세요."
-    case unsupported = "FLOW v1.9.181 이상이 필요합니다. 서버 버전을 확인하세요."
-
-    static func classify(_ error: Error) -> Self {
-        let e = error as NSError
-        if e.domain == NSURLErrorDomain && (-1206 ... -1200).contains(e.code) { return .trust }
-        return .offline
+enum LabIssue: Error { case launch, auth }
+struct Endpoint: Decodable {
+    let port:Int
+    let key:String
+    var display:String { "http://127.0.0.1:\(port)" }
+    var root:URL { URL(string:display + "/")! }
+    func owns(_ u:URL)->Bool {
+        u.scheme=="http" && u.host=="127.0.0.1" && u.port==port && u.user==nil && u.password==nil
+    }
+    @MainActor func newSession(peer:Bool) async throws -> WKWebViewConfiguration {
+        let c=URLSessionConfiguration.ephemeral
+        c.connectionProxyDictionary=[:]
+        c.httpCookieAcceptPolicy = .always
+        c.urlCredentialStorage=nil
+        c.timeoutIntervalForResource=10
+        let session=URLSession(configuration:c,delegate:NoRedirects(),delegateQueue:nil)
+        defer {session.invalidateAndCancel()}
+        var req=URLRequest(url:root.appendingPathComponent("api/auth/login"))
+        req.httpMethod="POST"
+        req.setValue("application/json",forHTTPHeaderField:"Content-Type")
+        req.setValue(display,forHTTPHeaderField:"Origin")
+        req.setValue("1.9.181",forHTTPHeaderField:"X-Care-Version")
+        req.httpBody=try JSONSerialization.data(withJSONObject:["email":peer ? "staff2":"owner","password":key])
+        let (_,response)=try await session.data(for:req)
+        guard (response as? HTTPURLResponse)?.statusCode==200, response.url==req.url,
+              let cookies=session.configuration.httpCookieStorage?.cookies,
+              cookies.contains(where:{$0.name=="pt_access"}) else {throw LabIssue.auth}
+        let config=WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
+        config.mediaTypesRequiringUserActionForPlayback=[]
+        for cookie in cookies { await config.websiteDataStore.httpCookieStore.setCookie(cookie) }
+        let station=peer ? "frontdesk":"therapy"
+        let defaults="""
+          if(location.origin==='\(display)' && !localStorage.getItem('pt-board-station-v1910')){
+            localStorage.setItem('pt-board-station-v1910','\(station)');
+            localStorage.setItem('pt-board-work-v3',JSON.stringify({privacy:false}));
+          }
+          """
+        config.userContentController.addUserScript(WKUserScript(source:defaults,injectionTime:.atDocumentStart,forMainFrameOnly:true))
+        return config
     }
 }
 
-struct Endpoint: Equatable {
-    let root: URL
-    var display: String { String(root.absoluteString.dropLast()) }
-    init(_ text: String) throws {
-        let s = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !s.isEmpty, s.count <= 300, !s.contains("\\"),
-              s.rangeOfCharacter(from: .whitespacesAndNewlines) == nil, !s.contains("%"),
-              s.rangeOfCharacter(from: .controlCharacters) == nil else { throw ConnectFailure.address }
-        let normalized = s.contains("://") ? s : "https://" + s
-        guard var c = URLComponents(string: normalized), let host = c.host?.lowercased(),
-              !host.isEmpty, c.user == nil, c.password == nil,
-              !normalized.hasPrefix("//"), !normalized.trimmingCharacters(in: CharacterSet(charactersIn: "/")).hasSuffix(":"),
-              c.path == "/" || c.path == "", c.query == nil, c.fragment == nil,
-              (1...65535).contains(c.port ?? 443), let scheme = c.scheme?.lowercased()
-        else { throw ConnectFailure.address }
-        let local = ["localhost", "127.0.0.1", "[::1]", "::1"].contains(host)
-        guard scheme == "https" || (scheme == "http" && local) else { throw ConnectFailure.insecure }
-        c.path = "/"; c.scheme = scheme; c.host = host
-        guard let origin = c.url, origin.host != nil else { throw ConnectFailure.address }
-        root = origin
-    }
-
-    func owns(_ u: URL) -> Bool {
-        let standard = root.scheme == "https" ? 443 : 80
-        return u.user == nil && u.password == nil && u.scheme?.lowercased() == root.scheme &&
-            u.host?.lowercased() == root.host?.lowercased() && (u.port ?? standard) == (root.port ?? standard)
-    }
-    func config(_ data: Data) throws -> String {
-        guard data.count < 65536, let body = try? JSONSerialization.jsonObject(with: data) as? [String:Any],
-              body["mode"] as? String == "local-secure", body["fix67QuickWork"] as? Bool == true,
-              let version = body["version"] as? String,
-              version.range(of: #"^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,5}$"#, options: .regularExpression) != nil
-        else { throw ConnectFailure.wrongApp }
-        guard version.compare("1.9.181", options: .numeric) != .orderedAscending else { throw ConnectFailure.unsupported }
-        return version
-    }
+final class NoRedirects: NSObject,URLSessionTaskDelegate {
+    func urlSession(_ session:URLSession,task:URLSessionTask,willPerformHTTPRedirection response:HTTPURLResponse,
+                    newRequest request:URLRequest,completionHandler:@escaping (URLRequest?)->Void){completionHandler(nil)}
 }
 
-// Do not silently redirect the chosen hospital address or override macOS trust decisions.
-final class RejectRedirects: NSObject, URLSessionTaskDelegate {
-    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
-                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
-        completionHandler(nil)
-    }
-}
-final class Probe {
-    private let session: URLSession
-    init() {
-        let c = URLSessionConfiguration.ephemeral
-        c.httpShouldSetCookies = false; c.urlCredentialStorage = nil; c.httpCookieStorage = nil
-        c.timeoutIntervalForRequest = 9; c.timeoutIntervalForResource = 14
-        session = URLSession(configuration: c, delegate: RejectRedirects(), delegateQueue: nil)
-    }
-    deinit { session.invalidateAndCancel() }
-    func run(_ server: Endpoint, completion: @escaping (Result<String,ConnectFailure>) -> Void) -> URLSessionDataTask {
-        let url = server.root.appendingPathComponent("api/config")
-        let task = session.dataTask(with: URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)) { data, response, error in
-            let result: Result<String,ConnectFailure>
-            if let e = error { result = .failure(.classify(e)) }
-            else if let http = response as? HTTPURLResponse, http.statusCode == 200, http.url == url, let data = data {
-                do { result = .success(try server.config(data)) }
-                catch { result = .failure(error as? ConnectFailure ?? .wrongApp) }
-            } else { result = .failure(.wrongApp) }
-            DispatchQueue.main.async { completion(result) }
+final class Lab {
+    let process=Process()
+    private let output=Pipe()
+    private let control=Pipe()
+    private var stopped=false
+    func start(onExit:@escaping ()->Void,ready:@escaping (Endpoint)->Void) throws {
+        guard let runtime=Bundle.main.resourceURL?.appendingPathComponent("runtime") else {throw LabIssue.launch}
+        let helper=Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/node")
+        process.executableURL=helper
+        process.arguments=[runtime.appendingPathComponent("layout/launch.cjs").path]
+        process.currentDirectoryURL=runtime
+        // In particular, never inherit NODE_OPTIONS, proxy settings or credentials.
+        process.environment=["PATH":"/usr/bin:/bin","TMPDIR":NSTemporaryDirectory(),"LANG":"en_US.UTF-8"]
+        process.standardOutput=output
+        process.standardInput=control
+        process.standardError=FileHandle.nullDevice
+        process.terminationHandler={_ in DispatchQueue.main.async{onExit()}}
+        try process.run()
+        let read=output.fileHandleForReading
+        DispatchQueue.global(qos:.userInitiated).async {
+            var message=Data()
+            while message.count<4096 {
+                let bytes=read.availableData
+                if bytes.isEmpty {return}
+                message.append(bytes)
+                if let end=message.firstIndex(of:10) {
+                    guard let info=try? JSONDecoder().decode(Endpoint.self, from:message.prefix(upTo:end)),
+                          (1024...65535).contains(info.port),
+                          info.key.range(of:"^Ui![0-9a-f]{24}$",options:.regularExpression) != nil else {return}
+                    DispatchQueue.main.async { ready(info) }
+                    return
+                }
+            }
         }
-        task.resume()
-        return task
     }
+    func stop() {
+        guard !stopped else{return}; stopped=true
+        try? control.fileHandleForWriting.close()
+        if process.isRunning {process.terminate()}
+    }
+    deinit { stop() }
 }
