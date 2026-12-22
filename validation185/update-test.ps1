@@ -10,7 +10,11 @@ $exe=Join-Path $app 'REFOUM-Flow-Unified.exe'
 $staff=Join-Path $stage 'standard'
 $prior=Join-Path $stage 'SIGNAL_1.9.183'
 $version='1.9.184'
-$digest='c3fda6f6c1e2b584f910b5799e4705366d30ccf119fcdb4ee7e69ceeaa9b8966'
+$archive="REFOUM_SIGNAL_v$($version)_Install_Update.zip"
+$source=Join-Path "releases/v$version" $archive
+$digest=(Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant()
+$expected=@(Get-Content "releases/v$version/SHA256SUMS.txt" | Where-Object { $_.EndsWith("  $archive") })
+if ($expected.Count -ne 1 -or $expected[0] -cne "$digest  $archive") {throw 'Published baseline archive checksum mismatch'}
 try{
  New-Item -ItemType Directory -Path $base -Force|Out-Null
  & powershell.exe -NoProfile -File "$prior\STAFF_FIX67_QUICK_WORK.ps1" -Mode BuildIntegrated -BuildOutput "$root\testbuild"
@@ -32,7 +36,7 @@ try{
  if(!$script.Contains($key)){throw 'Unexpected restart code'}
  foreach($case in 'tampered','disconnect','connected'){
   $dir=New-Item -ItemType Directory "$root\$case"
-  Copy-Item "releases/v1.9.184/REFOUM_SIGNAL_v1.9.184_Install_Update.zip" "$dir\staff.zip"
+  Copy-Item -LiteralPath $source -Destination "$dir\staff.zip"
   if($case -eq 'tampered'){[IO.File]::AppendAllText("$dir\staff.zip",'tamper')}
   $restart=' [pscustomobject]@{HasExited=$true}'
   if($case -eq 'connected'){$restart=' [IO.File]::WriteAllText($ack,"1.9.184.0");'+$restart}

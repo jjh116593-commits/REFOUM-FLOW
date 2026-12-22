@@ -12649,8 +12649,8 @@ function sideJournalHTML(r){
  return `<div class="side-journal-head"><strong>${esc(r.title)} · 일일 치료 일지</strong></div><p class="side-journal-intro">화면 맞춤 보기 · 원본 기록표의 열·O/X 및 메모 값을 그대로 가져와 재배치합니다.</p><div class="side-journal-rows">${r.rows.slice(-12).reverse().map(g=>{
   const value=i=>i<0?'':String(g.values[i]??'');
   const items=therapies.filter(x=>value(x.i)).map(x=>`<span class="side-journal-mark" title="${esc(x.c.label)}: ${esc(value(x.i))}"><b>${esc(x.c.label)}</b><em>${esc(value(x.i))}</em></span>`).join('');
-  return `<article class="side-journal-row" data-journal-row="${esc(g.key)}" data-journal-date="${esc(g.date)}"><div class="side-journal-identity">${reportPatientName(g.patientId,value(name),g.lastVisitId,g.date)}<small>차트 ${esc(value(chart))}</small><span class="side-journal-clock">${esc(value(start)||'--:--')} ~ ${esc(value(end)||'--:--')}</span></div><div class="side-journal-values">${items||'<span class="side-journal-empty">치료 등록 없음</span>'}${body>=0&&value(body)?`<span class="side-journal-body" title="${esc(value(body))}">${esc(value(body))}</span>`:''}</div>${note>=0&&value(note)?`<p class="side-journal-note" title="${esc(value(note))}">${esc(value(note))}</p>`:''}</article>`;
- }).join('')||'<div class="no-data">이 날짜의 기록이 없습니다.</div>'}</div>${r.rows.length>12?'<p class="side-journal-intro">최근 12명 표시 · 전체 행은 원본 표에서 확인하세요.</p>':''}`;
+  return `<article class="side-journal-row" data-journal-row="${esc(g.key)}" data-journal-date="${esc(g.date)}"><div class="side-journal-identity">${reportPatientName(g.patientId,value(name),g.lastVisitId,g.date)}<small>차트 ${esc(value(chart))}</small><span class="side-journal-clock">${esc(value(start)||'--:--')} ~ ${esc(value(end)||g.status||'--:--')}</span></div><div class="side-journal-values">${items||'<span class="side-journal-empty">치료 등록 없음</span>'}${body>=0&&value(body)?`<span class="side-journal-body" title="${esc(value(body))}">${esc(value(body))}</span>`:''}</div>${note>=0&&value(note)?`<p class="side-journal-note" title="${esc(value(note))}">${esc(value(note))}</p>`:''}</article>`;
+ }).join('')||'<div class="no-data">이 날짜의 기록이 없습니다.</div>'}</div>${r.rows.length>12?'<p class="side-journal-intro">최근 12행 표시 · 전체 행은 원본 표에서 확인하세요.</p>':''}`;
 }
 function dailyJournalPatientCounts(report,basis='registered'){
  const counts={total:new Set(),manual:new Set(),shockwave:new Set(),spray:new Set()};
@@ -12683,7 +12683,7 @@ function renderReport(){
  const d=J.build(state,reportDate,reportDate,now(),{privacy:workPrefs.privacy});
  $('#dailyPatientCounts').innerHTML=dailyPatientCountsHTML(d);
  $('#reportDate').value=reportDate;$('#reportTitle').textContent='일일 물리치료 기록';
- const isSplit=$('#boardArea').classList.contains('split-workspace');$('#dailyTable').innerHTML=isSplit?sideJournalHTML(d):journalTable(d,{limit:5});$('#dailyCount').textContent=d.rows.length+'행'+(isSplit?(d.rows.length>12?' · 최근 12행 · 원본 표에서 전체 보기':' · 화면 맞춤 · 원본 값 유지'):(d.rows.length>5?' · 최근 5행 · 전체는 일일 기록 메뉴':' · 입실일(KST) 기준'));
+ $('#dailyTable').innerHTML=sideJournalHTML(d);$('#dailyCount').textContent=d.rows.length+'행'+(d.rows.length>12?' · 최근 12행 · 원본 표에서 전체 보기':' · 원본 값 유지');
  if(modalKind==='report'){
   const r=reportMode==='journal'?currentJournal():d;
   $('#fullDailyPatientCounts').innerHTML=dailyPatientCountsHTML(r);
@@ -18284,7 +18284,7 @@ const RB_EMPTY=new Set(['admit','patients','next','clean','maintenance']);
 function boardMenuDefaults(view){return RB_MENU_ITEMS.map(([id,label,iconName])=>({id,icon:iconName,place:['admit','patients','next','clean'].includes(id)||(view==='standard'?['memo','caution','add','discharge'].includes(id):view==='summary'&&['add','discharge','away'].includes(id))?'direct':'more',divider:false,emphasis:false}));}
 function boardNormalizeMenu(raw,view){const defaults=boardMenuDefaults(view),known=new Map(defaults.map(x=>[x.id,x])),out=[],seen=new Set();for(const x of Array.isArray(raw)?raw:[]){if(!x||!known.has(x.id)||seen.has(x.id))continue;const d=known.get(x.id);seen.add(x.id);out.push({...d,place:['direct','more','hidden'].includes(x.place)?x.place:d.place,icon:RB_MENU_ICONS.includes(x.icon)?x.icon:d.icon,divider:x.divider===true,emphasis:x.emphasis===true});}return out.concat(defaults.filter(x=>!seen.has(x.id)));}
 function boardMenuStoreKey(){if(typeof authenticatedMode==='function'&&authenticatedMode())return currentUser?.id?'refoum-bed-actions-v1:'+currentUser.id:'';return 'refoum-bed-actions-v1:local';}
-window.rfPanelScope185=()=>boardMenuStoreKey();
+if(typeof window!=='undefined')window.rfPanelScope185=()=>boardMenuStoreKey();
 function boardMenuScope(view){return (typeof hyMode==='function'?hyMode():'therapy')+'|'+(typeof hyPlatform==='function'?hyPlatform():'web')+'|'+view;}
 function boardMenuStore(){try{const k=boardMenuStoreKey();return k?JSON.parse(deviceStorage.getItem(k)||'{}')||{}:{}}catch{return {};}}
 function boardMenuPrefs(view){const store=boardMenuStore();return boardNormalizeMenu(store[boardMenuScope(view)]||store['common|'+view],view);}

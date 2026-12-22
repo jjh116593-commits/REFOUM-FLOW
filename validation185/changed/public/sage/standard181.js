@@ -278,7 +278,7 @@ function cardTools(box,key){
  mark(h,journal?'j':key==='alerts'?'alert':'a');
  group.append(number);h.after(group);
  if(key==='alerts')return;
- const note=journal?'입실일 기준입니다. 치료 결과와 메모는 원본 표에서 확인할 수 있습니다.':'저장된 예약만 표시합니다. 구글 시트 조회는 전체 예약에서 진행하세요.';
+ const note=journal?'입실일 기준 최근 12행입니다. 전체 치료 결과와 메모는 원본 표에서 확인할 수 있습니다.':'저장된 예약만 표시합니다. 구글 시트 조회는 전체 예약에서 진행하세요.';
  const info=create('div','p185-explain',note);info.hidden=true;
  const toggle=btn('ⓘ','표시 기준',()=>{info.hidden=!info.hidden;toggle.setAttribute('aria-expanded',String(!info.hidden))});
  toggle.setAttribute('aria-expanded','false');

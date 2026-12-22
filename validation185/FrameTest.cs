@@ -192,7 +192,11 @@ class FrameTest {
     Wait(w.CoreWebView2.ExecuteScriptAsync("document.querySelector('.equipment-toggle[aria-expanded=true]')?.click();document.querySelector('#waitingDock h3[aria-expanded=true]')?.click()"));
     Settle(550);
     Require184(Js(w,"!!document.querySelector('#boardArea .board-heading .p185-icon') && Math.abs(document.querySelector('#stdRows').getBoundingClientRect().top-document.querySelector('#stdRows+button').getBoundingClientRect().top)<1"),"Aligned Sage bed controls");
+    Wait(w.CoreWebView2.ExecuteScriptAsync("document.querySelector('#sidePanelList')?.scrollIntoView({block:'start'})"));
+    Settle(380);
     Shot(u,w,args[1],"FLOW-panels");
+    Wait(w.CoreWebView2.ExecuteScriptAsync("document.querySelector('body>.shell').scrollTop=0;document.querySelector('#flowToolMain').scrollTop=0"));
+    Settle(320);
     Wait(w.CoreWebView2.ExecuteScriptAsync("window.pre185=document.querySelector('#board').getBoundingClientRect().width;document.querySelector('#workSidebarToggle').click()"));
     Settle(480);
     Require184(Js(w,"document.querySelector('#workNavSurface').offsetWidth>0 && Math.abs(pre185-document.querySelector('#board').getBoundingClientRect().width)<1 && !document.querySelector('#sgIntake #waitingDock')"),"Popup menu preserves the real board and queue");

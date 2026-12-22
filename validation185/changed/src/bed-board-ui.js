@@ -192,7 +192,7 @@ const RB_EMPTY=new Set(['admit','patients','next','clean','maintenance']);
 function boardMenuDefaults(view){return RB_MENU_ITEMS.map(([id,label,iconName])=>({id,icon:iconName,place:['admit','patients','next','clean'].includes(id)||(view==='standard'?['memo','caution','add','discharge'].includes(id):view==='summary'&&['add','discharge','away'].includes(id))?'direct':'more',divider:false,emphasis:false}));}
 function boardNormalizeMenu(raw,view){const defaults=boardMenuDefaults(view),known=new Map(defaults.map(x=>[x.id,x])),out=[],seen=new Set();for(const x of Array.isArray(raw)?raw:[]){if(!x||!known.has(x.id)||seen.has(x.id))continue;const d=known.get(x.id);seen.add(x.id);out.push({...d,place:['direct','more','hidden'].includes(x.place)?x.place:d.place,icon:RB_MENU_ICONS.includes(x.icon)?x.icon:d.icon,divider:x.divider===true,emphasis:x.emphasis===true});}return out.concat(defaults.filter(x=>!seen.has(x.id)));}
 function boardMenuStoreKey(){if(typeof authenticatedMode==='function'&&authenticatedMode())return currentUser?.id?'refoum-bed-actions-v1:'+currentUser.id:'';return 'refoum-bed-actions-v1:local';}
-window.rfPanelScope185=()=>boardMenuStoreKey();
+if(typeof window!=='undefined')window.rfPanelScope185=()=>boardMenuStoreKey();
 function boardMenuScope(view){return (typeof hyMode==='function'?hyMode():'therapy')+'|'+(typeof hyPlatform==='function'?hyPlatform():'web')+'|'+view;}
 function boardMenuStore(){try{const k=boardMenuStoreKey();return k?JSON.parse(deviceStorage.getItem(k)||'{}')||{}:{}}catch{return {};}}
 function boardMenuPrefs(view){const store=boardMenuStore();return boardNormalizeMenu(store[boardMenuScope(view)]||store['common|'+view],view);}

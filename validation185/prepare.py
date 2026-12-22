@@ -14,6 +14,8 @@ P.ARCHIVES={'SIGNAL':('Install_Update','bde94f385dde45ae29fce263ad703ee865b1c9f9
 release,dest=map(Path,sys.argv[1:3])
 dest=dest.resolve();dest.mkdir(parents=True,exist_ok=True)
 for role,a in P.pinned_inputs(release).items():
+ listing=(release/'SHA256SUMS.txt').read_text(encoding='utf-8-sig').splitlines()
+ assert [line for line in listing if line.endswith('  '+a.name)]==[P.digest(a)+'  '+a.name],a.name
  P.extract_fixture(a,role,dest)
  shutil.copytree(dest/(role+'_1.9.184'),dest/(role+'_1.9.185'))
 old,flow,staff=[dest/n for n in ['FLOW_1.9.184','FLOW_1.9.185','SIGNAL_1.9.185']]

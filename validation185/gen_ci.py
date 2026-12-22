@@ -43,3 +43,30 @@ s=s.replace(anchor,"""   if op=='delete':
  """+anchor)
 p.write_text(s)
 
+# The desktop left rail is now an auto-closing modal. Exercise both launches via the visible menu.
+p=v/'check_browser.py'
+s=p.read_text()
+for page,line in [('pg','     action(kind).click()'),('zp','      zp.locator(\'#flowToolButtons [data-action="split-tools-\'+kind+\'"]\').click()')]:
+ assert s.count(line)==1
+ pad=line[:len(line)-len(line.lstrip())]
+ s=s.replace(line,pad+f"""if not {page}.locator('#workNavSurface').is_visible():{page}.locator('#workSidebarToggle').click()
+"""+line+'\n'+pad+f"""expect({page}.locator('#workNavSurface')).to_be_hidden()""")
+p.write_text(s)
+
+# Baseline 1932 opened the rail unconditionally on desktop. The current menu
+# starts inert even at desktop width and must be keyboard reachable on demand.
+p=v/'functional.py'
+s=p.read_text()
+step='''fixture=target/'tests/sidebar-v1932.test.cjs'
+sidebar=fixture.read_text()
+before="b.innerWidth=1200;b.syncSidebarAccess();assert(!nodes.get('#workNavSurface').inert);"
+after="""b.innerWidth=1200;b.syncSidebarAccess();assert(nodes.get('#workNavSurface').inert);
+ b.setWorkSidebarOpen(true);assert(!nodes.get('#workNavSurface').inert);assert.equal(nodes.get('#workSidebarToggle').attrs['aria-expanded'],'true');
+ b.innerWidth=1920;b.syncSidebarAccess();assert(!nodes.get('#workNavSurface').inert);b.setWorkSidebarOpen(false,true);
+ assert(nodes.get('#workNavSurface').inert);assert.equal(nodes.get('#workSidebarToggle').attrs['aria-expanded'],'false');"""
+assert sidebar.count(before)==1
+fixture.write_text(sidebar.replace(before,after).replace('desktop is always accessible','desktop popup preserves accessibility on open, resize and close'))
+'''
+assert s.count('for command in (')==1
+p.write_text(s.replace('for command in (',step+'for command in ('))
+

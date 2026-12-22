@@ -9,7 +9,7 @@
       "before": "a9923be4753bdfbd94b4c4c8bf6f76fb78a20355009d8551bf1f8280a5922058"
     },
     "public/index.html": {
-      "after": "854a16fb64c54b3067b2e00f540c59a0413aeb0ac09d6404698829458cbd20be",
+      "after": "7462eb97ff2f9df3e44c81018baeb5cd22e4063a5b31c2cc016f33c665785298",
       "before": "b501ea1ebf9ac0b22331f3fd32548727f3bf9dd9bd32a5f36ebda703ebfca006"
     },
     "public/sage/care180.js": {
@@ -21,11 +21,11 @@
       "before": "33700218264d69875df239be14aef66aebe52dd946a4ec2e8e07d53d1eb454f1"
     },
     "public/sage/standard181.css": {
-      "after": "0aef9f83ef7e48f5b30ca951128b5270955e62a133100b7214d5f5edc19228cf",
+      "after": "7e93a4d5eb2ae5cdad66065234207f16c22d03573bdb3dfbf99e7efc67732652",
       "before": "e64f196ad40c59dea73b32f3f3f06547963d1ab6671f7d56b75ada8d3100f632"
     },
     "public/sage/standard181.js": {
-      "after": "f91a1942be3cc44e167ca13db00aa40583165895f92a2f03151901733f867222",
+      "after": "f5039a9d0673ef0d8062fae7df5d4c0c58b40828bfe89b3bf874209f27ab5b0e",
       "before": "4beebc4896687bce27de9d8de701a51a76bb07633f895a232850c1877ab0fd4a"
     },
     "public/sage/theme.css": {
@@ -37,11 +37,11 @@
       "before": "82905d513b512d9c6f99f48dcc5ab55fc596c3d9941ce1e72d656f5aeff8551e"
     },
     "public/training-board.html": {
-      "after": "96b305e53e6f7bcc1523e50752bc10e607fec694552f308307d428e53e230d1e",
+      "after": "df986705bd6e58856246199eb8dc3abcb0f21055c016646977a6bbaf1e18a8e3",
       "before": "7b6fc28952a60170676713e382dbcebe9aa07769f9a174e54ba65aa781ce6c67"
     },
     "public/training.html": {
-      "after": "b7456c5b9b90137b45dbebb88cd8640e8366599802a5ce2da095748b7aaa2cd7",
+      "after": "eb98963ddedc25a43dd87fdd5e0b369c41acf3589718819b9916b0c516dcd8f8",
       "before": "608cea3e51964ae949042b38102801153aa400d80de1621eaec9a933e3783a41"
     },
     "public/ui-polish.css": {
@@ -65,12 +65,16 @@
       "before": "7ab3b9ed164e633dff8a9ea7314343b94c42dc86113fa489750cf76f532f24de"
     },
     "src/bed-board-ui.js": {
-      "after": "68b7ec8f75f5b39304f2f358495ed59f7151e42143b0f8943c47b036968f018d",
+      "after": "39a9a8f48e95a4e2d2340b70334b30c83c38b113ccfb3d4e7c40fc47a38929a3",
       "before": "0fc062012b87630f9a8110b77b0f09423a48349a9984c8826eedd7aa9c86789c"
     },
     "src/interaction-r9.js": {
       "after": "9f26815aa68253ccdce706c6d07d4be65cfcb0cccca3674c723d152a17d258ce",
       "before": "49428ac17c7c8f510141816217367eaea84a39d10eb139cbf341284f5d44e86d"
+    },
+    "src/journal-ui.js": {
+      "after": "46ba5fc1fa91f24157b309e7299d875edd4e799d70f0786000d1afe63ed1edd6",
+      "before": "3959f362647a8f45117b0704fcd353ad98b0d331cd5f87e62e473e2e8fb8c698"
     },
     "src/template.html": {
       "after": "4366726b3c6e32546b34a6bc6f29a76565218cf85634ad92f3f2327b574fac6b",
