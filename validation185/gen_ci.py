@@ -70,3 +70,21 @@ fixture.write_text(sidebar.replace(before,after).replace('desktop is always acce
 assert s.count('for command in (')==1
 p.write_text(s.replace('for command in (',step+'for command in ('))
 
+# The post-call scenario leaves several admissions in the chat sidebar.
+p=v/'check_browser.py'
+s=p.read_text()
+anchor="    side.screenshot(path=out/'sidebar-chat-only-158.png')"
+assert s.count(anchor)==1
+s=s.replace(anchor,anchor+"""
+    if scenario=='all':
+     admissions=side.locator('#queueList185')
+     entries=admissions.locator('.waiting-ticket')
+     assert entries.count()>1
+     assert admissions.evaluate('e=>e.scrollWidth<=e.clientWidth+1 && e.scrollHeight>e.clientHeight')
+     admissions.evaluate("e=>e.scrollTo({top:e.scrollHeight,behavior:'instant'})")
+     expect(entries.last).to_be_in_viewport()
+     admissions.evaluate("e=>e.scrollTo({top:0,behavior:'instant'})")
+     expect(entries.first).to_be_in_viewport()
+     expect(compose).to_have_value('합성 입력 초안')
+     print('PASS accessible vertical admission queue in chat, last and first ticket reachable, draft kept')""")
+p.write_text(s)

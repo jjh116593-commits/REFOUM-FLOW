@@ -792,14 +792,14 @@ html[data-sage] body #flowToolLayout #boardArea #sidePanelList .box #dailyTable 
 /* When the queue moves above chat, keep the heading stationary and reserve the conversation area. */
 html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock:not([hidden]){
  display:flex!important;flex-direction:column!important;flex:0 1 auto!important;
- min-height:0!important;height:auto!important;max-height:clamp(136px,24%,220px)!important;
+ min-height:0!important;height:auto!important;max-height:clamp(168px,26%,222px)!important;
  padding:8px 12px!important;margin-bottom:9px!important;overflow:visible!important
 }
 html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock .waiting-dock-heading{
  flex:none!important;margin-block:0!important;align-items:center!important;row-gap:5px!important
 }
 html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock #queueList185:not([hidden]){
- min-height:0!important;max-height:none!important;flex:1 1 auto!important;
+ min-height:0!important;max-height:none!important;flex:1 1 auto!important;display:flex!important;flex-flow:column nowrap!important;
  overflow:auto!important;scrollbar-width:thin;scrollbar-color:#738f80 transparent;padding-right:4px!important;
  overscroll-behavior:contain;scroll-padding-block:5px;margin-top:6px!important
 }
