@@ -173,6 +173,15 @@
   document.body.append(tool);
   const r=b.getBoundingClientRect(),down=innerHeight-r.bottom-13,up=r.top-13;
   tool.style.maxHeight=Math.min(440,Math.max(down,up))+'px';
+  const waitHost=b.closest('#waitingDock')?.getBoundingClientRect();
+  if(waitHost){
+   tool.style.pointerEvents='none';
+   if(waitHost.left>=tool.offsetWidth+18){
+    tool.style.left=Math.floor(waitHost.left-tool.offsetWidth-10)+'px';
+    tool.style.top=Math.max(5,Math.min(innerHeight-tool.offsetHeight-5,r.top))+'px';
+    return;
+   }
+  }
   tool.style.left=Math.max(6,Math.min(innerWidth-tool.offsetWidth-6,r.left))+'px';
   tool.style.top=Math.max(5,down<tool.offsetHeight&&up>down?r.top-tool.offsetHeight-5:r.bottom+5)+'px'
  }

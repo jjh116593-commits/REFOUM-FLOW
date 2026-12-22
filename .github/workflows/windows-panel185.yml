@@ -14,7 +14,7 @@ permissions:
 jobs:
   functional:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 36
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
@@ -184,7 +184,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [current, recent, workspace, legacy, early, first, second, third, last]
+        group: [current, workspace, legacy, legacy2, legacy3, early, early2, early3, first, first2, second, second2, third, third2, last, last2, recent, recent2]
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}

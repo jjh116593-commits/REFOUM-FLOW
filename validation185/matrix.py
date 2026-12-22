@@ -7,6 +7,12 @@ v=Path(__file__).resolve().parent
 groups={'workspace':[146],'legacy':[143,144,145,148,149],'early':[151,152,153,154,155],
         'first':[156,157,158,159],'second':[160,161,162,163],
         'third':[164,165,166],'last':[167,168,173],'recent':[180,181,182,183],'current':[184]}
+# Only shard the long final reinstallation jobs. Exercise the exact same versions.
+sealed_groups={}
+for name,paths in groups.items():
+ for i in range(0,len(paths),2):
+  sealed_groups[name+(str(i//2+1) if i else '')]=paths[i:i+2]
+assert sorted(n for targets in sealed_groups.values() for n in targets)==sorted(n for targets in groups.values() for n in targets)
 def bind():
  p=v/'promote.py'
  s=p.read_text()
@@ -27,7 +33,7 @@ for group,inputs in parts.items():
  assert s.count('for n in paths:')==1
  p.write_text(s.replace('for n in paths:',check+'for n in paths:'))
 def make(group,sealed):
- targets=groups[group]
+ targets=(sealed_groups if sealed else groups)[group]
  gui=group=='workspace'
  base=(v/'test.ps1').read_text(encoding='utf-8-sig').splitlines()
  assert 'prepare.py' in base[10] and '$build180=' in base[337] and 'foreach($item' in base[465] and 'legacy.ps1' in base[476]
@@ -38,7 +44,7 @@ def make(group,sealed):
   return base[a-1:b or a]
  def key(n):return '$previousBuild' if n==143 else '$build'+str(n)
  program=lines(1,11)+[' if($LASTEXITCODE){throw "Candidate preparation failed"}']
- if group=='early':program+=lines(12,21)
+ if group.startswith('early'):program+=lines(12,21)
  if min(targets)>=156:program+=lines(22,43)
  program+=lines(44,55)+lines(428)
  if sealed:
@@ -62,8 +68,8 @@ def make(group,sealed):
   if gui:program+=lines(161,163)
   program+=lines(164,165)
  if gui and not sealed:program+=lines(367,370)+lines(420,443)
- elif group=='legacy':program+=lines(367,385)+lines(416,418)+lines(420,422)+lines(453,454)
- elif group=='early':program+=lines(381,415)
+ elif group.startswith('legacy'):program+=lines(367,385)+lines(416,418)+lines(420,422)+lines(453,454)
+ elif group.startswith('early'):program+=lines(381,415)
  elif not gui:
   # Apply all intervening overlays. Compile the clients assigned to this runner.
   prior=146
