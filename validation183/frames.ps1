@@ -23,5 +23,5 @@ try{
  $test=Start-Process "$out\FrameTest.exe" -ArgumentList ($uri+' "'+$dir+'"') -NoNewWindow -PassThru
  $handle=$test.Handle
  if(!$test.WaitForExit(165000)){$test.Kill();throw 'Frame test timed out'}
- if($test.ExitCode -ne 0 -or @(Get-ChildItem "$dir\*.png").Count -ne 9){throw 'Win32 frame verification failed'}
+ if($test.ExitCode -ne 0 -or @(Get-ChildItem "$dir\*.png").Count -ne 10){throw 'Win32 frame verification failed'}
 }finally{if(!$fixture.HasExited){$fixture.Kill();$fixture.WaitForExit()}}

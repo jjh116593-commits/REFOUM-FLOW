@@ -20,3 +20,26 @@ for file in [p/n for n in 'functional.py test.ps1 staff.ps1 cycle.cjs connected.
  if file.name=='cycle.cjs':
   data=data.replace(b"181:'36221",b"182:'612b23cce181f55689907df7742734765d6a84ded2a946bdde00884e0aca7503',181:'36221").replace(b'baseline===180 || baseline===181',b'baseline===180 || baseline===181 || baseline===182')
  dest.write_bytes(data)
+
+# On a wide display, the duplicate bottom shortcut row is retired. Validate the
+# remaining mode switch against the call form on both axes. Small screens keep
+# the original vertical navigation and hit-test contract.
+browser=v/'check_browser.py'
+s=browser.read_text()
+start=s.index("     assert metrics['dock']['bottom']+6")
+end=s.index('     if width==340:',start)
+s=s[:start]+"""     d,n=metrics['dock'],metrics['nav']
+     assert d['left']>=0 and d['right']<=width+1 and d['bottom']<=height-6,metrics
+     if width>960:
+      assert n['h']==0,metrics
+      expect(pg.locator('#stdDock')).to_be_visible()
+      m=pg.locator('#stdDock').bounding_box()
+      assert d['right']+6<=m['x'] or d['bottom']+6<=m['y'] or m['x']+m['width']+6<=d['left'],(metrics,m)
+     else:
+      assert d['bottom']+6<=n['top'],metrics
+      mobile=metrics['mobile']
+      if mobile and mobile['top']>0 and mobile['h']>0:
+       assert n['bottom']<=mobile['top']+1,metrics
+"""+s[end:]
+browser.write_text(s)
+

@@ -338,11 +338,11 @@ html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waiting
 /* FLOW 183. Keep secondary tabs and work actions independent of the caption. */
 html[data-sage]{--std-bar:linear-gradient(106deg,var(--sg-title),color-mix(in srgb,var(--sg-title) 87%,#13281d))}
 html[data-sage].flow-polish body #workStatusSurface .work-status-top{padding-inline:12px!important;box-shadow:none!important}
-html[data-sage].flow-polish body #workStatusSurface .work-status-line:has(#stdCaption:not([hidden])){padding-right:134px!important}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line:has(#stdCaption:not([hidden])){padding-right:0!important}
 html[data-sage] body #workStatusSurface .s-pc{order:10;min-width:32px}
 html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] button[aria-pressed=true]::after{content:"";background:var(--std-key);width:6px;height:6px;border-radius:50%;margin-left:3px}
 html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] button:hover{background:#edf4ef}
-html[data-sage] body:has(#stdDock) #r9Access:not(:focus-within){display:none!important}
+@media(min-width:961px){html[data-sage] body:has(#stdDock) #r9Access:not(:focus-within){display:none!important}}
 @media(min-width:961px){
  html[data-sage].flow-polish body:has(#stdDock) #flowDockCall{bottom:16px!important;border:1px solid #c8dcd1!important;border-radius:17px!important;padding:8px 12px!important;box-shadow:0 5px 18px #1c373426!important}
  html[data-sage].flow-polish body:has(#stdDock) #flowDockCall button{box-shadow:none!important}
@@ -399,4 +399,26 @@ html[data-sage] body #modal .cal183+.calendar-scroll .calendar-table .calendar-a
  html[data-sage].flow-polish body #kpis .meter183 button.kpi{padding:0 5px!important}
  html[data-sage].flow-polish body #kpis .meter183 svg{width:13px}
 }
+
+
+@media(max-width:960px){
+ html[data-sage].flow-polish body #flowToolLayout #flowToolsSide:not([hidden]){background:#fcfdfc!important;border:1px solid #d6e3d9!important;box-shadow:0 8px 24px #1b362821!important;isolation:isolate}
+ html[data-sage].flow-polish body #flowToolLayout #flowToolsSide:not([hidden]) :is(.flow-tools-header,#flowToolStack,#flowChatSide,#staffChatWindow){background:#fff!important}
+ html[data-sage].flow-polish body #flowToolLayout #flowToolsSide:not([hidden]) .flow-tools-header{border-radius:12px 12px 0 0!important}
+}
+@media(max-width:700px){
+ html[data-sage].flow-polish body #workStatusSurface .work-status-line .s-pc{display:none!important}
+ html[data-sage] body #workStatusSurface #sgNav[data-standard] button[aria-pressed=true]::after{display:none!important}
+ html[data-sage].flow-polish body #workStatusSurface #stdDock:not(:focus-within):has(button[aria-pressed=true]) button{min-height:30px}
+}
+html[data-sage] body dialog.d18box.fleet183 .pcTabs select{width:auto!important;max-width:160px!important;min-height:34px;padding:5px 9px;background:#fff!important;font-size:13px;box-shadow:none!important}
+html[data-sage] body dialog.d18box.fleet183 .pcTabs input{box-shadow:none!important}
+html[data-sage] body dialog.d18box.fleet183 .pcTable{max-height:min(57vh,570px)}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line #stdCaption{margin-left:1px!important;flex:0 0 auto!important}
+html[data-sage] body #boardArea .beds-region #sgStrip:not([hidden]){margin-bottom:1px!important}
+@container bedCell (min-width:96px){
+ html[data-sage] body #boardArea #sgStrip button[data-id]:not(:has(time)) .stdPatient{display:block}
+}
+html[data-m180-mode=mini]:not([data-m180-expanded]),html[data-m180-mode=mini]:not([data-m180-expanded]) body{overflow:hidden!important;min-height:0!important;height:100dvh!important}
+html[data-m180-mode=mini] body .m180Mini .m180MiniBar{background:linear-gradient(106deg,var(--sg-title,#506b59),color-mix(in srgb,var(--sg-title,#506b59) 87%,#13281d))!important}
 

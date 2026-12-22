@@ -39,6 +39,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/runtime183/layout"
           cp validation183/layout/* "$RUNNER_TEMP/runtime183/layout/"
           "$RUNNER_TEMP/browser159/bin/python" "$RUNNER_TEMP/runtime183/layout/sage.py"
+          cp validation183/clinic.py "$RUNNER_TEMP/runtime183/layout/"
+          RF_OUTPUT="$RUNNER_TEMP/browser-proof" "$RUNNER_TEMP/browser159/bin/python" "$RUNNER_TEMP/runtime183/layout/clinic.py"
           "$RUNNER_TEMP/browser159/bin/python" "$RUNNER_TEMP/runtime183/layout/care.py" "$RUNNER_TEMP/care-shots"
           "$RUNNER_TEMP/browser159/bin/python" "$RUNNER_TEMP/runtime183/layout/arcade.py" "$RUNNER_TEMP/arcade-shots"
           "$RUNNER_TEMP/browser159/bin/python" validation183/cases.py "$RUNNER_TEMP/runtime183"
@@ -50,6 +52,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: functional183, path: reports/functional/, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: Web-183, path: "${{ runner.temp }}/browser-proof/*.png", if-no-files-found: warn}
   windows-build:
     runs-on: windows-latest
     steps:
@@ -82,12 +87,13 @@ jobs:
           name: Win32-183
           path: ${{ runner.temp }}/part183/frames/*.png
           if-no-files-found: error
-  install:
-    if: "!contains(github.event.head_commit.message, '[frames]')"
-    needs: [functional, windows-build]
+  candidate:
     runs-on: windows-latest
-    timeout-minutes: 260
-    # The installer isolates LOCALAPPDATA; share the browser path through GITHUB_ENV.
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [recent, workspace, legacy, early, first, second, third, last]
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
@@ -95,8 +101,10 @@ jobs:
         with: {node-version: '24'}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
+      - run: python validation183/gen_ci.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - shell: powershell
+        if: matrix.group == 'workspace'
         run: |
           $env:PLAYWRIGHT_BROWSERS_PATH=Join-Path $env:RUNNER_TEMP "refoum-playwright159"
           "PLAYWRIGHT_BROWSERS_PATH=$env:PLAYWRIGHT_BROWSERS_PATH" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
@@ -104,24 +112,113 @@ jobs:
           if($LASTEXITCODE -ne 0){throw "Playwright install failed"}
           python -m playwright install chromium
           if($LASTEXITCODE -ne 0){throw "Chromium install failed"}
+      - run: python validation183/matrix.py ${{ matrix.group }} candidate
+      - shell: powershell
+        run: ./validation183/run-group.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence183-${{ matrix.group }}
+          path: |
+            reports/v183/matrix-*
+            reports/v183/staff-v*-update-result.json
+            reports/v183/baseline-*-result.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: matrix.group == 'workspace'
+        with:
+          name: evidence183-gui
+          path: |
+            reports/v183/*.inventory
+            reports/v183/oneclick/result.json
+            reports/v183/first-frame-staff/first-paint-and-queue.json
+            reports/v183/standalone-result.json
+            reports/v183/connected-*/workspace-result.json
+            reports/v183/connected-*/duplicate-call-result.json
+            reports/v183/connected-*/dock-result.json
+            reports/v183/connected-*/dock-scale.json
+            reports/v183/connected-*/result.txt
+            reports/v183/candidate-cycles.*
+            reports/v183/native-builds.json
+            reports/v183/dock-native-audio.json
+            reports/v183/web-call-audio-windows.txt
+            reports/v183/call-integrity-windows.txt
+            reports/v183/reply-reconnect-windows.txt
+            reports/v183/ui-windows.json
+            reports/v183/glass/glass-smoke.txt
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.group == 'workspace'
+        with:
+          name: candidate-webview-games
+          path: reports/v183/connected-*/mini-*.png
+          if-no-files-found: warn
+  approve:
+    runs-on: windows-latest
+    needs: [candidate, functional, windows-build]
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python validation183/gen_ci.py
       - uses: actions/download-artifact@v4
         with: {name: functional183, path: reports/v183}
-      - run: python validation183/gen_ci.py
-      - run: node --test validation183/mini.test.cjs
-      - shell: powershell
-        run: ./validation183/test.ps1
-      - uses: actions/upload-artifact@v4
-        if: success()
-        with: {name: REFOUM-1.9.183-verified-packages, path: final183, if-no-files-found: error}
-      - name: Collect the two synthetic account game screenshots from each Windows workspace
-        uses: actions/upload-artifact@v4
-        if: always()
+      - uses: actions/download-artifact@v4
         with:
-          name: REFOUM-1.9.183-webview-games
+          pattern: evidence183-*
+          path: reports/v183
+          merge-multiple: true
+      - run: python validation183/matrix.py bind
+      - run: python validation183/prepare.py releases/v1.9.182 "$env:RUNNER_TEMP/assembled"
+      - run: python validation183/promote.py "$env:RUNNER_TEMP/assembled" reports/v183 final183
+      - uses: actions/upload-artifact@v4
+        with: {name: REFOUM-1.9.183-candidate-archives, path: final183, if-no-files-found: error}
+  sealed:
+    needs: approve
+    runs-on: windows-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [recent, workspace, legacy, early, first, second, third, last]
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python validation183/gen_ci.py
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - uses: actions/download-artifact@v4
+        with: {name: REFOUM-1.9.183-candidate-archives, path: sealed}
+      - run: python validation183/matrix.py ${{ matrix.group }} sealed
+      - shell: powershell
+        run: ./validation183/run-group.ps1
+
+      - name: Exercise the actual sealed 183 staff ZIP with the installed 182 updater
+        if: matrix.group == 'recent'
+        shell: powershell
+        run: ./validation183/final-agent.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tested183-${{ matrix.group }}
+          path: reports/v183/matrix-*
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.group == 'workspace'
+        with:
+          name: sealed-webview-games
           path: reports/v183/connected-*/mini-*.png
           if-no-files-found: warn
   publish:
-    needs: install
+    needs: sealed
     if: github.ref == 'refs/heads/verify/v1.9.183-care'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -129,7 +226,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: {name: REFOUM-1.9.183-verified-packages, path: releases/v1.9.183}
+        with: {name: REFOUM-1.9.183-candidate-archives, path: releases/v1.9.183}
       - run: |
           set -euo pipefail
           test "$(git ls-remote origin "refs/heads/verify/v1.9.183-care" | cut -f1)" = "$GITHUB_SHA"

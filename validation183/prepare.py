@@ -98,7 +98,7 @@ test=flow/'release-v151-candidate.test.cjs'
 touch(test,"v181 dock, core and appointment modules and presets","v182 dock, core and appointment modules and presets")
 touch(test,"b.id==='1.9.181-approved'","b.id==='1.9.182-approved'")
 touch(test,'9a7d0c473d46f629adc602cef058e9238f43bf0043d963483355dd7df59cdf2b',pins['public/fix67/quick.js'])
-commit=os.environ.get('GITHUB_SHA') or '0000000000000000000000000000000000000182'
+commit=os.environ.get('GITHUB_SHA') or '0000000000000000000000000000000000000183'
 assert re.fullmatch('[a-f0-9]{40}',commit)
 for pkg in (staff,native,flow):
  for f in ('RELEASE_APPROVAL.json','VERIFICATION_REPORT_KO.md'):(pkg/f).unlink(missing_ok=True)

@@ -88,7 +88,13 @@ class FrameTest {
     u.WindowState=FormWindowState.Normal;u.Bounds=new Rectangle(15,15,1550,970);Settle(500);
     Call(u,"SetHeader142",true,false);Settle(300);
     Check(Js(w,"!!document.querySelector('#stdCaption .s-max')?.offsetWidth && !!document.querySelector('#sgBrand')?.offsetWidth"),"Folded preference keeps brand and caption visible");
+    Check(Js(w,"Math.abs(document.documentElement.clientWidth-document.querySelector('#stdCaption .s-close').getBoundingClientRect().right)<40"),"Window buttons at the right edge");
     Shot(u,w,args[1],"FLOW");
+    Wait(w.CoreWebView2.ExecuteScriptAsync("document.querySelector('.sgEdit').click()"));
+    Until(()=>Js(w,"!!document.querySelector('[data-swatch]')"),"Palette");
+    Wait(w.CoreWebView2.ExecuteScriptAsync("document.querySelector('[data-swatch=\\\"오션 블루\\\"]').click();document.querySelector('[data-apply]').click()"));
+    Until(()=>Js(w,"RFSage.settings().title==='#20567A'"),"Changed the frame color");
+    Shot(u,w,args[1],"Ocean");
     Check(w.PointToScreen(Point.Empty).Y-u.Top<22,"Native fallback header removed after app handshake");
     Call(u,"OpenR10Link","",true);
     Until(()=>(bool)Field(u,"webChrome183"),"Native work web title not visible");

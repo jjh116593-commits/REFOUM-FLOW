@@ -111,7 +111,7 @@ function fleet183(d,initial,policyBox){
    }
   }else for(const a of rows){
    const type=grade(a),state=node('strong','pcState pc-'+type,status(a));
-   const r=row(cell(a),node('b','',a.app),state,why(a)||'—',stamp(a.at),btn(type==='err'?'재시도 ›':type==='ok'?'이력 보기':a.supported?'관리 ›':'설치 안내',()=>open(a)));
+   const r=row(cell(a),node('b','',a.app.replace(/\.0$/ ,'')),state,why(a)||'—',stamp(a.at),btn(type==='err'?'재시도 ›':type==='ok'?'이력 보기':a.supported?'관리 ›':'설치 안내',()=>open(a)));
    r.classList.add('pc-'+type);table.append(r)
   }
   if(table.children.length===1)table.append(node('p','',devices.length?'해당하는 기록이 없습니다.':'직원용 앱의 첫 연결을 기다리고 있습니다. 웹 접속은 별도로 집계합니다.'));
@@ -183,6 +183,7 @@ async function admin(){
     apply.disabled=true;
     try{
      await api({op:'policy',id:device,enabled:enabled.checked,hour:+hour.value,idle:+idle.value});
+     if(d.open){await admin();return}
      status.textContent=enabled.checked?'직원 PC가 연결되면 자동 설치 조건을 확인합니다.':'자동 설치를 껐습니다.';
     }catch(e){status.textContent=e.message}finally{apply.disabled=false}
    },'d18ok');
@@ -191,7 +192,8 @@ async function admin(){
     line(node('b','','설치 시작'),hour),line(node('b','','PC 미사용 시간(분)'),idle),
     node('p','','치료·대기·호출, 작성 중인 내용, 업무 웹 또는 연결 문제가 있으면 보류합니다. 설치 1분 전 알려 드리며 앱만 다시 시작합니다.'),
     line(apply),status);
-  }  msg.textContent='서버 '+info.version+' · '+(info.stop||'예약 가능')+' · '+(info.verified?'백업 검증 '+stamp(info.verified):'준비 백업 전');
+  }
+  msg.textContent='서버 '+info.version+' · '+(info.stop||'예약 가능')+' · '+(info.verified?'백업 검증 '+stamp(info.verified):'준비 백업 전');
   d.append(node('p','','최근 24시간 접속한 화면을 기준으로 표시합니다. 같은 PC라도 브라우저 프로필마다 번호가 다를 수 있습니다. 예약 시각에 접속·업무 상태를 다시 확인하고 설치 준비 알림을 보냅니다. 실제 설치는 관리자가 승인된 파일로 진행하세요.'));
   const input=node('input');input.type='datetime-local';input.setAttribute('aria-label','업데이트 점검 시각');
   const n=new Date(Date.now()+3600000);input.value=new Date(+n-n.getTimezoneOffset()*60000).toISOString().slice(0,16);
