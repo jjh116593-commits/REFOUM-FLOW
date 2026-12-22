@@ -1,0 +1,89 @@
+{
+  "flow": {
+    "package-lock.json": {
+      "after": "25bd9c362d2d609f569d9db7cf263de097ab5375fd9792ec96abca13d40f019a",
+      "before": "cf8a8e83ac60b25d45ea7e2fdaf966145ee9ad9205a1b7056ee67f3e8b451027"
+    },
+    "package.json": {
+      "after": "6210421af3fbe93eeae847d07a6bf8323ec2c112bd9bf48b4aa947daaaf48ca4",
+      "before": "a9923be4753bdfbd94b4c4c8bf6f76fb78a20355009d8551bf1f8280a5922058"
+    },
+    "public/index.html": {
+      "after": "854a16fb64c54b3067b2e00f540c59a0413aeb0ac09d6404698829458cbd20be",
+      "before": "b501ea1ebf9ac0b22331f3fd32548727f3bf9dd9bd32a5f36ebda703ebfca006"
+    },
+    "public/sage/care180.js": {
+      "after": "bd597b8ef24f24d3b25e811cc49ea17739dbb06fe10e4086dd2f0a36343bdf20",
+      "before": "c68853311e6a01dc1e068f8b4c81ec9e6609e2da7b70b5364c910415c43c2153"
+    },
+    "public/sage/desk180.js": {
+      "after": "e34f07d7f90774046f1032d51ceb069587c9af08e30835dc2f35a2417b3a9b83",
+      "before": "33700218264d69875df239be14aef66aebe52dd946a4ec2e8e07d53d1eb454f1"
+    },
+    "public/sage/standard181.css": {
+      "after": "0aef9f83ef7e48f5b30ca951128b5270955e62a133100b7214d5f5edc19228cf",
+      "before": "e64f196ad40c59dea73b32f3f3f06547963d1ab6671f7d56b75ada8d3100f632"
+    },
+    "public/sage/standard181.js": {
+      "after": "f91a1942be3cc44e167ca13db00aa40583165895f92a2f03151901733f867222",
+      "before": "4beebc4896687bce27de9d8de701a51a76bb07633f895a232850c1877ab0fd4a"
+    },
+    "public/sage/theme.css": {
+      "after": "78a71610af08ff2abee93fea612720d8ec29206158c2fe83d64811635431bc3b",
+      "before": "4f64bbba0e429a0f71f9a19088f8259eb27ce3584bf267d75cc9310291f476e5"
+    },
+    "public/sage/theme.js": {
+      "after": "356aff08b3a786ae199cb2571ebd59ac6d79f657326c557b4707d56f86f9dc7a",
+      "before": "82905d513b512d9c6f99f48dcc5ab55fc596c3d9941ce1e72d656f5aeff8551e"
+    },
+    "public/training-board.html": {
+      "after": "96b305e53e6f7bcc1523e50752bc10e607fec694552f308307d428e53e230d1e",
+      "before": "7b6fc28952a60170676713e382dbcebe9aa07769f9a174e54ba65aa781ce6c67"
+    },
+    "public/training.html": {
+      "after": "b7456c5b9b90137b45dbebb88cd8640e8366599802a5ce2da095748b7aaa2cd7",
+      "before": "608cea3e51964ae949042b38102801153aa400d80de1621eaec9a933e3783a41"
+    },
+    "public/ui-polish.css": {
+      "after": "f44671daec29fdb7c55be0f469a8513da6bfed906a4fe9c5176226b9f271371a",
+      "before": "6080ef6caf09482408ea0922eb821bb87b125febb939f79790468b00b455fb87"
+    },
+    "release.json": {
+      "after": "77b5413e507042cf024b0ea9e424c8e38eb6f205a99cb02d2df9b6bfb4b165db",
+      "before": "bc02217696e0f1f31ac16ae657f6d32e32e3d723fa289dac63d93e9fd078c359"
+    },
+    "scripts/release-check.cjs": {
+      "after": "5130382190986e75a160916ef81f34c3c6af59c5bb3ce3ebe7e6f3b6789c348e",
+      "before": "cf8fe3d2c5ad4975e0cf1853daacef4bb36a2bcd580230ec76d82bddd655c421"
+    },
+    "server/server.cjs": {
+      "after": "f4da4e7a4f8cc77e5baec9196147b832e833d2231801c0a01d82e05ed070ffb5",
+      "before": "251dceced662f53fb6ba1ee90645c54b276e2fb9fc4e2de1100a83eadd18e292"
+    },
+    "src/app.js": {
+      "after": "66be52ffb3d4a2ccc926fae61b73784fd6189e668a8198e0045f10d6b2733404",
+      "before": "7ab3b9ed164e633dff8a9ea7314343b94c42dc86113fa489750cf76f532f24de"
+    },
+    "src/bed-board-ui.js": {
+      "after": "68b7ec8f75f5b39304f2f358495ed59f7151e42143b0f8943c47b036968f018d",
+      "before": "0fc062012b87630f9a8110b77b0f09423a48349a9984c8826eedd7aa9c86789c"
+    },
+    "src/interaction-r9.js": {
+      "after": "9f26815aa68253ccdce706c6d07d4be65cfcb0cccca3674c723d152a17d258ce",
+      "before": "49428ac17c7c8f510141816217367eaea84a39d10eb139cbf341284f5d44e86d"
+    },
+    "src/template.html": {
+      "after": "4366726b3c6e32546b34a6bc6f29a76565218cf85634ad92f3f2327b574fac6b",
+      "before": "2045b3a3a5689d2516ccca3beef4561e74beaa4ce71d92ce7d57ee22bf799b63"
+    },
+    "src/work-nav.js": {
+      "after": "c945a18258a970b19a40ca1a5425621f946c5872eab53408c3e31ffcbab66add",
+      "before": "05bc939f0825dd3f66c7c40d034a640722f7d81c298f0b6372d5e029d59a9fad"
+    },
+    "src/work-next-ui.js": {
+      "after": "ac10443c483c1ff7192f5cb6609ddfc0bfecd0921d23b6de00d81f6a511b1ee1",
+      "before": "cd94e827fc6c539889fcb6128b98e73d0682c87da8de137ff705694e7fe8a103"
+    }
+  },
+  "native": {}
+}
