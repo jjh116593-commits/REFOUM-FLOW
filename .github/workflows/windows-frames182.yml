@@ -1,11 +1,11 @@
-name: REFOUM 1.9.182 Windows installer R2 - cumulative checksum repair
+name: REFOUM 1.9.182 Windows installer R2 - 180 only
 on:
   workflow_dispatch:
   push:
-    branches: ['verify/v1.9.182-checksums']
+    branches: ['verify/v1.9.182-from180']
     paths: ['validation182/**', '.github/workflows/windows-frames182.yml']
 concurrency:
-  group: refoum-windows-v182-checksum
+  group: refoum-windows-v182-only180
   cancel-in-progress: true
 env:
   PYTHONUTF8: 1
@@ -122,25 +122,25 @@ jobs:
           if-no-files-found: warn
   publish:
     needs: install
-    if: github.ref == 'refs/heads/verify/v1.9.182-checksums'
+    if: github.ref == 'refs/heads/verify/v1.9.182-from180'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions: {contents: write}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: {name: REFOUM-1.9.182-verified-packages, path: releases/v1.9.182-r2}
+        with: {name: REFOUM-1.9.182-verified-packages, path: releases/v1.9.182-from180}
       - run: |
           set -euo pipefail
-          test "$(git ls-remote origin "refs/heads/verify/v1.9.182-checksums" | cut -f1)" = "$GITHUB_SHA"
-          cd releases/v1.9.182-r2
+          test "$(git ls-remote origin "refs/heads/verify/v1.9.182-from180" | cut -f1)" = "$GITHUB_SHA"
+          cd releases/v1.9.182-from180
           sha256sum -c SHA256SUMS.txt
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          mv REFOUM_FLOW_v1.9.182_Update.zip REFOUM_FLOW_v1.9.182_Update_R2.zip
-          sed -n 's/REFOUM_FLOW_v1.9.182_Update.zip$/REFOUM_FLOW_v1.9.182_Update_R2.zip/p' SHA256SUMS.txt > R2.txt
+          mv REFOUM_FLOW_v1.9.182_Update.zip REFOUM_FLOW_v1.9.182_Update_R2_from180.zip
+          sed -n 's/REFOUM_FLOW_v1.9.182_Update.zip$/REFOUM_FLOW_v1.9.182_Update_R2_from180.zip/p' SHA256SUMS.txt > R2.txt
           mv R2.txt SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
-          git add -f REFOUM_FLOW_v1.9.182_Update_R2.zip SHA256SUMS.txt
-          git commit -m 'Publish verified 1.9.182 R2 server installer with legacy checksum migration'
-          git push origin HEAD:refs/heads/verify/v1.9.182-checksums
+          git add -f REFOUM_FLOW_v1.9.182_Update_R2_from180.zip SHA256SUMS.txt
+          git commit -m 'Publish verified 1.9.182 R2 server installer for 1.9.180 installations'
+          git push origin HEAD:refs/heads/verify/v1.9.182-from180

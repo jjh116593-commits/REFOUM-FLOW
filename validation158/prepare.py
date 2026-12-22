@@ -61,7 +61,7 @@ def inventory(folder):
         if folder.name != f"FLOW_{NEW}":
             raise ValueError("Unexpected server version in packaging workspace")
         subprocess.run(["node", str(HERE.parent / "scripts/verify-flow-inventories.cjs"),
-                        str(folder.resolve()), OLD], check=True)
+                        str(folder.resolve()), "1.9.180" if NEW=="1.9.182" else OLD], check=True)
     rows = tree_inventory(folder)
     rows.pop("SHA256SUMS.txt", None)
     listing = "".join(f"{h}  {p}\n" for p, h in sorted(rows.items()))

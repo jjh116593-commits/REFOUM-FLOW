@@ -25,7 +25,7 @@ class GuardTests(unittest.TestCase):
         packer.OLD, packer.NEW = "1.9.181", "1.9.182"
         with tempfile.TemporaryDirectory() as t:
             parent = Path(t)
-            shutil.copytree(source.parent/'FLOW_1.9.181'/'files',parent/'FLOW_1.9.181'/'files')
+            shutil.copytree(source.parent/'FLOW_1.9.180'/'files',parent/'FLOW_1.9.180'/'files')
             target = parent / 'FLOW_1.9.182'
             shutil.copytree(source,target)
             listing = target/'SHA256SUMS.txt'

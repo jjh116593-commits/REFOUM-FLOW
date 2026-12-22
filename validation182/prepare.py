@@ -73,7 +73,8 @@ for p in controllers:
  p.write_bytes(source)
  touch(p,'?RELEASE_180_FILES:RELEASE_182_FILES;',"?RELEASE_180_FILES:pkg.version==='1.9.181'?RELEASE_181_FILES:RELEASE_182_FILES;")
 P.manifest_update(m,previous,pins,P.digest(initial),P.digest(controllers[0]))
-m['installerBuild']='1.9.182-workflow-r2'
+m['installerBuild']='1.9.182-workflow-r2-from180'
+m['allowedSourceBaselines']=['1.9.180-approved']
 P.json_write(flow/'manifest.json',m)
 from repair import install
 install(flow)
@@ -97,7 +98,7 @@ assert re.fullmatch('[a-f0-9]{40}',commit)
 for pkg in (staff,native,flow):
  for f in ('RELEASE_APPROVAL.json','VERIFICATION_REPORT_KO.md'):(pkg/f).unlink(missing_ok=True)
  filename='README_KO.md' if pkg==flow else 'README_KO.txt'
- (pkg/filename).write_bytes((f'''RE:FOUM 1.9.182 누적 업데이트{'' if pkg!=flow else ' · 서버 설치기 R2'}
+ (pkg/filename).write_bytes((f'''RE:FOUM 1.9.182 누적 업데이트{'' if pkg!=flow else ' · 1.9.180 전용 서버 설치기 R2'}
 
 1.9.182에서는 FLOW와 SIGNAL의 제목 표시줄을 통합하고 미니 창을 내용에 맞춰 조절합니다. 화면 설정에서 호출바 표시 방식을 선택할 수 있습니다. FLOW · SIGNAL · 미니, 웹과 직원 협업 및 관리자 PC 점검 기능을 제공합니다. 중간 버전을 따로 적용하지 않아도 됩니다.
 종료 예정 색상은 화면 설정에서, 간편업무 표시 방식은 SIGNAL 설정에서 바꿀 수 있습니다.

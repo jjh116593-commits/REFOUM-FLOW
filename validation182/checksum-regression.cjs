@@ -72,3 +72,19 @@ test('Actual plan and diagnostic on the released 180 runtime with two populated 
  fs.appendFileSync(path.join(root,license),'changed');
  assert.throws(()=>plan(root),/기준 파일/);
 });
+
+test('Only the 180 migration is eligible: reject a genuine 181 install before writing',t=>{
+ const scratch=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'FLOW-181-deny-'));
+ t.after(()=>fs.rmSync(scratch,{recursive:true,force:true,maxRetries:5}));
+ const hash=data=>require('node:crypto').createHash('sha256').update(data).digest('hex');
+ const source=path.resolve(folder,'../FLOW_1.9.181/files');
+ for(const [file,h] of Object.entries({...manifest.prerequisites,...before(181)})){
+  if(h===null||manifest.optionalDevelopmentFiles.includes(file))continue;
+  const src=[path.join(source,file),path.join(__dirname,'..',file)].find(p=>fs.existsSync(p)&&hash(fs.readFileSync(p))===h);
+  const target=path.join(scratch,file);assert(src,file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(src,target);
+ }
+ const api=require(path.join(folder,'patch-server.cjs'));
+ assert.equal(api.baselineId(scratch),'1.9.181-approved');
+ assert.throws(()=>api.plan(scratch),/1\.9\.180 서버 전용/);
+ assert.deepEqual(manifest.allowedSourceBaselines,['1.9.180-approved']);
+});

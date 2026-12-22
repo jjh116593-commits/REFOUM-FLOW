@@ -85,3 +85,5 @@ b=b.replace(a2,"""  for(const [target,data] of previousLists) assert.deepEqual(f
 """+a2)
 case.write_text(a+b)
 
+
+runpy.run_path('validation182/from180.py')
