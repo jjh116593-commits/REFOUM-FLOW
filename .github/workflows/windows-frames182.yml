@@ -1,11 +1,11 @@
-name: REFOUM 1.9.182 Windows Workspace, clinical workflows and eight games
+name: REFOUM 1.9.182 Windows installer R2 - cumulative checksum repair
 on:
   workflow_dispatch:
   push:
-    branches: ['verify/v1.9.182-frames']
+    branches: ['verify/v1.9.182-checksums']
     paths: ['validation182/**', '.github/workflows/windows-frames182.yml']
 concurrency:
-  group: refoum-windows-v182
+  group: refoum-windows-v182-checksum
   cancel-in-progress: true
 env:
   PYTHONUTF8: 1
@@ -25,6 +25,7 @@ jobs:
       - run: python validation182/gen_ci.py
       - run: node --test validation182/mini.test.cjs
       - run: python validation182/prepare.py releases/v1.9.181 "$RUNNER_TEMP/part-check" && node validation182/part.cjs "$RUNNER_TEMP/part-check/FLOW_1.9.182/files"
+      - run: node validation182/checksum-regression.cjs "$RUNNER_TEMP/part-check/FLOW_1.9.182"
       - run: python validation182/functional.py "$RUNNER_TEMP/runtime182" reports/functional
       - run: node --test validation168/arcade.test.cjs
       - run: REFOUM_RUNTIME="$RUNNER_TEMP/runtime182" node --test validation182/party.test.cjs validation182/pc180.test.cjs validation182/ordering.test.cjs
@@ -63,6 +64,8 @@ jobs:
           python validation182/prepare.py releases/v1.9.181 "$env:RUNNER_TEMP/part182"
           if ($LASTEXITCODE) {exit $LASTEXITCODE}
           node "$env:RUNNER_TEMP/part182/FLOW_1.9.182/VERIFY_PACKAGE.cjs"
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node validation182/checksum-regression.cjs "$env:RUNNER_TEMP/part182/FLOW_1.9.182"
           if ($LASTEXITCODE) {exit $LASTEXITCODE}
           node validation182/part.cjs "$env:RUNNER_TEMP/part182/FLOW_1.9.182/files"
           if ($LASTEXITCODE) {exit $LASTEXITCODE}
@@ -119,21 +122,25 @@ jobs:
           if-no-files-found: warn
   publish:
     needs: install
-    if: github.ref == 'refs/heads/verify/v1.9.182-frames'
+    if: github.ref == 'refs/heads/verify/v1.9.182-checksums'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions: {contents: write}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: {name: REFOUM-1.9.182-verified-packages, path: releases/v1.9.182}
+        with: {name: REFOUM-1.9.182-verified-packages, path: releases/v1.9.182-r2}
       - run: |
           set -euo pipefail
-          test "$(git ls-remote origin "refs/heads/verify/v1.9.182-frames" | cut -f1)" = "$GITHUB_SHA"
-          cd releases/v1.9.182
+          test "$(git ls-remote origin "refs/heads/verify/v1.9.182-checksums" | cut -f1)" = "$GITHUB_SHA"
+          cd releases/v1.9.182-r2
           sha256sum -c SHA256SUMS.txt
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f REFOUM_FLOW_v1.9.182_Update.zip REFOUM_SIGNAL_v1.9.182_Install_Update.zip SHA256SUMS.txt
-          git commit -m 'Publish Windows-tested FLOW and SIGNAL 1.9.182 packages'
-          git push origin HEAD:refs/heads/verify/v1.9.182-frames
+          mv REFOUM_FLOW_v1.9.182_Update.zip REFOUM_FLOW_v1.9.182_Update_R2.zip
+          sed -n 's/REFOUM_FLOW_v1.9.182_Update.zip$/REFOUM_FLOW_v1.9.182_Update_R2.zip/p' SHA256SUMS.txt > R2.txt
+          mv R2.txt SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          git add -f REFOUM_FLOW_v1.9.182_Update_R2.zip SHA256SUMS.txt
+          git commit -m 'Publish verified 1.9.182 R2 server installer with legacy checksum migration'
+          git push origin HEAD:refs/heads/verify/v1.9.182-checksums

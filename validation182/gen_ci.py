@@ -36,3 +36,52 @@ s=s[:a]+'''  expect(L('#flowDockCall')).to_be_visible()
 '''+s[b:]
 p.write_text(s)
 
+
+# Exercise real, previously updated servers. Both acceptance passes use these fixtures.
+case=v/'cycle.cjs'
+s=case.read_text()
+i=s.index("for(const baseline of [143,144,145,148")
+a,b=s[:i],s[i:]
+origin=" const f=await fixture(t,baseline);"
+assert b.count(origin)==1
+b=b.replace(origin,origin+r"""
+ const previousLists = new Map();
+ if(baseline===180 || baseline===181){
+  const license = 'public/sage/LICENSE.txt', digest=sha(fs.readFileSync(path.join(f.server,license)));
+  for(const name of ['SHA256SUMS.txt','APPLICATION_SHA256SUMS.txt']){
+   const target=path.join(f.server,name);
+   const row=digest+'  '+license+'\r\n';
+   const original=Buffer.from('\uFEFF'+row+(baseline===180?(name==='SHA256SUMS.txt'?row:digest+' *./PUBLIC\\SAGE\\license.txt\r\n'):''));
+   fs.writeFileSync(target,original);
+   previousLists.set(target,original);
+  }
+  const check=require(path.join(delivery,'diagnose.cjs')).diagnose(f.server);
+  assert.equal(check.matchedBaseline,'1.9.'+baseline+'-approved');
+  assert(check.checksumInventories.every(r=>r.count===(baseline===180?1:0)));
+  if(baseline===180){
+   const [target,original]=[...previousLists][1];
+   fs.writeFileSync(target,original.toString().replace(digest,'f'.repeat(64)));
+   assert.throws(()=>require(path.join(delivery,'patch-server.cjs')).plan(f.server),/APPLICATION_SHA256SUMS\.txt.*LICENSE\.txt/);
+   fs.writeFileSync(target,original);
+  }
+ }
+""")
+a1="  f.invoke('Check');f.invoke('Apply');f.invoke('Apply');"
+assert b.count(a1)==1
+b=b.replace(a1,r"""  f.invoke('Check');
+  for(const [target,data] of previousLists) assert.deepEqual(fs.readFileSync(target),data);
+  f.invoke('Apply');f.invoke('Apply');
+  for(const target of previousLists.keys()){
+   const lines=fs.readFileSync(target,'utf8').replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+   const names=lines.map(r=>r.slice(66).replace(/\\/g,'/').toLowerCase());
+   assert.equal(names.length,new Set(names).size);
+   assert.equal(lines.filter(r=>r.endsWith('public/sage/LICENSE.txt')).length,1);
+   for(const [i,r] of lines.entries())assert.equal(r.slice(0,64),sha(fs.readFileSync(path.join(f.server,names[i]))));
+  }""")
+a2="  const report=path.join(root,'reports/v182','baseline-'+baseline+'-result.json');"
+assert b.count(a2)==1
+b=b.replace(a2,"""  for(const [target,data] of previousLists) assert.deepEqual(fs.readFileSync(target),data);
+  if(previousLists.size)console.log('PASS checksum inventory update, reapply, rollback', baseline,previousLists.size);
+"""+a2)
+case.write_text(a+b)
+
