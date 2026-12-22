@@ -55,6 +55,13 @@ def tree_inventory(folder):
 
 
 def inventory(folder):
+    # Shared by the cumulative installers. Run before writing the package's list.
+    release = re.fullmatch(r"FLOW_(\d+)\.(\d+)\.(\d+)", folder.name)
+    if release and tuple(map(int, release.groups())) >= (1, 9, 182):
+        if folder.name != f"FLOW_{NEW}":
+            raise ValueError("Unexpected server version in packaging workspace")
+        subprocess.run(["node", str(HERE.parent / "scripts/verify-flow-inventories.cjs"),
+                        str(folder.resolve()), OLD], check=True)
     rows = tree_inventory(folder)
     rows.pop("SHA256SUMS.txt", None)
     listing = "".join(f"{h}  {p}\n" for p, h in sorted(rows.items()))
@@ -67,6 +74,9 @@ def pinned_inputs(release_dir):
         path = release_dir / f"REFOUM_{role}_v{OLD}_{suffix}.zip"
         if digest(path) != expected:
             raise ValueError(f"published {OLD} {role} SHA-256 mismatch: {path.name}")
+        # v182 R1 produced duplicate inventory keys after a chain of upgrades.
+        if role == "FLOW" and OLD == "1.9.182" and expected == "f733f35849b04fb9ba0361c5e4cffe36fe6e8655d8f0d8cb6cccccfa31325995":
+            raise ValueError("v1.9.182 R1 cannot seed a successor. Use the verified R2 server installer.")
         files[role] = path
     return files
 
