@@ -5,16 +5,17 @@ out="$PWD/mac-output"
 app="$out/REFOUM FLOW Test.app"
 R="$app/Contents/Resources/runtime"
 mkdir -p "$R/layout" "$app/Contents/Helpers"
-patch="releases/v1.9.181/REFOUM_FLOW_v1.9.181_Update.zip"
-echo "73830198848d38bb13a594f84c048497b8d526a679c225184dc41807f87ae6d2  $patch" | shasum -a 256 -c -
+patch="releases/v1.9.182-r2/REFOUM_FLOW_v1.9.182_Update_R2.zip"
+echo "e9a556cf11072a8763c0466dfcd61dc5cb9fbaecb74d7806cb64f13cb8863b35  $patch" | shasum -a 256 -c -
 ditto -x -k "$patch" "$out/extract"
-files="$out/extract/FLOW_1.9.181/files"
+files="$out/extract/FLOW_1.9.182/files"
 for folder in src public server scripts; do
   ditto "$folder" "$R/$folder"
   if test -d "$files/$folder"; then ditto "$files/$folder" "$R/$folder"; fi
 done
-cp "$files/package.json" "$R/"
+ditto validation183/changed "$R"
 cp validation181/layout/sage-seed.cjs mac-client/Resources/launch.cjs "$R/layout/"
+sed -i '' 's/1\.9\.181/1.9.183/g' "$R/layout/sage-seed.cjs"
 # The external lunch service is always off in this isolated copy.
 sed -i '' "s/FLOW_LUNCH_ENABLED:'0'/FLOW_LUNCH_ENABLED:'0',REFOUM_LUNCH_DISABLED:'1'/" "$R/layout/sage-seed.cjs"
 cd "$out"

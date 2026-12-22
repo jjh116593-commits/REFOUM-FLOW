@@ -1,0 +1,246 @@
+/* Scoped popup geometry. The actual board and bed ordering are unchanged. */
+#modal[data-kind="care-areas"]{width:min(760px,calc(100vw - 28px))}
+#modal[data-kind="care-areas"] .area-bed-settings{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:14px 0}
+#modal[data-kind="care-areas"] .area-bed-row{grid-template-columns:minmax(68px,1fr) minmax(110px,180px) 48px;gap:8px 10px;padding:10px 12px}
+#modal[data-kind="care-areas"] .area-bed-name{min-width:68px;font-weight:600;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35}
+#modal[data-kind="care-areas"] .area-bed-row select{width:100%;max-width:180px;min-width:0;min-height:38px}
+#modal[data-kind="care-areas"] .area-bed-row>.btn{width:48px;min-width:48px;padding:6px;min-height:34px}
+#modal[data-kind="care-areas"] .area-bed-row small{grid-column:1/-1;margin:0;line-height:1.3}
+#modal[data-kind="popup-admit"]{width:min(820px,calc(100vw - 28px))}
+#popupAdmitForm{display:grid;gap:16px}
+#popupAdmitForm .notice{margin:0}
+#popupAdmitForm .form-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin:0}
+#popupAdmitForm .field{display:grid;gap:7px;margin:0;min-width:0}
+#popupAdmitForm .field>label{margin:0;line-height:1.35}
+#popupAdmitForm .field>input{min-height:42px;margin:0;box-sizing:border-box}
+#popupAdmitForm .field>textarea{margin:0;min-height:68px}
+#popupAdmitForm [data-action="popup-lookup"]{margin:0;min-height:40px}
+#popupAdmitForm .therapy-selection{min-width:0;margin:0;padding:16px 4px 4px;border-top:1px solid var(--border,#cad9da)}
+#popupAdmitForm .therapy-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 14px;padding:6px}
+#popupAdmitForm .therapy-choice{display:grid;grid-template-columns:20px 26px minmax(0,1fr);align-items:center;gap:10px;min-height:52px;margin:0;padding:10px;border:1px solid var(--border,#c5d6dc);border-radius:12px;min-width:0;cursor:pointer;box-sizing:border-box}
+#popupAdmitForm .therapy-choice input{width:20px;height:20px;min-width:20px;margin:0}
+#popupAdmitForm .therapy-choice-icon{margin:0;display:grid;place-items:center;width:26px;height:26px}
+#popupAdmitForm .therapy-choice [data-therapy-name]{white-space:normal;word-break:keep-all;overflow-wrap:break-word;line-height:1.45}
+#popupAdmitForm .therapy-choice:has(input:checked){background:var(--surface-soft,#dcefe9);border-color:var(--accent-text,#236e60);box-shadow:inset 0 0 0 1px var(--accent-text,#236e60)}
+#popupAdmitForm .therapy-choice:focus-within{outline:2px solid var(--accent-text,#236e60);outline-offset:2px}
+#modal[data-kind="rb-settings"]{width:min(760px,calc(100vw - 28px))}
+#rbSettings{display:grid;gap:16px}
+#rbSettings .rb-settings-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+#rbSettings .rb-settings-grid>label{display:grid;gap:8px;min-width:0;margin:0;flex:none;line-height:1.4}
+#rbSettings .rb-settings-grid input[type="range"]{width:100%;min-width:0;margin:8px 0;box-sizing:border-box}
+#rbSettings .rb-settings-grid .rb-setting-check{display:flex;align-items:center;gap:8px;min-height:42px;cursor:pointer}
+#rbSettings .rb-setting-check>input{width:18px;height:18px;margin:0;flex:0 0 18px}
+#rbSettings .rb-setting-check small{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}
+#rbSettings .rb-settings-actions{display:flex;flex-wrap:wrap;gap:12px}
+#rbSettings .rb-settings-actions .btn{margin:0}
+#rbSettings .rb-settings-preview{border-top:1px solid var(--border,#c4d5dc);padding-top:14px;min-width:0}
+#rbSettings .rb-settings-preview h3{margin:0 0 6px}
+#rbSettingsPreview{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;padding:8px;box-sizing:border-box;min-width:0}
+#rbSettingsPreview .rb-card{width:100%;margin:0}
+#modal[data-kind="appointment-import"] .sheet-tools{gap:12px 16px;align-items:start}
+#modal[data-kind="appointment-import"] .sheet-registration-date{min-width:180px;display:grid;gap:7px}
+#modal[data-kind="appointment-import"] .sheet-format-hint{font-size:.85rem;line-height:1.6;margin:12px 0;color:var(--muted)}
+#modal[data-kind="appointment-import"] .sheet-year-option{max-width:260px;padding-top:8px}
+#modal[data-kind="appointment-import"] .sheet-year-option label{display:grid;gap:6px}
+.sheet-date-source{display:block;margin-top:5px;color:var(--muted);line-height:1.35;font-size:12px}
+.sheet-date-source.sheet-date-different{color:var(--accent-text,#236e60);font-weight:600}
+@media(max-width:620px){#popupAdmitForm .form-two,#rbSettings .rb-settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){#popupAdmitForm .form-two,#rbSettings .rb-settings-grid{grid-template-columns:minmax(0,1fr)}#modal[data-kind="care-areas"] .area-bed-row{grid-template-columns:minmax(58px,1fr) minmax(100px,1.5fr) 48px}}
+
+/* v145 shared call composition: equal section controls and bounded input growth. */
+.rf145-toggle-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:stretch;margin:4px 0}
+html body .call-notice .call-reply-compose .rf145-toggle-row>button{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:0;min-height:36px;height:36px;max-height:36px;margin:0;padding:4px 6px;font:600 13px/1.25 system-ui,"Malgun Gothic",sans-serif;text-align:center;width:100%;white-space:nowrap}
+.call-reply-compose textarea{box-sizing:border-box;width:100%;max-height:140px;overflow-y:auto;min-height:38px}
+.call-reply-default{font-size:13px;line-height:1.5;margin:5px 0;overflow-wrap:anywhere}
+.call-reply-footer{flex-shrink:0}.call-reply-footer>button{min-height:38px}
+.call-notice-message{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+
+html body .call-reply-presets[data-columns="2"]>button:last-child:nth-child(odd){grid-column:auto}
+
+
+#flowChatSide #staffChatWindow :is(.btn,input,textarea){border-radius:7px;border:1px solid #c8d8cf;box-shadow:1px 2px 4px #bfcdc54d}
+#flowChatSide #staffChatWindow .primary{background:#476f61;color:white}
+
+/* The bed board and intake remain mounted when employee tools open. */
+html body:not(.frontdesk-mode) #flowToolLayout[data-tools]:not([data-tools=""])[data-tools-compact=false] #boardArea {
+ display:grid!important;grid-template-columns:minmax(0,var(--split-left-percent,56%)) 8px minmax(0,1fr)!important;
+ gap:4px!important;align-items:start;
+}
+html body #flowToolLayout[data-tools]:not([data-tools=""]) #boardArea>.beds-region {grid-area:1/1!important;min-width:0}
+html body #flowToolLayout[data-tools]:not([data-tools=""]) #boardArea>#splitResizeHandle {grid-area:1/2!important}
+html body #flowToolLayout[data-tools]:not([data-tools=""]) #boardArea>#sidePanelList {grid-area:1/3!important;min-width:0;max-width:100%}
+html body #flowToolLayout[data-tools]:not([data-tools=""])[data-tools-compact=true]>#flowToolMain {display:block!important;max-height:none;overflow:visible}
+html body:not(.frontdesk-mode) #flowToolLayout[data-tools]:not([data-tools=""])[data-tools-compact=true] #boardArea {display:block!important}
+html body #flowToolLayout[data-tools]:not([data-tools=""])[data-tools-compact=true] #splitResizeHandle {display:none!important}
+html body #equipmentDock .equipment-heading {display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+html body #equipmentDock .equipment-count {margin:0 0 0 auto!important;font-size:11px!important;white-space:nowrap}
+html body #equipmentDock .equipment-heading [data-action=next-undo] {margin:0;font-size:11px!important}
+html body #equipmentDock {container-type:inline-size}
+html body #equipmentDock .equipment-content {grid-template-columns:minmax(0,1fr) max-content;gap:5px;align-items:start}
+html body #equipmentDock .equipment-idle {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;align-items:stretch}
+html body #equipmentDock .equipment-badge {min-width:0;max-width:100%;width:100%;padding:4px 2px!important;gap:2px;justify-content:center}
+html body #equipmentDock .equipment-badge b {font-size:clamp(10px,2.5cqw,13px);white-space:normal;overflow-wrap:anywhere}
+html body #equipmentDock .equipment-utilities {display:grid;justify-items:end;gap:2px;max-width:80px;padding:0}
+html[data-theme] body #equipmentDock .equipment-utilities button.btn[data-action=care-hub] {
+ display:block!important;white-space:nowrap!important;font-size:10px!important;line-height:1.3!important;padding:3px 5px!important;
+}
+@container(max-width:365px){html body #equipmentDock .equipment-content{grid-template-columns:1fr}html body #equipmentDock .equipment-utilities{display:flex;max-width:none;justify-content:flex-end;gap:6px} }
+html body #flowOpenChoices:not([hidden]) {position:fixed;inset:auto;margin:0;z-index:2500;display:grid;grid-template-columns:1fr;gap:4px;width:158px;max-width:calc(100vw - 16px);padding:7px;background:var(--surface,#f5f8f7);color:var(--text,#213d35);border:1px solid var(--line,#c8d8d0);border-radius:13px;box-shadow:0 6px 24px #243f3738}
+#flowOpenChoices .btn {text-align:start;padding:8px 10px!important}
+html body #flowDockCall {
+ position:fixed;z-index:102;transform:translateX(-50%);display:grid;gap:4px;
+ width:min(380px,calc(100vw - 24px));box-sizing:border-box;padding:10px 12px;
+ border:1px solid var(--line,#c9dad3);border-radius:14px;background:var(--surface,#f3f7f5);box-shadow:0 2px 8px #24403620;
+}
+html body #flowDockCall[hidden]{display:none!important}
+#flowDockCall .flow-dock-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+html body #flowDockCall :is(input,button) {box-sizing:border-box;margin:0;font-family:inherit;font-size:calc(12px * var(--font-scale,1))!important;line-height:1.4}
+#flowDockCall input{min-width:0;width:100%;padding:8px 12px;border:1px solid var(--line,#c9dad3);border-radius:8px}
+#flowDockCall input::placeholder{font-size:inherit;font-weight:400;color:var(--muted)}
+html body #flowDockCall button.btn{min-width:68px;min-height:44px;max-height:none;padding-inline:16px!important;white-space:nowrap}
+#flowDockCall output{display:block;text-align:center;font-size:11px;line-height:1.5;word-break:keep-all;color:var(--muted,#53685f);letter-spacing:normal}
+#flowDockCall output:empty{display:none}
+#flowDockCall output[data-receipt]{white-space:nowrap}
+@media(max-width:360px){
+ html body #flowDockCall{padding-inline:10px}
+ html body #flowDockCall button.btn{min-width:64px;padding-inline:12px!important}
+}
+#trainingGuide .lesson-phases {display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}
+#trainingGuide .lesson-phases span {font-size:12px;border:1px solid #c4d7ce;border-radius:8px;padding:3px 8px}
+#trainingGuide .lesson-phases [aria-current=step] {background:#2a6353;color:white;border-color:#2a6353;font-weight:bold}
+#trainingGuide .lesson-intake {margin:4px 0}
+/* A full intake queue must never compress the adjacent device dock. */
+html body #sidePanelList>#equipmentDock {flex:0 0 auto;min-height:max-content}
+html body #sidePanelList>#waitingDock.waiting-dock {flex-shrink:0;max-height:min(36vh,360px);overflow-y:auto!important}
+
+/* Equipment occupies a full row. The footer contains handling and inspection only. */
+html body #equipmentDock .equipment-content {grid-template-columns:minmax(0,1fr);gap:4px}
+html body #equipmentDock .equipment-utilities {display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;max-width:none;padding:4px 0 0;border-top:1px solid var(--line)}
+html body #equipmentDock .equipment-utilities p {margin:0;font-size:11px!important;color:var(--muted);line-height:1.5;word-break:keep-all}
+html body #equipmentDock .equipment-utilities .care-stopped {justify-content:flex-start;font-variant-numeric:tabular-nums}
+html body #equipmentDock .equipment-utilities .care-stopped[hidden] {display:none!important}
+html[data-theme] body #equipmentDock .equipment-utilities button.btn[data-action=care-hub] {margin-left:auto;flex:none;color:var(--accent-text,var(--text));background:transparent!important;border:1px solid var(--line)!important;box-shadow:none!important}
+html body #equipmentDock .equipment-count {font-variant-numeric:tabular-nums}
+
+/* The FLOW work sidebar owns one frame, one chat and the entire available height. */
+#flowToolLayout[data-tools]:not([data-tools=""]){
+ --flow-sidebar-floor:max(calc(8px + env(safe-area-inset-bottom,0px)),var(--r91-access-reserve,0px),var(--flow-sidebar-mobile-reserve,0px));
+ --flow-sidebar-height:max(0px,calc(var(--flow-sidebar-view-bottom,100dvh) - var(--flow-sidebar-top,8px) - var(--flow-sidebar-floor)));
+}
+#flowToolLayout[data-tools-visual-inset=true]{--flow-sidebar-floor:8px}
+#flowToolLayout[data-tools]:not([data-tools=""])[data-tools-compact=false]>#flowToolMain{max-height:var(--flow-sidebar-height)}
+#flowToolLayout>#flowToolGrip:not([hidden]){height:var(--flow-sidebar-height)}
+html body #flowToolsSide:not([hidden]){
+ --tools-inset:12px;box-sizing:border-box;display:flex;flex-direction:column;
+ height:var(--flow-sidebar-height);max-height:none;overflow:hidden;min-height:0;
+ padding:0 var(--tools-inset) 8px!important;
+}
+html body #flowToolLayout[data-tools-compact=true]>#flowToolsSide:not([hidden]){
+ position:fixed;z-index:101;top:var(--flow-sidebar-top,8px);right:max(8px,env(safe-area-inset-right,0px));
+ width:min(var(--flow-tool-width,360px),calc(100% - 16px - env(safe-area-inset-right,0px)));
+ margin:0;box-shadow:0 9px 32px #23443933;
+}
+html body #flowToolsSide>.flow-tools-header{
+ flex:none;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;
+ margin:0 0 5px;padding:4px 0 6px;border-bottom:1px solid var(--line);
+}
+.flow-tools-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#flowToolTitle{margin:0;font-size:15px;font-weight:700;line-height:1.5;letter-spacing:normal}
+html body #flowToolsSide .flow-tools-close{border:0!important;background:transparent!important;box-shadow:none!important;color:var(--muted);font-size:18px!important;min-width:30px;min-height:30px}
+.flow-tools-nav{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:4px;padding:2px;border-radius:9px;background:color-mix(in srgb,var(--text) 5%,var(--surface))}
+html body #flowToolsSide .flow-tools-nav .btn{
+ display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:30px;
+ padding:4px 5px!important;color:var(--muted);background:transparent!important;border:1px solid transparent!important;
+ border-radius:7px;box-shadow:none!important;font-size:12px!important;font-weight:600;white-space:nowrap;
+}
+html body #flowToolsSide .flow-tools-nav .btn[hidden]{display:none!important}
+html body #flowToolsSide .flow-tools-nav .btn[aria-pressed=true]{
+ color:var(--accent-text,var(--text));background:var(--surface-raised,var(--surface))!important;border-color:var(--line)!important;
+}
+#flowToolsSide .flow-tools-nav .btn:hover{color:var(--text)}
+#flowToolsSide :is(.flow-tools-nav .btn,#flowToolSplit):focus-visible{outline:2px solid var(--accent-text,#246759);outline-offset:-1px}
+.flow-tools-nav :is(svg,[data-icon]){width:14px;height:14px;flex:none}
+
+#flowToolStack{display:grid;grid-template-rows:minmax(0,1fr);flex:1;min-width:0;min-height:0}
+#flowToolLayout[data-tools=both] #flowToolStack{grid-template-rows:minmax(0,var(--flow-quick-height,36%)) 16px minmax(0,1fr)}
+#flowToolStack>:is(section,[role=separator])[hidden],#flowQuickSide>[hidden]{display:none!important}
+#flowQuickSide,#flowChatSide{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+#flowToolsSide .flow-tools-section-title{flex:none;margin:3px 0 5px;font-size:13px;font-weight:700;line-height:1.35;letter-spacing:normal}
+#flowToolSplit{position:relative;display:grid;place-items:center;touch-action:none;cursor:row-resize;user-select:none}
+#flowToolSplit::before{content:"";position:absolute;width:100%;height:1px;background:var(--line)}
+#flowToolSplit>span{
+ position:relative;padding:0 10px;border:1px solid var(--line);border-radius:99px;
+ background:var(--surface-raised,var(--surface));color:var(--muted);font:8px/11px system-ui;letter-spacing:2px;
+}
+#flowToolSplit:hover>span,#flowToolSplit:focus-visible>span{border-color:var(--accent-border);color:var(--accent-text)}
+html body #flowToolsSide #flowQuickFrame:not([hidden]){
+ display:block;flex:1;width:100%;height:0;min-height:0;border:0!important;border-radius:0!important;background:transparent;box-shadow:none!important;
+}
+#flowQuickFallback{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:1px;scrollbar-width:thin}
+html body #flowChatSide #staffChatWindow[data-embedded]:not([hidden]){
+ display:flex!important;flex:1;flex-direction:column;gap:4px;height:auto!important;min-height:0!important;max-height:none!important;
+ background:transparent!important;color:var(--text);padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#flowChatSide #staffChatWindow :is(.staff-chat-heading,.chat-quick-call){display:none!important}
+html body #flowToolsSide #staffChatWindow nav {flex:none;gap:3px;padding:0;margin:0 0 2px;border-bottom:1px solid var(--line);background:transparent;border-radius:0}
+html body #flowToolsSide #staffChatWindow [data-chat-tab] {background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;box-shadow:none!important;border-radius:0!important;color:var(--muted);padding:5px 3px}
+html body #flowToolsSide #staffChatWindow [data-chat-tab][aria-pressed=true] {border-bottom-color:var(--accent-text,#246759)!important;color:var(--accent-text,#246759)}
+#flowChatSide #staffChatWindow [data-chat-page]:not([hidden]){display:flex;flex:1;flex-direction:column;min-height:0;min-width:0;gap:3px}
+#flowChatSide #staffChatWindow [data-chat-page=lunch]:not([hidden]){display:block;overflow:auto;overscroll-behavior:contain}
+html body #flowToolsSide #staffChatWindow .staff-chat-history {
+ flex:1 1 0;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;
+ background:transparent;border:0;box-shadow:none;padding:2px 0;
+}
+#flowChatSide [data-chat-page]>:is(form,details,button),#flowChatSide .staff-chat-status{flex:none}
+#flowChatSide #staffChatWindow .staff-chat-games{padding:1px 5px;font-size:11px}
+#flowChatSide #staffChatWindow .staff-chat-games[open]{bottom:40px;max-height:calc(100% - 40px)}
+#flowChatSide #staffChatWindow :is([data-chat-form=chat],[data-chat-form=notes]){border-top:1px solid var(--line);padding-top:4px}
+#flowChatSide #staffChatWindow textarea[name=message]{min-height:34px;max-height:clamp(34px,9dvh,76px);resize:none}
+#flowChatSide #staffChatWindow [data-chat-form=chat] .chat-input-label{
+ position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+html body #flowChatSide #staffChatWindow [data-chat-form=notes]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:3px}
+html body #flowChatSide #staffChatWindow [data-chat-form=notes]>label:first-child{grid-column:1/2;display:flex;align-items:center;gap:3px;font-size:10px}
+html body #flowChatSide #staffChatWindow [data-chat-form=notes]>label:first-child select{width:auto;max-width:100%;min-width:0}
+html body #flowChatSide #staffChatWindow .staff-note-quick{grid-column:2/-1;position:relative}
+html body #flowChatSide #staffChatWindow [data-chat-form=notes]>label:nth-child(3){grid-column:1/3}
+#flowChatSide .r3-quick-replies[open]>div{
+ position:absolute;z-index:2;bottom:100%;left:auto;right:0;width:min(258px,72vw);
+ max-height:min(160px,24dvh);overflow:auto;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--surface-raised,var(--surface));
+}
+
+/* An unusually shallow viewport switches between the same two live panes rather
+   than cropping controls or overwriting the saved height. Normal mode still splits. */
+html body #flowToolLayout[data-tools-tight=true]>#flowToolsSide:not([hidden]){padding-bottom:4px!important}
+html body #flowToolLayout[data-tools-peek=true] #flowToolStack{grid-template-rows:minmax(0,1fr)}
+html body #flowToolLayout[data-tools-tight=true] #flowToolsSide>.flow-tools-header{
+ position:relative;grid-template-columns:minmax(0,1fr);margin-bottom:2px;padding:0 34px 2px 0;
+}
+#flowToolLayout[data-tools-tight=true] .flow-tools-title{display:block;position:absolute;top:0;right:0}
+#flowToolLayout[data-tools-tight=true] :is(#flowToolTitle,.flow-tools-section-title){
+ position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;margin:0;
+}
+html body #flowToolLayout[data-tools-peek=true] #staffChatWindow[data-embedded]{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+html body #flowToolLayout[data-tools-tight=true] #staffChatWindow nav{gap:2px;margin-bottom:0}
+html body #flowToolLayout[data-tools-tight=true] #staffChatWindow [data-chat-tab]{padding:2px 3px}
+#flowToolLayout[data-tools-peek=true] #staffChatWindow [data-chat-page=chat]:not([hidden]){display:contents}
+html body #flowToolLayout[data-tools-peek=true] #staffChatWindow .staff-chat-history{flex:1 0 28px;min-height:28px}
+#flowToolLayout[data-tools-peek=true] #staffChatWindow [data-chat-form=chat]{
+ position:sticky;bottom:0;z-index:1;flex:none;background:var(--surface-raised,var(--surface));padding-top:2px;
+}
+#flowToolLayout[data-tools-peek=true] #staffChatWindow [data-chat-page=notes]:not([hidden]){flex:1 0 auto}
+@media(max-width:500px){html body #flowToolsSide:not([hidden]){--tools-inset:10px}}
+
+#equipmentDock .touch-help {display:none}
+@media(pointer:coarse){#equipmentDock .pointer-help {display:none}#equipmentDock .touch-help {display:inline}}
+
+#flowToolButtons,#flowNavFooter,#flowOpenChoices:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;grid-column:1/-1}
+#flowToolButtons .btn,#flowNavFooter .btn,#flowOpenChoices .btn{min-width:0;width:100%;padding:5px 2px;white-space:nowrap;font-size:12px;border-radius:10px}
+#flowNavFooter{margin-top:auto;padding:8px 4px}#flowNavFooter #practiceEntry{display:inline-flex;justify-content:center;font-size:11px}
+#flowChatSide .staff-chat-heading{display:none!important}
+#flowQuickResults li{padding:6px;border-radius:8px;background:var(--surface)}
+
+html.flow-header-folded:not([data-sage]) #workStatusSurface .work-status-top>:not(.work-status-line),html.flow-header-folded:not([data-sage]) #workStatusSurface .work-status-line>:not(#workSidebarToggle):not(#workConnectionState):not(#mobileInboxShortcut){display:none!important}
+html.flow-header-folded:not([data-sage]) #workStatusSurface,html.flow-header-folded:not([data-sage]) #workStatusSurface .work-status-top{min-height:0;padding-block:1px}
+
+#staffChatWindow [data-chat-page=lunch]:not([hidden]){display:block;overflow:auto}

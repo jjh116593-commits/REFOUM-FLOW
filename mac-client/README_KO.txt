@@ -1,4 +1,4 @@
-RE:FOUM FLOW v1.9.181  |  Mac 테스트 전용
+RE:FOUM FLOW v1.9.183  |  Mac 테스트 전용
 
 macOS 14 Sonoma 이상 · Apple Silicon과 Intel 공용
 맥북 한 대에서 FLOW를 연습할 수 있습니다. 실행 환경과 가상 데이터가 포함되어 있습니다.

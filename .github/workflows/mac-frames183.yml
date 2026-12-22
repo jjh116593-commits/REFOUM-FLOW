@@ -1,0 +1,43 @@
+name: REFOUM FLOW 1.9.183 macOS offline test app
+on:
+  push:
+    branches: [verify/v1.9.183-care]
+    paths: [mac-client/**, validation183/changed/**, .github/workflows/mac-frames183.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    if: github.ref == 'refs/heads/verify/v1.9.183-care'
+    runs-on: macos-15
+    timeout-minutes: 19
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Compile Universal 2 app
+        run: bash mac-client/build.sh
+      - name: Exercise the Mac client with an isolated local FLOW server
+        run: bash mac-client/tests/smoke.sh
+      - name: Create and verify installation media
+        run: bash mac-client/package.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Mac183-screens
+          path: mac-output/screens/*.png
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v6
+        with:
+          name: REFOUM-FLOW-183-test-dmg
+          path: |
+            mac-output/delivery/*.dmg
+            mac-output/delivery/*.txt
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        with:
+          name: REFOUM-FLOW-183-test-pkg
+          path: mac-output/delivery/*.pkg
+          compression-level: 0
+          if-no-files-found: error

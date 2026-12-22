@@ -1,0 +1,142 @@
+name: REFOUM 1.9.183 Windows and web - cumulative installer and device status
+on:
+  workflow_dispatch:
+  push:
+    branches: ['verify/v1.9.183-care']
+    paths: ['validation183/**', '.github/workflows/windows-care183.yml']
+concurrency:
+  group: refoum-windows-v183-checksum
+  cancel-in-progress: true
+env:
+  PYTHONUTF8: 1
+permissions:
+  contents: read
+jobs:
+  functional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python validation183/gen_ci.py
+      - run: node --test validation183/mini.test.cjs
+      - run: python validation183/prepare.py releases/v1.9.182 "$RUNNER_TEMP/part-check" && node validation183/part.cjs "$RUNNER_TEMP/part-check/FLOW_1.9.183/files"
+      - run: node validation183/checksum-regression.cjs "$RUNNER_TEMP/part-check/FLOW_1.9.183"
+      - run: python validation183/functional.py "$RUNNER_TEMP/runtime183" reports/functional
+      - run: node --test validation168/arcade.test.cjs
+      - run: REFOUM_RUNTIME="$RUNNER_TEMP/runtime183" node --test validation183/party.test.cjs validation183/pc180.test.cjs validation183/device.test.cjs validation183/ordering.test.cjs
+      - run: node validation183/travel.test.cjs "$RUNNER_TEMP/runtime183"
+      - name: Test web audio playback readiness without a physical output claim
+        run: |
+          python -m venv "$RUNNER_TEMP/browser159"
+          "$RUNNER_TEMP/browser159/bin/pip" -q install playwright==1.55.0
+          if ! fc-list :lang=ko | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk; fi
+          "$RUNNER_TEMP/browser159/bin/python" -m playwright install --with-deps chromium
+          mkdir -p "$RUNNER_TEMP/runtime183/layout"
+          cp validation183/layout/* "$RUNNER_TEMP/runtime183/layout/"
+          "$RUNNER_TEMP/browser159/bin/python" "$RUNNER_TEMP/runtime183/layout/sage.py"
+          "$RUNNER_TEMP/browser159/bin/python" "$RUNNER_TEMP/runtime183/layout/care.py" "$RUNNER_TEMP/care-shots"
+          "$RUNNER_TEMP/browser159/bin/python" "$RUNNER_TEMP/runtime183/layout/arcade.py" "$RUNNER_TEMP/arcade-shots"
+          "$RUNNER_TEMP/browser159/bin/python" validation183/cases.py "$RUNNER_TEMP/runtime183"
+          "$RUNNER_TEMP/browser159/bin/python" validation183/ui_smoke.py "$RUNNER_TEMP/runtime183" reports/functional/ui-linux.json
+          for case in gesture lease signal muted same-station dismissed; do
+            "$RUNNER_TEMP/browser159/bin/python" validation159/browser.py "$RUNNER_TEMP/runtime183" "$case"
+          done
+          REFOUM_RUNTIME="$RUNNER_TEMP/runtime183" REFOUM_PROOF_DIR=reports/browser "$RUNNER_TEMP/browser159/bin/python" validation183/check_browser.py all
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: functional183, path: reports/functional/, if-no-files-found: error}
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: python validation183/gen_ci.py
+      - run: node --test validation183/mini.test.cjs
+      - shell: powershell
+        run: |
+          python validation183/prepare.py releases/v1.9.182 "$env:RUNNER_TEMP/part183"
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node "$env:RUNNER_TEMP/part183/FLOW_1.9.183/VERIFY_PACKAGE.cjs"
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node validation183/checksum-regression.cjs "$env:RUNNER_TEMP/part183/FLOW_1.9.183"
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node validation183/part.cjs "$env:RUNNER_TEMP/part183/FLOW_1.9.183/files"
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          & "$env:RUNNER_TEMP/part183/SIGNAL_1.9.183/STAFF_FIX67_QUICK_WORK.ps1" -Mode VerifyBuild
+      - name: Exercise the actual 183 receiver against 14000 synthetic visits, reconnect and persistence failures
+        shell: powershell
+        run: ./validation183/connection/windows-test.ps1
+      - name: Verify approved staff install, tamper rejection and recovery
+        shell: powershell
+        run: ./validation183/update-test.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Win32-183
+          path: ${{ runner.temp }}/part183/frames/*.png
+          if-no-files-found: error
+  install:
+    if: "!contains(github.event.head_commit.message, '[frames]')"
+    needs: [functional, windows-build]
+    runs-on: windows-latest
+    timeout-minutes: 260
+    # The installer isolates LOCALAPPDATA; share the browser path through GITHUB_ENV.
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - shell: powershell
+        run: |
+          $env:PLAYWRIGHT_BROWSERS_PATH=Join-Path $env:RUNNER_TEMP "refoum-playwright159"
+          "PLAYWRIGHT_BROWSERS_PATH=$env:PLAYWRIGHT_BROWSERS_PATH" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip -q install playwright==1.55.0
+          if($LASTEXITCODE -ne 0){throw "Playwright install failed"}
+          python -m playwright install chromium
+          if($LASTEXITCODE -ne 0){throw "Chromium install failed"}
+      - uses: actions/download-artifact@v4
+        with: {name: functional183, path: reports/v183}
+      - run: python validation183/gen_ci.py
+      - run: node --test validation183/mini.test.cjs
+      - shell: powershell
+        run: ./validation183/test.ps1
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with: {name: REFOUM-1.9.183-verified-packages, path: final183, if-no-files-found: error}
+      - name: Collect the two synthetic account game screenshots from each Windows workspace
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: REFOUM-1.9.183-webview-games
+          path: reports/v183/connected-*/mini-*.png
+          if-no-files-found: warn
+  publish:
+    needs: install
+    if: github.ref == 'refs/heads/verify/v1.9.183-care'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: REFOUM-1.9.183-verified-packages, path: releases/v1.9.183}
+      - run: |
+          set -euo pipefail
+          test "$(git ls-remote origin "refs/heads/verify/v1.9.183-care" | cut -f1)" = "$GITHUB_SHA"
+          cd releases/v1.9.183
+          sha256sum -c SHA256SUMS.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f REFOUM_FLOW_v1.9.183_Update.zip REFOUM_SIGNAL_v1.9.183_Install_Update.zip SHA256SUMS.txt
+          git commit -m 'Publish verified 1.9.183 cumulative Windows server and staff updates'
+          git push origin HEAD:refs/heads/verify/v1.9.183-care

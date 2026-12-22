@@ -28,12 +28,24 @@ extension FlowClient {
     }
     @MainActor func snapshot(_ name:String) async throws {
         try await Task.sleep(nanoseconds:650_000_000)
+        guard window.styleMask.contains(.fullSizeContentView),window.titleVisibility == .hidden,
+              window.titlebarAppearsTransparent,
+              [.closeButton,.miniaturizeButton,.zoomButton].allSatisfy({ (kind:NSWindow.ButtonType) in
+                  guard let button=window.standardWindowButton(kind) else{return false}
+                  return !button.isHidden && button.window === window && button.frame.width > 0
+              }), abs(window.frame.height-web.bounds.height)<2
+        else {throw QAError.invalid("native AppKit title integration")}
+        print("PASS native full-size content and system controls \(name) \(window.frame)")
         let image=try await web.takeSnapshot(configuration:nil)
         guard let data = image.tiffRepresentation,
               let png = NSBitmapImageRep(data:data)?.representation(using:.png,properties:[:]),
               png.count > 8000,let path=ProcessInfo.processInfo.environment["RF_SHOTS"]
         else { throw QAError.invalid("snapshot") }
         try png.write(to:URL(fileURLWithPath:path).appendingPathComponent(name+".png"))
+        let capture=Process()
+        capture.executableURL=URL(fileURLWithPath:"/usr/sbin/screencapture")
+        capture.arguments=["-x","-o","-l",String(window.windowNumber),path+"/"+name+"-AppKit.png"]
+        do {try capture.run();capture.waitUntilExit();print("AppKit screenshot exit \(capture.terminationStatus)")}catch{print("Screen capture unavailable")}
         print("PASS \(name) WebKit render \(image.size)")
     }
     @MainActor func exercise() async throws {
@@ -54,6 +66,11 @@ extension FlowClient {
         print("PASS two distinct sessions")
         front()
         try await snapshot("02-FLOW")
+        _ = try await web.evaluateJavaScript("document.querySelector('.sgEdit').click();true")
+        try await waitPage("document.querySelector('[data-swatch]')","palette")
+        _ = try await web.evaluateJavaScript("document.querySelector('[data-swatch=\"오션 블루\"]').click();document.querySelector('[data-apply]').click();true")
+        try await waitPage("RFSage.settings().title==='#20567A' && document.querySelector('#sgBrand').offsetWidth>0","theme and brand")
+        try await snapshot("02-Ocean")
         let original=window.frame.size
         let menu=NSMenuItem()
         for (tag,name) in [(1,"signal"),(2,"mini"),(0,"flow")] {
@@ -62,22 +79,32 @@ extension FlowClient {
                 try await waitPage("!document.documentElement.dataset.m180Frame && "+board,"FLOW return")
             } else {
                 try await waitPage("document.documentElement.dataset.m180Frame==='\(name)' && document.querySelector('iframe.m180Frame')?.contentDocument?.querySelector('.quick-green')",name)
-                try await waitPage(tag==1 ? "innerWidth<=420 && innerHeight>360":"innerHeight<=105 && innerWidth<=420",name+" native size")
+                try await waitPage(tag==1 ? "innerWidth<=420 && innerHeight>360":"innerHeight<=105 && innerWidth===424",name+" native size")
                 try await snapshot(tag==1 ? "03-SIGNAL" : "04-Mini")
+                if tag==1 {
+                    let tall=window.frame.height
+                    _ = try await web.evaluateJavaScript("document.querySelector('iframe.m180Frame').contentDocument.querySelectorAll('[data-panel][aria-expanded=true]').forEach(e=>e.click());true")
+                    try await Task.sleep(nanoseconds:800_000_000)
+                    guard window.frame.height < tall-20 else{throw QAError.invalid("fit collapsed content")}
+                    try await snapshot("03-Fold")
+                }
                 if tag==2 {
                     let toggle="document.querySelector('iframe.m180Frame').contentDocument.querySelector('[data-m180-open=queue]').click();true"
                     _ = try await web.evaluateJavaScript(toggle)
-                    try await waitPage("innerHeight>=380","mini queue expanded")
+                    try await waitPage("innerHeight>135 && innerHeight<620","mini queue expanded")
                     try await snapshot("05-Queue")
                     _ = try await web.evaluateJavaScript(toggle)
                     try await waitPage("innerHeight<=105","mini queue collapsed")
+                    _ = try await web.evaluateJavaScript(toggle.replacingOccurrences(of:"=queue",with:"=call"))
+                    try await waitPage("innerHeight>=155 && innerHeight<350","mini call expanded")
+                    try await snapshot("06-Call")
                 }
             }
         }
         try await Task.sleep(nanoseconds:500_000_000)
         guard abs(window.frame.width-original.width)<2,abs(window.frame.height-original.height)<2 else {throw QAError.invalid("FLOW size")}
         print("PASS restored original FLOW dimensions")
-        let post="return (await fetch('/api/signal/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Care-Version':'1.9.181'},body:JSON.stringify({text:'연습 메시지',requestId:crypto.randomUUID()})})).status"
+        let post="return (await fetch('/api/signal/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Care-Version':'1.9.183'},body:JSON.stringify({text:'연습 메시지',requestId:crypto.randomUUID()})})).status"
         let read="return (await (await fetch('/api/signal/chat')).json()).messages.length"
         let code=try await web.callAsyncJavaScript(post,arguments:[:],in:nil,contentWorld:.page)
         let count=try await other.callAsyncJavaScript(read,arguments:[:],in:nil,contentWorld:.page)

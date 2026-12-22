@@ -1,0 +1,402 @@
+/* FLOW and SIGNAL — shared Sage workspace, 1.9.183 */
+html[data-sage]{
+ --std-bar:linear-gradient(110deg,color-mix(in srgb,var(--sg-title) 56%,#166648),color-mix(in srgb,var(--sg-title) 60%,#023f35));
+ --std-paper:#fff;--std-ink:#172f29;--std-muted:#46635a;--std-rule:#d9e6df;--std-shadow:0 2px 4px #18442f0a,0 6px 15px #12382807;
+ --std-key:#1d624e
+}
+html[data-sage] body{font-family:var(--rf-ui-ko);font-variant-numeric:tabular-nums}
+html[data-sage] body :is(.stdBtn,.txOp,.rb-control,.rb-treatment-name,.rb-status,.rb-patient){font-family:var(--rf-ui-ko);letter-spacing:-.015em;line-height:1.35;word-break:keep-all}
+html[data-sage] body :is(.stdBtn,.txOp,.rb-control):focus-visible{outline:3px solid #1877c3!important;outline-offset:1px}
+html[data-sage] body #workStatusSurface :is(.stdBtn,.s-more,#stdCaption)[hidden]{display:none!important}
+html[data-sage].flow-polish body #workStatusSurface .work-status-top{background:var(--std-bar)!important;padding:0 14px!important;min-height:50px;gap:6px}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line{overflow:visible;min-height:48px;gap:6px;align-items:center;flex:1 1 0;min-width:0;user-select:none}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line :where(#sgBrand,.s-station){display:flex!important;align-items:center;gap:7px}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line #sgBrand{display:flex!important;font-size:18px;font-weight:800;padding-inline:4px 12px!important;border:0!important;box-shadow:1px 0 #fff3!important;border-radius:0!important}
+html[data-sage] body #workStatusSurface .stdDrag{flex:1 1 30px;height:42px}
+html[data-sage].flow-polish body #workStatusSurface #r9Refresh{display:none!important}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line .stdBtn{color:var(--sg-ti)!important;background:none!important;box-shadow:none!important;border:none!important;border-radius:7px;white-space:nowrap;font-size:13px;padding:6px 8px;min-height:32px;display:inline-flex;justify-content:center;align-items:center}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line :is(.stdBtn,#mobileInboxShortcut):hover{background:#ffffff24!important}
+html[data-sage] body #workStatusSurface .s-station{font-weight:650}
+html[data-sage] body #workStatusSurface .s-more{letter-spacing:.06em}
+html[data-sage] body #workStatusSurface :is(#mobileInboxShortcut,.s-more,.s-search,#stdCaption){order:10}
+html[data-sage] body #workStatusSurface #stdCaption{display:flex;align-items:center;order:21;gap:0;border-left:1px solid #ffffff44;padding-left:7px}
+html[data-sage].flow-polish body #workStatusSurface #stdCaption .stdBtn{width:40px;height:42px;padding:0}
+html[data-sage].flow-polish body #workStatusSurface #stdCaption .s-close:hover{background:#c94240!important;color:white!important}
+html[data-sage].flow-polish body #workStatusSurface .work-status-top #rfTopStrip{order:0;max-width:38%;gap:5px;border-left:0!important}
+html[data-sage].flow-polish body #workStatusSurface .work-status-top:has(#stdCaption:not([hidden])) #rfTopStrip{margin-right:128px}
+html[data-sage].flow-polish body #workStatusSurface .work-status-top:has(#stdCaption:not([hidden])) #stdCaption{position:absolute;right:6px;top:4px}
+html[data-sage].flow-polish body #workStatusSurface #rfTopStrip :is(button:not(.rf-fold),.external-shortcut:not(.rf-fold)){background:#ffffff15!important;color:var(--sg-ti)!important;font-size:12.5px;border:0!important;box-shadow:none!important}
+html[data-sage].flow-polish body #workStatusSurface :is(#rfTopMore,#rfTopSettings){min-width:31px}
+html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard]{display:flex!important;flex-wrap:nowrap;gap:6px;padding:0 14px;min-height:46px;background:#fffffff2;justify-content:flex-start;align-items:center;box-shadow:0 1px var(--std-rule);border-radius:0;overflow-x:auto;scrollbar-width:none}
+html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] .sgCategory{display:none!important}
+html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] button:not([hidden]){flex-shrink:0;color:var(--std-muted);padding:0 12px;min-height:44px;box-shadow:none;border:0;border-radius:0;background:none;font-size:14px;line-height:1.4;font-weight:650;gap:7px;white-space:nowrap}
+html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] button.s-bed{box-shadow:inset 0 -3px var(--std-key);color:var(--std-key)}
+html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] .sgEdit{margin-left:auto;font-size:13px}
+html[data-sage] body #stdMore{position:fixed;margin:0;padding:6px;border:1px solid var(--std-rule);border-radius:14px;box-shadow:0 8px 32px #0c2d2026;background:#fff;width:235px;max-height:70vh;overflow:auto}
+html[data-sage] body #stdMore button{display:block;background:transparent;border:none;text-align:left;padding:8px 14px;box-shadow:none;color:var(--std-ink);width:100%;font-size:14px}
+html[data-sage] body #stdMore button:hover{background:#e9f3ec}
+html[data-sage] body #workStatusSurface #stdDock{display:flex;position:fixed!important;inset:auto 18px 18px auto!important;border-radius:15px;padding:5px 6px;background:var(--std-bar)!important;box-shadow:0 4px 18px #103d3140,inset 0 0 0 1px #ffffff44;z-index:67;gap:2px}
+html[data-sage] body #workStatusSurface #stdDock button{height:34px;padding:0 11px;gap:6px;border-radius:10px;font-weight:700;font-size:13.5px}
+html[data-sage] body #workStatusSurface #stdDock button svg{width:16px}
+html[data-sage] body #workStatusSurface #stdDock :is(.m180Web,.m180Search,.m180More),html[data-sage] body #workStatusSurface #stdDock.short button[aria-pressed=false],html[data-sage][data-m180-frame] body #workStatusSurface #stdDock{display:none!important}
+html[data-sage] body #workStatusSurface #stdDock .s-fold{padding-inline:6px;font-size:17px}
+html[data-sage] body #stdBrief{white-space:pre-line;max-width:min(350px,94vw);overflow:auto;max-height:64vh;position:fixed;pointer-events:none;color:white;background:#15372ff7;border-radius:12px;box-shadow:0 8px 25px #18383135;padding:11px 15px;font:530 13px/1.65 var(--rf-ui-ko);z-index:900}
+html[data-sage] body #stdBrief:first-line{font-weight:760;color:#c4f5d7}
+html[data-sage] body #boardArea .board-heading{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:3px 0 8px}
+html[data-sage] body :is(#boardArea,#flowToolsSide,#waitingDock) :is(h2,.box-head h2,.waiting-head strong,.flow-tools-title h2,.side-panel-toolbar strong){font:730 16px/1.4 var(--rf-ui-ko)!important;letter-spacing:-.025em!important;color:var(--std-ink)!important}
+html[data-sage] body #boardArea .board-heading :is(button,.btn){font-size:13px;min-height:31px;padding:5px 9px;box-shadow:none;border:1px solid var(--std-rule);border-radius:9px;white-space:nowrap;background:#fff;color:var(--std-muted);display:inline-flex;align-items:center;gap:5px}
+html[data-sage] body #boardArea .board-heading button[aria-pressed=true]{color:white!important;background:var(--std-key)!important}
+html[data-sage] body #boardArea .board-heading #stdRows{display:flex;gap:3px;align-items:center}
+html[data-sage] body #boardArea #sgStrip:not([hidden]){display:grid;grid-template-columns:repeat(var(--strip-count),minmax(64px,1fr));gap:6px;overflow:auto;padding:0 1px 12px}
+html[data-sage] body #boardArea #sgStrip[data-rows="2"]{grid-template-columns:repeat(round(up,calc(var(--strip-count) / 2),1),minmax(82px,1fr))}
+html[data-sage] body #boardArea #sgStrip button{border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:6px 10px;height:34px;gap:3px;box-shadow:none;background:var(--scol,#fff);border:1px solid color-mix(in srgb,currentColor 20%,transparent);color:var(--sfg,#46645a);min-width:0}
+html[data-sage] body #boardArea #sgStrip button b{font-size:14px;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-sage] body #boardArea #sgStrip button time{font-size:12px;font-weight:680}
+html[data-sage] body #boardArea #sgStrip button:hover{box-shadow:inset 0 0 0 1px currentColor}
+#sgStrip [data-stage=run]{--scol:#dff4e9;--sfg:#066a50}
+#sgStrip [data-stage=near],#sgStrip [data-stage=warn],#sgStrip [data-stage=off]{--scol:#ffead7;--sfg:#a54109}
+#sgStrip [data-stage=hold],#sgStrip [data-stage=clean]{--scol:#fff0da;--sfg:#805000}
+#sgStrip [data-stage=end]{--scol:#ede9fa;--sfg:#6547a1}
+#sgStrip [data-stage=wait]{--scol:#e4f0fc;--sfg:#225793}
+
+html[data-sage] body #boardArea #sgStrip button[data-action]{width:100%!important;max-width:none!important}
+html[data-sage] body #boardArea .beds-region .board-heading #bedBoardControls{margin:0 0 0 auto!important;position:static!important;width:auto!important;flex-wrap:wrap}
+html[data-sage] body #boardArea .beds-region .board-heading #bedBoardControls button{font-size:12px!important;padding:5px 7px!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard]{background:var(--std-paper)!important;box-shadow:var(--std-shadow)!important;border:1px solid var(--std-rule)!important;border-radius:15px!important;padding:11px 13px!important;gap:6px;min-width:0;container-type:inline-size}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard].selected{border-color:var(--std-key)!important}
+html[data-sage] body #board.rb-board .rb-card[data-flag="종료 임박"]{border-color:#f19842!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-head{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-areas:"bed person state"!important;align-items:center;gap:8px!important;padding:0!important;min-height:30px}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-head .rb-bed-name{position:static!important;clip-path:none!important;width:max-content!important;height:30px;min-width:34px!important;max-width:110px;margin:0!important;padding:3px 9px!important;border-radius:9px!important;text-align:center!important;font-weight:780;font-size:17px!important;line-height:1.26!important;background:#e0f2e7!important;color:#1c5940!important;box-shadow:none!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard][data-rb-status=available] .rb-head .rb-bed-name{margin:-11px 0 0 -13px!important;padding:4px 27px 4px 15px!important;background:linear-gradient(145deg,#fff0df,#ffcfae)!important;clip-path:polygon(0 0,calc(100% - 23px) 0,100% 100%,0% 100%)!important;border-radius:14px 0 0!important;color:#743412!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard][data-rb-status=admitting] .rb-head .rb-bed-name{background:#e0edfc!important;color:#27548c!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard]:is([data-flag="종료 임박"],[data-sg-paused=true]) .rb-head :is(.rb-bed-name,.rb-status){background:#ffeed7!important;color:#97500c!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard][data-flag="치료 종료"] .rb-head :is(.rb-bed-name,.rb-status){background:#efeafd!important;color:#563695!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-identity :is(.rb-chart,.rb-body){font-size:13px!important;color:var(--std-muted)!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-status b{font-size:12px!important;font-weight:680!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-empty{display:flex!important;min-height:75px;align-items:center;justify-content:center;flex:1}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-empty .rb-empty-icon{width:52px!important;height:52px!important;color:var(--std-muted);background:#ecf2f9!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb65-row{padding:4px 0!important;min-height:37px;border-color:#e6eeea!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb65-row .rb-treatment-name{font-size:14px!important;color:var(--std-ink)!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb65-row .rb-control:not(.rb-control-more){padding:3px 8px!important;font-size:12.5px!important;min-height:28px!important;min-width:62px!important;box-shadow:none!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb65-row .r9-check{border:1px solid #cdded6!important;color:#435b50!important;background:var(--std-paper)!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb65-row .r9-check.is-done{color:#006540!important;background:#e2f5e8!important;border-color:#a6dab7!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-card-tools{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center;gap:5px!important;border-top:1px solid var(--std-rule);padding:8px 0 0!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-card-tools button.rb-control{background:var(--std-paper)!important;box-shadow:0 1px 2px #153e2412!important;border:1px solid var(--std-rule)!important;min-height:31px!important;min-width:27px;font-size:12px!important;padding:4px 6px!important;line-height:1.35!important;color:var(--std-ink)!important;border-radius:8px!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-card-tools button.rb-control:is([data-command=admit],.rb-menu-emphasis){background:var(--std-key)!important;color:white!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-card-tools button.rb-control[data-command=discharge]{background:#fff1eb!important;color:#a73925!important;border-color:#f4bead!important;font-weight:750}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-card-tools button.rb-control[data-command=delete]{color:#a44034!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-card-tools button.rb-control:hover{outline:1px solid var(--sg-accent)}
+@container(max-width:420px){
+ html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-card-tools button.rb-control[data-command]:not([data-command=admit],[data-command=discharge]) svg{display:none!important}
+ html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-card-tools button.rb-control{padding:3px 4px!important}
+}
+@container(max-width:336px){
+ html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .rb-head{grid-template-columns:1fr auto!important;grid-template-areas:"bed state" "person person"!important}
+}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .sgRing{width:clamp(104px,24cqi,122px)!important;max-width:100%;box-shadow:none!important}
+html[data-sage] body #board.rb-board .rb-card[data-rb-view=standard] .sgRing [data-sg-time]{font-size:clamp(15px,21cqmin,25px)!important;letter-spacing:-.017em}
+html[data-sage] body :is(#flowToolsSide,#sidePanelList) #waitingDock{font:500 13px/1.45 var(--rf-ui-ko);color:var(--std-ink);background:var(--std-paper)!important;box-shadow:var(--std-shadow)!important;border:1px solid var(--std-rule);border-radius:15px!important}
+html[data-sage] body #flowToolsSide.stdChat #waitingDock{max-height:43%;min-height:100px;overflow:auto;width:100%!important;padding:10px;flex:0 1 auto;margin-bottom:12px}
+html[data-sage] body :is(#flowToolsSide,#sidePanelList) #waitingDock .waiting-ticket{background:var(--std-paper)!important;border:0!important;border-top:1px solid var(--std-rule)!important;box-shadow:none!important;border-radius:0!important;padding:8px 2px!important}
+html[data-sage] body #flowToolsSide.stdChat{background:transparent!important;padding:0 1px 7px!important;box-shadow:none!important;border:none!important}
+html[data-sage] body #flowToolsSide.stdChat .flow-tools-header{background:var(--std-paper);border-radius:14px 14px 0 0;padding:4px 7px}
+html[data-sage] body #flowToolsSide.stdChat #flowToolStack{background:var(--std-paper);border-radius:0 0 14px 14px}
+@media(min-width:980px) and (min-height:640px){
+ html[data-sage].flow-polish body #flowToolLayout[data-tools=chat]:has(#flowToolsSide.stdChat) #flowToolMain #boardArea{display:block!important;grid-template-columns:minmax(0,1fr)!important}
+ html[data-sage].flow-polish body #flowToolLayout[data-tools=chat]:has(#flowToolsSide.stdChat) #flowToolMain #boardArea .beds-region{grid-column:1/-1!important;width:100%!important;min-width:0!important}
+ html[data-sage] body #flowToolLayout[data-tools=chat]:has(.stdChat) #boardArea :is(#splitResizeHandle,#sidePanelList){display:none!important}
+}
+html[data-sage].flow-subpage body #work .quick-green.txOpen .workspace{display:block!important;height:auto;overflow:auto!important;padding:0 5px!important}
+html[data-sage].flow-subpage body #work .quick-green.txOpen .workspace :is([data-area=queue],.map,.legend,.cardhead,.bed-hint){display:none!important}
+html[data-sage].flow-subpage body #work .quick-green.txOpen #quick-bed-menu{border:none!important;background:var(--std-paper)!important;box-shadow:none!important;overflow:visible}
+html[data-sage].flow-subpage body #work .quick-green.txOpen #quick-bed-menu :is(.bed-menu-body,.bed-menu-head){color:var(--std-ink);letter-spacing:-.018em;padding:8px 11px!important}
+html[data-sage].flow-subpage body #work .quick-green.txOpen #quick-bed-menu .bed-menu-head{background:#eff6f1!important;display:flex;gap:5px;border-radius:8px}
+html[data-sage].flow-subpage body #work .quick-green.txOpen #quick-bed-menu .bed-menu-head strong{margin-right:auto}
+html[data-sage].flow-subpage body #work .quick-green.txOpen #quick-bed-menu .txArrow{background:none;border:none;box-shadow:none;font:600 22px/1 var(--rf-ui-ko);width:28px;height:29px}
+html[data-sage].flow-subpage body #work .quick-green.txOpen #quick-bed-menu .txDetail{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+html[data-sage].flow-subpage body #work .quick-green.txOpen #quick-bed-menu .txDetail>p{font-size:15px;font-weight:720}
+.txTimer,.txInfo{display:flex;align-items:center;gap:14px}
+.txTimer{padding:10px 12px;background:#f2f8f4;border-radius:14px}
+.txInfo{flex-direction:column;align-items:flex-start;gap:4px}
+.txInfo strong,.txHeading{font:720 15px/1.4 var(--rf-ui-ko)}
+.txInfo small,.txNote{color:var(--std-muted);font:500 12.5px/1.5 var(--rf-ui-ko)}
+html[data-sage].flow-subpage body #work #quick-bed-menu .txTimer .sgRing{width:97px!important;flex:none}
+html[data-sage].flow-subpage body #work #quick-bed-menu .txTimer .sgRing time{font-size:20px!important}
+.txOps{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:6px}
+html[data-sage].flow-subpage body #work #quick-bed-menu .txDetail button.txOp{background:var(--std-paper)!important;border:1px solid #c9dcd3!important;box-shadow:none!important;color:var(--std-key)!important;font:660 13px/1.3 var(--rf-ui-ko)!important;padding:4px 8px!important;min-height:31px!important;border-radius:8px;white-space:nowrap}
+html[data-sage].flow-subpage body #work #quick-bed-menu .txDetail button.txOp[data-tx=stop]{background:#fff6f3!important;color:#aa3422!important;border-color:#e9b8a8!important}
+html[data-sage].flow-subpage body #work #quick-bed-menu .txDetail button.txOp[data-tx=end]{background:var(--std-key)!important;color:white!important;border-color:var(--std-key)!important}
+html[data-sage].flow-subpage body #work #quick-bed-menu .txDetail button.txOp[data-tx=mode]{padding:2px!important;min-width:25px;box-shadow:none!important;border-color:transparent!important}
+html[data-sage].flow-subpage body #work #quick-bed-menu .txDetail button.txOp[aria-pressed=true]{background:#e1f5eb!important;color:#075d3d!important}
+html[data-sage].flow-subpage body #work #quick-bed-menu .txDetail .menu-therapy.txRow{display:flex;align-items:center;width:100%;padding:5px 0;gap:5px;border-top:1px solid var(--std-rule)}
+html[data-sage].flow-subpage body #work #quick-bed-menu .txDetail .menu-therapy.txRow .sgLabel{flex:1 1 0;font-size:14px;white-space:normal;min-width:0;overflow-wrap:anywhere;font-weight:640}
+html[data-sage].flow-subpage body #work .quick-green .titlebar{background:var(--std-bar)!important}
+html[data-sage].flow-subpage body #work .quick-green .workspace .cardhead h2{font:730 16px/1.4 var(--rf-ui-ko);letter-spacing:-.022em}
+
+
+html[data-sage].flow-polish body #workStatusSurface #sgNav #workSidebarToggle{display:inline-flex!important;align-items:center;gap:6px}
+html[data-sage].flow-polish body #workStatusSurface #sgNav #rfTopStrip{display:flex;flex:0 0 auto;max-width:none!important;gap:5px;order:3;margin-left:auto}
+html[data-sage].flow-polish body #workStatusSurface #sgNav #rfTopStrip :is(button:not([hidden],.rf-fold),a:not([hidden],.rf-fold)){background:#eff5f2!important;white-space:nowrap;color:#305344!important;font-weight:640;font-size:12.5px!important;border-radius:7px!important;padding:5px 9px!important;min-height:30px!important;border:0!important;box-shadow:none!important}
+html[data-sage].flow-polish body #workStatusSurface #sgNav #rfTopStrip[hidden]{display:none!important}
+html[data-sage].flow-polish body #workStatusSurface #sgNav #rfTopStrip .rf-fold{display:none!important}
+html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] .sgEdit{order:5;margin-left:5px;font-weight:640}
+html[data-sage].flow-polish body #workStatusSurface #stdCaption{position:static!important}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line #mobileInboxShortcut{font-size:13px}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line .s-search{order:9}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line #rfTopSettings{order:11}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line #rfTopSettings svg{display:inline-block}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line .s-more{order:12}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line [hidden]{display:none!important}
+html[data-sage].flow-polish body #workStatusSurface:has(#stdCaption:not([hidden])) .work-status-line{overflow:visible!important}
+html[data-sage] body #boardArea #sgStrip[data-rows="1"] button{padding-inline:6px;min-width:76px}
+html[data-sage] body #boardArea #sgStrip[data-rows="1"]{grid-template-columns:repeat(var(--strip-count),minmax(91px,1fr))}
+html[data-sage].flow-polish body #flowToolsSide.stdChat #equipmentDock{display:none!important}
+html[data-sage].flow-polish body #flowToolsSide.stdChat #waitingDock :is(.waiting-ticket,.waiting-ticket strong){font-size:13px!important}
+html[data-sage].flow-polish body #flowToolsSide.stdChat #waitingDock :is(button,select){box-shadow:none!important;font-size:12.5px!important;min-height:30px!important;padding:4px 8px!important}
+html[data-sage].flow-polish body #flowToolsSide.stdChat #waitingDock .waiting-ticket [data-action=assign-queue]{background:var(--std-key)!important;color:#fff!important}
+html[data-sage].flow-polish body #flowToolsSide.stdChat #waitingDock .waiting-ticket{border-top:1px solid var(--std-rule)!important}
+html[data-sage].flow-polish body #flowToolsSide.stdChat #waitingDock .waiting-ticket .waiting-name{font-weight:720}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line :is(.s-search,#mobileInboxShortcut,.s-more,#rfTopSettings){padding:5px 8px!important;min-width:30px!important}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line #rfTopSettings{font-size:0!important;gap:0}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line #rfTopSettings svg{display:inline-block!important;width:18px;height:18px}
+@media(max-width:1050px){
+ html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] button:not([hidden]){padding:0 8px;gap:4px;font-size:13px}
+ html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] #workSidebarToggle{order:-1}
+ html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard]{padding:0 6px}
+ html[data-sage].flow-polish body #workStatusSurface .work-status-top .work-status-line #sgBrand{padding-right:4px!important}
+}
+@media(max-width:820px){
+ html[data-sage].flow-polish body #workStatusSurface .work-status-top{padding:0 5px!important}
+ html[data-sage].flow-polish body #workStatusSurface .work-status-line{gap:3px!important}
+ html[data-sage].flow-polish body #workStatusSurface .work-status-line .stdDrag{flex:1 1 14px}
+ html[data-sage].flow-polish body #workStatusSurface .work-status-line button.s-station{display:none!important}
+ html[data-sage].flow-polish body #workStatusSurface .work-status-line #sgBrand{font-size:0!important;gap:0!important}
+ html[data-sage].flow-polish body #workStatusSurface .work-status-line #workServerSummary{max-width:98px}
+ html[data-sage].flow-polish body #workStatusSurface #stdCaption .stdBtn{width:32px!important}
+ html[data-sage].flow-polish body #workStatusSurface #stdDock{right:9px!important;bottom:66px!important}
+ html[data-sage] body #workStatusSurface #stdDock button{padding:0 6px;min-width:30px;min-height:30px}
+}
+@media(max-width:560px){
+ html[data-sage].flow-polish body #workStatusSurface .work-status-line :is(.s-search,#rfTopSettings){display:none!important}
+ html[data-sage].flow-polish body #workStatusSurface .work-status-line #workCallStatus{max-width:100px}
+ html[data-sage].flow-polish body #workStatusSurface .work-status-line #workServerSummary :is(#workServerLabel,span){display:none}
+}
+html[data-sage][data-theme=dark]{--std-paper:#1c302c;--std-rule:#365149;--std-muted:#c0d4ca;--std-ink:#eef7f1;--std-key:#307758}
+html[data-sage][data-theme=dark] body :is(.txTimer,#stdMore){background:var(--std-paper)}
+
+
+@media(min-width:980px) and (min-height:640px){
+ html[data-sage] body #flowToolLayout[data-tools=chat][data-tools-compact=false]:has(.stdChat){--flow-sidebar-floor:66px}
+ html[data-sage] body #flowToolLayout[data-tools=chat][data-tools-compact=false]:has(.stdChat)>#flowToolMain{max-height:calc(var(--flow-sidebar-height) + 58px)!important}
+ html[data-sage] body .shell:has(#flowToolsSide.stdChat){padding-bottom:10px!important}
+ html[data-sage] body #flowToolLayout:has(#flowToolsSide.stdChat) .room-scroll{padding-bottom:150px}
+}
+html[data-sage] body #flowToolsSide.stdChat #waitingDock .waiting-ticket{font-size:13px!important}
+html[data-sage] body #flowToolsSide.stdChat #waitingDock .waiting-ticket .waiting-info{line-height:1.4}
+html[data-sage] body #flowToolsSide.stdChat #waitingDock .waiting-ticket button[data-action=assign-queue]{border-radius:8px}
+
+
+html[data-sage].flow-polish body:has(#stdDock) .topbar .clinic-heading:not(:has(#headerLogo:not([hidden]))){display:none!important}
+html[data-sage].flow-polish body:has(#stdDock) .topbar{align-items:center!important}
+html[data-sage] body #workStatusSurface #sgNav[data-standard] .sgCategory{display:none!important}
+@media(max-width:1250px){
+ html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] button:not([hidden]){font-size:13px;padding:0 7px;gap:5px}
+ html[data-sage] body #workStatusSurface #stdDock{bottom:15px!important;right:9px!important;gap:1px}
+ html[data-sage] body #workStatusSurface #stdDock button{padding:0 7px;font-size:12px}
+ html[data-sage] body #workStatusSurface #stdDock button svg{display:none!important}
+}
+@media(max-width:1050px){
+ html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] button:not([hidden]){padding:0 6px}
+ html[data-sage].flow-polish body:has(#stdDock) .topbar .kpis{margin-top:0!important}
+}
+@media(max-width:960px){
+ html[data-sage] body #workStatusSurface #stdDock{bottom:62px!important}
+}
+@media(max-width:760px){
+ html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] button:not([hidden]){flex-direction:column;gap:1px;min-height:47px;font-size:12px}
+ html[data-sage] body #workStatusSurface #stdDock{bottom:74px!important}
+}
+html[data-sage].flow-subpage body #work:has(.txOpen) .r10-shared-header{position:sticky!important;top:0;z-index:25;background:var(--std-bar)!important}
+html[data-sage].flow-subpage body #work .quick-green.txOpen:not(.quick-flow-sidebar) .workspace{max-height:max(200px,calc(100dvh - 298px));overscroll-behavior:contain}
+html[data-sage].flow-subpage body #work .quick-green.txOpen #quick-bed-menu .bed-menu-head{position:sticky;top:0;z-index:2;min-height:40px;padding:3px 9px!important}
+html[data-sage].flow-subpage body #work .quick-green.txOpen #quick-bed-menu .txDetail .txTimer .sgRing time{max-width:90%;font-size:19px!important}
+.d18box .stdPolicy,.d18box .stdAgents{display:grid;gap:9px;background:#f7fbf8;color:#1e4035;border:1px solid var(--std-rule);border-radius:15px;padding:16px;margin-block:12px}
+.d18box .stdPolicy .d18line,.d18box .stdAgents .d18line{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.d18box .stdPolicy input[type=number],.d18box .stdPolicy select{width:132px;min-width:84px}
+.d18box .stdPolicy [role=switch]{width:42px!important;min-width:42px!important;height:24px!important;min-height:24px!important;appearance:none;background:#abbdb3;border-radius:18px;position:relative;cursor:pointer}
+.d18box .stdPolicy [role=switch]:checked{background:#16634d}
+.d18box .stdPolicy [role=switch]:before{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:100%;background:white}
+.d18box .stdPolicy [role=switch]:checked:before{left:auto;right:3px}
+
+
+html[data-sage] body[data-clear-mode] #workStatusSurface #stdDock:not(:focus-within){opacity:0!important;pointer-events:none!important}
+
+html[data-sage].flow-subpage body #work .preset-shelf>.preset-edit-trigger:has(.sgEmptyLabel){width:auto!important;min-width:112px;gap:5px;padding:0 9px;font-size:13px}
+html[data-sage].flow-subpage body #work #quick-bed-menu .txDetail .sgBedButtons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:9px 0 4px;border-top:1px solid var(--std-rule)}
+html[data-sage].flow-subpage body #work #quick-bed-menu .txDetail .sgBedButtons button{white-space:normal!important;word-break:keep-all;font-size:13px!important;min-width:0;min-height:34px;padding:4px 2px!important;border-radius:8px!important;box-shadow:none!important}
+html[data-sage].flow-subpage body #work #quick-bed-menu .txDetail .sgBedButtons [data-form=discharge]{grid-column:-2;background:#fff1eb!important;color:#a73925!important;border-color:#ffc6b4!important;font-weight:750}
+html[data-sage].flow-subpage body #work #quick-bed-menu .txDetail .sgBedButtons [data-form=delete]{color:#a44034!important}
+@media(min-width:961px) and (max-height:820px){
+ html[data-sage].flow-polish body .topbar{padding-block:0!important;margin-block:5px!important}
+ html[data-sage].flow-polish body #boardArea #sgStrip:not([hidden]){padding-bottom:4px!important;gap:4px}
+ html[data-sage].flow-polish body #boardArea #sgStrip button{height:30px;padding-block:3px}
+ html[data-sage].flow-polish body #boardArea .board-heading{margin-block:1px 3px!important}
+ html[data-sage].flow-polish body #board.rb-board .rb-card[data-rb-view=standard] .rb65-row{padding:1px 0!important;min-height:32px!important}
+ html[data-sage].flow-polish body #boardArea .care-area-heading{margin-block:4px!important}
+ html[data-sage].flow-polish body #flowDockCall{padding-block:5px!important}
+}
+
+html[data-sage] body #boardArea .beds-region .board-heading #boardWidthHint{display:none!important}
+html[data-sage] body:has(#sgSummary[aria-expanded=false]:not([hidden])) #bedStatusStrip{display:none!important}
+html[data-sage].flow-polish body .topbar #stdRoomLinks{display:flex;gap:5px;align-items:center;margin:0 auto 0 3px;flex:0 0 auto;padding:0 0 0 11px;border-left:1px solid var(--std-rule)}
+html[data-sage].flow-polish body .topbar #stdRoomLinks:not(:has(button:not([hidden]))){display:none!important}
+html[data-sage].flow-polish body .topbar #stdRoomLinks button:not([hidden]){display:inline-flex!important;align-items:center;gap:6px;padding:7px 10px;min-height:34px;white-space:nowrap;font:660 13px/1.35 var(--rf-ui-ko)!important;border-radius:9px!important;color:var(--std-muted)!important;background:var(--std-paper)!important;box-shadow:none!important;border:1px solid var(--std-rule)!important}
+html[data-sage].flow-polish body .topbar #stdRoomLinks button:is(:hover,[aria-expanded=true]){background:var(--std-key)!important;color:white!important}
+html[data-sage].flow-polish body .topbar #stdRoomLinks svg{width:15px;height:15px;flex:none}
+html[data-sage].flow-polish body #boardArea #board>.care-area-heading{justify-content:flex-start!important;gap:7px!important}
+html[data-sage].flow-polish body #boardArea #board>.care-area-heading>div:first-child{margin-right:auto!important}
+html[data-sage].flow-polish body #boardArea #board>.care-area-heading>.stdAreaActions button{margin-inline:0!important;min-height:30px!important;box-shadow:none!important;white-space:nowrap}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line #workCallStatus,
+html[data-sage].flow-polish body #workStatusSurface .work-status-line #workCallStatus :is(span,svg){box-shadow:none!important;filter:none!important;text-shadow:none!important;animation:none!important}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line #workCallStatus[data-warning=true]{background:#fff1e3!important;border:1px solid #ffd9b8!important;color:#923508!important;border-radius:9px!important}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line #workCallStatus:focus-visible{outline:2px solid white!important;outline-offset:2px}
+html[data-sage] body #boardArea #sgStrip button[data-id]{container:bedCell / inline-size;gap:5px;min-width:0!important}
+html[data-sage] body #boardArea #sgStrip button[data-id] b{flex:0 1 auto;min-width:0}
+html[data-sage] body #boardArea #sgStrip button[data-id] time{flex:none;margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px}
+html[data-sage] body #boardArea #sgStrip button[data-id] .stdPatient{display:none;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font:660 13px/1.3 var(--rf-ui-ko);letter-spacing:-.012em;flex:1 1 0}
+@container bedCell (min-width:132px){
+ html[data-sage] body #boardArea #sgStrip button[data-id] .stdPatient{display:block}
+}
+@container bedCell (max-width:96px){
+ html[data-sage] body #boardArea #sgStrip button[data-id]:has(time) b svg{display:none!important}
+ html[data-sage] body #boardArea #sgStrip button[data-id] time{font-size:12px}
+}
+@media(max-width:960px){
+ html[data-sage].flow-polish body .topbar #stdRoomLinks{gap:4px;border:0;margin:0 auto 0 0;padding:0}
+ html[data-sage].flow-polish body .topbar #stdRoomLinks button svg{display:none!important}
+}
+.d18box .stdPolicy .d18line input[role=switch]{flex:0 0 42px!important;max-width:42px!important}
+
+html[data-sage].flow-polish body #boardArea #board>.care-area-heading>.stdAreaActions{gap:6px;align-items:center;flex-wrap:nowrap;display:flex!important;margin-left:auto!important}
+html[data-sage].flow-polish body #boardArea #board>.care-area-heading>.stdAreaActions button{position:static!important;transform:none!important;margin-block:0!important;padding:4px 9px!important;font-size:13px!important}
+@media(max-width:565px){
+ html[data-sage].flow-polish body #workStatusSurface .work-status-line .stdBtn.s-station:not([hidden]){display:none!important}
+ html[data-sage].flow-polish body #workStatusSurface .work-status-line #workServerSummary{max-width:48px!important}
+}
+@media(min-width:961px){
+ html[data-sage].flow-polish body .shell .topbar:has(#stdRoomLinks) #kpis{order:0!important;flex:1 1 auto!important;width:auto!important}
+}
+
+/* Keep the actions grouped at the centre, including short and empty cards. */
+html[data-sage].flow-polish body #boardArea #board.rb-board article.rb-card footer.rb-card-tools{justify-content:center!important;gap:5px!important}
+html[data-sage].flow-polish body #boardArea #board.rb-board article.rb-card footer.rb-card-tools>button{margin-inline:0!important;flex:0 0 auto!important}
+html[data-sage].flow-polish body #flowToolLayout :is(#boardArea .board-heading h2,#board .care-area-heading>div:first-child>strong,#waitingDock .waiting-dock-heading h3,#sidePanelList .box-head h2,#sidePanelList .side-panel-toolbar>strong,#equipmentDock .equipment-heading .equipment-toggle strong){
+ font:740 17px/1.4 var(--rf-ui-ko)!important;letter-spacing:-.025em!important;color:var(--std-ink)!important;word-break:keep-all
+}
+html[data-sage].flow-polish body #flowToolLayout #waitingDock .waiting-dock-heading h3{align-items:center!important;gap:8px!important;margin:0!important;width:fit-content;cursor:help}
+html[data-sage].flow-polish body #flowToolLayout #waitingDock .waiting-dock-heading h3:focus-visible{outline:2px solid #1877c3;outline-offset:2px;border-radius:5px}
+html[data-sage].flow-polish body #flowToolLayout #waitingDock .waiting-dock-heading h3 .waiting-count{font:700 14px/1.4 var(--rf-ui-ko)!important;margin:0!important;padding:2px 9px!important}
+html[data-sage].flow-polish body #flowToolLayout #waitingDock .waiting-dock-heading #waitingDockHelp[hidden]{display:none!important}
+html[data-sage].flow-polish body #flowToolLayout #waitingDock .waiting-dock-heading{gap:10px!important;align-items:center!important}
+html[data-sage].flow-polish body #flowToolLayout #waitingDock .waiting-dock-heading .flex{gap:6px!important}
+html[data-sage].flow-polish body #flowToolLayout #waitingDock .waiting-dock-heading .flex button{font-size:13px!important;min-height:32px!important;padding:4px 8px!important}
+html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock{padding:13px 14px 10px!important}
+html[data-sage] body #staffChatWindow [data-chat-page=chat]{box-sizing:border-box!important;padding:0 12px 12px!important;min-width:0}
+html[data-sage] body #staffChatWindow [data-chat-page=chat] .staff-chat-history{padding-block:10px!important}
+html[data-sage] body #staffChatWindow [data-chat-lines][data-empty=true]>p.small{margin:0!important;padding:10px 4px!important;color:var(--std-muted)!important;font:500 13px/1.55 var(--rf-ui-ko)!important;overflow-wrap:anywhere;word-break:keep-all}
+html[data-sage] body #staffChatWindow [data-chat-page=chat] form[data-chat-form=chat]{padding:8px 0 0!important;gap:7px!important;align-items:end!important;min-width:0}
+html[data-sage] body #staffChatWindow [data-chat-form=chat] label{min-width:0!important}
+html[data-sage] body #staffChatWindow [data-chat-form=chat] textarea[name=message]{box-sizing:border-box!important;font:500 14px/1.5 var(--rf-ui-ko)!important;border:1px solid var(--std-rule)!important;box-shadow:none!important;min-height:40px!important;padding:8px 11px!important;border-radius:11px!important}
+html[data-sage] body #staffChatWindow [data-chat-form=chat] button[type=submit]{height:40px!important;box-shadow:none!important;border-radius:11px!important}
+@media(max-height:665px),(max-width:420px){
+ html[data-sage] body #staffChatWindow [data-chat-page=chat]{padding-inline:9px!important;padding-bottom:9px!important}
+ html[data-sage] body #staffChatWindow [data-chat-page=chat] .staff-chat-history{padding-block:6px!important}
+}
+
+
+/* The send receipt stays aligned with the composer even as it appears or clears. */
+html[data-sage] body #staffChatWindow .staff-chat-status:not(:empty){flex:none!important;box-sizing:border-box!important;margin:0!important;padding:0 13px 10px!important;font-size:12px!important;line-height:1.45!important}
+html[data-sage] body #staffChatWindow:has(.staff-chat-status:not(:empty)) [data-chat-page=chat]{padding-bottom:7px!important}
+html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock .waiting-ticket-list>.rf-wait-row{grid-template-columns:minmax(0,1fr)!important;gap:4px!important}
+html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock .rf-wait-row .rf-wait-line{gap:3px 6px!important}
+html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock .rf-wait-row .rf-wait-line button{padding:2px!important}
+html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock .rf-wait-row .rf-wait-line .waiting-patient-name{font-size:15px!important;font-weight:730!important}
+html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock .rf-wait-row .waiting-ticket-actions{grid-column:1!important;grid-row:auto!important;justify-content:flex-end!important}
+
+
+@container (min-width:275px){
+ html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock .waiting-ticket-list>.rf-wait-row:not(:has(.rf-editor,.waiting-ticket-actions>.btn:nth-child(3))){
+   grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto!important;gap:0 5px!important;
+   & .waiting-ticket-copy{display:contents!important}
+   & .waiting-ticket-copy>*{grid-column:1!important;min-width:0;overflow-wrap:anywhere}
+   & .waiting-ticket-copy>.rf-wait-line{grid-column:1/-1!important;grid-row:1!important;margin-bottom:4px}
+   & .waiting-ticket-actions{grid-column:2!important;grid-row:2/span 5!important;align-self:center!important}
+ }
+}
+
+
+/* FLOW 183. Keep secondary tabs and work actions independent of the caption. */
+html[data-sage]{--std-bar:linear-gradient(106deg,var(--sg-title),color-mix(in srgb,var(--sg-title) 87%,#13281d))}
+html[data-sage].flow-polish body #workStatusSurface .work-status-top{padding-inline:12px!important;box-shadow:none!important}
+html[data-sage].flow-polish body #workStatusSurface .work-status-line:has(#stdCaption:not([hidden])){padding-right:134px!important}
+html[data-sage] body #workStatusSurface .s-pc{order:10;min-width:32px}
+html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] button[aria-pressed=true]::after{content:"";background:var(--std-key);width:6px;height:6px;border-radius:50%;margin-left:3px}
+html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] button:hover{background:#edf4ef}
+html[data-sage] body:has(#stdDock) #r9Access:not(:focus-within){display:none!important}
+@media(min-width:961px){
+ html[data-sage].flow-polish body:has(#stdDock) #flowDockCall{bottom:16px!important;border:1px solid #c8dcd1!important;border-radius:17px!important;padding:8px 12px!important;box-shadow:0 5px 18px #1c373426!important}
+ html[data-sage].flow-polish body:has(#stdDock) #flowDockCall button{box-shadow:none!important}
+}
+html[data-sage] body #kpis .meter183{display:inline-flex;align-items:center;gap:0;padding:1px 2px;border:1px solid #cfe0d7;border-radius:11px;background:#ffffffed;max-width:100%;box-shadow:0 1px 2px #22342806}
+html[data-sage].flow-polish body #kpis .meter183 button.kpi{display:inline-flex!important;align-items:center;justify-content:center;position:relative;min-width:0!important;margin:0!important;padding:0 8px!important;min-height:30px!important;height:30px!important;gap:3px!important;line-height:1!important;border:0!important;border-radius:7px!important;box-shadow:none!important;background:transparent!important;color:var(--meter-color,#455f54)!important}
+html[data-sage] body #kpis .meter183 button+button:before{position:absolute;content:"";inset:7px auto 7px 0;width:1px;background:#dfe8e3}
+html[data-sage].flow-polish body #kpis .meter183 button.kpi:is(:focus-visible,:hover,[aria-pressed=true]){background:color-mix(in srgb,var(--meter-color,#455f54) 10%,white)!important}
+html[data-sage] body #kpis .meter183 button[data-kind=used]{--meter-color:#1e5b9e}
+html[data-sage] body #kpis .meter183 button[data-kind=running]{--meter-color:#096444}
+html[data-sage] body #kpis .meter183 button:is([data-kind=soon],[data-kind=service]){--meter-color:#96530a}
+html[data-sage] body #kpis .meter183 button[data-kind=review]{--meter-color:#b62b38}
+html[data-sage] body #kpis .meter183 button.kpi strong{font:730 15px/1 var(--rf-ui-ko)!important;color:inherit!important}
+html[data-sage] body #kpis .meter183 button.kpi small{font:650 12px/1 var(--rf-ui-ko)!important;color:#496154!important;margin-left:-2px}
+html[data-sage] body #stdBrief{width:max-content;max-width:min(315px,94vw)!important;min-width:min(230px,89vw);font:550 13px/1.55 var(--rf-ui-ko);letter-spacing:-.01em;padding:11px 15px;box-shadow:0 5px 16px #162c2630;pointer-events:auto!important;word-break:keep-all;overflow-wrap:anywhere;overscroll-behavior:contain}
+html[data-sage] body #stdBrief strong{font-size:15px;display:block;color:#ccf8e1;margin-bottom:3px}
+html[data-sage] body #stdBrief div{display:flex;gap:15px;justify-content:space-between;padding-block:3px;align-items:baseline}
+html[data-sage] body #stdBrief div+div{border-top:1px solid #ffffff29}
+html[data-sage] body #stdBrief span{font-weight:700;text-align:right;color:#d6f4de}
+html[data-sage] body #boardArea #sgStrip{margin-block:3px 9px!important;gap:7px!important}
+html[data-sage] body #boardArea #sgStrip button[data-id]{gap:6px;padding-inline:9px}
+html[data-sage] body #boardArea #sgStrip button[data-id] time{flex:none}
+html[data-sage] body #boardArea #sgStrip button[data-id] b{flex-shrink:0}
+html[data-sage] body #boardArea #sgStrip button[data-id] .stdPatient{flex:1}
+html[data-sage] body #board.rb-board article[data-rb-view=standard] .rb-card-tools{row-gap:5px}
+html[data-sage] body #board.rb-board article[data-rb-view=standard] .rb-card-tools button{box-shadow:none!important}
+html[data-sage] body #board.rb-board article[data-rb-view=standard] .rb-status{max-width:none;word-break:keep-all}
+html[data-sage] body #board.rb-board article[data-rb-view=standard]:not(:has(.rb-patient)){min-height:140px!important}
+html[data-sage] body #board.rb-board article[data-rb-view=standard]:not(:has(.rb-patient)) .rb-empty{min-height:45px!important;padding-block:3px!important}
+html[data-sage].flow-polish body #flowToolsSide :is(#waitingDock,#staffChatWindow){min-width:0;overflow-x:hidden}
+html[data-sage].flow-polish body #flowToolsSide #staffChatWindow textarea{min-width:0!important}
+html[data-sage] body #flowToolsSide #waitingDock .waiting-ticket{padding-block:9px!important}
+html[data-sage] body #modal:has(.cal183){width:min(1170px,96vw)!important;max-width:96vw!important}
+html[data-sage] body #modal .calendar-toolbar.cal183{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 9px}
+html[data-sage] body #modal .cal183 .calendar-navigation{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+html[data-sage] body #modal .cal183 :is(button,input,summary){font-size:13px!important;box-shadow:none!important;line-height:1.3;min-height:33px;padding:6px 10px;border-radius:8px}
+html[data-sage] body #modal .secondary183{font-weight:600;color:#42594f;font-size:13px}
+html[data-sage] body #modal .cal183 details{position:relative}
+html[data-sage] body #modal .cal183 summary{cursor:pointer;background:#f4f7f5;color:#35584a;border:1px solid #d6e1da}
+html[data-sage] body #modal .cal183 details[open]>div{display:grid;position:absolute;top:calc(100% + 5px);right:0;z-index:20;gap:5px;min-width:174px;padding:8px;border:1px solid #d6e1da;border-radius:12px;box-shadow:0 8px 22px #182c2524;background:white;max-height:44vh;overflow:auto}
+html[data-sage] body #modal .cal183 details[open] .help183{width:min(295px,79vw);font:500 13px/1.65 var(--rf-ui-ko);padding:14px}
+html[data-sage] body #modal:has(.cal183) .calendar-scroll{max-height:calc(86dvh - 218px)!important;min-height:180px;overscroll-behavior:contain}
+html[data-sage] body #modal .cal183+.calendar-scroll .calendar-table{table-layout:fixed;width:100%!important;min-width:580px!important;background:#fff}
+html[data-sage] body #modal .cal183+.calendar-scroll .calendar-table :is(td,th){min-width:0!important;padding:3px!important;height:32px!important;font-size:13px}
+html[data-sage] body #modal .cal183+.calendar-scroll .calendar-table :is(td,th):first-child{width:65px!important}
+html[data-sage] body #modal .cal183+.calendar-scroll .calendar-table td{background:#fff}
+html[data-sage] body #modal .cal183+.calendar-scroll .calendar-table td:is(:hover,:focus-within){background:#edf6ef}
+html[data-sage] body #modal .cal183+.calendar-scroll .calendar-table .calendar-add{min-height:24px!important;height:24px!important;color:#48714d}
+@media(hover:hover){html[data-sage] body #modal .cal183+.calendar-scroll .calendar-table td:not(:hover,:focus-within) .calendar-add{opacity:.16}}
+@media(max-width:700px){
+ html[data-sage] body #modal .cal183 .calendar-navigation{position:relative}
+ html[data-sage] body #modal .cal183 details{position:static}
+ html[data-sage] body #modal .cal183 details[open]>div{right:0;min-width:100%}
+ html[data-sage].flow-polish body #kpis .meter183 button.kpi{padding:0 5px!important}
+ html[data-sage].flow-polish body #kpis .meter183 svg{width:13px}
+}
+
