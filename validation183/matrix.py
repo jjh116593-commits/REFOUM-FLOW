@@ -35,7 +35,7 @@ def make(group,sealed):
  def key(n):return '$previousBuild' if n==143 else '$build'+str(n)
  program=lines(1,11)+[' if($LASTEXITCODE){throw "Candidate preparation failed"}']
  if group=='early':program+=lines(12,21)
- if group=='first':program+=lines(22,43)
+ if min(targets)>=156:program+=lines(22,43)
  program+=lines(44,55)+lines(428)
  if sealed:
   program+=[''' $media=Join-Path $root 'sealed'
@@ -98,6 +98,11 @@ def make(group,sealed):
  Write-Host 'PASS server and staff {group} sealed={sealed}'
 """]+lines(497)
  assert program[-1].startswith('}finally')
+ script='\n'.join(program)
+ for n in targets:
+  assert f'REFOUM_V{n}_SOURCE' in script and f'REFOUM_V{n}_BUILD' in script
+ for n in (151,152,153,154,155,156,157,158,159):
+  if f'FLOW_1.9.{n}/files' in script:assert f'REFOUM_FLOW_v1.9.{n}_Update.zip' in script
  (v/'run-group.ps1').write_text('\n'.join(program)+'\n',encoding='utf-8-sig')
 if __name__=='__main__':
  if sys.argv[1]=='bind':bind()
