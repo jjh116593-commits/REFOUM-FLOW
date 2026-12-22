@@ -1,0 +1,31 @@
+name: FLOW server checksum history
+on:
+  workflow_dispatch:
+  push:
+    branches: ['verify/**', 'fix/**', 'update/**']
+    paths: ['validation*/prepare.py', 'validation*/checksum-list.cjs', 'validation*/repair.py', 'scripts/verify-flow-inventories.cjs', 'tests/flow-inventory-gate.py', '.github/workflows/checksum-history.yml']
+  pull_request:
+    paths: ['validation*/prepare.py', 'validation*/checksum-list.cjs', 'validation*/repair.py', 'scripts/verify-flow-inventories.cjs', 'tests/flow-inventory-gate.py', '.github/workflows/checksum-history.yml']
+permissions:
+  contents: read
+jobs:
+  historical:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python validation182/prepare.py releases/v1.9.181 "${{ runner.temp }}/history"
+      - run: node validation182/checksum-regression.cjs "${{ runner.temp }}/history/FLOW_1.9.182"
+      - run: python tests/flow-inventory-gate.py "${{ runner.temp }}/history/FLOW_1.9.182"
