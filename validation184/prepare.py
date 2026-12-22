@@ -46,6 +46,14 @@ for name,meta in delta['flow'].items():
 for identity in ['SOURCE_COMMIT.json','SOURCE_INFO.json','RELEASE_APPROVAL.json','SHA256SUMS.txt']:
  shutil.copyfile(native/identity,staff/identity)
 assert P.tree_inventory(native)==P.tree_inventory(staff)
+# These are stable helper names, not the release number. Catch mismatched
+# reflection bindings before launching the Windows scenarios.
+receiver=(native/'WindowsApp/src/ReceiverApp.cs').read_text(encoding='utf-8-sig')
+for script in ('update-test.ps1','final-agent.ps1'):
+ bindings=(here/script).read_text(encoding='utf-8-sig')
+ for method,prefix in [('GetField','const string '),('GetMethod','static bool ')]:
+  helper=re.search(method+r"\('([A-Za-z0-9]+)'",bindings)[1]
+  assert prefix+helper in receiver,(script,helper)
 for pkg in (native,staff):
  for name,meta in delta['native'].items():
   p=pkg/'WindowsApp'/name
@@ -107,7 +115,7 @@ for pkg in (staff,native,flow):
 업무 도구에서 빠른 검색, 분리창, 화면 가리기, 개인 화면 설정과 PC 점검을 이용하세요.
 외부 웹에는 환자 정보와 비밀번호가 포함된 URL을 입력하지 마세요. 공용 PC에서는 외부 사이트에서도 로그아웃하세요.
 직원 라운지와 예약, 첨부, 여행의 별도 저장 자료는 서버 데이터 폴더를 통째로 백업하세요.
-직원 PC 자동 업데이트는 182 설치 후 관리자가 허용한 후속 버전부터 지원합니다.
+Windows 창 테마는 서버와 직원 앱 양쪽 모두 1.9.184로 업데이트한 후 앱을 다시 실행하면 적용됩니다. 1.9.181 이상 직원 앱은 관리자가 자동 업데이트를 허용하고 연결·예약 조건을 충족하면 자동 설치할 수 있습니다.
 버블팡은 조준 후 발사, 사천성은 그림패와 전통 마작패를 선택할 수 있습니다.
 혼자 하는 게임과 기록은 브라우저와 직원 계정별로 저장합니다. 오늘의 도전은 일반 판과 따로 저장됩니다.
 버블팡과 사천성 직원 대전은 방에서 함께 일시정지할 수 있습니다. 서버를 재시작하면 해당 대전과 대화가 사라집니다.

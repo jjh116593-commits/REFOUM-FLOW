@@ -444,7 +444,7 @@ html[data-edge184][data-m180-mode=signal] body #work #r9QuickLayout>.quick-green
  min-height:0!important;overflow:auto!important;overscroll-behavior:contain
 }
 html[data-edge184][data-win182] body #work #r9QuickLayout header.titlebar{
- border-radius:0!important;margin:0!important;width:100%!important
+ box-shadow:none!important;border-color:transparent!important;border-radius:0!important;margin:0!important;width:100%!important
 }
 html[data-edge184][data-win182][data-m180-mode=mini] body{display:flex!important;flex-direction:column}
 html[data-edge184][data-win182][data-m180-mode=mini] body .m180Mini{flex:none}
@@ -495,6 +495,25 @@ html[data-edge184][data-win-max184][data-m180-mode=mini] body{background:var(--s
  html[data-edge184] body>.shell,
  html[data-edge184][data-win182] #work,
  html[data-edge184][data-win182] .quick-green{
-  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--sg-title,#506b59) 58%,transparent) transparent
+  scrollbar-width:thin;scrollbar-color:var(--rf-thumb184,transparent) transparent
+ }
+}
+
+@media(forced-colors:none){
+ html[data-edge184][data-scroll184]{--rf-thumb184:color-mix(in srgb,var(--sg-title,#506b59) 65%,transparent)}
+ html[data-edge184][data-win182] body #work #r9QuickLayout .titlebar :is(.rf-max182),
+ html[data-edge184][data-win182] body .m180Mini .m180MiniBar button.rf-mini-max184{
+  position:relative;font-size:0!important
+ }
+ html[data-edge184] :is(.rf-max182,.rf-mini-max184)::after,
+ html[data-edge184][data-win-max184] :is(.rf-max182,.rf-mini-max184)::before{
+  content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  box-sizing:border-box;width:11px;height:11px;border:1.5px solid currentColor;border-radius:2px
+ }
+ html[data-edge184][data-win-max184] :is(.rf-max182,.rf-mini-max184)::after{
+  transform:translate(-65%,-35%);width:10px;height:10px
+ }
+ html[data-edge184][data-win-max184] :is(.rf-max182,.rf-mini-max184)::before{
+  transform:translate(-35%,-65%);width:10px;height:10px;clip-path:polygon(0 0,100% 0,100% 100%,80% 100%,80% 20%,0 20%)
  }
 }

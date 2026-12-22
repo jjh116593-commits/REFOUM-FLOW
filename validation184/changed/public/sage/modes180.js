@@ -36,7 +36,17 @@
      e.preventDefault();e.stopPropagation();
      bus.postMessage(host().chatHost?'r180:resize184':'rf181:resize184')
     });
-    document.body.append(edges)
+    document.body.append(edges);
+    // Keep the content scrollbar discoverable to wheel, keyboard and
+    // pointer users without drawing a permanent strip next to the frame.
+    let fade;
+    function reveal(){
+     html.setAttribute('data-scroll184','');
+     clearTimeout(fade);
+     fade=setTimeout(()=>html.removeAttribute('data-scroll184'),1150)
+    }
+    document.addEventListener('scroll',reveal,{capture:true,passive:true});
+    document.addEventListener('pointermove',e=>{if(e.clientX>=innerWidth-32)reveal()},{passive:true})
    }
    html.toggleAttribute('data-win-max184',full);
    for(const b of all('.rf-max182,.rf-mini-max184')){

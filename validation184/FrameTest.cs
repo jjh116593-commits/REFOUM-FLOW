@@ -179,6 +179,8 @@ class FrameTest {
     Wait(w.CoreWebView2.ExecuteScriptAsync("document.querySelector('#board article footer [data-command=discharge]').focus()"));
     Settle(550);
     Check(Js(w,"[...document.querySelectorAll('#board article:first-of-type footer [data-command=discharge]')].some(b=>{const r=b.getBoundingClientRect();return r.width>0&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})"),"Accessible discharge button in maximized window");
+    Wait(w.CoreWebView2.ExecuteScriptAsync("document.activeElement?.blur();document.querySelector('body>.shell').scrollTop=0"));
+    Settle(480);
     Shot(u,w,args[1],"FLOW-max");
     Wait(w.CoreWebView2.ExecuteScriptAsync("document.querySelector('#stdCaption .s-max').click()"));
     Until(()=>u.WindowState==FormWindowState.Normal,"Window did not restore");
