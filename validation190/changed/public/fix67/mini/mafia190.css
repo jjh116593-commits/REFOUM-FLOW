@@ -1,0 +1,54 @@
+/* Chat and ballots belong to the active table. No floating overlay or page-wide selectors. */
+.pmGame-mafia{max-width:560px;gap:8px;line-height:1.45}
+.mfStatus,.mfTalk header{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.mfStatus{padding:6px 8px 6px 12px;background:var(--glow);border:1px solid var(--line);border-radius:14px}
+.mfStatus b,.mfTalk header b,.mfLine b{color:var(--accent)}
+.mfStatus span,.mfTalk small,.mfProgress,.mfStamp,.mfEmpty{font-size:.88em;color:var(--sub)}
+.mfStatus .line,.mfQuick .line{padding:5px 8px;font-size:.94em;min-height:36px}
+.mfNews{padding-inline:4px;font-size:.93em;font-weight:650;color:var(--sub)}
+.mfTable,.mfTalk,.mfBallot,.mfQuick{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.mfTable{gap:12px}
+.mfTalk{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:10px}
+.mfTalk header{padding-inline:2px}
+.mfTalk .messages{padding:0 4px;min-height:75px;max-height:clamp(126px,19dvh,170px);overscroll-behavior:contain;scrollbar-color:var(--fine) transparent}
+.mfTalk .messages:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.mfTalk input{background:var(--cream);font-size:1em}
+.mfTalk .arSay .line{background:var(--accent);color:var(--accentText);min-height:40px;border:none;padding:7px 15px}
+.mfTalk.mfTeam{border:2px solid var(--focus)}
+.mfStamp,.mfEmpty,.mfProgress{text-align:center}
+.mfLine{display:grid;justify-items:start;gap:2px;margin-block:6px;word-break:normal;overflow-wrap:anywhere}
+.mfLine b{font-size:.86em}
+.mfLine.mfMine{justify-items:end}
+.mfLine span{background:var(--glow);max-width:95%;padding:6px 10px;border-radius:4px 12px 12px;word-break:normal;overflow-wrap:anywhere;line-height:1.5;font-size:.97em}
+.mfLine.mfMine span{background:var(--accent);color:var(--accentText);border-radius:12px 4px 12px 12px}
+.mfQuick{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.mfBallot{align-content:start}
+.mfBallot .pmSeat{min-height:66px;gap:1px;padding-block:5px}
+.mfBallot .pmSeat :is(i,img){width:1.9em}
+.mfBallot .pmSeat b{font-size:.94em}
+.mfBallot .pmSeat[aria-pressed=true] b{color:var(--accent)}
+.mfBallot .pmSeat.pmOut{opacity:.74}
+.mfBallot .primary{overflow-wrap:anywhere}
+.mfBallot .pmPeople{gap:6px}
+@container mini (min-width:760px){
+ .pmGame-mafia{max-width:1040px;gap:12px;padding-inline:20px}
+ .mfTable{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+ .mfTalk{grid-template-rows:auto minmax(0,1fr) auto;padding:14px;gap:12px}
+ .mfTalk .messages{max-height:none;height:100%;min-height:240px;contain:size}
+ .mfBallot .pmSeat{min-height:84px}
+ .mfBallot .pmSeat :is(i,img){width:2.25em}
+ .mfBallot .line{min-height:42px}
+ .mfArchive{overflow:auto;max-height:400px}
+}
+@container mini (max-width:330px){
+ .mfStatus{padding-inline:6px}
+ .mfStatus .line,.mfQuick .line{padding-inline:4px}
+ .mfBallot .pmPeople{gap:4px}
+}
+@container mini (max-width:420px){
+ .pmGame-mafia{gap:6px}
+ .mfTable{gap:9px}
+ .mfTalk .messages{max-height:clamp(112px,16dvh,140px)}
+ .mfBallot .pmSeat{min-height:62px;padding-block:3px}
+ .mfBallot .pmSeat :is(i,img){width:1.68em}
+}
