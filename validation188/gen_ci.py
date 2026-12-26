@@ -14,6 +14,20 @@ for file in [p/n for n in 'functional.py test.ps1 staff.ps1 cycle.cjs connected.
   core=delta['flow']['src/core.js']
   assert data.count(core['before'].encode())==1
   data=data.replace(core['before'].encode(),core['after'].encode())
+ if file.name=='sage.py':
+  # Next timed therapy is now a single explicit start above its marked row.
+  # Guard against accidental autostart, duplicate controls and wrong therapy.
+  anchor=b"  expect(L('.txRow [data-tx=start]').first).to_be_visible()"
+  assert data.count(anchor)==1
+  data=data.replace(anchor,"""  planned=L('.txDetail .wardPlan')
+  expect(planned.locator('[data-tx=start].wardStart')).to_be_visible()
+  expect(planned.locator('[data-tx=start]')).to_contain_text('다음 치료 시작')
+  expect(planned.locator('.sgTreatment')).to_have_text('시작 전')
+  marked=L('.txRow[data-ward-next]')
+  expect(marked).to_have_count(1)
+  expect(marked.locator('.sgLabel')).to_have_text(planned.locator('.txInfo strong').inner_text())
+  expect(marked.locator('[data-tx=start]')).to_have_count(0)
+  expect(L('.txOps [data-tx=pause]')).to_have_count(0)""".encode())
  if file.name=='cycle.cjs':
   data=data.replace(b'185,186].includes(baseline)',b'185,186,187].includes(baseline)')
   pin=json.loads((p/'delta.json').read_text())['flow']['public/index.html']['after'].encode()
