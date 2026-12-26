@@ -39,3 +39,14 @@ test('189: no arbitrary labels or patient text in short-lived diagnostic counter
  assert.equal(m.report()[0].stats.work.n,1);
  assert.ok(!JSON.stringify(m.recent()).includes('sensitive'));
 });
+test('189: ignore malformed and third-party resource names without interrupting the browser',async()=>{
+ const vm=require('node:vm');
+ const window={};let notify;
+ const noop=()=>{};
+ const context={URL,document:{addEventListener:noop},addEventListener:noop,window,location:{origin:'https://clinic.example'},
+  PerformanceObserver:class {constructor(cb){notify=cb}observe(){}}};
+ vm.runInNewContext(await fs.readFile(path.join(__dirname,'../public/sage/speed189.js'),'utf8'),context);
+ notify({getEntries:()=>['','invalid','http://[','https://other.example/api/command','https://clinic.example/api/state?ts=123','https://other.example/api/state'].map((name,i)=>({name,duration:10+i}))});
+ assert.equal(window.RFSpeed189.telemetry().response,14);
+ assert.equal(window.RFSpeed189.summary(15).trip.n,1)
+});

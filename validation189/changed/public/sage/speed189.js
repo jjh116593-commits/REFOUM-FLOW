@@ -51,7 +51,9 @@ addEventListener('rf189-call',e=>{
 try{
  const observer=new PerformanceObserver(l=>{
   for(const e of l.getEntries()){
-   if(!/^\/api\/(state|command|fix67\/quick-(action|board)|queue\/call|desk\/announce|admission186|staff\/pc180)$/.test(new URL(e.name).pathname))continue;
+   if(typeof e.name!=='string'||!e.name.startsWith(location.origin+'/api/'))continue;
+   let path;try{path=new URL(e.name).pathname}catch{continue}
+   if(!/^\/api\/(state|command|fix67\/quick-(action|board)|queue\/call|desk\/announce|admission186|staff\/pc180)$/.test(path))continue;
    if(e.duration>0&&e.duration<180000){lastTrip=Math.round(e.duration);count('trip',lastTrip)}
   }
  });
