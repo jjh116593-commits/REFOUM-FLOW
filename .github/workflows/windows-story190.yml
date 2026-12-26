@@ -17,6 +17,10 @@ jobs:
     timeout-minutes: 36
     steps:
       - uses: actions/checkout@v4
+        timeout-minutes: 5
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: 1024
+          GIT_HTTP_LOW_SPEED_TIME: 90
         with: {fetch-depth: 0}
       - uses: actions/setup-node@v4
         with: {node-version: '24'}
@@ -68,6 +72,10 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        timeout-minutes: 5
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: 1024
+          GIT_HTTP_LOW_SPEED_TIME: 90
         with: {fetch-depth: 0}
       - uses: actions/setup-node@v4
         with: {node-version: 24}
@@ -105,6 +113,10 @@ jobs:
         group: [current, workspace]
     steps:
       - uses: actions/checkout@v4
+        timeout-minutes: 5
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: 1024
+          GIT_HTTP_LOW_SPEED_TIME: 90
         with: {fetch-depth: 0}
       - uses: actions/setup-node@v4
         with: {node-version: '24'}
@@ -168,6 +180,10 @@ jobs:
     needs: [candidate, functional, windows-build]
     steps:
       - uses: actions/checkout@v4
+        timeout-minutes: 5
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: 1024
+          GIT_HTTP_LOW_SPEED_TIME: 90
         with: {fetch-depth: 0}
       - uses: actions/setup-node@v4
         with: {node-version: '24'}
@@ -196,6 +212,10 @@ jobs:
         group: [current, workspace]
     steps:
       - uses: actions/checkout@v4
+        timeout-minutes: 5
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: 1024
+          GIT_HTTP_LOW_SPEED_TIME: 90
         with: {fetch-depth: 0}
       - uses: actions/setup-node@v4
         with: {node-version: '24'}
@@ -234,6 +254,10 @@ jobs:
     permissions: {contents: write}
     steps:
       - uses: actions/checkout@v4
+        timeout-minutes: 5
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: 1024
+          GIT_HTTP_LOW_SPEED_TIME: 90
       - uses: actions/download-artifact@v4
         with: {name: REFOUM-1.9.190-candidate-archives, path: releases/v1.9.190}
       - run: |
