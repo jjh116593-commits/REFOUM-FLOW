@@ -104,3 +104,43 @@ test('delayed fallback cancelled when user or station changes',async()=>{
   assert data.count(b'paths=[187]')==1 and data.count(b'1.9.187-approved')==3
   data=data.replace(b'paths=[187]',b'paths=[188]').replace(b'1.9.187-approved',b'1.9.188-approved')
  dest.write_bytes(data)
+# Preserve the real receiver methods. Model just the server RPC at the WinMM test boundary.
+with (v/'audio-coverage.py').open('a',encoding='utf-8') as extra:
+ extra.write("""
+before(' public sealed class Notice {',''' public sealed class ApiException : Exception { public int Status; }
+ public sealed class ReceiptEndpoint {
+  public string Version="1.9.189";
+  public bool allowed=true;
+  public int failCount,requests;
+  public TaskCompletionSource<Dictionary<string,object>> delayed;
+  public Task<Dictionary<string,object>> Json(string path,object input,CancellationToken token){
+   if(path!="/api/calls/received")throw new IOException("wrong fixture endpoint");
+   token.ThrowIfCancellationRequested();requests++;
+   if(failCount-- > 0)throw new IOException("response lost");
+   if(delayed!=null)return delayed.Task;
+   return Task.FromResult(new Dictionary<string,object>{{"playback",allowed}});
+  }
+ }''')
+before('  public bool Treatment,Estimated,ResponseOnly,NeedsPatientName,AwaitingPresentation,PopupShown,AudioAttempted;','  public bool Demo,SystemNotice;')
+before('  public bool LargePopup=true,Privacy,EndSound=true,EndVoice,Sound=true,Voice;','  public string Station="therapy",Device="synthetic";')
+before('  public bool PopupFault;', '''  public ReceiptEndpoint api=new ReceiptEndpoint();
+  readonly CancellationTokenSource connection=new CancellationTokenSource();
+  string myId="staff",recoveryClient="desktop";
+  bool exiting;''')
+before('   var overlapping=new MainWindow(MakeBell());','''   var denied=new MainWindow(MakeBell());denied.api.allowed=false;
+   var webOnly=new Notice{Id="web-owner",Text="test"};denied.Arrive(webOnly);Idle(denied.Audio);
+   Check(denied.api.requests==1&&webOnly.PopupShown&&testWrites()==0&&!denied.HasReceipt(webOnly.Id,true,true),"web playback already granted cannot be repeated by the real receiver");
+   testReset(0);
+   var retried=new MainWindow(MakeBell());retried.api.failCount=1;
+   var lost=new Notice{Id="response-lost",Text="test"};retried.Arrive(lost);Idle(retried.Audio);
+   Check(retried.api.requests==2&&testWrites()==1&&lost.PopupShown,"lost reservation response retries once, one playback");
+   testReset(0);
+   var delayed=new MainWindow(MakeBell());delayed.api.delayed=new TaskCompletionSource<Dictionary<string,object>>();
+   var late=new Notice{Id="late",Text="test"};delayed.Arrive(late);
+   Check(late.PopupShown&&testWrites()==0,"popup is visible before reservation");
+   delayed.options.Station="frontdesk";
+   delayed.api.delayed.SetResult(new Dictionary<string,object>{{"playback",true}});Idle(delayed.Audio);
+   Check(testWrites()==0,"late reservation cannot play after station change");
+   testReset(0);''')
+p.write_text(source,encoding='utf-8')
+""")

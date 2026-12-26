@@ -616,7 +616,7 @@ namespace RefoumReceiver {
   }
   async Task ConfirmTreatments(Notice[] notices){if(responding)return;responding=true;SafePresent();try{var real=notices.Where(n=>!n.Demo).ToArray();if(real.Length>0){if(api==null)throw new Exception("서버에 연결한 후 확인하세요.");int epoch=generation;await api.Json("/api/treatment-notices/ack",new {station=options.Station,ids=real.Select(n=>n.Id).ToArray()},connection.Token);if(epoch!=generation)return;}foreach(var n in notices){pending.Remove(n);audioHandled.Remove(n.Id);bell.Cancel(n.Id);}if(pending.Count==0)bell.Stop();selected=0;}catch(Exception ex){Program.Record("END_CONFIRM_FAILED",ex);Problem(new Exception("종료 알림 확인을 저장하지 못했습니다. 연결 후 다시 확인하세요."));}finally{responding=false;SafePresent();}}
   readonly Dictionary<string,Notice> retryReceipts=new Dictionary<string,Notice>();
-  async void Receipt(Notice n,bool played){if(n.Demo||api==null)return;var active=api;int epoch=generation;bool shown=n.PopupShown;Func<bool> current=()=>epoch==generation&&shown==n.PopupShown&&played==audioHandled.Contains(n.Id);try{await active.Json("/api/calls/received",new {client=recoveryClient,station=options.Station,ids=new[]{n.Id},receiverDevice=options.Device,popupShown=shown,audioOk=played,audioDispatched=played},connection.Token);if(current()){retryReceipts.Remove(n.Id);Program.Record("RECEIPT_OK");}}catch(Exception ex){if(current())retryReceipts[n.Id]=n;Program.Record("RECEIPT_RETRY",ex);}}
+  async void Receipt(Notice n,bool played){if(n.Demo||api==null)return;var active=api;int epoch=generation;bool shown=n.PopupShown&&!lock180;Func<bool> current=()=>epoch==generation&&shown==(n.PopupShown&&!lock180)&&played==audioHandled.Contains(n.Id);try{await active.Json("/api/calls/received",new {client=recoveryClient,station=options.Station,ids=new[]{n.Id},receiverDevice=options.Device,popupShown=shown,audioOk=played,audioDispatched=played},connection.Token);if(current()){retryReceipts.Remove(n.Id);Program.Record("RECEIPT_OK");}}catch(Exception ex){if(current())retryReceipts[n.Id]=n;Program.Record("RECEIPT_RETRY",ex);}}
   static string ProblemVersion(string value){
    Version result;return Version.TryParse(value,out result)?result.ToString():"미확인";
   }
@@ -669,16 +669,18 @@ namespace RefoumReceiver {
    var active=api;var session=connection;int epoch=generation;
    if(active==null||session==null)return;
    var token=session.Token;string account=myId,route=options.Station,device=options.Device;
+   bool covered=lock180;
    Func<bool> same=()=>!exiting&&epoch==generation&&active==api&&session==connection&&!token.IsCancellationRequested&&account==myId&&route==options.Station&&device==options.Device;
-   Func<bool> ready=()=>same()&&!locked&&!lock180&&pending.Contains(n)&&!audioHandled.Contains(n.Id)&&!IsLocallyDismissed(n.Id)&&CanSound189();
+   Func<bool> ready=()=>same()&&!locked&&pending.Contains(n)&&!audioHandled.Contains(n.Id)&&!IsLocallyDismissed(n.Id)&&CanSound189();
    try{
     for(int attempt=0;attempt<2;attempt++){
+     covered=covered||lock180;
      if(!ready()){if(same()&&attempt>0)ReleaseSound189(n);return;}
      Dictionary<string,object> response;
      try{
       using(var timeout=CancellationTokenSource.CreateLinkedTokenSource(token)){
        timeout.CancelAfter(1450);
-       response=await active.Json("/api/calls/received",new {client=recoveryClient,station=route,ids=new[]{n.Id},receiverDevice=device,nativeAttempt=true,popupShown=n.PopupShown},timeout.Token);
+       response=await active.Json("/api/calls/received",new {client=recoveryClient,station=route,ids=new[]{n.Id},receiverDevice=device,nativeAttempt=true,popupShown=n.PopupShown&&!lock180},timeout.Token);
       }
      }catch(Exception error){
       if(!same())return;
@@ -696,7 +698,7 @@ namespace RefoumReceiver {
       if(!Version.TryParse(active.Version,out version)||version>=new Version(1,9,189))throw new InvalidDataException("호출음 승인 응답 누락");
      }
      if(!ready()){ReleaseSound189(n);return;}
-     PlayNotice(n);
+     PlayNotice189(n,covered||lock180,false);
      return;
     }
    }catch(Exception ex){
@@ -714,20 +716,32 @@ namespace RefoumReceiver {
    try{await api.Json("/api/calls/received",new {client=recoveryClient,station=options.Station,ids=new[]{n.Id},receiverDevice=options.Device,audioFailed=true},connection.Token);}
    catch(Exception ex){Program.Record("CALL_AUDIO_RELEASE_FAILED",ex);}
   }
-  void PlayNotice(Notice n){
-   Notify180(n.Treatment?"timer":"call");
+  void PlayNotice(Notice n){PlayNotice189(n,lock180,false);}
+  void PlayNotice189(Notice n,bool covered,bool retry){
+   if(locked)return;
+   if(!retry)Notify180(n.Treatment?"timer":"call");
+   // The privacy cover permits a neutral cue, never patient speech or a
+   // user-supplied recording. OS session lock still suppresses all output.
+   covered=covered||lock180;
    bool manual=n.Treatment&&Protocol.ManualTherapy(n.Therapy,options.ManualKeywords);
    bool tone=n.Treatment?options.EndSound:options.Sound,voice=n.Treatment?options.EndVoice:options.Voice;
    int level=n.Treatment?(manual?(options.ManualVolume<0?options.EndVolume:options.ManualVolume):options.EndVolume):options.Volume;
    if(level<=0||((!tone||bell.TonePercent<=0)&&(!voice||bell.SpeechPercent<=0)))return;
+   if(covered){
+    tone=tone&&level*bell.TonePercent/100>0;
+    if(tone)voice=false;
+   }
    int epoch=generation;
    string prefix=n.Treatment?(manual?(n.Estimated?"도수치료 예상 마감. ":"도수치료 종료. "):(n.Estimated?"일반 물리치료 예상 마감. ":"일반 물리치료 종료. ")):"";
-   bell.Play(lock180?(n.Treatment?"치료 종료 확인이 필요합니다.":"환자 안내가 도착했습니다."):prefix+n.Text,level,voice,ok=>Ui(()=>{
-    if(epoch!=generation||locked||lock180||!pending.Contains(n))return;
+   bell.Play(covered?(n.Treatment?"치료 종료 확인이 필요합니다.":"환자 안내가 도착했습니다."):prefix+n.Text,level,voice,ok=>Ui(()=>{
+    if(epoch!=generation||locked||!pending.Contains(n))return;
+    // Applying the cover stops queued speech. Only a pre-dispatch cancellation
+    // can be replaced, once, under the same audio reservation.
+    if(!ok&&!covered&&lock180&&!retry&&!audioHandled.Contains(n.Id)){PlayNotice189(n,true,true);return;}
     if(ok){audioHandled.Add(n.Id);Program.Record("CALL_AUDIO_DISPATCHED");Receipt(n,true);}
     else {ReleaseSound189(n);SetStatus("호출 소리 재생 실패 · Windows 출력 장치를 확인하세요.");}
    }),!tone?"speech-only":n.Treatment?(manual?"manual":"general"):"call",
-      n.Treatment?(manual?options.ManualFile:options.GeneralFile):options.CallFile,n.Id);
+      covered?"":n.Treatment?(manual?options.ManualFile:options.GeneralFile):options.CallFile,n.Id);
   }
   void AddNotice(Notice n){if(!noticeSession.Accept(DismissScope,n)||IsLocallyDismissed(n.Id))return;ApplyClinical(n);if(n.NeedsPatientName && !options.Privacy && String.IsNullOrWhiteSpace(n.AnnouncedName)){
     if(String.IsNullOrWhiteSpace(n.Name))return;
@@ -739,11 +753,11 @@ namespace RefoumReceiver {
    Program.Record("CALL_QUEUED");PresentWaitingCall();
   }
   void PresentWaitingCall(){
-   if(locked||lock180)return;
+   if(locked)return;
    // Deliver each accepted notice once, even if a reply is in flight or the popup cannot open.
    foreach(var n in pending.Where(x=>!x.AudioAttempted).ToArray()){
     n.AudioAttempted=true;
-    if(!n.ResponseOnly&&!n.Treatment)lastCallVoice=options.Privacy?"환자 안내가 도착했습니다.":n.Text;
+    if(!n.ResponseOnly&&!n.Treatment)lastCallVoice=lock180||options.Privacy?"환자 안내가 도착했습니다.":n.Text;
     if(!n.Demo&&!n.SystemNotice&&!n.Treatment&&CanSound189())RecoverSound189(n);
     else {Receipt(n,false);PlayNotice(n);}
    }
