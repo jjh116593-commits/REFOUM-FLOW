@@ -169,7 +169,7 @@ const alternates={
  hands:['방향',mirror(deco.hands)],snail:['방향',mirror(deco.snail)],
  rope:['방향',at(0,0,deco.rope,1,90)],whisker:['개수',path('M-14-10L11-4M-14 0H10M-14 10L11 4','none',white,3.3)],
  gull:['마릿수',at(-5,-6,gull,.68)+at(5,6,gull,.68)],
- bubbles:['개수',deco.bubbles+dot(9,7,6,'#73e7f1aa',white,2.5)],
+ bubbles:['개수',deco.bubbles+dot(9,7,7,'#83dfed','#13526b',2.8)+dot(7,5,2.5,white)],
  steam:['가닥 수',[-7,7].map(x=>at(x,0,path('M0 11Q-6 6 0 0Q6-5 0-11','none','#fff8e4',3.6))).join('')],
  flap:['날개 무늬',flap+dot(-7,-4,3.8,ink)+dot(7,-4,3.8,ink)],
  heart:['모양',star(red)],star:['모양',heart(gold)],daisy:['모양',star(white)],
