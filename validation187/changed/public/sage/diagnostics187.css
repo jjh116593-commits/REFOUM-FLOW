@@ -1,0 +1,35 @@
+dialog.rf187box,aside.rf187tip {
+  box-sizing:border-box!important; width:min(414px,calc(100vw - 24px))!important; min-width:0!important;
+  padding:16px!important; max-height:calc(100dvh - 28px)!important; overflow:auto!important;
+  border:1px solid #b9d4c5!important; border-radius:17px!important;
+  box-shadow:0 18px 50px #0c422b29!important;
+  background:#fff!important;color:#183e32!important; text-align:left!important;
+  font:540 14px/1.5 Pretendard,"Malgun Gothic",sans-serif!important; letter-spacing:-.01em;
+  word-break:keep-all;overflow-wrap:anywhere; scrollbar-color:#9ebcae transparent;
+}
+dialog.rf187box[open]{display:grid!important;gap:12px!important;position:fixed!important;inset:0!important;margin:auto!important;height:fit-content!important;}
+dialog.rf187box::backdrop{background:#193f3833}
+aside.rf187tip{position:fixed!important; inset:12px auto auto 12px!important; z-index:2147483521; display:grid!important; gap:9px!important;}
+.rf187box *,.rf187tip *{box-sizing:border-box!important;text-overflow:clip!important;min-width:0}
+.rf187box .rf187title{font-size:18px!important;font-weight:760!important}
+.rf187box .rf187row,.rf187tip .rf187row{display:flex!important;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rf187tip .rf187row button{flex:1 1 auto}
+.rf187box strong,.rf187tip strong{font-size:14px!important;line-height:1.5!important;font-weight:740!important}
+.rf187box p,.rf187box small,.rf187tip small{display:block!important;margin:0!important;color:#4f6a60!important;font:500 13px/1.5 Pretendard,"Malgun Gothic",sans-serif!important; white-space:normal!important}
+.rf187box .rf187device{background:#f4f7f4!important; padding:10px!important;border-radius:10px!important}
+.rf187box .rf187list{display:grid;gap:7px}
+.rf187box .rf187notice{display:grid;gap:4px;padding:12px;border:1px solid #cde5dc;border-radius:11px;color:#134c3c;background:#eaf7ef}
+.rf187box [data-attention=true]{color:#7b4a10!important;border-color:#e3ccb1!important;background:#fff5e6!important}
+.rf187box details{padding-top:9px;border-top:1px solid #dce7e0}
+.rf187box summary{cursor:pointer;font-weight:650;padding-bottom:5px}
+.rf187box button,.rf187tip button,button.rf187entry{background:#fff!important;border:1px solid #bdd3c7!important;color:#155843!important;border-radius:9px!important;box-shadow:none!important;font:650 13px/1.4 Pretendard,"Malgun Gothic",sans-serif!important;height:auto!important;min-height:34px!important;white-space:normal!important; padding:7px 10px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer;max-width:100%!important}
+.rf187box button.rf187fill,.rf187tip button.rf187fill{background:#11634d!important;color:#fff!important;border-color:#11634d!important}
+.rf187box button:hover,.rf187tip button:hover,.rf187entry:hover{outline:2px solid #86b8a3!important}
+.rf187box button:focus-visible,.rf187tip button:focus-visible,.rf187entry:focus-visible{outline:3px solid #689abb!important;outline-offset:2px}
+.rf187box button:disabled,.rf187tip button:disabled{opacity:.55;cursor:default}
+#modalBody .rf187entry{margin:6px 0}
+
+@media(max-width:620px){
+ aside.rf187tip{inset:auto auto 10px 12px!important}
+ .rf187tip .rf187row:first-child strong{flex:1}
+}
