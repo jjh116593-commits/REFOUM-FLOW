@@ -594,6 +594,7 @@ async function admissionSend186(action,q,bedId='',calledAt=0){
    const lines=[q.name+' · 차트 '+q.chart,duplicate?'동명이인입니다. 차트번호를 확인하세요.':'',arrive?'예약 환자가 실제 내원했는지 확인하세요.':'',q.waitReason?'대기 사유 · '+q.waitReason:'','환자와 상태를 확인하고 안내데스크에 요청할까요?'];
    if(!confirm(lines.filter(Boolean).join('\n')))return;
    if(duplicate)options.confirmName=true;
+   if(q.waitReason)options.confirmHold=true;
    if(arrive)options.confirmArrival=true;
   }
  }else{
@@ -644,4 +645,4 @@ function scheduleAdmissionPaint186(){
   if(frontdeskMode)paintFrontdesk(true);
  });
 }
-if(typeof document!=='undefined')document.addEventListener('rf186change',scheduleAdmissionPaint186);
+if(typeof document!=='undefined')document.addEventListener?.('rf186change',scheduleAdmissionPaint186);

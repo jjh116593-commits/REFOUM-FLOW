@@ -14,6 +14,11 @@ test('admission186: only checked-in, unambiguous patients, chart match and onlin
  let s=add(C.createState(time));
  assert.throws(()=>change(s,{},{online:false}),{status:409});
  assert.throws(()=>change(s,{chart:'9999'}),{status:409});
+ const held=C.copy(s);held.queue[0].waitReason='일시 보류';
+ assert.equal(A.changing(s,held),true);
+ assert.equal(A.snapshot(held,true,C.day(time),new Map(),time).rows[0].held,true);
+ assert.throws(()=>change(held,{}),{status:409});
+ assert.equal(change(held,{confirmHold:true}).next.queue[0].admission186.status,'sent');
  s.queue[0].automatic=true;
  assert.throws(()=>change(s,{}),{status:409});
  s=add(s,'5678');

@@ -8,7 +8,8 @@ const store=(key,value)=>{try{if(value!==undefined)localStorage.setItem(key,valu
 const limits=()=>store('rf186:delay')==='long'?[30000,60000,120000,300000]:[15000,30000,60000,180000];
 const clock=()=>Date.now()+offset;
 const desk=()=>cfg?.station==='frontdesk';
-const masked=()=>!cfg||cfg.mask();
+const locked=()=>doc.body?.classList.contains('work19-locked');
+const masked=()=>!cfg||locked()||cfg.mask();
 const rows=()=>snapshot?.rows||[],find=id=>rows().find(r=>r.queueId===id);
 const online=()=>!!snapshot?.online&&cfg?.source.readyState===1;
 const at=r=>r.calledAt||0;
@@ -31,6 +32,7 @@ function button(text,fn,cls=''){
  };return b;
 }
 function toast(text){
+ if(locked())return;
  if(!notice){notice=node('div','','rf186msg');notice.role='status'}
  (doc.querySelector('dialog[open]')||doc.body).append(notice);notice.textContent=text;
  clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>notice.remove(),4500);
@@ -48,7 +50,7 @@ function alertStaff(id,text){
  const key='rf186:chime:'+cfg.station;
  let prev;try{prev=JSON.parse(store(key)||'{}')}catch{}
  if(prev?.id===id&&Date.now()-prev.t<600000)return;
- if(cfg.sound()&&audio?.state==='running'){
+ if(!locked()&&cfg.sound()&&audio?.state==='running'){
   try{
    const t=audio.currentTime,v=audio.createGain(),o=audio.createOscillator();
    o.frequency.setValueAtTime(740,t);o.frequency.setValueAtTime(988,t+.12);
@@ -129,11 +131,11 @@ function draw(){
 }
 function receive(r){
  const k=r.queueId+':'+at(r);
- if(r.receivedAt||pending.has(k)||!online()||masked())return;
+ if(r.receivedAt||pending.has(k)||!online()||masked()||r.status!=='sent')return;
  const delay=pending.size*20;
  const session=cfg;
  pending.set(k,setTimeout(()=>{
-  if(session!==cfg||r.calledAt!==find(r.queueId)?.calledAt||find(r.queueId)?.receivedAt||!online()){pending.delete(k);return}
+  if(session!==cfg||masked()||r.calledAt!==find(r.queueId)?.calledAt||find(r.queueId)?.receivedAt||!online()){pending.delete(k);return}
   send('received',r.queueId,{calledAt:at(r)}).catch(()=>{}).finally(()=>{if(session===cfg)pending.delete(k)});
  },delay));
 }
@@ -150,7 +152,7 @@ function tick(force=false){
    threshold(at(r)+times[0]);const again=threshold(at(r)+times[1]),late=threshold(at(r)+times[2]);
    if(desk()){
     receive(r);
-    if(again&&!notified.has('remind'+id))folded=false;
+    if(again&&elapsed-at(r)<600000&&!notified.has('remind'+id))folded=false;
     if(!notified.has('open'+id)){folded=false;notified.add('open'+id)}
     if(online()&&elapsed-at(r)<600000)alertStaff((again?'remind':'call')+id,again?'아직 답신하지 않은 입실 요청이 있습니다.':'물리치료실에서 입실을 요청했습니다.');
     if(!r.receivedAt&&!masked()&&online())wait=Math.min(wait,5000);
@@ -221,8 +223,9 @@ window.addEventListener('fix67-auth-required',stop);
 async function callRow(r,bedId){
  if(!r||!online())throw Error('안내데스크 수신 PC를 확인하세요.');
  if(r.duplicate&&!confirm('동명이인 · '+person(r)+'님이 맞습니까?'))return false;
+ if(r.held&&!confirm(person(r)+'님에게 대기 사유가 있습니다. 상태를 확인한 뒤 안내데스크에 요청할까요?'))return false;
  if(r.automatic&&!confirm(person(r)+'님의 내원을 확인했습니까?'))return false;
- await send('call',r.queueId,{chart:r.chart,calledAt:r.calledAt,bedId,confirmName:!!r.duplicate,confirmArrival:!!r.automatic});
+ await send('call',r.queueId,{chart:r.chart,calledAt:r.calledAt,bedId,confirmName:!!r.duplicate,confirmHold:!!r.held,confirmArrival:!!r.automatic});
  return true;
 }
 window.RF186={callRow,connect,stop,send,find,rows,beds:()=>snapshot?.beds||[],history,label,online,privacy,sync,station:()=>cfg?.station};

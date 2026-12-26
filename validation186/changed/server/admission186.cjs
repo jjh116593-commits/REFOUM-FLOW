@@ -26,7 +26,7 @@ function snapshot(s,online,day,receipts,now){
    names.add(label);
    if(a?.bedId)reserved.add(a.bedId);
    const auto=!!q.automatic&&!a?.arrived;
-   const item={...publicRow(s,q,day),...details(a),automatic:auto,careSort:q.careSort||q.createdAt,
+   const item={...publicRow(s,q,day),...details(a),automatic:auto,held:!!q.waitReason,careSort:q.careSort||q.createdAt,
      blocked:!!(auto||!q.chart||q.away||q.identityStatus==='unresolved'),away:!!q.away};
    if(a&&receipts.get(q.id)?.calledAt===a.calledAt)item.receivedAt=receipts.get(q.id).at;
    rows.push(item);
@@ -45,7 +45,7 @@ function changing(prev,next){
  if(prev.queue.length!==next.queue.length||prev.beds.length!==next.beds.length)return true;
  for(let i=0;i<next.queue.length;i++){
   const a=prev.queue[i],b=next.queue[i];
-  if(a.id!==b.id||a.status!==b.status||a.chart!==b.chart||a.name!==b.name||a.careSort!==b.careSort||!!a.away!==!!b.away||a.publicTicket!==b.publicTicket||a.admission186?.changedAt!==b.admission186?.changedAt)return true;
+  if(a.id!==b.id||a.status!==b.status||a.chart!==b.chart||a.name!==b.name||a.careSort!==b.careSort||a.waitReason!==b.waitReason||!!a.away!==!!b.away||a.publicTicket!==b.publicTicket||a.admission186?.changedAt!==b.admission186?.changedAt)return true;
  }
  return next.beds.some((b,i)=>{const a=prev.beds[i];return b.id!==a.id||b.visitId!==a.visitId||b.readiness!==a.readiness||b.label!==a.label||b.areaId!==a.areaId})||
   prev.settings.numberCalls!==next.settings.numberCalls;
@@ -65,6 +65,7 @@ function transition(s,d,u,C,clock,ctx){
   if(!ctx.online)fail(409,'안내데스크 수신 화면이 연결되지 않아 호출하지 않았습니다.');
   if(!q.chart||q.identityStatus==='unresolved'||q.chart!==d.chart||q.away||a&&!['cancelled','back'].includes(a.status))
     fail(409,'환자 정보, 현재 호출 또는 자리 비움 상태를 확인하세요.');
+  if(q.waitReason&&d.confirmHold!==true)fail(409,'대기 사유가 있습니다. 환자 상태를 다시 확인하세요.');
   if(q.automatic&&!a?.arrived&&d.confirmArrival!==true)fail(409,'내원 여부를 먼저 확인하세요.');
   if(d.confirmName!==true&&s.queue.some(other=>other!==q&&other.status==='waiting'&&same(other.name,q.name)))fail(409,'동명이인입니다. 차트번호를 확인하세요.');
   const bedId=d.bedId||a?.bedId||'';

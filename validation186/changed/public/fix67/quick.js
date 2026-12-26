@@ -1160,7 +1160,7 @@ export async function mountQuick(root, api, me, params) {
     } else if (!privacy&&row.actions.assign) {
       if(settings.source==='therapy'&&admission?.station()==='therapy'){
         const r=admission.rows().find(q=>q.bedId===row.id);
-        const next=admission.rows().find(q=>!q.blocked&&!q.bedId&&['ready','back','cancelled'].includes(q.status));
+        const next=admission.rows().find(q=>!q.blocked&&!q.held&&!q.bedId&&['ready','back','cancelled'].includes(q.status));
         if(r){
           content.append(el('span','rf186rowstate',r.name+' · 사전 지정 · '+admission.label(r)));
           if(r.status==='moving')content.append(button('입실 확인',()=>admitOp(r),'row-call'));

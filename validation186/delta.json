@@ -17,7 +17,7 @@
       "before": "c37c52495bbf2745952e0265d33714cd9c39f101ae9382ae9a2b8b8e8d33c0e6"
     },
     "public/fix67/quick.js": {
-      "after": "90cb1fd1422b2e066cac2647e700eab492281a688064b8a277878043ab9a0e01",
+      "after": "dde922b2213bc71af853b9e339ae5afec8220ce17670cbcbdae3e2883e13bbed",
       "before": "8abcdf398270e2a1e2e6140e8d8ac12363cbb3914895c1edff6164cedd5db24d"
     },
     "public/fix67/transport.js": {
@@ -25,7 +25,7 @@
       "before": "cd79cb1a85b43e2cf9984788b47925f6350ac3f1b7dfa27f36dcafbc1698211e"
     },
     "public/index.html": {
-      "after": "a9af386b97edfbba8dabffdcc1887d898e045d227764246118fde54176000d00",
+      "after": "abe609b0e291ef89c95f292b50524579cca7c7d2b10a4893fe2ef9289a1fa47b",
       "before": "7462eb97ff2f9df3e44c81018baeb5cd22e4063a5b31c2cc016f33c665785298"
     },
     "public/reception.html": {
@@ -41,7 +41,7 @@
       "before": null
     },
     "public/sage/admit186.js": {
-      "after": "e07d45aeec4250e091607227a668403cf637b202e26a1220cdd16cf5aab81ad3",
+      "after": "d53ee2f8498f7057e66499d3a41fbc5796c7c8db4d210725de8b1f8f5ef2dcbc",
       "before": null
     },
     "public/sage/care180.js": {
@@ -73,11 +73,11 @@
       "before": "00eb1802e3891c187dc318483b7ce90ceba1f4ed2866d652f7c85dd8c60d66da"
     },
     "public/training-board.html": {
-      "after": "c93468bcb7d7298a288b1fba494069c938d0732f7fae88e89514f84f4e95ebf2",
+      "after": "cefbfde430c3e902e88f3f0262192995db6504250a923fb4d374cde3cd6d2293",
       "before": "df986705bd6e58856246199eb8dc3abcb0f21055c016646977a6bbaf1e18a8e3"
     },
     "public/training.html": {
-      "after": "d87f22dd4b75a776f558aa19d6e4343429d4bd3fbeddf8d432b8ff9ac88555ff",
+      "after": "0e14f5d91927af83271c90657bf56b95c7ab7ae44638598d5d6785d8c7bb775c",
       "before": "eb98963ddedc25a43dd87fdd5e0b369c41acf3589718819b9916b0c516dcd8f8"
     },
     "public/ui-polish.css": {
@@ -93,7 +93,7 @@
       "before": "5130382190986e75a160916ef81f34c3c6af59c5bb3ce3ebe7e6f3b6789c348e"
     },
     "server/admission186.cjs": {
-      "after": "a81c6acdb3155896b4ce0d935d8200949e715accb1b2c180ae55ac78f0542925",
+      "after": "bf4c6e36fe7e7eae772f35fbd265f055e893400c2988ac0d47a3c8c8b1990940",
       "before": null
     },
     "server/server.cjs": {
@@ -125,11 +125,11 @@
       "before": "0a8ef8ac072a403e2e8a5c4249e35d7a0837a8dcdfb650dff1dbac5fea94cc60"
     },
     "src/frontdesk-ui.js": {
-      "after": "8a5423f5c188acc88cb1a07e23e66ca3ec9f0ca425b2a9cec110f984ffd78f35",
+      "after": "2e513370fe1bb5a1df385be3b883534870c28a9f0b5effb273785251a0e21bd3",
       "before": "e2a87c8b4b729bf80db8332b6cebf8bfb06fa5695acdcab9b758c61f6aac5daa"
     },
     "src/queue-call-ui.js": {
-      "after": "5cbcb983bdf6ec204a8092c72dc683219de59f0be50b0ea1174187ca65f0a25b",
+      "after": "20bbadf405c896a23b6d4527189f2012206f7b9a1da234cc1b3295fe5862ed9a",
       "before": "98952c478d09ede95dd7865599de53c142284328f9b48f9a3d349b662bd4304e"
     },
     "src/template.html": {
@@ -139,6 +139,10 @@
     "src/work-nav.js": {
       "after": "08051f39f039ed5043607068bc6745aeb751da8158336e3da9bf1010882fc509",
       "before": "c945a18258a970b19a40ca1a5425621f946c5872eab53408c3e31ffcbab66add"
+    },
+    "src/workflow-fix19.js": {
+      "after": "a7c1bab514e8880ae3dd0c91c20cf828dc16a959ef3c1f0b14e94f5c65530f34",
+      "before": "6bfd2157496b4df5836c8a8293e7df6c4c7a6e39d58ce93b3d038653678e9995"
     }
   },
   "native": {}
