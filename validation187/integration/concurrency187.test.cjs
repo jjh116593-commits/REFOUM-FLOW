@@ -13,6 +13,11 @@ test('187 journal expires, keeps true collisions, does not accept gaps, force or
  z.revision++;
  gate.commit(z,s,'OTHER');
  assert.ok(gate.permits(z,s.revision,task));
+ // The store accepts a no-op without replacing its state or incrementing the revision.
+ gate.commit(C.copy(z),z,'ACK_ALL');
+ assert.ok(gate.permits(z,s.revision,task),'unchanged acknowledgement must keep unrelated updates eligible');
+ const restart=journal(()=>tick);restart.commit(z,s,'OTHER');restart.commit(z,z,'RESTORE');
+ assert.equal(restart.permits(z,s.revision,task),false);
  assert.equal(gate.permits(z,s.revision,{...task,type:'EXTEND'}),false);
  assert.equal(gate.permits(z,s.revision-1,task),false);
  assert.equal(gate.permits(z,s.revision,{...task,expectedRevision:s.revision-1}),false);

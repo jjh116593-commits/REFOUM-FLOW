@@ -65,6 +65,9 @@ function targets(s,c){
 function journal(now=Date.now){
  const history=new Map();
  function commit(next,prev,op){
+  // store.commit returns success on a no-op without replacing its state.
+  // A repeated acknowledgement must not invalidate other beds' edits.
+  if(op!=='RESTORE'&&next&&prev&&next.revision===prev.revision)return;
   if(!next||!prev||op==='RESTORE'||next.revision!==prev.revision+1){history.clear();return}
   try{
    const touched=changes(prev,next);
