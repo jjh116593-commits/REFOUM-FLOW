@@ -1,0 +1,27 @@
+.rf186box,.rf186history,.rf186msg{box-sizing:border-box!important;position:fixed;inset:auto 14px 88px auto;z-index:2147483580;background:#fff;color:#19382f;border:1px solid #a9c7b6;border-radius:14px;box-shadow:0 10px 34px #143e3030;width:min(375px,calc(100vw - 22px));max-height:min(78dvh,670px);overflow:auto;scrollbar-width:thin;scrollbar-color:#98b4a4 transparent;font:550 14px/1.48 Pretendard,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;padding:12px;text-align:left;letter-spacing:-.015em}
+.rf186box *,.rf186history *{box-sizing:border-box}
+.rf186box button,.rf186history button{display:inline-flex;align-items:center;justify-content:center;background:white;color:#174d3d;border:1px solid #c5dccc;border-radius:8px;line-height:1.4;font-family:inherit;font-size:13px;font-weight:650;padding:5px 9px;min-height:34px;min-width:0;white-space:normal;cursor:pointer;box-shadow:none}
+.rf186box button:hover,.rf186history button:hover{border-color:#1a7359;background:#e5f4e9}
+.rf186box .r186main{color:white;background:#106552;font-size:16px;min-height:42px;width:100%;margin:9px 0}
+.rf186box .r186main:hover{background:#0b523f}
+.r186row,.r186voice,.r186replies,.r186prefs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between}
+.r186row strong,.r186row b{margin-right:auto;font-size:15px;color:#123e32}
+.r186replies button{flex:1 1 28%;padding-inline:3px}
+.r186row .r186main{width:auto;margin:6px 0;font-size:14px;min-height:34px}
+.rf186box small,.rf186history small{font-size:13px;color:#3c6051}
+.r186ticket{margin-top:10px;background:#eff8f1;border:1px solid #bad9c6;border-radius:12px;padding:12px}
+.r186ticket[data-kind=away],.r186warning{background:#fff4df;border-color:#ebcea0;color:#814918}
+.r186warning{margin-top:6px;padding:6px;border-radius:6px}
+.r186ticket p{font-size:18px;font-weight:700;margin:6px 0 10px;color:#12382e}
+.r186voice,.r186prefs{background:white;border:1px solid #d6e6dc;border-radius:9px;padding:8px}
+.r186voice small{flex:1 1 150px}
+.rf186history{margin:auto;inset:0;width:min(434px,94vw);padding:15px}
+.r186prefs,.r186event{margin-top:10px;padding:10px;background:#f4f8f5;border-radius:9px}
+.rf186msg{bottom:auto;top:72px;background:#174536;color:white;pointer-events:none;z-index:2147483590}
+.rf186rowstate{font-size:12px;font-weight:650;line-height:1.4;color:#106552;display:block;white-space:normal}
+@media(max-width:520px){.rf186box{bottom:10px;right:9px;max-height:calc(100dvh - 55px);padding:10px}.r186ticket{padding:9px}}
+.quick-green .queue li .person-info .r186draft{background:#edf6f1;border:1px solid #caded4;border-radius:6px;min-height:24px;min-width:24px;height:24px;line-height:1;color:#11523e;flex:none;padding:0}
+
+.rf186box .r186row:first-child{position:sticky;top:-12px;background:#fff;z-index:2}
+.rf186box .r186ticket .r186row{position:static;background:transparent}
+.rf186box .r186voice small{line-height:1.45}

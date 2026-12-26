@@ -1,0 +1,229 @@
+/* Staff admission requests. Render from one authoritative snapshot; the clock
+   never sends another patient call or marks a treatment complete. */
+(()=>{
+'use strict';
+const doc=document, route='/api/admission186',active=new Set(),notified=new Set(),pending=new Map();
+let cfg=null,snapshot=null,offset=0,card,modal,notice,toastTimeout,timer,expanded='',folded=false,signature='',audio,device;
+const store=(key,value)=>{try{if(value!==undefined)localStorage.setItem(key,value);return localStorage.getItem(key)}catch{return null}};
+const limits=()=>store('rf186:delay')==='long'?[30000,60000,120000,300000]:[15000,30000,60000,180000];
+const clock=()=>Date.now()+offset;
+const desk=()=>cfg?.station==='frontdesk';
+const masked=()=>!cfg||cfg.mask();
+const rows=()=>snapshot?.rows||[],find=id=>rows().find(r=>r.queueId===id);
+const online=()=>!!snapshot?.online&&cfg?.source.readyState===1;
+const at=r=>r.calledAt||0;
+const person=r=>masked()?'환자명 가림':r.name+' · 차트 '+r.chart;
+const when=t=>new Date(t).toLocaleTimeString('ko-KR',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});
+function label(r){
+ if(!r)return '';
+ const [warn,again,late,arrive]=limits(),age=clock()-at(r);
+ if(r.status==='sent')return !online()?'데스크 연결 확인':age>=late?'직원 미확인 · 직접 확인':age>=again?'답신 대기 · 재알림 시점':!r.receivedAt?'데스크 수신 대기':age>=warn?'직원 답신 대기':'데스크 PC 수신';
+ if(r.status==='moving')return clock()-r.changedAt>=arrive?'환자 도착 확인 필요':'환자 이동 중';
+ return {away:r.reason==='귀가함'?'귀가 확인 필요':(r.reason||'자리 비움'),back:'복귀했어요',cancelled:'호출 취소',in:'입실 완료',played:'방송 요청',ready:''}[r.status]||'';
+}
+function node(tag,text,cls=''){
+ const el=doc.createElement(tag);el.className=cls;if(text)el.textContent=text;return el;
+}
+function button(text,fn,cls=''){
+ const b=node('button',text,cls);b.type='button';b.onclick=async ev=>{
+  ev.stopPropagation();if(b.disabled)return;b.disabled=true;
+  try{await fn()}catch(err){toast(err.message)}finally{b.disabled=false}
+ };return b;
+}
+function toast(text){
+ if(!notice){notice=node('div','','rf186msg');notice.role='status'}
+ (doc.querySelector('dialog[open]')||doc.body).append(notice);notice.textContent=text;
+ clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>notice.remove(),4500);
+}
+function unlock(){
+ if(!cfg||!window.AudioContext)return;
+ try{if(!audio)audio=new AudioContext();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
+}
+doc.addEventListener('pointerdown',unlock,true);
+function alertStaff(id,text){
+ if(notified.has(id))return;notified.add(id);
+ if(notified.size>300)notified.delete(notified.values().next().value);
+ // A single device may have multiple tabs. Never use the normal speech queue,
+ // which also handles treatment alarms. Staff tones carry no personal data.
+ const key='rf186:chime:'+cfg.station;
+ let prev;try{prev=JSON.parse(store(key)||'{}')}catch{}
+ if(prev?.id===id&&Date.now()-prev.t<600000)return;
+ if(cfg.sound()&&audio?.state==='running'){
+  try{
+   const t=audio.currentTime,v=audio.createGain(),o=audio.createOscillator();
+   o.frequency.setValueAtTime(740,t);o.frequency.setValueAtTime(988,t+.12);
+   v.gain.setValueAtTime(.001,t);v.gain.linearRampToValueAtTime(.065*Math.min(1,Math.max(.02,Number(cfg.sound()))),t+.02);v.gain.exponentialRampToValueAtTime(.001,t+.37);
+   o.connect(v);v.connect(audio.destination);o.start(t);o.stop(t+.38);
+   store(key,JSON.stringify({id,t:Date.now()}));
+  }catch{}
+ }
+ if(doc.hidden&&window.Notification?.permission==='granted'){
+  try{const n=new Notification('RE:FOUM · 입실 안내',{body:text,tag:'rf186-'+id,silent:true});n.onclick=()=>{window.focus();n.close()};setTimeout(()=>n.close(),8000)}catch{}
+ }
+}
+function announce(r){
+ if(masked()||r.status!=='sent'||!desk())throw Error('환자명 가림을 해제하고 요청을 확인하세요.');
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)throw Error('음성 방송을 지원하지 않습니다. 직접 안내해 주세요.');
+ if(speechSynthesis.speaking||speechSynthesis.pending)throw Error('진행 중인 음성 안내가 끝난 뒤 방송하세요.');
+ return send('play',r.queueId,{calledAt:at(r)}).then(data=>{
+  if(!data.playText||masked()||find(r.queueId)?.status!=='sent'||find(r.queueId)?.calledAt!==r.calledAt||speechSynthesis.speaking||speechSynthesis.pending)throw Error('방송이 시작되지 않았습니다. 직접 안내해 주세요.');
+  const u=new SpeechSynthesisUtterance(data.playText);u.lang='ko-KR';
+  u.onerror=()=>toast('방송 오류 · 직접 안내해 주세요.');speechSynthesis.speak(u);
+ });
+}
+function history(){
+ if(!cfg)return;
+ if(!modal){modal=node('dialog','','rf186history');doc.body.append(modal)}
+ const head=node('div','','r186row');head.append(node('b','입실 요청 내역'),button('닫기',()=>modal.close()));modal.replaceChildren(head);
+ const slow=store('rf186:delay')==='long';
+ const select=button(slow?'기본으로 변경':'여유 있게 변경',()=>{store('rf186:delay',slow?'normal':'long');tick(true);history()});
+ const prefs=node('div','','r186prefs');
+ prefs.append(node('div','이 PC 알림 시간 · '+(slow?'30초 / 1분 / 2분 / 도착 5분':'15초 / 30초 / 1분 / 도착 3분')),select);
+ modal.append(prefs);
+ const events=snapshot?.history||[];
+ if(!events.length)modal.append(node('p','최근 입실 요청이 없습니다.'));
+ for(const r of events.slice(0,80)){
+  const line=node('div','','r186event');
+  line.append(node('strong',person(r)),node('div',when(r.changedAt||at(r))+' · '+(r.status==='sent'?'입실 요청':r.status==='moving'?'안내했어요':label(r))+(r.by?' · '+r.by:'')));
+  modal.append(line);
+ }
+ if(!modal.open)modal.showModal();
+}
+function changed(){doc.dispatchEvent(new Event('rf186change'))}
+function draw(){
+ if(!cfg)return;
+ const list=rows().filter(r=>desk()?['sent','away'].includes(r.status):['sent','moving','back','away'].includes(r.status));
+ if(!list.length||!desk()){card?.remove();return}
+ if(!card){card=node('aside','','rf186box');card.setAttribute('aria-label','물리치료실 입실 요청');card.setAttribute('aria-live','polite')}
+ if(!card.isConnected)doc.body.append(card);
+ const scroll=card.scrollTop;
+ const sent=list.filter(r=>r.status==='sent').sort((a,b)=>at(a)-at(b));
+ const head=node('div','','r186row');
+ head.append(node('strong','물리치료실 · 입실 요청 '+sent.length+'건'),button('내역',history),button(folded?'펼치기':'접기',()=>{folded=!folded;draw()}));
+ card.replaceChildren(head);if(folded)return;
+ if(!online())card.append(node('p','연결 확인 중 · 답신 보류','r186warning'));
+ if(masked()){card.append(node('p','환자명 가림을 해제한 후 안내해 주세요.'));return}
+ const sendRow=(r,action,reason)=>send(action,r.queueId,{reason,calledAt:at(r)});
+ if(!sent.length&&list.length>0)head.firstChild.textContent='복귀 대기 · '+list.length+'건';
+ for(const r of [...sent,...list.filter(r=>r.status==='away')]){
+  const box=node('div','','r186ticket');box.dataset.kind=r.status;const id=r.queueId;
+  const title=node('div','','r186row');title.append(node('strong',person(r)),node('small',when(at(r))));box.append(title);
+  if(r.status==='sent'){
+   if(clock()-at(r)>=limits()[1])box.append(node('div','직원 재알림 · 안내 결과를 알려 주세요.','r186warning'));
+   const text=node('p','물리치료실로 안내해 주세요.');box.append(text);
+   const voice=node('div','','r186voice');
+   voice.append(node('small',(r.ticket?'대기번호 '+r.ticket+'번':r.name+'님')+', 물리치료실로 들어와 주세요.'),button(r.playedAt?'재방송':'방송',()=>announce(r)));
+   box.append(voice,button('안내했어요',()=>sendRow(r,'reply','안내했어요'),'r186main'));
+   const buttons=node('div','','r186replies');
+   const answer=t=>button(t,()=>sendRow(r,'reply',t));
+   buttons.append(answer('환자 부재'),answer('화장실'),button(expanded===id?'접기':'기타 사유',()=>{expanded=expanded===id?'':id;draw()}));
+   if(expanded===id)for(const t of ['진료 중','검사 중','잠시 대기','귀가함'])buttons.append(answer(t));
+   box.append(buttons);
+  }else{
+   const held=node('div','','r186row');
+   held.append(node('strong',label(r)),button(r.reason==='귀가함'?'다시 방문했어요':'환자 복귀',()=>sendRow(r,'return'),'r186main'));box.append(held);
+  }
+  card.append(box);
+ }
+ card.scrollTop=scroll;
+}
+function receive(r){
+ const k=r.queueId+':'+at(r);
+ if(r.receivedAt||pending.has(k)||!online()||masked())return;
+ const delay=pending.size*20;
+ const session=cfg;
+ pending.set(k,setTimeout(()=>{
+  if(session!==cfg||r.calledAt!==find(r.queueId)?.calledAt||find(r.queueId)?.receivedAt||!online()){pending.delete(k);return}
+  send('received',r.queueId,{calledAt:at(r)}).catch(()=>{}).finally(()=>{if(session===cfg)pending.delete(k)});
+ },delay));
+}
+function tick(force=false){
+ clearTimeout(timer);if(!cfg||!snapshot)return;
+ let wait=Infinity;
+ const elapsed=clock(),times=limits(),statuses=[];
+ function threshold(deadline){if(deadline>elapsed){wait=Math.min(wait,deadline-elapsed);return false}return true}
+ for(const r of rows()){
+  if(!r.calledAt||['cancelled','ready','in'].includes(r.status))continue;
+  const id=String(at(r))+'-'+r.queueId;
+  statuses.push(id,r.status,label(r),!!r.receivedAt);
+  if(r.status==='sent'){
+   threshold(at(r)+times[0]);const again=threshold(at(r)+times[1]),late=threshold(at(r)+times[2]);
+   if(desk()){
+    receive(r);
+    if(again&&!notified.has('remind'+id))folded=false;
+    if(!notified.has('open'+id)){folded=false;notified.add('open'+id)}
+    if(online()&&elapsed-at(r)<600000)alertStaff((again?'remind':'call')+id,again?'아직 답신하지 않은 입실 요청이 있습니다.':'물리치료실에서 입실을 요청했습니다.');
+    if(!r.receivedAt&&!masked()&&online())wait=Math.min(wait,5000);
+   }else if(late&&!notified.has('late'+id)){
+    toast('입실 요청 미확인 · 안내데스크에 직접 확인해 주세요.');alertStaff('late'+id,'미확인 입실 요청을 확인해 주세요.');
+   }
+  }else if(!desk()){
+   const key=id+'-'+r.status+'-'+r.changedAt;
+   if(elapsed-r.changedAt<120000&&!notified.has(key)){
+    toast((masked()?'입실 요청':r.name+'님')+' · '+label(r));alertStaff(key,'안내데스크에서 입실 안내에 답신했습니다.');
+   }
+   if(r.status==='moving'&&threshold(r.changedAt+times[3])&&!notified.has('arrival'+id)){
+    toast('안내한 환자의 도착 여부를 확인해 주세요.');alertStaff('arrival'+id,'환자 도착 여부를 확인해 주세요.');
+   }
+  }
+ }
+ const sig=JSON.stringify([online(),masked(),statuses]);
+ if(sig!==signature||force){signature=sig;draw();changed()}
+ if(Number.isFinite(wait))timer=setTimeout(tick,Math.min(Math.max(50,wait+5),2147483600));
+}
+function accept(s,session){
+ if(cfg!==session||!s||!Array.isArray(s.rows)||!Number.isFinite(s.revision))return;
+ if(snapshot&&(snapshot.revision>s.revision||snapshot.revision===s.revision&&snapshot.now>s.now))return;
+ const same=snapshot&&snapshot.revision===s.revision&&snapshot.online===s.online;
+ if(same&&JSON.stringify(s.rows)===JSON.stringify(snapshot.rows))return;
+ snapshot=s;offset=s.now-Date.now();tick(true);
+}
+async function sync(){
+ const c=cfg;if(!c)return;
+ try{accept(await c.api(route+'?station='+c.station),c)}catch(err){if(c===cfg&&[401,403].includes(err.status))stop()}
+}
+async function send(action,queueId,options={}){
+ const c=cfg;
+ if(!c||!snapshot||c.source.readyState!==1)throw Error('호출 연결을 확인하고 다시 시도하세요.');
+ const row=find(queueId);if(!row)throw Error('대기 목록이 변경되었습니다. 다시 확인하세요.');
+ if(action==='call'&&!online())throw Error('안내데스크 수신 PC가 연결되지 않았습니다.');
+ if(action!=='received'&&masked())throw Error('환자명 가림을 먼저 해제하세요.');
+ const key=(action==='received'?'receipt':'write')+queueId;
+ if(active.has(key))throw Error('처리 중인 요청입니다.');
+ active.add(key);
+ try{
+  const result=await c.api(route,{...options,station:c.station,device,queueId,calledAt:options.calledAt??at(row),action});
+  if(c!==cfg)throw Error('로그인 또는 수신 장소가 변경되었습니다.');
+  accept(result,c);return result;
+ }catch(err){
+  if(cfg===c&&action!=='received')void sync();
+  if(!err.status&&action!=='received')throw Error('요청 결과를 확인할 수 없습니다. 다시 누르기 전에 입실 요청 내역을 확인하세요.');
+  throw err;
+ }finally{active.delete(key)}
+}
+function stop(){
+ if(cfg?.dedicated)cfg.source.close();
+ cfg=null;snapshot=null;signature='';clearTimeout(timer);pending.forEach(clearTimeout);pending.clear();active.clear();notified.clear();expanded='';card?.remove();card=null;notice?.remove();modal?.remove();modal=null;
+}
+function connect(opts){
+ stop();if(!['therapy','frontdesk'].includes(opts.station))return;
+ device=store('rf186:device')||(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'));store('rf186:device',device);
+ const dedicated=!opts.source;
+ const source=opts.source||new EventSource('/api/events?station='+opts.station+'&admission186=1&admissionOnly=1');
+ const c=cfg={...opts,source,dedicated};
+ source.addEventListener('admission186',e=>{if(c!==cfg)return;try{accept(JSON.parse(e.data),c)}catch{void sync()}});
+ source.addEventListener('error',()=>{if(c===cfg){signature='';tick(true)}});
+ source.addEventListener('open',()=>{if(c===cfg){if(snapshot)tick(true);if(!snapshot)setTimeout(()=>{if(c===cfg&&!snapshot)void sync()},400)}});
+}
+function privacy(){modal?.remove();modal=null;notice?.remove();tick(true)}
+doc.addEventListener('visibilitychange',()=>{if(!doc.hidden&&cfg)tick()});
+window.addEventListener('fix67-auth-required',stop);
+async function callRow(r,bedId){
+ if(!r||!online())throw Error('안내데스크 수신 PC를 확인하세요.');
+ if(r.duplicate&&!confirm('동명이인 · '+person(r)+'님이 맞습니까?'))return false;
+ if(r.automatic&&!confirm(person(r)+'님의 내원을 확인했습니까?'))return false;
+ await send('call',r.queueId,{chart:r.chart,calledAt:r.calledAt,bedId,confirmName:!!r.duplicate,confirmArrival:!!r.automatic});
+ return true;
+}
+window.RF186={callRow,connect,stop,send,find,rows,beds:()=>snapshot?.beds||[],history,label,online,privacy,sync,station:()=>cfg?.station};
+})();
