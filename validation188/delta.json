@@ -1,0 +1,129 @@
+{
+  "flow": {
+    "package-lock.json": {
+      "after": "066314db7c9e37430703491ac6c8c5a23b7743ba797e20bafe6418dfcac11d03",
+      "before": "8f289c2a9de2ee8d8cd80b891016d8fa55f533bd964cd304ffe3334f79b3ec55"
+    },
+    "package.json": {
+      "after": "4fc1845e2c9bfaec3de60782777f4eca84210d64cdd8edd59afd4ef12a8b43d9",
+      "before": "d91eb1ccc9c1d9f48dddb8ff43011e88d0ccd0742b19889fd30b2ebb8f5379ee"
+    },
+    "public/fix67/index.html": {
+      "after": "92202e9c535f9bf424c7bbda49256808c5fb5df538de91e66aef0f12edde9b8f",
+      "before": "d6e62e6f1900f9522a1a5c75fe76715f1a57ceab746fe850ca0e297f01e33d1b"
+    },
+    "public/fix67/quick.js": {
+      "after": "8bb7c11898edf5335dc25522d317f6e8d436ef38b9a7580c3ced1a9271473dde",
+      "before": "85214755acd0ac8f1729209ec98d282d8db494d6f292411d8567a2608a3beba9"
+    },
+    "public/fix67/transport.js": {
+      "after": "76dc387b06d4cc97a4b1e47ca67e6fa897c5c3c26d42239275d2ecf6e9adf805",
+      "before": "6d19d42cc6260a712c83f782764ab6c2866f9369466da1bb9d668e19548f7cba"
+    },
+    "public/index.html": {
+      "after": "5f7715958c6ba40e260f8a13134de7cd5a8dbc8f55b978c555489228636e5310",
+      "before": "0412fba45d0122a95631fbd5f1f1545cb0d2e7035330e7903f8bff0f25f8358b"
+    },
+    "public/sage/care180.js": {
+      "after": "aa0ec638169f08e5181e583c5ecfcc5ae73cfbc2c95b455ecbaa35a3183bb8ac",
+      "before": "d17757643029abd1e5d2ea0a9c881d7c3873dab4fe20ab9e0b058b728f69f84d"
+    },
+    "public/sage/desk180.js": {
+      "after": "ff4def8f9e688e63f6a76c6b4772eb5494b238abe712381729d86f2699304cbc",
+      "before": "fa068770f2f46f5f97e15773d2d28f47cbef76d547f8341fdca2a2480dc15c59"
+    },
+    "public/sage/modes180.js": {
+      "after": "3ab421eb4b22de3ca2a123f9106b8d007e7ce2d7c01ce4617a24983622b4e436",
+      "before": "c5b89a22cc96176861b83e7a80382808a551609af2fcf08a64a7567ba53195ad"
+    },
+    "public/sage/recovery188.css": {
+      "after": "21e825c93d0db681ecbe04650236a39750e7dac258569398bd1500a24228c792",
+      "before": null
+    },
+    "public/sage/recovery188.js": {
+      "after": "8fe00944d71e2973d0ace88a43da745cce700e7e69b452cf4327129a716bae93",
+      "before": null
+    },
+    "public/sage/standard181.css": {
+      "after": "d25040f974bfeed4d322613d9dabc06a47d7cfe6136ff5040d1a53c0cc522595",
+      "before": "f78086b5b85b9e4ed7e7e69f73f8e663b1f91acc6584f66c23c2f3ebf50d9133"
+    },
+    "public/sage/theme.css": {
+      "after": "e20dcc08263543b6239bf7491f344132f2a0590f7b1b2348c384680cdd1abc35",
+      "before": "e89b5cf97186c02e8dc0d7002919002dbf00a32973b49bbdc10db92f3261d0e9"
+    },
+    "public/sage/theme.js": {
+      "after": "909605becdae0a7fdccce0b80f8a06811ebd282e70d33435e61b36399b5e514c",
+      "before": "d65cbb20d1fac294af4a375db1e63c42edc05920aa6e5d232eef2c4ababd6061"
+    },
+    "public/sage/ward188.css": {
+      "after": "dd46b8f8ae438b6008c4b057ac6311f7c80ca7a804726a09402e1e8af2bcd783",
+      "before": null
+    },
+    "public/sage/ward188.js": {
+      "after": "b25b92f5c8ee6db082406ff130b72380d63e831b120c0bdcdcca00e31230406c",
+      "before": null
+    },
+    "public/training-board.html": {
+      "after": "1e8c274bebc716d4ae74fc61897efa04341cee3d719a5e496926671eee3e94fe",
+      "before": "86e0c27caa22bf471682c397d3deed235759b61662b281151bde250e7fcbb3df"
+    },
+    "public/training.html": {
+      "after": "7a796e1148ab2fa8664b96e1ae3ff963d57dadb48653e5b263f03725af3295fd",
+      "before": "ed7c8ff78dae481923d376080a5084359c21f72f7a6ff0a76de21a31665132af"
+    },
+    "public/ui-polish.css": {
+      "after": "7acc6016fc9270945c2fcfb08ac59861a176355ebd2b07114d018d11268cd60a",
+      "before": "1f704850abaece75f09a798fe03c15b74f09c8655dc96ff0a263bb276fa6ac2b"
+    },
+    "release.json": {
+      "after": "9ebf786a21b0673f26ac0aa8e153ea9080f28d54d50ea0cc47a818a27a1d708a",
+      "before": "8421294e67eba33d628266863cf58f8c4acb539eedf8dd8b5b0a30913fe085cc"
+    },
+    "scripts/release-check.cjs": {
+      "after": "32177481f2cee69bc8066f3001d88f808e519570db30fabedcac3663a8d84b7f",
+      "before": "772c8c332abe5e276a3e31bbb0c2f5ac2466e18b4f2587372c5591d792733141"
+    },
+    "server/concurrency187.cjs": {
+      "after": "6a24d7a65c5c322419c44db56f9707dd13d72ce599d68d270e5208974e729f8f",
+      "before": "ea2b82ea64927d94b471459f6fcea724aac322b959cf2c7d47f17d7a718d651a"
+    },
+    "server/fix67-quick.cjs": {
+      "after": "4b0f22cd623144b7eff3fc1b7ee6e2cbc7af96c84f7c138baf4e3fa894784275",
+      "before": "3ef4435fcb279a1461da30d4075eceec638b59e2a61b7ac0046a7f50b9241488"
+    },
+    "server/health188.cjs": {
+      "after": "b8992437366f79445bd03a020963d4796f6de04722e6360cf0e41fbbe0bcf14d",
+      "before": null
+    },
+    "server/pc180.cjs": {
+      "after": "9cb5f1f827940528573f831823daa19cd52673289197a542d32be3c1b8684ce7",
+      "before": "29fc6f5ed5483f0eca468d163fab57f4f9b0c5f9e3b022b6b6fed42ff1f3910c"
+    },
+    "server/server.cjs": {
+      "after": "a32ea7eb90d0964971a85ae5420bbd679b6e93066d181e68b6849711b0b95735",
+      "before": "c125bad581446db28254d461c2f883068969501cc768387120964f7bbe70c850"
+    },
+    "src/app.js": {
+      "after": "4c84555c9a699ea17ccafec16e2e626d88e636be1dd3fa0a150b236684984c6b",
+      "before": "f7328d91f0ff5843e4bac2ab856b23097454eec721373e59e0a1c7b10103bd55"
+    },
+    "src/bed-board-ui.js": {
+      "after": "151e4f01f789e197946fdd86cff3bcaaf9e7b357e181f263a6f4a13109ade9ee",
+      "before": "86abfc8dc602890c9051aab10b7898b49bd43f415c2b59e1ba850aa3c32195df"
+    },
+    "src/flow-ui-v1933.js": {
+      "after": "6419d7f9d027eebc769ebd196b747216daaeb18f521c1174017d5968a711f775",
+      "before": "51b2b633eaea6f2a0addb22b63f94b187390b24f3bad4e822bd6843bede83970"
+    },
+    "src/template.html": {
+      "after": "e5c58ea2a1430576ccbb46567423c3f5b0d606e0088e1e9561544f212620441f",
+      "before": "37c9db2c507aed197d942d91f17463f2bb2c6d61d7c4f6c588bcf5a93033bacf"
+    },
+    "src/work-nav.js": {
+      "after": "d11ac9c13c8a8592e5e942ad9db86a1f9c2edef9956b7e11ef4d6302d154de8c",
+      "before": "c83af8a0d258c005a59bd3f2e74ffbf35da3e74fa19c97d79ad887ceb25b0517"
+    }
+  },
+  "native": {}
+}

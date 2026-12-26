@@ -1,0 +1,243 @@
+name: REFOUM 1.9.188 Windows and web - Concurrent clinical operations and updates from 1.9.187
+on:
+  workflow_dispatch:
+  push:
+    branches: ['verify/v1.9.188-recovery']
+    paths: ['validation188/**', '.github/workflows/windows-recovery188.yml']
+concurrency:
+  group: refoum-windows-v188-checksum
+  cancel-in-progress: true
+env:
+  PYTHONUTF8: 1
+permissions:
+  contents: read
+jobs:
+  functional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 36
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python validation188/gen_ci.py
+      - run: node --test validation188/mini.test.cjs
+      - run: python validation188/prepare.py releases/v1.9.187 "$RUNNER_TEMP/part-check" && node validation188/part.cjs "$RUNNER_TEMP/part-check/FLOW_1.9.188/files"
+      - run: node validation188/checksum-regression.cjs "$RUNNER_TEMP/part-check/FLOW_1.9.188"
+      - run: python validation188/functional.py "$RUNNER_TEMP/runtime188" reports/functional
+      - run: node --test validation168/arcade.test.cjs
+      - run: REFOUM_RUNTIME="$RUNNER_TEMP/runtime188" node --test validation188/party.test.cjs validation188/pc180.test.cjs validation188/device.test.cjs validation188/ordering.test.cjs
+      - run: node validation188/travel.test.cjs "$RUNNER_TEMP/runtime188"
+      - name: Test web audio playback readiness without a physical output claim
+        run: |
+          python -m venv "$RUNNER_TEMP/browser159"
+          "$RUNNER_TEMP/browser159/bin/pip" -q install playwright==1.55.0
+          if ! fc-list :lang=ko | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk; fi
+          "$RUNNER_TEMP/browser159/bin/python" -m playwright install --with-deps chromium
+          "$RUNNER_TEMP/browser159/bin/python" validation188/admission-browser.py "$RUNNER_TEMP/runtime188"
+          if test -f validation188/care-browser.py; then
+            "$RUNNER_TEMP/browser159/bin/python" validation188/care-browser.py "$RUNNER_TEMP/runtime188"
+          fi
+          mkdir -p "$RUNNER_TEMP/runtime188/layout"
+          cp validation188/layout/* "$RUNNER_TEMP/runtime188/layout/"
+          "$RUNNER_TEMP/browser159/bin/python" "$RUNNER_TEMP/runtime188/layout/sage.py"
+          cp validation188/clinic.py "$RUNNER_TEMP/runtime188/layout/"
+          RF_OUTPUT="$RUNNER_TEMP/browser-proof" "$RUNNER_TEMP/browser159/bin/python" "$RUNNER_TEMP/runtime188/layout/clinic.py"
+          "$RUNNER_TEMP/browser159/bin/python" "$RUNNER_TEMP/runtime188/layout/care.py" "$RUNNER_TEMP/care-shots"
+          "$RUNNER_TEMP/browser159/bin/python" "$RUNNER_TEMP/runtime188/layout/arcade.py" "$RUNNER_TEMP/arcade-shots"
+          "$RUNNER_TEMP/browser159/bin/python" validation188/cases.py "$RUNNER_TEMP/runtime188"
+          "$RUNNER_TEMP/browser159/bin/python" validation188/ui_smoke.py "$RUNNER_TEMP/runtime188" reports/functional/ui-linux.json
+          for case in gesture lease signal muted same-station dismissed; do
+            "$RUNNER_TEMP/browser159/bin/python" validation159/browser.py "$RUNNER_TEMP/runtime188" "$case"
+          done
+          REFOUM_RUNTIME="$RUNNER_TEMP/runtime188" REFOUM_PROOF_DIR=reports/browser "$RUNNER_TEMP/browser159/bin/python" validation188/check_browser.py all
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: functional188, path: reports/functional/, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: Web-188, path: "${{ runner.temp }}/browser-proof/*.png", if-no-files-found: warn}
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: python validation188/gen_ci.py
+      - run: node --test validation188/mini.test.cjs
+      - shell: powershell
+        run: |
+          python validation188/prepare.py releases/v1.9.187 "$env:RUNNER_TEMP/part188"
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node "$env:RUNNER_TEMP/part188/FLOW_1.9.188/VERIFY_PACKAGE.cjs"
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node validation188/checksum-regression.cjs "$env:RUNNER_TEMP/part188/FLOW_1.9.188"
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node validation188/part.cjs "$env:RUNNER_TEMP/part188/FLOW_1.9.188/files"
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          & "$env:RUNNER_TEMP/part188/SIGNAL_1.9.188/STAFF_FIX67_QUICK_WORK.ps1" -Mode VerifyBuild
+      - name: Exercise the actual 188 receiver against 14000 synthetic visits, reconnect and persistence failures
+        shell: powershell
+        run: ./validation188/connection/windows-test.ps1
+      - name: Verify approved staff install, tamper rejection and recovery
+        shell: powershell
+        run: ./validation188/update-test.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Win32-188
+          path: ${{ runner.temp }}/part188/frames/*.png
+          if-no-files-found: error
+  candidate:
+    runs-on: windows-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [current, workspace]
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python validation188/gen_ci.py
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - shell: powershell
+        if: matrix.group == 'workspace'
+        run: |
+          $env:PLAYWRIGHT_BROWSERS_PATH=Join-Path $env:RUNNER_TEMP "refoum-playwright159"
+          "PLAYWRIGHT_BROWSERS_PATH=$env:PLAYWRIGHT_BROWSERS_PATH" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip -q install playwright==1.55.0
+          if($LASTEXITCODE -ne 0){throw "Playwright install failed"}
+          python -m playwright install chromium
+          if($LASTEXITCODE -ne 0){throw "Chromium install failed"}
+      - run: python validation188/matrix.py ${{ matrix.group }} candidate
+      - shell: powershell
+        run: ./validation188/run-group.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence188-${{ matrix.group }}
+          path: |
+            reports/v188/matrix-*
+            reports/v188/staff-v*-update-result.json
+            reports/v188/baseline-*-result.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: matrix.group == 'workspace'
+        with:
+          name: evidence188-gui
+          path: |
+            reports/v188/*.inventory
+            reports/v188/oneclick/result.json
+            reports/v188/first-frame-staff/first-paint-and-queue.json
+            reports/v188/standalone-result.json
+            reports/v188/connected-*/workspace-result.json
+            reports/v188/connected-*/duplicate-call-result.json
+            reports/v188/connected-*/dock-result.json
+            reports/v188/connected-*/dock-scale.json
+            reports/v188/connected-*/result.txt
+            reports/v188/candidate-cycles.*
+            reports/v188/native-builds.json
+            reports/v188/dock-native-audio.json
+            reports/v188/web-call-audio-windows.txt
+            reports/v188/call-integrity-windows.txt
+            reports/v188/reply-reconnect-windows.txt
+            reports/v188/ui-windows.json
+            reports/v188/glass/glass-smoke.txt
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.group == 'workspace'
+        with:
+          name: candidate-webview-games
+          path: reports/v188/connected-*/mini-*.png
+          if-no-files-found: warn
+  approve:
+    runs-on: windows-latest
+    needs: [candidate, functional, windows-build]
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python validation188/gen_ci.py
+      - uses: actions/download-artifact@v4
+        with: {name: functional188, path: reports/v188}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: evidence188-*
+          path: reports/v188
+          merge-multiple: true
+      - run: python validation188/matrix.py bind
+      - run: python validation188/prepare.py releases/v1.9.187 "$env:RUNNER_TEMP/assembled"
+      - run: python validation188/promote.py "$env:RUNNER_TEMP/assembled" reports/v188 final188
+      - uses: actions/upload-artifact@v4
+        with: {name: REFOUM-1.9.188-candidate-archives, path: final188, if-no-files-found: error}
+  sealed:
+    needs: approve
+    runs-on: windows-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [current, workspace]
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python validation188/gen_ci.py
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - uses: actions/download-artifact@v4
+        with: {name: REFOUM-1.9.188-candidate-archives, path: sealed}
+      - run: python validation188/matrix.py ${{ matrix.group }} sealed
+      - shell: powershell
+        run: ./validation188/run-group.ps1
+
+      - name: Exercise the actual sealed 188 staff ZIP with the installed 187 updater
+        if: matrix.group == 'current'
+        shell: powershell
+        run: ./validation188/final-agent.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tested188-${{ matrix.group }}
+          path: reports/v188/matrix-*
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.group == 'workspace'
+        with:
+          name: sealed-webview-games
+          path: reports/v188/connected-*/mini-*.png
+          if-no-files-found: warn
+  publish:
+    needs: sealed
+    if: github.ref == 'refs/heads/verify/v1.9.188-recovery'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: REFOUM-1.9.188-candidate-archives, path: releases/v1.9.188}
+      - run: |
+          set -euo pipefail
+          test "$(git ls-remote origin "refs/heads/verify/v1.9.188-recovery" | cut -f1)" = "$GITHUB_SHA"
+          cd releases/v1.9.188
+          sha256sum -c SHA256SUMS.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f REFOUM_FLOW_v1.9.188_Update.zip REFOUM_SIGNAL_v1.9.188_Install_Update.zip SHA256SUMS.txt
+          git commit -m 'Publish verified 1.9.188 Windows server and staff updates from 1.9.187'
+          git push origin HEAD:refs/heads/verify/v1.9.188-recovery
