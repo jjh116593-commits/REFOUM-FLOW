@@ -1,7 +1,28 @@
 'use strict';
 const {AsyncResource}=require('node:async_hooks');
-// A call may pass independent queued timer/check edits, never a running
-// commit, another call, a bed assignment, a restore or a maintenance fence.
+// Never jump a running commit, a call or a maintenance/restore fence.
+// A bed assignment is a fence unless both queue and bed are distinct
+// and the assignment opted into the committed-revision recheck.
+function classify(c,quick,merge){
+ const type=c?.type,op=quick?.op;
+ if(['START','START_ALL','PAUSE','RESUME','STOP','MARK_PERFORMED'].includes(type)||['start','pause','resume','stop','end','check'].includes(op))return 'timer';
+ const assignment=type==='ADMIT'?c:op==='assign'?quick:null;
+ if(merge&&assignment?.queueId&&assignment.bedId&&!assignment.appointmentId)
+  return {kind:'assign',queue:assignment.queueId,bed:assignment.bedId};
+ return 'barrier';
+}
+function index191(q){
+ let i=0;
+ while(i<q.length&&(q[i].kind==='timer'||q[i].kind?.kind==='assign'))i++;
+ const call=q[i]?.kind;
+ if(!i||!(call==='call'||call?.kind==='request'))return 0;
+ for(let n=0;n<i;n++){
+  const job=q[n].kind;
+  if(job==='timer')continue;
+  if(!call.queue||call.queue===job.queue||call.bed===job.bed)return 0;
+ }
+ return i;
+}
 function scheduler(){
  const q=[];let active=false,burst=0;
  async function drain(){
@@ -9,8 +30,8 @@ function scheduler(){
   active=true;
   try{
    while(q.length){
-    const cut=q.findIndex(t=>t.kind!=='timer');
-    const fast=cut>0&&q[cut].kind==='call'&&burst<2&&performance.now()-q[0].at<350;
+    const cut=index191(q);
+    const fast=cut>0&&burst<2&&performance.now()-q[0].at<350;
     const [job]=q.splice(fast?cut:0,1);
     burst=fast?burst+1:0;
     try{job.resolve(await job.fn())}catch(e){job.reject(e)}
@@ -22,4 +43,4 @@ function scheduler(){
   if(!active)queueMicrotask(drain);
  });
 }
-module.exports={scheduler};
+module.exports={scheduler,classify,index191};

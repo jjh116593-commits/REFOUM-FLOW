@@ -379,8 +379,8 @@ export async function mountQuick(root, api, me, params) {
     if(privacy||pendingCall||callBusy||!field.previousCall||field.value.trim()||Date.now()-field.previousCall.at>600000)return;
     field.value=field.previousCall.chart;field.dispatchEvent(new Event('input'));field.focus();
   };
-  function callBadge(unconfirmed){
-    window.RFSpeed189?.receipt(unconfirmed?'stored':'received',()=>shell.querySelector('.careSent')?.click());
+  function callBadge(unconfirmed,clearing=false){
+    if(!clearing)window.RFSpeed189?.receipt(unconfirmed?'stored':'received',()=>shell.querySelector('.careSent')?.click());
     const node=shell.querySelector('.careSent');
     if(node){node.classList.toggle('carePending',unconfirmed);node.title=unconfirmed?'수신 확인이 필요한 호출':'최근 호출과 PC별 수신'}
   }
@@ -1395,7 +1395,7 @@ export async function mountQuick(root, api, me, params) {
     const now=Date.now()+clock;
     if(!document.hidden&&board&&window.RFSpeed189)window.RFSpeed189.update(board.beds.filter(b=>b.needsReview).map(b=>({label:b.label+' · 치료 종료 확인',action:()=>openBed(b.id)})));
     updateSoonCount(now);
-    if(field.previousCall&&Date.now()-field.previousCall.at>600000){field.previousCall=null;reuse.hidden=true;callBadge(false)}
+    if(field.previousCall&&Date.now()-field.previousCall.at>600000){field.previousCall=null;reuse.hidden=true;callBadge(false,true)}
     for (const tag of shell.querySelectorAll('time[data-until],time[data-since]')) {
       const text189=time(tag.dataset.until?tag.dataset.until-now:now-tag.dataset.since);if(tag.textContent!==text189)tag.textContent=text189;
       if(tag.dataset.limit){

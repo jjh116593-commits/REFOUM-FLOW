@@ -168,7 +168,6 @@ function openTasks(){
 }
 const card=id=>id&&(document.querySelector('#board [data-bed="'+CSS.escape(id)+'"]')||document.querySelector('[data-bed-id="'+CSS.escape(id)+'"]'));
 function begin(id){
- for(const [key,h] of holds)if(h.id===id&&h.uncertain)holds.delete(key);
  const token=++seq,b=card(id),item={token,id,label:(b?.querySelector('.rb-bed-name,.number')?.textContent||'').trim().slice(0,10)};
  holds.set(token,item);
  const mark=mode=>{if(!holds.has(token))return;const c=card(id);if(c){c.dataset.p189=mode;c.setAttribute('aria-busy','true')}};

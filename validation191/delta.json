@@ -10,7 +10,7 @@
     },
     "public/fix67/quick.js": {
       "before": "072f6ce085fc5f1c5659f2ddc0f4a407c913d79bc4a0e30a3b2f67ba2f8beb4c",
-      "after": "b515c109367b569374aa42efe26ebf283b9461205cb4c1af6dcecfe5f4093c21"
+      "after": "2b50525884325c1efd13f864557da7cfaf4ed94c686320d530061e3e011d2896"
     },
     "public/fix67/transport.js": {
       "before": "76dc387b06d4cc97a4b1e47ca67e6fa897c5c3c26d42239275d2ecf6e9adf805",
@@ -22,7 +22,7 @@
     },
     "public/index.html": {
       "before": "82e45127d0bace2f834d558b83e6c536c4b0884509b13873f14cf5a647cc81e1",
-      "after": "5475a2b23e8e76ce37c7f20426c069f8d57f7af1800e24e4183f727f9922d503"
+      "after": "d18002bbeb4e75822834bbca0b82cf1b52ff9a38d4a4a81c716e2722b103eb01"
     },
     "public/sage/admit186.js": {
       "before": "760f463e51fb44a60f1590a4d59be94fe481fa953bf25107fe8babbedf239fea",
@@ -42,7 +42,7 @@
     },
     "public/sage/speed189.js": {
       "before": "3289f6a95dbd7a6c0e9765cfea7b8b8a36a7d4ffabe4328106eb2006b33a7f01",
-      "after": "c2d85e3c1cf9c17e90ee9512b7f6a8740eb7d567cf48bbe3535132fcee0efff0"
+      "after": "20e5787b4e83281b1b5c818e943a27407061b26972a06b9268ae76d0156ce7f3"
     },
     "public/sage/standard181.css": {
       "before": "4d38f7477b198becbca2eef28303c1fbd132e7a6409625b5edb011d8e5cd4a7f",
@@ -62,11 +62,11 @@
     },
     "public/training-board.html": {
       "before": "abc0d35a8796525691c22c91ade9637dd3de57206ca88eb473b1872b2ddbe029",
-      "after": "a7b5408ea202db518cf5571f6049a9f0b77b00aa1f69948c2cf55ea93f052be9"
+      "after": "d673963214fb971fd662e72d3552a6dfe783766de7c7df49b02a5e38425816e4"
     },
     "public/training.html": {
       "before": "87a80fa766622fdf4c679d032dc1ca3fdacbd84b8e80ad33cf4eb878d00fbb22",
-      "after": "2a92d27149bddef7695ff66a975235a7bbb8508d92bcb0ec0085746472cec709"
+      "after": "61d52219f03b1f2f4549996b4a153c14ee1123b09a068a7e63a02173871d4354"
     },
     "public/ui-polish.css": {
       "before": "22d194c7964e2bc537f13ebefc52d61f326c985e537bd1eab66b62ec79bafb57",
@@ -82,7 +82,7 @@
     },
     "server/admission186.cjs": {
       "before": "bb1f9b6870fe5448d88220baf5ccc069f8bfb19657503cd5b83d53016974358b",
-      "after": "8fc9f797f845174efc642556f25fa5d8aa5a2bc3dd5c351128c456069cff25ed"
+      "after": "07f1c19dc75e56ae0d6709dbe1142a10183a91f2ca26f7a2ee1e03a6b6c1110f"
     },
     "server/concurrency187.cjs": {
       "before": "6a24d7a65c5c322419c44db56f9707dd13d72ce599d68d270e5208974e729f8f",
@@ -102,11 +102,11 @@
     },
     "server/priority191.cjs": {
       "before": null,
-      "after": "1f001854786633cf1517773a11a253209f54749468fc0a76f72d389e581b40ce"
+      "after": "36c0fca051f9db18ff05aca6a5a9fa1a0aa6e20bcc859c609fc01822a066e66e"
     },
     "server/server.cjs": {
       "before": "b5967e47cc8b16fe60b36986df8b3e4e1244b94b73bbff5623731c96165c0048",
-      "after": "17c57b0b9c8e7cbf11e465efb301e5baafafbde7e5e39aa9c76df8b2d717efe3"
+      "after": "bcbc7e211c715707b8527e603b0f6c00eddb5378ba3c633c49aa820f74757945"
     },
     "server/store.cjs": {
       "before": "5e284c795d8870792941cbb5de610ffd838f02368c045c7d368b5c8ff8f8fa7b",
@@ -118,7 +118,7 @@
     },
     "src/core.js": {
       "before": "c1660eb4a80e89d7cadeb0496ad5d601b14a03e601a1251599a44f53a3c9b97f",
-      "after": "4c8f41567edb0bb30d09d8b2d82c25b72d2f1389859d92c0f8b73d39bf5c5cd5"
+      "after": "f812d6d4a43206f24c1525ceda04fab0b7d6ce647ec3808ef59eab312e9520e8"
     },
     "src/frontdesk-ui.js": {
       "before": "2e513370fe1bb5a1df385be3b883534870c28a9f0b5effb273785251a0e21bd3",

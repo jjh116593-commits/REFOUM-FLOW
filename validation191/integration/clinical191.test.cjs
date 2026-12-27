@@ -48,3 +48,31 @@ test('191: two recorded absences do not inflate waiting or change queue order',(
  }
  assert.equal(s.queue[0].createdAt,now);assert.equal(C.waited191(s.queue[0],now+480000),240000);
 });
+test('191: separate patients can call while assigning, but never overtake the same queue, bed or unverified command',()=>{
+ const p=require('../server/priority191.cjs');
+ const assign=p.classify({type:'ADMIT',queueId:'A',bedId:'1'},null,true);
+ const call={kind:'request',queue:'B',bed:'2'};
+ const pick=(...a)=>p.index191(a.map(kind=>({kind})));
+ assert.equal(pick(assign,call),1);
+ assert.equal(pick(assign,{...call,bed:'1'}),0);
+ assert.equal(pick(assign,{...call,queue:'A'}),0);
+ assert.equal(pick(assign,'call'),0);
+ assert.equal(pick(assign,'barrier',call),0);
+ assert.equal(p.classify({type:'ADMIT',bedId:'1',queueId:'A'},null,false),'barrier');
+});
+test('191: assignment undo retains actual deltas, including shared history and a returning patient',()=>{
+ const at=Date.now();
+ let s=C.createState(at,false);
+ for(let i=0;i<160;i++){
+  const pid='p'+i,chart='S'+i,name='시험'+i;
+  s.patients.push({id:pid,chart,name,createdAt:at-900000});
+  s.visits.push({id:'v'+i,patientId:pid,chart,name,bedId:s.beds[0].id,bedNumber:1,staffId:null,staffName:'',body:'',note:'',admittedAt:at-800000,dischargedAt:at-700000});
+ }
+ C.validate(s);
+ s=h.reduce(s,{type:'QUEUE_ADD',chart:'S45',name:'시험45'},at,'a');
+ const c={type:'ADMIT',bedId:s.beds[0].id,chart:'S45',name:'시험45',queueId:s.queue[0].id,therapies:[]};
+ const n=h.reduce(s,c,at+1,'a'),undo=n.undoRecords.at(-1);
+ assert.ok(undo.deltas.find(d=>d.key==='queue'));assert.equal(undo.type,'ADMIT');
+ const r=C.reduce(n,{type:'UNDO_LAST',undoId:undo.id,expectedRevision:n.revision},at+2,'a');
+ for(const key of ['visits','patients','sessions','beds','queue'])assert.deepEqual(r[key],C.copy(s[key]));
+});

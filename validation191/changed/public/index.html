@@ -6379,7 +6379,7 @@ function reduce(input,c,now=Date.now(),actor='local',privateCopy=copy){
    if(q.status!=='waiting')a.bedId=q.status==='admitted'?c.bedId:'';
   }
  }
- if(changed){for(const q of s.queue)if(c.type!=='RESTORE_DELETION'&&!(input.queue||[]).some(old=>old.id===q.id)){q.createdBy=actor;q.createdByName=text(c.actorName,80)||actor;q.sourceMode=['frontdesk','therapy','manual'].includes(c.sourceMode)?c.sourceMode:(c.type==='TICK'?'automatic':'staff');}EFF.tickets(s,now);SAFE.record(input,s,c,now,actor);NEXT.record(commandBefore,s,c,now,actor,{uuid});s.revision=input.revision+1;s.updatedAt=now;if(c.type!=='TICK'){const recordVisit=c.visitId||s.sessions.find(t=>t.id===c.sessionId)?.visitId||(c.bedId?(c.type==='ADMIT'?s.beds:input.beds).find(b=>b.id===c.bedId)?.visitId:null);const recordQueue=c.queueId||(c.type==='QUEUE_ADD'?s.queue.find(q=>!input.queue?.some(x=>x.id===q.id))?.id:null);s.audit.push({at:now,actor,type:c.type,...(recordVisit?{visitRef:recordVisit}:{}),...(recordQueue?{queueRef:recordQueue}:{}),ref:c.sessionId||c.patientId||c.bedId||c.therapyId||c.visitId||c.queueId||null,...(auditDetail?{detail:auditDetail}:{})});if(s.audit.length>5000)s.audit=s.audit.slice(-5000);}}
+ if(changed){for(const q of s.queue)if(c.type!=='RESTORE_DELETION'&&!(input.queue||[]).some(old=>old.id===q.id)){q.createdBy=actor;q.createdByName=text(c.actorName,80)||actor;q.sourceMode=['frontdesk','therapy','manual'].includes(c.sourceMode)?c.sourceMode:(c.type==='TICK'?'automatic':'staff');}EFF.tickets(s,now);SAFE.record(input,s,c,now,actor);recordUndo191(commandBefore,s,c,now,actor);s.revision=input.revision+1;s.updatedAt=now;if(c.type!=='TICK'){const recordVisit=c.visitId||s.sessions.find(t=>t.id===c.sessionId)?.visitId||(c.bedId?(c.type==='ADMIT'?s.beds:input.beds).find(b=>b.id===c.bedId)?.visitId:null);const recordQueue=c.queueId||(c.type==='QUEUE_ADD'?s.queue.find(q=>!input.queue?.some(x=>x.id===q.id))?.id:null);s.audit.push({at:now,actor,type:c.type,...(recordVisit?{visitRef:recordVisit}:{}),...(recordQueue?{queueRef:recordQueue}:{}),ref:c.sessionId||c.patientId||c.bedId||c.therapyId||c.visitId||c.queueId||null,...(auditDetail?{detail:auditDetail}:{})});if(s.audit.length>5000)s.audit=s.audit.slice(-5000);}}
  return s;
 }
 
@@ -6531,6 +6531,21 @@ function recentTreatment(s,chart,name){
  const v=s.visits.filter(v=>v.patientId===p.id&&v.dischargedAt).sort((a,b)=>b.admittedAt-a.admittedAt)[0];if(!v)return null;
  const seen=new Set(),items=s.sessions.filter(t=>t.visitId===v.id&&!['removed','cancelled'].includes(t.status)&&(t.startedAt!=null||checked(t))&&!t.parentId&&s.therapies.some(th=>th.id===t.therapyId&&th.active)).filter(t=>{if(seen.has(t.therapyId))return false;seen.add(t.therapyId);return true;}).map(t=>({therapyId:t.therapyId,seconds:t.plannedSec,trackingMode:trackingMode(t),label:t.label}));
  return {visitId:v.id,at:v.admittedAt,body:v.body||'',items};
+}
+// Identity is safe only for recursively frozen server-side history. Keep
+// all mutable rows in both input sets. NEXT still computes and bounds the
+// full undo record, including additions and edits to historical patients.
+function recordUndo191(before,after,c,at,actor){
+ if(!NEXT.LABELS[c.type]||before.visits.length<128||!['ADMIT','QUEUE_ADD'].includes(c.type))return NEXT.record(before,after,c,at,actor,{uuid});
+ const a={...before},b={...after};
+ for(const k of ['visits','patients','sessions']){
+  const x=before[k],y=after[k];
+  a[k]=x.filter((row,i)=>row!==y[i]||!Object.isFrozen(row));
+  b[k]=y.filter((row,i)=>row!==x[i]||!Object.isFrozen(row));
+ }
+ NEXT.record(a,b,c,at,actor,{uuid});
+ if(b.undoRecords)after.undoRecords=b.undoRecords;
+ if(b.undoHeads)after.undoHeads=b.undoHeads;
 }
 function waited191(row,at){
  const span=Math.max(0,at-row.createdAt);

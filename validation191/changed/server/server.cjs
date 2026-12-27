@@ -256,7 +256,7 @@ async function mutation(command,revision,user,requestId,ownWaitingCancellation=f
   const rows=next.operationsManagement.notices,r=command.id?rows.find(n=>n.id===command.id):rows.at(-1);
   if(r?.active)queueMobileNotice({kind:'notice',id:r.id+':'+r.version,noticeId:r.id,version:r.version,at:r.updatedAt,recipientUserIds:r.targets.map(x=>x.userId).filter(id=>id!==user.id)});
  }
- }return {state:next};},['START','START_ALL','PAUSE','RESUME','STOP','MARK_PERFORMED'].includes(command?.type)||['start','pause','resume','stop','end','check'].includes(quick187?.op)?'timer':'barrier');}
+ }return {state:next};},require('./priority191.cjs').classify(command,quick187,secureLocal&&merge187&&!!requestId));}
 function queueMobileNotice(event){mobilePush?.enqueue(event).catch(()=>console.error('Mobile push enqueue failed'));}
 async function worker(){if(maintenance.active){lastWorkerAt=Date.now();return;}if(workerRunning)return;if(!store.cloud&&store.state&&!store.state.sessions.some(t=>t.status==='running'&&t.deadlineAt<=Date.now())&&!require('../src/booking-v1917.js').due(store.state,Date.now())){lastWorkerAt=Date.now();return;}workerRunning=true;try{
  await serial(async()=>{if(maintenance.active)return;const current=await projection187(),next=C.reduce(current,{type:'TICK'},Date.now(),'worker');if(next.revision!==current.revision&&await store.commit(next,current,'worker','TICK'))broadcast();});

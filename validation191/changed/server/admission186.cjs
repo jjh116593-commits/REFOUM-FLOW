@@ -278,7 +278,7 @@ function create({store,C,serial,broadcast,maintenance,body,limit,json,RELEASE}){
    return {...read(next),playText};
   };
   // PC receipts never mutate the board or queue behind clinical writes.
-  const response=await (d.action==='received'?task():serial(task,'call'));
+  const response=await (d.action==='received'?task():serial(task,d.action==='call'?{kind:'request',queue:d.queueId,bed:d.bedId||''}:'call'));
   return json(res,200,response);
  }
  return {connect,handle,commit,exclusive,canUse};
