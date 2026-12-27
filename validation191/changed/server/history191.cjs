@@ -1,0 +1,60 @@
+'use strict';
+// Only JSON rows of completed visits are shared, never the array or an active
+// row. A reducer that needs to edit older data retries on a full private copy.
+const C=require('../src/core.js');
+const frozen=new WeakSet(),encoded=new WeakMap();
+function freeze(x){
+ if(x&&typeof x==='object'&&!frozen.has(x)){
+  for(const v of Object.values(x))freeze(v);
+  Object.freeze(x);frozen.add(x);
+ }
+ return x;
+}
+function draft(s,cmd={}){
+ if(!Array.isArray(s.visits)||s.visits.length<128)return C.copy(s);
+ const active=new Set(),old=new Set();
+ for(const v of s.visits)if(v.dischargedAt)old.add(v.id);else active.add(v.patientId);
+ const out=C.copy({...s,visits:null,sessions:null,patients:null});
+ out.visits=s.visits.map(v=>v.dischargedAt?freeze(v):C.copy(v));
+ out.sessions=s.sessions.map(t=>old.has(t.visitId)&&t.status!=='running'&&t.id!==cmd.sessionId?freeze(t):C.copy(t));
+ out.patients=s.patients.map(p=>active.has(p.id)||p.id===cmd.patientId||p.chart===cmd.chart?C.copy(p):freeze(p));
+ return out;
+}
+const hot=new Set(['START','START_ALL','STOP','PAUSE','RESUME','MARK_PERFORMED','ADMIT','QUEUE_QUICK_ADD','QUEUE_ADD','DESK_CALL_RECORD','TICK','ACK_MANY']);
+function reduce(s,c,now,actor){
+ if(hot.has(c?.type)&&s.visits?.length>=128){
+  try{return C.reduce(s,c,now,actor,x=>draft(x,c))}
+  catch(e){if(!(e instanceof TypeError))throw e}
+ }
+ return C.reduce(s,c,now,actor);
+}
+// Entire board still written atomically, in the same format. Cache only
+// serialization of rows made recursively immutable above. No data on disk.
+function stringify(value){
+ if(!value?.visits||value.visits.length<128)return JSON.stringify(value);
+ const parts=[];
+ for(const [k,v] of Object.entries(value)){
+  let data;
+  if(['visits','sessions','patients'].includes(k)&&Array.isArray(v)){
+   data='['+v.map(row=>{
+    if(!frozen.has(row))return JSON.stringify(row)??'null';
+    let raw=encoded.get(row);
+    if(!raw){raw=JSON.stringify(row);encoded.set(row,raw)}
+    return raw;
+   }).join(',')+']';
+  }else data=JSON.stringify(v);
+  if(data!==undefined)parts.push(JSON.stringify(k)+':'+data);
+ }
+ return '{'+parts.join(',')+'}';
+}
+module.exports={draft,reduce,stringify};
+// Same envelope as local-auth.seal, using the platform's authenticated
+// encryption. Only the serialization of the immutable input is specialized.
+// All envelope values below are generated internally and strictly base64.
+function encodeBoard(value,key){
+ const crypto=require('node:crypto'),iv=crypto.randomBytes(12);
+ const cipher=crypto.createCipheriv('aes-256-gcm',key,iv);
+ const data=Buffer.concat([cipher.update(stringify(value),'utf8'),cipher.final()]);
+ return '{"format":"PT-AES256-GCM-1","iv":"'+iv.toString('base64')+'","tag":"'+cipher.getAuthTag().toString('base64')+'","data":"'+data.toString('base64')+'"}';
+}
+module.exports.encodeBoard=encodeBoard;
