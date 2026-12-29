@@ -3,13 +3,30 @@
 // commits. Store changed identifiers only. A gap, process restart, restore,
 // unsupported operation or changed clinical target always requires review.
 const {isDeepStrictEqual:equal}=require('node:util');
+const {day}=require('../src/core.js');
 const sessions=new Set(['UNDO_START191','START','PAUSE','MARK_PERFORMED','UNDO_PERFORMED','SET_SESSION_MODE','STOP','SET_TIME','ADJUST_TIME']);
 const beds=new Set(['START_ALL','ADD_SESSION','SET_BED_NOTES','SET_BED_READY','DISCHARGE']);
 const queues=new Set(['FIX34_WAIT_REASON','QUEUE_CANCEL','SET_TEMP_AWAY']);
 const keys=(arr,field)=>new Set(arr.map(r=>r[field]).filter(Boolean));
+function compatibleSettings(before,after){
+ if(equal(before.settings,after.settings))return true;
+ // The first write after midnight also resets the KST public display
+ // counter. Only accept that exact reset, never a ticket allocation or
+ // a settings edit. Queue, session and bed dependencies are checked below.
+ const prior=before.settings?.publicTicketSeq;
+ if(!Number.isSafeInteger(before.updatedAt)||!Number.isSafeInteger(after.updatedAt)||
+    !Number.isSafeInteger(prior?.next)||prior.next<1)return false;
+ // A desk reply can update the board after midnight before the first
+ // command that calls tickets(). The sequence date is authoritative.
+ const from=prior.date,to=day(after.updatedAt);
+ if(typeof from!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(from)||from>=to||
+    from>day(before.updatedAt)||before.updatedAt>after.updatedAt)return false;
+ return day(Date.parse(from+'T00:00:00+09:00'))===from&&equal(prior,{date:from,next:prior.next})&&
+  equal(after.settings,{...before.settings,publicTicketSeq:{date:to,next:1}});
+}
 function changes(before,after){
  const changed=new Set();
- if(!equal(before.settings,after.settings)||!equal(before.therapies,after.therapies)||!equal(before.staff,after.staff))return null;
+ if(!compatibleSettings(before,after)||!equal(before.therapies,after.therapies)||!equal(before.staff,after.staff))return null;
  const active=new Set([...keys(before.beds,'visitId'),...keys(after.beds,'visitId')]);
  const patients=new Set([...keys(before.beds,'patientId'),...keys(after.beds,'patientId')]);
  function diff(kind,filter=()=>true,track=()=>{}){

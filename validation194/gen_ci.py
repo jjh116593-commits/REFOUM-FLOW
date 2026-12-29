@@ -16,6 +16,22 @@ for file in [p/n for n in generated+['admission-browser.py','FrameTest.cs']]+lis
   old=b"for spec in sorted((root/'validation194/integration').glob('*.test.cjs')):shutil.copyfile(spec,target/'tests'/spec.name)"
   assert data.count(old)==1
   data=data.replace(old,old.replace(b'validation194',b'validation193')+b'\n'+old)
+  # Demo visits start before the supplied instant. At 00:00 KST they
+  # belong to yesterday, leaving the export parity check without rows.
+  # Pin the fixture at noon and test both dates with both privacy modes.
+  data=data.replace(old,old+br"""
+fixture=target/'tests/stability193.test.cjs'
+code=fixture.read_text(encoding='utf8')
+before='const at=Date.now(),state=C.createState(at,true);let b;'
+assert code.count(before)==1
+code=code.replace(before,"const at=Date.parse('2026-12-29T12:00:00+09:00'),state=C.createState(at,true);let b;")
+before='for(const privacy of [true,false]){'
+assert code.count(before)==1
+code=code.replace(before,'for(const date of [C.day(at),C.day(at-86400000)])'+before)
+before='const report=J.build(state,C.day(at),C.day(at),at,{privacy});'
+assert code.count(before)==1
+fixture.write_text(code.replace(before,"const report=J.build(state,date,date,at,{privacy});"),encoding='utf8')
+""")
   core=json.loads((p/'delta.json').read_bytes())['flow']['src/core.js']['after'].encode()
   assert data.count(core)==1
   # fix26 extracts the batch handler into an isolated VM. Bring the real
