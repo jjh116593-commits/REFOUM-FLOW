@@ -18,6 +18,19 @@ for file in [p/n for n in generated+['admission-browser.py','FrameTest.cs']]+lis
   data=data.replace(old,old.replace(b'validation194',b'validation193')+b'\n'+old)
   core=json.loads((p/'delta.json').read_bytes())['flow']['src/core.js']['after'].encode()
   assert data.count(core)==1
+  # fix26 extracts the batch handler into an isolated VM. Bring the real
+  # projection helper into its scope and keep every original assertion.
+  anchor=b"fixture=target/'tests/quick-retry-v141.test.cjs'"
+  assert data.count(anchor)==1
+  data=data.replace(anchor,br"""fixture=target/'tests/fix26.test.cjs'
+source=(target/'server/server.cjs').read_text(encoding='utf8')
+projection=next(line for line in source.splitlines() if line.startswith('function projection187()'))
+code=fixture.read_text(encoding='utf8')
+before="vm.runInNewContext('(async()=>{'+source.slice(a,b)"
+assert code.count(before)==1
+prefix='(async()=>{const cloud=false;'+projection+'\n'
+fixture.write_text(code.replace(before,'vm.runInNewContext('+json.dumps(prefix)+'+source.slice(a,b)'),encoding='utf8')
+"""+anchor)
  if file.name=='cycle.cjs':
   for end in (b'].includes(baseline)',b'])test('):
    before=b'189,190,191,192'+end
