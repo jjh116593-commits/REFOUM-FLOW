@@ -138,7 +138,7 @@ function create({store,C,serial,broadcast,maintenance,body,limit,json,RELEASE}){
  // The encrypted local store replaces state on commit. Read only. transition()
  // creates a copy before mutation. A receipt never copies past visits.
  const current=()=>!store.cloud&&store.state?Promise.resolve(store.state):store.read();
- let sequence=0;
+ let sequence=0,restoreRevision=0;
  const alive=c=>!c.res.destroyed&&!c.res.writableEnded&&canUse(c.user)&&stations.includes(c.station);
  const online=()=>{for(const c of live)if(c.station==='frontdesk'&&alive(c))return true;return false;};
  function multi(){
@@ -189,7 +189,7 @@ function create({store,C,serial,broadcast,maintenance,body,limit,json,RELEASE}){
    // The per-view secret is sent only to its own SSE stream. Other desks
    // can see the temporary badge but cannot use it to submit a reply.
    const first=c.station==='frontdesk'&&!c.sentView;
-   const payload=first?packetFor({...data,view:c.admissionView,badge:c.admissionBadge}):(packet??=packetFor(data));
+   const payload=first?packetFor({...data,view:c.admissionView,badge:c.admissionBadge,restoreRevision}):(packet??=packetFor(data));
    if(first)c.sentView=true;
    try{c.res.write(payload);c.lastAdmissionRevision=s.revision;}catch{c.res.destroy();}
   }
@@ -217,6 +217,9 @@ function create({store,C,serial,broadcast,maintenance,body,limit,json,RELEASE}){
   c.res.once('close',remove);return remove;
  }
  function commit(next,previous,command){
+  // A desk may have been offline for the entire restore. Keep only the
+  // revision in memory, including when no streams were active.
+  if(command==='RESTORE')restoreRevision=next.revision;
   if(!live.size&&!receipts.size&&!claims.size)return;
   // A restored backup can have identical queue ids and timestamps.
   // Never attribute transport receipts or claims to that older timeline.
@@ -237,8 +240,11 @@ function create({store,C,serial,broadcast,maintenance,body,limit,json,RELEASE}){
  async function handle({req,res,url,user,token}){
   if(!canUse(user))fail(403,'조회와 호출 권한이 필요합니다.');
   if(req.method==='GET'){
-   if(!stations.includes(url.searchParams.get('station')))fail(403,'수신 구역을 확인하세요.');
-   return json(res,200,read(await current()));
+   const station=url.searchParams.get('station');
+   if(!stations.includes(station))fail(403,'수신 구역을 확인하세요.');
+   const data=read(await current());
+   if(station==='frontdesk')data.restoreRevision=restoreRevision;
+   return json(res,200,data);
   }
   if(req.method!=='POST')fail(405,'요청 방식을 확인하세요.');
   if(req.headers['x-care-version']!==RELEASE)fail(426,'새 화면으로 다시 접속하세요.');

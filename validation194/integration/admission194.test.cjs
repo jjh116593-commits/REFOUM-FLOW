@@ -48,6 +48,7 @@ test('194 admission distinguishes masked device, receipt and explicit reply acro
  await store.commit(restored,store.state,'admin','RESTORE');
  const replacement=b.packets.at(-1);
  assert(replacement.view&&replacement.view!==b.view);
+ assert.equal(replacement.restoreRevision,restored.revision);
  assert.equal(replacement.rows[0].receivedAt,0);
  assert.equal(replacement.history[0].audioAt,undefined);
  await assert.rejects(send('received',b.view),{status:409});
@@ -57,14 +58,29 @@ test('194 admission distinguishes masked device, receipt and explicit reply acro
  assert.equal(moved.history.find(h=>h.status==='sent').receivedAt,confirmed.rows[0].receivedAt);
  assert.equal(moved.revision,restored.revision+1);
  b.close();
+ // Preserve a restore marker even if every desk was disconnected.
+ const offline=JSON.parse(saved);offline.revision=moved.revision+1;
+ await store.commit(offline,store.state,'admin','RESTORE');
+ const get=station=>admission.handle({user,req:{method:'GET'},url:new URL('http://localhost/?station='+station)});
+ assert.equal((await get('frontdesk')).restoreRevision,offline.revision);
+ assert.equal((await get('therapy')).restoreRevision,undefined);
+ const c=await desk();
+ assert.equal(c.packets[0].restoreRevision,offline.revision);
+ c.close();
 });
 
 // Drive the real browser module with deterministic event/timer ordering.
 // No DOM layout, physical playback or wall-clock timing is inferred here.
-function client(station,api){
- let next=0;
+function client(station,api,{mask=()=>true,sound=()=>0,storage=new Map()}={}){
+ let next=0,tones=0;
  const timers=new Map(),source=new EventTarget(),window=new EventTarget(),document=new EventTarget(),alerts=[];
- const element=()=>({classList:{contains:()=>false},append(){},remove(){},replaceChildren(){},setAttribute(){}});
+ const buttons=[],speech=[];
+ const element=tag=>{
+  const el={classList:{contains:()=>false},append(){},remove(){},replaceChildren(){},setAttribute(){},
+   children:[],dataset:{},insertBefore(){},querySelectorAll:()=>[]};
+  if(tag==='button')buttons.push(el);
+  return el;
+ };
  Object.assign(document,{hidden:true,body:element(),querySelector:()=>null,createElement:element});
  class Notification{
   static permission='granted';
@@ -72,13 +88,25 @@ function client(station,api){
   close(){}
  }
  window.Notification=Notification;
- const ctx={window,document,Notification,Event,crypto:require('node:crypto'),setTimeout(fn,ms){
+ window.AudioContext=class{
+  state='running';currentTime=0;
+  createGain(){return {connect(){},gain:{setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}}}}
+  createOscillator(){return {frequency:{setValueAtTime(){}},connect(){},start(){tones++},stop(){}}}
+ };
+ window.speechSynthesis={speak:u=>speech.push(u.text)};
+ window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
+ const ctx={window,document,Notification,Event,crypto:require('node:crypto'),AudioContext:window.AudioContext,
+  speechSynthesis:window.speechSynthesis,SpeechSynthesisUtterance:window.SpeechSynthesisUtterance,
+  localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},setTimeout(fn,ms){
   const id=++next;timers.set(id,{fn,ms});return id;
  },clearTimeout:id=>timers.delete(id)};
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../public/sage/admit186.js'),'utf8'),ctx);
  const rf=window.RF186;
- rf.connect({station,api,source,sound:()=>0,mask:()=>true});
- return {rf,alerts,
+ rf.connect({station,api,source,sound,mask});
+ document.dispatchEvent(new Event('pointerdown'));
+ return {rf,alerts,speech,tones:()=>tones,
+  button:text=>buttons.findLast(b=>b.textContent===text),
+  hasTimer:ms=>[...timers.values()].some(task=>task.ms===ms),
   open(){source.readyState=1;source.dispatchEvent(new Event('open'))},
   drop(){source.readyState=0;source.dispatchEvent(new Event('error'))},
   packet(data){source.dispatchEvent(Object.assign(new Event('admission186'),{data:JSON.stringify(data)}))},
@@ -121,6 +149,76 @@ test('194 admission never replays a cached request or accepts an earlier stream 
  assert.equal(rf.rows().length,0);
  assert.equal(alerts.length,1);
  rf.stop();
+});
+test('194 admission restores fresh audio evidence without replaying on ordinary reconnect or a second tab',async()=>{
+ const storage=new Map(),requests=[];
+ let volume=1;
+ const tab=()=>client('frontdesk',async(route,request)=>{requests.push(request)},{mask:()=>false,sound:()=>volume,storage});
+ const a=tab(),b=tab(),calledAt=Date.now();
+ const row={queueId:'synthetic',status:'sent',calledAt,changedAt:calledAt,name:'가상',chart:'194'};
+ const show=(c,revision,view)=>c.packet(snapshot(revision,[row],{view}));
+ a.open();show(a,1,'first');await a.fire(0);
+ assert.equal(a.tones(),1);assert.equal(requests.at(-1).toneStarted,true);
+ a.drop();a.open();show(a,1,'reconnected');await a.fire(0);
+ assert.equal(a.tones(),1);assert.equal(a.alerts.length,1);
+ a.packet(snapshot(1,[{...row,receivedAt:calledAt,audioAt:calledAt}]));
+ volume=0;show(a,2,'restored-muted');await a.fire(0);
+ assert.equal(a.tones(),1);assert.equal(requests.at(-1).toneStarted,false);
+ b.open();show(b,2,'other');await b.fire(0);
+ volume=1;show(a,3,'restored');show(b,3,'restored-other');
+ await a.fire(0);await b.fire(0);
+ assert.equal(a.tones(),2);assert.equal(b.tones(),0);
+ assert.equal(requests.at(-2).toneStarted,true);assert.equal(requests.at(-1).toneStarted,false);
+ a.rf.stop();b.rf.stop();
+});
+test('194 admission detects a restore missed while offline through the desk SSE or recovery GET',async()=>{
+ const storage=new Map(),requests=[];
+ let fallback;
+ const tab=()=>client('frontdesk',async(route,data)=>{
+  if(!data)return fallback;
+  requests.push(data);
+ },{mask:()=>false,sound:()=>1,storage});
+ const calledAt=Date.now(),row={queueId:'synthetic',status:'sent',calledAt,changedAt:calledAt,name:'가상',chart:'194'};
+ const state=(revision,restoreRevision,view)=>snapshot(revision,[row],{restoreRevision,view});
+ const a=tab();a.open();a.packet(state(1,0,'first'));await a.fire(0);
+ assert.equal(a.tones(),1);
+ const fresh=tab();fresh.open();fresh.packet(state(3,2,'initial'));await fresh.fire(0);
+ assert.equal(fresh.tones(),0);fresh.rf.stop();
+ a.drop();a.open();a.packet(state(3,2,'after-restore'));await a.fire(0);
+ assert.equal(a.tones(),2);assert.equal(requests.at(-1).toneStarted,true);
+ a.drop();a.open();a.packet(state(4,2,'ordinary'));await a.fire(0);
+ assert.equal(a.tones(),2);
+ a.drop();a.open();fallback=state(6,5);await a.fire(400);
+ assert.equal(a.tones(),3);
+ a.packet(state(7,5,'after-read'));await a.fire(0);
+ assert.equal(requests.at(-1).view,'after-read');
+ assert.equal(a.tones(),3);a.rf.stop();
+});
+test('194 admission discards pending receipts, reads and speech from the pre-restore view',async()=>{
+ const requests=[];
+ const c=client('frontdesk',(route,data)=>new Promise((resolve,reject)=>requests.push({data,resolve,reject})),{mask:()=>false});
+ const calledAt=Date.now(),row={queueId:'synthetic',status:'sent',calledAt,changedAt:calledAt,name:'가상',chart:'194'};
+ c.open();c.packet(snapshot(1,[row],{view:'original'}));await c.fire(0);
+ const oldReply=c.button('안내했어요'),read=c.rf.sync(),play=c.button('방송').onclick(new Event('click'));
+ assert.equal(requests[2].data.action,'play');
+ c.packet(snapshot(2,[row],{view:'interim'}));
+ c.packet(snapshot(3,[row],{view:'restored'}));await c.fire(0);
+ assert.equal(requests[3].data.view,'restored');assert.equal(requests[3].data.action,'received');
+ await oldReply.onclick(new Event('click'));assert.equal(requests.length,4);
+ const reply=c.rf.send('reply',row.queueId,{reason:'안내했어요'});
+ assert.equal(requests[4].data.view,'restored');
+ requests[0].resolve(snapshot(4));
+ requests[1].reject(Object.assign(Error('superseded'),{status:403}));
+ requests[2].resolve(snapshot(1,[row],{playText:'이전 요청'}));
+ await Promise.all([read,play]);
+ assert.equal(c.rf.online(),true);assert.equal(c.rf.find(row.queueId).status,'sent');
+ assert.deepEqual(c.speech,[]);
+ await assert.rejects(c.rf.send('reply',row.queueId),/처리 중/);
+ c.rf.privacy();assert(!c.hasTimer(0));
+ requests[3].resolve(snapshot(3,[{...row,receivedAt:Date.now()}]));
+ requests[4].resolve(snapshot(4,[{...row,status:'moving'}]));
+ await reply;assert.equal(c.rf.find(row.queueId).status,'moving');
+ c.rf.stop();
 });
 test('194 admission coalesces recovery reads, limits retries and accepts a late SSE snapshot',async()=>{
  let attempts=0;

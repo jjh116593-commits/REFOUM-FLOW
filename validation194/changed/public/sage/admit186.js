@@ -46,9 +46,9 @@ function node(tag,text,cls=''){
  const el=doc.createElement(tag);el.className=cls;if(text)el.textContent=text;return el;
 }
 function button(text,fn,cls=''){
- const b=node('button',text,cls);b.type='button';b.onclick=async ev=>{
-  ev.stopPropagation();if(b.disabled)return;b.disabled=true;
-  try{await fn()}catch(err){toast(err.message)}finally{b.disabled=false}
+ const b=node('button',text,cls),writes=cfg?.writes;b.type='button';b.onclick=async ev=>{
+  ev.stopPropagation();if(b.disabled||writes!==cfg?.writes)return;b.disabled=true;
+  try{await fn()}catch(err){if(writes===cfg?.writes)toast(err.message)}finally{b.disabled=false}
  };return b;
 }
 function toast(text){
@@ -70,7 +70,9 @@ function alertStaff(id,text){
  // which also handles treatment alarms. Staff tones carry no personal data.
  const key='rf186:chime:'+cfg.station;
  let prev;try{prev=JSON.parse(store(key)||'{}')}catch{}
- if(prev?.id===id&&Date.now()-prev.t<600000)return;
+ // A restored call can reuse the same id. Compare board revisions across
+ // tabs, never persist the private, per-stream view token.
+ if(prev?.id===id&&Date.now()-prev.t<600000&&(!cfg.restoreRevision||prev.revision>=cfg.restoreRevision))return;
  const incoming=id.startsWith('call');
  if(incoming){
   if(locked()||!cfg.sound())stage189('muted');
@@ -87,7 +89,7 @@ function alertStaff(id,text){
     if(played189.size>300)played189.delete(played189.values().next().value);
     stage189('audio',clock()-Number(id.slice(4).split('-')[0]));
    }
-   store(key,JSON.stringify({id,t:Date.now()}));
+   store(key,JSON.stringify({id,t:Date.now(),revision:snapshot.revision}));
   }catch{if(incoming)stage189('audio-error')}
  }
  if(doc.hidden&&window.Notification?.permission==='granted'){
@@ -98,10 +100,12 @@ function announce(r){
  if(masked()||r.status!=='sent'||!desk())throw Error('환자명 가림을 해제하고 요청을 확인하세요.');
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)throw Error('음성 방송을 지원하지 않습니다. 직접 안내해 주세요.');
  if(speechSynthesis.speaking||speechSynthesis.pending)throw Error('진행 중인 음성 안내가 끝난 뒤 방송하세요.');
+ const stream=cfg.stream;
  return send('play',r.queueId,{calledAt:at(r),claimId:r.claim?.id||''}).then(data=>{
+  if(stream!==cfg?.stream)return;
   if(!data.playText||masked()||find(r.queueId)?.status!=='sent'||find(r.queueId)?.calledAt!==r.calledAt||r.claim&&!mine(find(r.queueId))||speechSynthesis.speaking||speechSynthesis.pending)throw Error('방송이 시작되지 않았습니다. 직접 안내해 주세요.');
   const u=new SpeechSynthesisUtterance(data.playText);u.lang='ko-KR';
-  u.onerror=()=>toast('방송 오류 · 직접 안내해 주세요.');speechSynthesis.speak(u);
+  u.onerror=()=>{if(stream===cfg?.stream)toast('방송 오류 · 직접 안내해 주세요.')};speechSynthesis.speak(u);
  });
 }
 let unresolved=true;
@@ -271,6 +275,16 @@ function tick(force=false){
 function accept(s,stream){
  if(!stream||stream!==cfg?.stream||cfg.source.readyState!==1||!Array.isArray(s?.rows)||!Number.isFinite(s.revision)||!Number.isFinite(s.now))return;
  const handshake=!!s.view&&s.view!==cfg.view;
+ // RESTORE rotates a live desk's view without closing EventSource. On a
+ // reconnect the first SSE or GET can also identify a restore missed while
+ // offline. A fresh page has no prior snapshot and keeps normal chime dedup.
+ const restored=desk()&&snapshot&&Number.isSafeInteger(s.restoreRevision)&&s.restoreRevision>snapshot.revision&&s.restoreRevision<=s.revision;
+ if((handshake&&cfg.view)||restored){
+  stream=beginStream(cfg,true);
+  cfg.writes=new Set();cfg.restoreRevision=restored?s.restoreRevision:s.revision;
+  notified.clear();played189.clear();noted189.clear();
+  expanded='';card?.remove();card=null;notice?.remove();
+ }
  if(handshake){cfg.view=s.view;cfg.badge=s.badge}
  const first=!stream.ready;
  // A GET can race the desk's first SSE packet. Preserve the view token
@@ -281,7 +295,7 @@ function accept(s,stream){
   return;
  }
  stream.ready=true;clearTimeout(stream.retry);
- const same=snapshot&&!first&&!handshake&&snapshot.online===s.online&&snapshot.multipleDesks===s.multipleDesks;
+ const same=snapshot&&!first&&!handshake&&!restored&&snapshot.online===s.online&&snapshot.multipleDesks===s.multipleDesks;
  if(same&&JSON.stringify(s.rows)===JSON.stringify(snapshot.rows)&&JSON.stringify(s.beds)===JSON.stringify(snapshot.beds)&&JSON.stringify(s.history)===JSON.stringify(snapshot.history)){
   snapshot=s;return;
  }
@@ -323,10 +337,13 @@ function disconnect(c){
  c.stream=null;c.view=c.badge=undefined;
  pending.forEach(clearTimeout);pending.clear();
 }
+function beginStream(c,ready=false){
+ disconnect(c);
+ return c.stream={ready,receipts:new Set()};
+}
 function opened(c){
  if(c!==cfg)return;
- disconnect(c);
- const stream=c.stream={ready:false,receipts:new Set()};
+ const stream=beginStream(c);
  // EventSource handles transport reconnects. If the first packet is lost,
  // only retry an idempotent snapshot read, never the patient's request.
  const delays=[400,1200,3000];

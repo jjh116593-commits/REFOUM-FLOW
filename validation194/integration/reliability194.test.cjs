@@ -60,3 +60,42 @@ test('194 slow diagnostics carry timing and backup state only, excluding URL par
  assert.equal(last.backupObserved,true);assert.equal(last.reduce,17);assert.equal(last.changes,9);
  assert.doesNotMatch(JSON.stringify(last),/private-identifier|patient-name/);
 });
+
+test('194 atomic SIGNAL reply plus announcement cannot displace a pending pause and invalidate its revision',async()=>{
+ const C=require('../src/core.js'),priority=require('../server/priority191.cjs');
+ const signal=require('../server/signal-actions.cjs'),{journal}=require('../server/concurrency187.cjs');
+ const at=Date.now()-5000,user={id:'staff',role:'staff'},callId=randomUUID();
+ let s=C.createState(at,false);
+ s=C.reduce(s,{type:'ADMIT',bedId:s.beds[0].id,name:'가상',chart:'V001',therapies:[{therapyId:'heat',trackingMode:'timer',seconds:600}]},at,user.id);
+ const sessionId=s.sessions[0].id;
+ s=C.reduce(s,{type:'START',sessionId},at+100,user.id);
+ s=C.reduce(s,{type:'DESK_CALL_RECORD',callId,callName:'예시',callText:'예시님 안내',targetStation:'therapy',sourceMode:'frontdesk'},at+200,user.id);
+ const pause={type:'PAUSE',sessionId},input={callId,calledAt:at+200,requestId:randomUUID(),status:'ready',targetStation:'frontdesk'};
+ const base=s.revision,gate=journal(),events=[];
+ let clock=0;
+ const queue=scheduler(()=>clock);
+ const first=queue(()=>{
+  assert.ok(s.revision===base||gate.permits(s,base,pause));
+  s=C.reduce(s,pause,at+300,user.id);events.push('pause');
+ },priority.classify(pause,null,true));
+ const second=queue(()=>{
+  const next=signal.prepare(s,input,user,C,at+400).state;
+  assert.equal(next.revision,s.revision+2);
+  gate.commit(next,s,'SIGNAL_ACTION');
+  assert.equal(gate.permits(next,next.revision-1,pause),false);
+  s=next;events.push('reply');
+ },priority.callOrder('/api/signal/action',input));
+ clock=490;
+ await Promise.all([first,second]);
+ assert.deepEqual(events,['pause','reply']);
+ assert.equal(s.sessions[0].status,'paused');
+ assert.equal(s.revision,base+3);
+ assert.equal(priority.classify(pause,null,false),'barrier');
+ assert.equal(priority.classify(null,{op:'check'},false),'barrier');
+ assert.equal(priority.callOrder('/api/signal/action',{status:'none'}),'call');
+ assert.equal(priority.callOrder('/api/signal/team',{op:'dispatch',mode:'both'}),'barrier');
+ assert.equal(priority.callOrder('/api/signal/team',{op:'dispatch',mode:'call'}),'call');
+ assert.equal(priority.callOrder('/api/desk/announce',{name:'예시'}),'barrier');
+ assert.equal(priority.callOrder('/api/desk/register-waiting',{chart:'new'}),'barrier');
+ assert.equal(priority.callOrder('/api/desk/register-waiting',{queueId:'waiting'}),'call');
+});

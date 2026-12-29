@@ -145,7 +145,8 @@ const originalCommit=store.commit.bind(store);store.commit=async(...args)=>{cons
 if(result&&timeline)await timeline.record(args[0]);return result;};
 const metrics189=require('./metrics189.cjs');
 let queueDepth188=0;
-const schedule191=require('./priority191.cjs').scheduler();
+const priority191=require('./priority191.cjs');
+const schedule191=priority191.scheduler();
 const history191=require('./history191.cjs');
 // Mutate only the private result. Reuse immutable history just like treatment
 // edits. Retain the original copy strategy for cloud and legacy clients.
@@ -303,7 +304,7 @@ async function mutation(command,revision,user,requestId,ownWaitingCancellation=f
   const rows=next.operationsManagement.notices,r=command.id?rows.find(n=>n.id===command.id):rows.at(-1);
   if(r?.active)queueMobileNotice({kind:'notice',id:r.id+':'+r.version,noticeId:r.id,version:r.version,at:r.updatedAt,recipientUserIds:r.targets.map(x=>x.userId).filter(id=>id!==user.id)});
  }
- }return {state:next};},require('./priority191.cjs').classify(command,quick187,secureLocal&&merge187&&!!requestId));}
+ }return {state:next};},priority191.classify(command,quick187,secureLocal&&merge187&&!!requestId));}
 function queueMobileNotice(event){mobilePush?.enqueue(event).catch(()=>console.error('Mobile push enqueue failed'));}
 async function worker(){if(maintenance.active){lastWorkerAt=Date.now();return;}if(workerRunning)return;if(!store.cloud&&store.state&&!store.state.sessions.some(t=>t.status==='running'&&t.deadlineAt<=Date.now())&&!require('../src/booking-v1917.js').due(store.state,Date.now())){lastWorkerAt=Date.now();return;}workerRunning=true;try{
  await serial(async()=>{if(maintenance.active)return;const current=await projection187(),next=history191.reduce(current,{type:'TICK'},Date.now(),'worker');if(next.revision!==current.revision&&await store.commit(next,current,'worker','TICK'))broadcast();});
@@ -752,7 +753,7 @@ async function main(stopKey){if(!['demo','local-secure','cloud'].includes(proces
     if(!prepared.replayed)replyOps.noteCall(prepared.state,prepared.payload);
     if(!prepared.replayed&&!await store.commit(prepared.state,previous,user.id,'SIGNAL_ACTION'))throw error(409,'현황이 변경되었습니다. 다시 확인하세요.');
     return prepared;
-   },'call');
+   },priority191.callOrder(pathname,input));
    const delivered=result.replayed?0:broadcastDeskCall(result.payload);
    if(!result.replayed)refreshAfterCall189();
    if(!result.replayed&&mobilePush)mobilePush.enqueue({kind:'call',id:result.payload.id,station:result.payload.targetStation,callRef:{type:'desk',id:result.payload.id,at:result.payload.at}}).catch(()=>console.error('Signal push queue failed'));
@@ -773,7 +774,7 @@ async function main(stopKey){if(!['demo','local-secure','cloud'].includes(proces
    limit(req,'signal-team',60,60000);const input=await body(req,8192);
    if(pathname==='/api/signal/heartbeat'){team.heartbeat(user,input);return json(res,200,{ok:true});}
    const result=await serial(async()=>{if(maintenance.active)throw error(423,'점검 중입니다.');const prev=await projection187(),p=team.prepare(prev,input,user,callCore194);if(!p.replayed&&p.payload&&!p.payload.responseOnly){p.payload.sourceStation=p.state.deskCallStatuses.find(row=>row.id===p.payload.id)?.sourceStation;recordEndpoint(p.state,p.payload,req);replyOps.noteCall(p.state,p.payload);}if(!p.replayed&&!await store.commit(p.state,prev,user.id,'SIGNAL_TEAM'))throw error(409,'현황이 변경되었습니다.');return p;},
-    input?.op==='respond'||(input?.op==='dispatch'&&['both','call'].includes(input.mode))?'call':'barrier');
+    priority191.callOrder(pathname,input));
    if(!result.replayed){
     const call=result.payload;
     if(call){
@@ -945,7 +946,7 @@ async function main(stopKey){if(!['demo','local-secure','cloud'].includes(proces
     payload.sourceStation=payload.callType==='desk'?next.deskCallStatuses.find(row=>row.id===payload.id)?.sourceStation:next.queue.find(q=>q.id===payload.queueId)?.lastCallSourceStation;payload.registration=prepared.registration;next=callRegistration.remember(next,data,user,{id:payload.id,at:payload.at,queueId:prepared.registration.queueId,registration:prepared.registration},payload.at);payload.sourceStation=payload.sourceStation||next.deskCallStatuses?.find(r=>r.id===payload.id)?.sourceStation;
     recordEndpoint(next,payload,req);replyOps.noteCall(next,payload);C.validate(next);
     if(!await store.commit(next,previous,user.id,'PATIENT_CALL'))throw error(409,'현황이 변경되었습니다. 다시 확인하세요.');return payload;
-   },'call');
+   },priority191.callOrder(pathname,data));
    if(result.replayed)return json(res,200,{ok:true,...result});
    const delivered=result.callType==='desk'?broadcastDeskCall(result):broadcastQueueCall(result);refreshAfterCall189();if(mobilePush)mobilePush.enqueue({kind:'call',id:result.id,station:result.targetStation,callRef:result.callType==='desk'?{type:'desk',id:result.id,at:result.at}:{type:'queue',id:result.queueId,at:result.at}}).catch(()=>console.error('Mobile call queue failed'));
    return json(res,200,{ok:true,queueId:result.queueId,registration:result.registration,delivered});
@@ -962,7 +963,7 @@ async function main(stopKey){if(!['demo','local-secure','cloud'].includes(proces
     data.matchedOnly=true;data.callKind='patient';
    }else delete data.matchedOnly;
    // Retain recent call text with encrypted board state for notification deep links.
-   const result=await serial(async()=>{if(maintenance.active)throw error(423,'점검 중입니다.');const previous=await projection187();const patient=data.callKind!=='general'||!['직원 안내','대기 환자','안내'].includes(data.name);let next=previous,registration=null;
+   const result=await serial(async()=>{if(maintenance.active)throw error(423,'점검 중입니다.');const previous=await projection187();const patient=!priority191.generalAnnouncement(data);let next=previous,registration=null;
     const before=patient?callRegistration.replay(previous,data,user,Date.now()):null;
     if(before){
      if(Boolean(before.dockCall)!==dockCall)throw error(409,'같은 호출의 발신 화면이 변경되었습니다. 다시 확인하세요.');
@@ -978,7 +979,7 @@ async function main(stopKey){if(!['demo','local-secure','cloud'].includes(proces
     const history=patient?(previous.deskCallStatuses||[]).filter(r=>{const link=links?.get(r.id);return identity&&(link?.queueId||link?.visitId)===identity;}):previous.deskCallStatuses;
     const payload=(patient?createDeskAnnouncements():deskAnnouncements).announce(numbered?{...data,name:'대기번호 '+q.publicTicket+'번',template:'{name} 호출입니다.'}:data,history);next=history191.reduce(next,{type:'DESK_CALL_RECORD',callId:payload.id,targetStation:payload.targetStation,callText:payload.text,callName:payload.name,sourceMode:callSource(req,data.sourceMode)},payload.at,user.id);
     if(patient)next=callRegistration.remember(next,data,user,{id:payload.id,at:payload.at,registration,...(dockCall?{dockCall:true,station:payload.targetStation}: {})},payload.at);else next.deskCallStatuses.find(row=>row.id===payload.id).mobileCallKind='staff';payload.sourceStation=payload.sourceStation||next.deskCallStatuses?.find(r=>r.id===payload.id)?.sourceStation;
-    recordEndpoint(next,payload,req);replyOps.noteCall(next,payload);C.validate(next);if(!await store.commit(next,previous,user.id,'PATIENT_CALL'))throw error(409,'현황이 변경되었습니다. 다시 확인하세요.');return {...payload,sourceStation:next.deskCallStatuses.find(row=>row.id===payload.id)?.sourceStation,registration};},'call');
+    recordEndpoint(next,payload,req);replyOps.noteCall(next,payload);C.validate(next);if(!await store.commit(next,previous,user.id,'PATIENT_CALL'))throw error(409,'현황이 변경되었습니다. 다시 확인하세요.');return {...payload,sourceStation:next.deskCallStatuses.find(row=>row.id===payload.id)?.sourceStation,registration};},priority191.callOrder(pathname,data));
    if(result.replayed)return json(res,200,{ok:true,...result});
    const delivered=broadcastDeskCall(result);refreshAfterCall189();if(mobilePush)mobilePush.enqueue({kind:'call',id:result.id,station:result.targetStation,callRef:{type:'desk',id:result.id,at:result.at}}).catch(()=>console.error('Mobile call queue failed'));
    return json(res,200,{ok:true,id:result.id,at:result.at,delivered,station:result.targetStation,registration:result.registration});

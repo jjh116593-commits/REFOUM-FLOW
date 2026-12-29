@@ -58,32 +58,47 @@ async function send({post,check,read,valid,bed,queue,slow,actor193,id193}){
  keys.forEach(k=>active.set(k,token));
  const guard=()=>{if(!valid()||keys.some(k=>active.get(k)!==token))throw invalid()};
  let timer,late=false,finished=false,uncertain=false;const close189=window.RFSpeed189?.begin(bed);
- const result=async()=>{
-  guard();const r=await check();guard();
-  if(r?.committed===false)return null;
-  if(r?.committed!==true||!Number.isSafeInteger(r.revision))throw Error('저장 확인 응답을 읽을 수 없습니다.');
-  // Once committed, a failing refresh must not send the same action again.
+ // The slow timer and a lost POST can start overlapping receipt checks.
+ // Share the first confirmed refresh even if it fails or an older check returns later.
+ let confirmed;
+ const refresh=async revision=>{
   let fresh;
   try{fresh=await read()}catch{
    guard();throw Object.assign(Error('저장이 확인됐습니다. 최신 현황을 다시 조회하세요.'),{confirmed188:true});
   }
   guard();
-  if((fresh?.state||fresh)?.revision>=r.revision)return {...fresh,confirmed192:true};
+  if((fresh?.state||fresh)?.revision>=revision)return {...fresh,confirmed192:true};
   throw Object.assign(Error('저장이 확인됐습니다. 최신 현황을 다시 조회하세요.'),{confirmed188:true});
+ };
+ const result=async()=>{
+  guard();if(confirmed)return confirmed;
+  const r=await check();guard();
+  if(confirmed)return confirmed;
+  if(r?.committed===false)return null;
+  if(r?.committed!==true||!Number.isSafeInteger(r.revision))throw Error('저장 확인 응답을 읽을 수 없습니다.');
+  confirmed=refresh(r.revision);
+  return confirmed;
  };
  const posted=async()=>{
   try{return await post()}catch(e){
    if(!unknown(e))throw e;
+   let retrying=false;
    try{
     const r=await result();if(r)return r;
     // Retry only after a successful lookup using the same body and ID.
-    guard();return await post();
+    guard();if(confirmed)return confirmed;
+    retrying=true;return await post();
    }catch(retry){
     if(retry.confirmed188||retry.staleSession)throw retry;
-    // A rejected lookup (including 429) says nothing about the first POST.
-    // Keep the random request ID for reconciliation after reconnect.
-    if(!unknown(retry))throw Object.assign(Error('이전 요청의 저장 여부를 확인할 수 없습니다. 최신 상태를 확인하세요.'),{uncertain188:true});
+    if(confirmed)return confirmed;
+    if(!unknown(retry)){
+     // Keep both the original pending ID and any conflict details from the retry.
+     if(retrying)throw Object.assign(Error(retry.message),retry,{uncertain188:true});
+     // A rejected lookup (including 429) says nothing about the first POST.
+     throw Object.assign(Error('이전 요청의 저장 여부를 확인할 수 없습니다. 최신 상태를 확인하세요.'),{uncertain188:true});
+    }
     try{const r=await result();if(r)return r}catch(err){if(err.confirmed188||err.staleSession)throw err}
+    if(confirmed)return confirmed;
     throw Object.assign(Error('저장 결과를 확인하지 못했습니다. 연결 후 최신 상태를 확인하세요.'),{uncertain188:true});
    }
   }
