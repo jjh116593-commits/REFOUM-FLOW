@@ -128,7 +128,8 @@ html[data-sage] body #flowToolsSide.stdChat #flowToolStack { border-radius: 0 0 
 
 /* The board scrolls above the measured dock. Keep the sidebar and chat at full height. */
 @media (min-height: 540px) {
-  html[data-sage].flow-polish body:not(.frontdesk-mode) #flowToolLayout[data-tools] > #flowToolMain:has(#board.rb-board) {
+  html[data-sage].flow-polish:not([data-frame181]) body:not(.frontdesk-mode) #flowToolLayout[data-tools] > #flowToolMain:has(#board.rb-board),
+  html[data-sage].flow-polish[data-frame181] body #flowToolLayout[data-tools-compact=false]:not([data-tools=""]) > #flowToolMain:has(#board.rb-board) {
     max-height: max(200px, calc(100dvh - var(--rf-board-top, 0px) - var(--r91-access-reserve, 0px))) !important;
     overflow-y: auto;
     scroll-padding-block: 8px;
@@ -181,4 +182,22 @@ html[data-sage].flow-polish body #flowToolMain > .app-footer {
 @media (max-width: 960px) {
   html[data-sage].flow-polish body:has(#stdDock) #r9Access .r91-more { position: static; }
   html[data-sage].flow-polish body:has(#stdDock) #r9Access .r91-more-list { left: 0; right: auto; }
+}
+
+/* In the Windows frame the shell already owns the wheel and touch scroll.
+   Leave it in control when the side panel is closed or floating. */
+html[data-edge184][data-frame181] body:not(.frontdesk-mode) > .shell:has(#flowToolLayout:is([data-tools=""],[data-tools-compact=true]) #board.rb-board) {
+  margin-bottom: var(--r91-access-reserve, 0px) !important;
+  padding-bottom: 8px !important;
+  scroll-padding-bottom: 8px;
+}
+@media (max-width: 389px) {
+  html[data-sage].flow-polish body #boardArea #sgStrip[data-rows="2"][data-count="8"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  html[data-sage].flow-polish body #boardArea #sgStrip[data-rows="2"][data-count="8"] button { padding-inline: 4px; }
+  html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] > button:not([hidden]) {
+    min-width: 40px;
+    padding-inline: 2px;
+  }
 }

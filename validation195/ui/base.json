@@ -1,5 +1,6 @@
 {
   "server/server.cjs": "40eb9939d0710f2a5c724f6a934aae73e1c005ffb45b169817b66b7b9b88a8b5",
   "src/interaction-r9.js": "0c800eb7ea2b9696cacfc310a214ec3394727aa5790cc14a535e277974797306",
-  "public/sage/speed189.css": "a6806da18361e39baf1358d3f23606bc40e9b0a0f3671d700f2694db8ec4fefd"
+  "public/sage/speed189.css": "a6806da18361e39baf1358d3f23606bc40e9b0a0f3671d700f2694db8ec4fefd",
+  "public/sage/modes180.js": "3ab421eb4b22de3ca2a123f9106b8d007e7ce2d7c01ce4617a24983622b4e436"
 }

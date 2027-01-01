@@ -45,6 +45,13 @@ function apply(root) {
     const end = '</div><div id="flowToolGrip"';
     edits.set(name, once(once(text, footer, ''), end, footer + '\n ' + end));
   }
+  // Win32 already clamps to the work area. Two clipped heights describe the
+  // same frame. Posting a second fit during manual resizing snaps width back.
+  const modes = 'public/sage/modes180.js';
+  edits.set(modes, once(get(modes),
+    "const signature=[mode,width,height,fit,pin].join(':');",
+    `const frameHeight=native()&&screen.availHeight>0?Math.min(height,screen.availHeight):height;
+  const signature=[mode,width,frameHeight,fit,pin].join(':');`));
   // Use the final shared stylesheet the server already serves on its allowlist.
   const style = 'public/sage/speed189.css';
   edits.set(style, [get(style), ...['flow.css', 'signal.css', 'work.css'].map(read)].join('\n'));
