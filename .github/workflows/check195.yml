@@ -1,0 +1,43 @@
+name: REFOUM 195 isolated browser and server checks
+on:
+  push:
+    branches: ['verify/v1.9.195-acceptance']
+    paths: ['validation195/acceptance/**', '.github/workflows/check195.yml']
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Verify baseline and build temporary runtime
+        run: |
+          python validation194/gen_ci.py
+          python validation194/prepare.py releases/v1.9.193 "$RUNNER_TEMP/part194"
+          node validation194/checksum-regression.cjs "$RUNNER_TEMP/part194/FLOW_1.9.194"
+          python validation195/ui/windows.py "$RUNNER_TEMP/part194"
+          export RF_RUNTIME="$RUNNER_TEMP/part194/runtime"
+          echo "RF_RUNTIME=$RF_RUNTIME" >> "$GITHUB_ENV"
+          node validation195/ui/apply.cjs "$RF_RUNTIME"
+          node validation195/acceptance/complete.cjs "$RF_RUNTIME"
+          cp -r validation194/integration "$RF_RUNTIME/qa"
+          node --test validation195/regression195.cjs "$RF_RUNTIME"/qa/*.test.cjs
+      - name: Four sessions on 50000 synthetic visits, receipts and restore
+        run: |
+          mkdir -p proof
+          RF_CANDIDATE="$RF_RUNTIME" RF_PROOF="$PWD/proof" node validation195/acceptance/soak.cjs smoke
+      - name: Test FLOW, SIGNAL, mini, statistics, appointments, chat and work web
+        run: |
+          python -m pip install -q playwright==1.55.0
+          python -m playwright install --with-deps chromium
+          if ! fc-list :lang=ko | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk; fi
+          python validation195/ui/browser.py "$RF_RUNTIME" proof/browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: synthetic-195, path: proof/, if-no-files-found: warn}

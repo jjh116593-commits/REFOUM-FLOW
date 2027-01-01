@@ -1,0 +1,98 @@
+{
+  "package-lock.json": {
+    "before": "5e7d8b685e0fc8c6e37db23b157f7f22db50c9a27baf790d42f3b03b4dcb4b1f",
+    "after": "465fc8fd39b8309b5ae0afe8544d20f34ac351b809ccbb2f4f92a63d91eea099"
+  },
+  "package.json": {
+    "before": "e0ac35e9634b46d89be649f8916eea22a839426c1106cc8aafd0d45cb580eeb6",
+    "after": "6e1fd90419fdf16fd0d813a8abb6dc792ecd685bb7784c0fbfdf1d212bc36e46"
+  },
+  "public/index.html": {
+    "before": "739faf00f4fccd4306157a28ef221a65ae58be58dd6b460b663b80eaa4017b7c",
+    "after": "1c07a67c5a83e14b24716491e7b822cfa052044af63905fcd05b954a6dd7460f"
+  },
+  "public/training-board.html": {
+    "before": "10846f3a9683697b098ae98271170ac2e155d2c12f742aad6f173a97a08e8b01",
+    "after": "2519c32ec74c10f90f0474724c14519076c7e6f0e7c6e11185c5badf92d5fbee"
+  },
+  "public/training.html": {
+    "before": "a13364a3649e2d40eda47f3784d86eb410712a732119e0321b06a4fa5a9af99a",
+    "after": "46e3a928e98e0df82e2f599bc8517cd4bbd624acc6e91c47e16410e357a145de"
+  },
+  "release.json": {
+    "before": "e7d7cb7067b4c66cbe95d4a0278e083051974474ad1448b125e8703bb32098f4",
+    "after": "913625e38b7c99f1ce8c0afd180a42d859750121b7364a8787063704c74426aa"
+  },
+  "server/server.cjs": {
+    "before": "b0195cc656ab3eb001e8c87f8e12a318ab2470474ab683e92e071d35a6f5bcd0",
+    "after": "fe134c5dbc1f5b670c91ba73f1596754711c47f07c32e8b0113abed273dc915a"
+  },
+  "src/app.js": {
+    "before": "82b05d5d31250c28041a9601e8682d5261d4880df0e34f0affe26c8198448059",
+    "after": "947109ef445f19f208329b6fd4c36c77209c6359b2250555f6ebf6ba3cab3276"
+  },
+  "src/interaction-r9.js": {
+    "before": "0c800eb7ea2b9696cacfc310a214ec3394727aa5790cc14a535e277974797306",
+    "after": "a4a1693367f6cdeb3571965fe3928caaef15db8630e93cc9aab73e83e87bfb6c"
+  },
+  "src/template.html": {
+    "before": "4af1001b01a0af7a1c83817832136a1306b7585d9f24cadd854207c2b0e5fa73",
+    "after": "3a9e89fbb42928cf019d5cd6e4a1ffe4ee9cc04d6f6a908d23a9e828ab818b76"
+  },
+  "src/work-nav.js": {
+    "before": "bd5b69d3bb808258ed9bd8fcaefa9d79c5df1ae1aaaa1715d6914bfba6a6c125",
+    "after": "f119e45e543068b2197c310d44c67280014485bcdd7599ff82b58f9887caf534"
+  },
+  "public/ui-polish.css": {
+    "before": "f82385b16cfb0a544b0e06c9bbd896bc07e4ad2f2fce23490d88ee8d4542e763",
+    "after": "0767cd271ecb8c24fb5cff53155ac88196df0294049f1f2e0c7fc40c668b66f2"
+  },
+  "public/sage/theme.css": {
+    "before": "6a28708ea0bf5797eb3431d04cd4d945f16b8704ce49a66151030dfbc9708414",
+    "after": "6c422bd26a4314ffefb2f9de202411721c3e0c42c0fe79d544407939c54c01b9"
+  },
+  "public/sage/theme.js": {
+    "before": "a5d93821ebe5cff0cd326c9764026d0a8600071f13d9a59e7d8284e228cfe3dd",
+    "after": "f6d0ce375d08057f9c62ccb5e5e969f6dcedfbd270e916d39916602aeb86da70"
+  },
+  "public/sage/care180.js": {
+    "before": "54965d976854ad25d1065a39c1a34e5fedd1355e8a2cb7a8d025df66222f501f",
+    "after": "c43b5ca300f39c874b5d3a8568fe3dcac529066b65d598dff33140867078969c"
+  },
+  "public/sage/desk180.js": {
+    "before": "f7c65723b77b427b2bb26238137b58fe3fe60ec13cefdf4a0641747ac981001b",
+    "after": "b8cf442099b2a2d46521f9cfafeabd10da1e63a9ae2c5dbf11fc3a68faf08130"
+  },
+  "public/sage/modes180.js": {
+    "before": "3ab421eb4b22de3ca2a123f9106b8d007e7ce2d7c01ce4617a24983622b4e436",
+    "after": "b34234bc1f463377287bfac60611d180e1b2e5e697e0c34cb2443f731b26c3ee"
+  },
+  "public/sage/standard181.css": {
+    "before": "649d0e0ec0e9e7045c402cca3f1a7eeda798098f69ca51a25fc87c5994834459",
+    "after": "954ce0aa8eba8e21e3b35232ec7720a6572832d916a69826e1547860cc69666f"
+  },
+  "server/admission186.cjs": {
+    "before": "dce33ea5910a278df9b073b0b0010ec271151e2337931e7adddb53b3cb321e2f",
+    "after": "2e6b643f16e03dd57ace370821297badcfa0ef736150ac0f9c10e38f8b3a0ed0"
+  },
+  "public/sage/speed189.css": {
+    "before": "a6806da18361e39baf1358d3f23606bc40e9b0a0f3671d700f2694db8ec4fefd",
+    "after": "e40e5d8454806a92b2d63833f1045a22418276842ac9ed2ca00942a45297aeee"
+  },
+  "public/sage/speed189.js": {
+    "before": "bce979af5765302c18b2ba5a043500ba67e02a81a736c160880650d903768b47",
+    "after": "9ef3ed49c0649f57ac4c470712eed588bcd8a256de52cd80f16784c571469dbc"
+  },
+  "server/metrics189.cjs": {
+    "before": "a2f4efb81c8febcd69d95919f8532021f50100ce24b7751109fdab9e7ac7a87a",
+    "after": "f358ace997edc71e80d7e225cdd8b7981f5b75b785016a30377534b5a7f901ea"
+  },
+  "server/history191.cjs": {
+    "before": "fbb7e35a111d9bc67a03121aa3147d924c9508eb1119518d94e3ab1c8859212a",
+    "after": "21a291c1706a0c1fc05d3350f3e4fe181e088bba5173ca27c92a5ca56a13e0af"
+  },
+  "server/clinical193.cjs": {
+    "before": "7c53b9a422635db4fc35ed1c97f49c43ce9cc68aa7052e92cc7bcc820cad7a7b",
+    "after": "5cf43286479c2ca4055d66dd0405d0ee1da8b8a3e28b2a0f1ddf272374575870"
+  }
+}
