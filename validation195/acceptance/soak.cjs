@@ -50,6 +50,15 @@ async function main(){
  summary.runnerSHA256=hash(await fs.readFile(__filename));
  for(const [name,pin] of Object.entries(JSON.parse(delta)))check(hash(await fs.readFile(path.join(root,name)))===pin.after,'runtime-delta');
  summary.runtimeSHA256=hash(await fs.readFile(path.join(root,'server/server.cjs')));
+ const inventory=await fs.readFile(path.join(__dirname,'runtime.sha256'),'utf8');
+ summary.inventorySHA256=hash(inventory);
+ const checked=new Set();
+ for(const line of inventory.trim().split('\n')){
+  const [digest,file]=line.split('  ');
+  check(/^[a-f0-9]{64}$/.test(digest)&&!file.includes('..')&&!checked.has(file)&&hash(await fs.readFile(path.join(root,file)))===digest,'input-hashes');
+  checked.add(file);
+ }
+ check(checked.size===302,'input-count');
  const C=require(root+'/src/core.js'),auth=require(root+'/server/local-auth.cjs');
  check(require(root+'/package.json').version===summary.version,'version');
  const file=path.join(dir,'accounts.json'),board=path.join(dir,'board.enc');
@@ -192,7 +201,6 @@ async function main(){
    summary.reconnects=(summary.reconnects||0)+1;
   }
   stage='health';
-  
   const health=await send(3,'/api/health188');
   const live=health.live195;
   check(health.perf189[0].stats.admitReceipt195?.n>0,'admission-metric');
@@ -200,7 +208,7 @@ async function main(){
   check(!health.backupError&&!health.operations193.clinicalError,'health-error');
   check(Object.values(live).every(v=>typeof v==='boolean'||Number.isFinite(v)),'private-health');
   summary.live=live;
-  summary.completedCycles++;summary.maxCycleMs=Math.max(summary.maxCycleMs,Math.ceil(now()-start));await record('running');
+  summary.completedCycles++;if(summary.completedCycles%15===0)console.log(summary.completedCycles,iso());summary.maxCycleMs=Math.max(summary.maxCycleMs,Math.ceil(now()-start));await record('running');
  }
  await waitFor(begin+target);
  check(now()-begin>=target,'duration');

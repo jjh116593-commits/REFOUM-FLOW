@@ -30,3 +30,8 @@ const metricsCode=edit(read(metrics),"'delivery','failed'","'delivery','admitRec
 const receipt="require('./metrics189.cjs').phase('delivery',at-a.calledAt);";
 const admitCode=edit(read(admit),receipt,receipt+"\n     require('./metrics189.cjs').phase('admitReceipt195',at-a.calledAt);");
 for(const [k,v] of [[server,js],[ui,page],[metrics,metricsCode],[admit,admitCode]]){fs.writeFileSync(path.join(root,k),v);if(sha(read(k))!==sha(v))throw Error(k)}
+// Keep the inline training fallback byte-identical to the updated standalone board.
+const training=edit(read('src/training-shell.html'),'/*__TRAINING_DOCUMENT__*/',
+ JSON.stringify(read('public/training-board.html')).replace(/</g,'\\u003c'));
+fs.writeFileSync(path.join(root,'public/training.html'),training);
+if(read('public/training.html')!==training)throw Error('Training shell');
