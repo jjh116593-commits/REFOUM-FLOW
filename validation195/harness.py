@@ -17,7 +17,10 @@ for p in sorted(base.rglob('*')):
   data=re.sub(re.escape(tag)+b'194(?![0-9])',lambda _:tag+b'195',data)
  if p.name=='functional.py':
   data=data.replace(b'validation195/integration',b'validation194/integration')
-  assert b'validation194/integration' in data and b'validation193/integration' in data
+  anchor=b"log=out/'server-web-regression.txt'"
+  assert data.count(anchor)==1
+  data=data.replace(anchor,b"subprocess.run([sys.executable,str(root/'validation195/heartbeat_fixture.py'),str(target)],check=True)\n"+anchor)
+  assert b'validation194/integration'  in data and b'validation193/integration' in data
  if p.name=='sage.py':
   # Fixed left alignment and a 4px gap. The last danger action occupies the free margin.
   line=next(x for x in data.splitlines() if b"getComputedStyle(f).justifyContent==='center'" in x)

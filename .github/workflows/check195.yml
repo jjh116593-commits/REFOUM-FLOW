@@ -2,7 +2,7 @@ name: REFOUM 195 isolated browser and server checks
 on:
   push:
     branches: ['verify/v1.9.195-acceptance']
-    paths: ['validation195/acceptance/**', '.github/workflows/check195.yml']
+    paths: ['validation195/acceptance/**', 'validation195/ui/browser.py', 'validation195/clinic/**', '.github/workflows/check195.yml']
 permissions:
   contents: read
 jobs:
@@ -27,7 +27,7 @@ jobs:
           node validation195/ui/apply.cjs "$RF_RUNTIME"
           node validation195/acceptance/complete.cjs "$RF_RUNTIME"
           cp -r validation194/integration "$RF_RUNTIME/qa"
-          node --test validation195/regression195.cjs "$RF_RUNTIME"/qa/*.test.cjs
+          node --test validation195/regression195.cjs validation195/clinic/simulation.cjs "$RF_RUNTIME"/qa/*.test.cjs
       - name: Four sessions on 50000 synthetic visits, receipts and restore
         run: |
           mkdir -p proof

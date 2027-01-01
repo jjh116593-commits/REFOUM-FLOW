@@ -192,6 +192,25 @@ def exercise(browser, origin, password, proof):
 
     board = screen(1366,768)
     check_board(board, proof)
+    board.set_viewport_size(dict(width=1366, height=820))
+    board.evaluate("() => window.RFRecovery188.health(() => fetch('/api/health188').then(r=>r.json()))")
+    report = board.locator('dialog[open] details.perfReport')
+    report.locator('summary').first.click()
+    expect(report).to_contain_text('접속 세션')
+    expect(report).to_contain_text('재연결')
+    expect(report).to_contain_text('선택 기간 입실 호출 수신 보고')
+    for width in (1366, 390):
+        board.set_viewport_size(dict(width=width, height=820))
+        report.locator('.perfData').evaluate("e=>e.scrollIntoView({block:'start'})")
+        assert report.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+        board.screenshot(path=proof/f'diagnostics-{width}.png')
+    with board.expect_download() as exporting:
+        report.get_by_text('진단 파일 저장', exact=True).click()
+    result = json.loads(exporting.value.path().read_bytes())
+    assert result['version']=='1.9.195' and result['live195']['sessions'] >= 1
+    assert all(isinstance(x,(int,bool)) for x in result['live195'].values())
+    assert '예시가' not in json.dumps(result,ensure_ascii=False)
+    print('PASS aggregate diagnosis and export')
     board.close()
     signal = screen(420,680,'/fix67/index.html?view=quick&source=frontdesk&mode=all','frontdesk')
     check_signal(signal, proof)

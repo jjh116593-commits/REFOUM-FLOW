@@ -2,10 +2,10 @@ name: REFOUM 1.9.195 Windows and web - Call delivery, recovery and 184-193 upgra
 on:
   push:
     branches: ['verify/v1.9.195-acceptance']
-    paths: ['validation195/prepare.py', 'validation195/harness.py', 'validation195/check_archives.py', 'validation195/acceptance/**', '.github/workflows/windows-stability195.yml']
+    paths: ['validation195/prepare.py', 'validation195/harness.py', 'validation195/heartbeat_fixture.py', 'validation195/check_archives.py', 'validation195/acceptance/**', '.github/workflows/windows-stability195.yml']
 concurrency:
   group: refoum-195-candidate-isolated
-  cancel-in-progress: true
+  cancel-in-progress: false
 env:
   PYTHONUTF8: 1
 permissions:

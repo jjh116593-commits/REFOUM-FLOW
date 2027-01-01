@@ -23,6 +23,10 @@
     "before": "e7d7cb7067b4c66cbe95d4a0278e083051974474ad1448b125e8703bb32098f4",
     "after": "913625e38b7c99f1ce8c0afd180a42d859750121b7364a8787063704c74426aa"
   },
+  "scripts/release-check.cjs": {
+    "before": "c25ffd7f8f549b7ee4b320b3616f2bec1f75df3a25621b96e6aa677460b91314",
+    "after": "a86acbe03fc7509c6c72e17a99c5059589f1ce35af8278f268e6b5e0996fe1a1"
+  },
   "server/server.cjs": {
     "before": "b0195cc656ab3eb001e8c87f8e12a318ab2470474ab683e92e071d35a6f5bcd0",
     "after": "fe134c5dbc1f5b670c91ba73f1596754711c47f07c32e8b0113abed273dc915a"

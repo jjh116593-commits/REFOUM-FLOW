@@ -35,3 +35,13 @@ const training=edit(read('src/training-shell.html'),'/*__TRAINING_DOCUMENT__*/',
  JSON.stringify(read('public/training-board.html')).replace(/</g,'\\u003c'));
 fs.writeFileSync(path.join(root,'public/training.html'),training);
 if(read('public/training.html')!==training)throw Error('Training shell');
+// The cumulative build gate must check the live package version and both config fields.
+const gate='scripts/release-check.cjs';
+let policy=edit(read(gate),'"patch:\'1.9.194\'"',`"const RELEASE=require('../package.json').version","version:RELEASE,patch:RELEASE,uiRevision:'v'+RELEASE"`);
+policy=edit(policy,'function assertSources(root){',`function assertSources(root){
+ for(const name of ['package.json','release.json','package-lock.json']){
+  if(JSON.parse(fs.readFileSync(path.join(root,name),'utf8')).version!=='1.9.195')throw Error('누적 패치 버전 불일치: '+name);
+ }
+`);
+policy=edit(policy,'name="refoum-release" content="1.9.194"','name="refoum-release" content="1.9.195"');
+fs.writeFileSync(path.join(root,gate),policy);
