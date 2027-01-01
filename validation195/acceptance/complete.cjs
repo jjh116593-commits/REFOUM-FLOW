@@ -45,3 +45,11 @@ policy=edit(policy,'function assertSources(root){',`function assertSources(root)
 `);
 policy=edit(policy,'name="refoum-release" content="1.9.194"','name="refoum-release" content="1.9.195"');
 fs.writeFileSync(path.join(root,gate),policy);
+// The KPI summary floats above the first bed. The generic scrollable bed-tip
+// rule uses !important, so a plain pointerEvents assignment is overridden.
+const standard='public/sage/standard181.js';
+const original=read(standard);
+if(sha(original)!=='5044214bfd43fa552cc3dc653b5a792d07cc2e3ac0670ef7aacf9dff44cf7808')throw Error('Unexpected brief renderer');
+const brief=edit(original,"if(b.closest('.meter183'))tool.style.pointerEvents='none';",
+ "if(b.closest('.meter183'))tool.style.setProperty('pointer-events','none','important');");
+fs.writeFileSync(path.join(root,standard),brief);

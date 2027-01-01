@@ -21,6 +21,13 @@ for p in sorted(base.rglob('*')):
   assert data.count(anchor)==1
   data=data.replace(anchor,b"subprocess.run([sys.executable,str(root/'validation195/heartbeat_fixture.py'),str(target)],check=True)\n"+anchor)
   assert b'validation194/integration'  in data and b'validation193/integration' in data
+ if p.name=='clinic.py':
+  assert data.count(b",194,'current'")==4
+  data=data.replace(b",194,'current'",b",195,'current'")
+  for snap,mode in [('Web-status','none'),('Web-bed','auto')]:
+   anchor=f"  snap('{snap}')".encode()
+   assert data.count(anchor)==1
+   data=data.replace(anchor,anchor+f"\n  expect(L('#stdBrief')).to_have_css('pointer-events','{mode}')".encode())
  if p.name=='sage.py':
   # Fixed left alignment and a 4px gap. The last danger action occupies the free margin.
   line=next(x for x in data.splitlines() if b"getComputedStyle(f).justifyContent==='center'" in x)
