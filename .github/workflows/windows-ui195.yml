@@ -1,0 +1,40 @@
+name: REFOUM 195 UI • Win32 and WebView2
+on:
+  push:
+    branches: ['verify/v1.9.195-ui']
+    paths: ['validation195/**', '.github/workflows/windows-ui195.yml']
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: '1'
+jobs:
+  windows-ui:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: python validation194/gen_ci.py
+      - name: Verify historical archives and rebuild the unchanged 194 shell
+        run: python validation194/prepare.py releases/v1.9.193 "$env:RUNNER_TEMP/part194"
+      - run: node validation194/checksum-regression.cjs "$env:RUNNER_TEMP/part194/FLOW_1.9.194"
+      - name: Verify the assembled runtime and stage the 195 server
+        run: python validation195/ui/windows.py "$env:RUNNER_TEMP/part194"
+      - run: node validation195/ui/apply.cjs "$env:RUNNER_TEMP/part194/runtime"
+      - name: Run 195 history and backup regressions
+        run: |
+          $env:RF_RUNTIME = "$env:RUNNER_TEMP/part194/runtime"
+          node --test validation195/regression195.cjs
+      - name: Run synthetic receiver, FLOW, SIGNAL and mini checks
+        shell: powershell
+        run: '& "$env:RUNNER_TEMP/part194/checks/connection/windows-test.ps1"'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Win32-UI-195
+          path: ${{ runner.temp }}/part194/frames/*.png
+          if-no-files-found: error

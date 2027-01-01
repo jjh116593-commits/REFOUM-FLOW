@@ -1,0 +1,158 @@
+/* Personal web panel. Narrow panels can also occur on wide displays. */
+html body .d18web:not([hidden]) {
+  container: work-web / inline-size;
+  padding: 8px 16px;
+  border-radius: var(--rf-ui-card);
+}
+html body .d18web .d18line { gap: 8px; margin-block: 4px; }
+html body .d18web :is(button,input:not([type=range])) {
+  border-radius: var(--rf-ui-btn);
+  min-height: 36px;
+  padding: 8px;
+}
+html body .d18web .d18title { font-size: 18px; font-weight: 650; }
+html body .d18web h3 { margin: 16px 0 8px; font-size: 15px; font-weight: 600; }
+html body .d18web .d18home > .d18line:first-of-type button { flex-grow: 1; }
+html body .d18web .d18home p { color: var(--sg-mute,inherit); margin-block: 8px; }
+@container work-web (max-width: 384px) {
+  html body .d18web .d18home .d18line:has(input) {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+  }
+  html body .d18web .d18home input:first-child { grid-column: 1 / -1; }
+  html body .d18web .d18home input { width: 100%; }
+}
+
+/* Detached and docked SIGNAL chat. Stay within the host's existing grid. */
+#work .chat > .titlebar { padding: 8px 12px; gap: 8px; }
+#work .chat .identity { gap: 8px; }
+#work .chat .identity small { font-weight: 500; }
+#work .chat .identity h1 { font-size: 16px; font-weight: 650; }
+#work .chat-inner { padding: 8px 12px; gap: 8px; }
+#work .chat-inner :is(.tabs,.line,.inline-form,.history) { gap: 8px; }
+#work .chat :is(button,textarea,select) { border-radius: var(--rf-ui-btn); }
+#work .chat .icon { color: inherit; stroke: currentColor; }
+#work .chat .titlebar .tools { align-items: stretch; }
+#work .chat .titlebar .tools button { height: auto; min-width: 36px; }
+#work .chat-inner .compose .inline-form :is(textarea,.primary) { min-height: 44px; }
+#work .chat-inner summary { font-size: 12px; font-weight: 600; padding: 4px 0; }
+#work .chat-inner .message-status:not(:empty) { font-size: 12px; }
+@media (max-width: 480px) {
+  #work .chat .titlebar .tools button { min-height: 44px !important; }
+  #work .chat .identity { display: grid; gap: 0; }
+}
+
+/* Record, scheduler and statistics controls share a baseline. */
+#modal:is([data-kind=statistics],[data-kind=report],[data-kind=appointments])
+  :is(.modal-head button,.cal183 :is(button,summary),.flow-date-control > *,
+      .journal-top button,#reportView,[data-action=legacy-journal-open],
+      #statsFilters > button,#statsFilters input,#statsFilters select,
+      #statsTherapyFilter :is(button,.therapy-choice),.modal-footer button) {
+  border-radius: var(--rf-ui-btn) !important;
+}
+#modal[data-kind=report] :is(.journal-date-fields,.journal-top,.journal-options,.report-export-buttons),
+#modal[data-kind=appointments] .cal183 .calendar-navigation { gap: 8px; }
+#modal[data-kind=report] .journal-options .checkbox-line { color: var(--sg-mute,var(--muted)); }
+#modal[data-kind=report] :is(.journal-top,.journal-options) :is(button,select,input[type=date]),
+#modal[data-kind=appointments] .cal183 :is(button,summary,input[type=date]) {
+  min-height: 36px;
+  margin-block: 0;
+}
+#modal[data-kind=appointments] .cal183 [data-action=calendar-shift] {
+  min-width: 36px;
+  font-size: 18px !important;
+}
+@media (max-width: 680px) {
+  #modal[data-kind=report] :is(.journal-top,.journal-options) :is(button,select,input[type=date]),
+  #modal[data-kind=appointments] .cal183 :is(button,summary,input[type=date]) { min-height: 44px !important; }
+  #modal[data-kind=appointments] .cal183:not(.secondary183) .calendar-navigation:first-child {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr) auto auto;
+    width: 100%;
+    gap: 4px;
+  }
+  #modal[data-kind=appointments] .cal183 .flow-date-control { gap: 4px; }
+  #modal[data-kind=appointments] .cal183 .flow-date-control input { width: 100% !important; }
+  #modal[data-kind=appointments] .cal183 .flow-date-control button { flex: none; }
+}
+@media (max-width: 375px) {
+  #modal[data-kind=appointments] .cal183:not(.secondary183) .calendar-navigation:first-child {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+  #modal[data-kind=appointments] .cal183 .flow-date-control { grid-column: 1/-1; grid-row: 1; }
+  #modal[data-kind=appointments] .secondary183 .calendar-navigation { gap: 4px; }
+  #modal[data-kind=appointments] .secondary183 :is(button,summary) { padding-inline: 4px !important; }
+  #modal[data-kind=statistics] .stats-filters label:has(#statsMonth) { flex-basis: 100%; }
+}
+
+/* Let only the tables scroll horizontally. Leave space to focus controls above sticky actions. */
+#modal[data-kind=statistics] #modalBody { scroll-padding-block: 8px 104px; }
+#modal[data-kind=statistics] .stats-sections > section { min-width: 0; }
+#modal[data-kind=statistics] .stats-header,
+#modal[data-kind=statistics] .stats-kpis,
+#modal[data-kind=statistics] .stats-filters { gap: 8px; }
+#modal[data-kind=statistics] .stats-filters { margin: 16px 0; }
+#modal[data-kind=statistics] .stats-filters :is(input,select) { margin-top: 4px; }
+#modal[data-kind=statistics] #statsTherapyFilter { padding: 8px 0; margin: 0; border: 0; }
+#modal[data-kind=statistics] #statsTherapyFilter legend { padding: 0; font-weight: 600; }
+#modal[data-kind=statistics] #statsTherapyFilter .backup-grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 8px;
+  margin-block: 4px 12px;
+}
+#modal[data-kind=statistics] #statsTherapyFilter .therapy-choice-grid {
+  grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+}
+#modal[data-kind=statistics] #statsTherapyFilter .therapy-choice-grid label {
+  padding: 8px !important;
+  gap: 8px;
+  min-height: 44px !important;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+#modal[data-kind=statistics] :is(.stats-kpis article,.congestion-section,.stats-table-scroll) {
+  border-radius: var(--rf-ui-card);
+  font-variant-numeric: tabular-nums;
+}
+#modal[data-kind=statistics] .stats-kpis article { padding: 12px; }
+#modal[data-kind=statistics] .stats-kpis strong { margin: 4px 0; font-weight: 600; }
+#modal[data-kind=statistics] .stats-kpis small,
+#modal[data-kind=statistics] .stats-bar-row { font-size: 12px; }
+#modal[data-kind=statistics] .stats-sections { gap: 16px; }
+#modal[data-kind=statistics] .stats-bar-row { grid-template-columns: 44px minmax(0,1fr) max-content; }
+#modal[data-kind=statistics] .modal-footer { gap: 8px; padding-block: 12px; }
+html[data-sage]:not(.liquid-beta) body #modal[data-kind=statistics] .modal-footer { background: var(--sg-solid) !important; }
+#modal[data-kind=statistics] .modal-footer > button { align-self: stretch; }
+/* Highlight the latest displayed period, or the row being inspected. */
+#modal[data-kind=statistics] :is(.congestion-track i,.stats-bar-track span) {
+  background: var(--muted);
+}
+#modal[data-kind=statistics] :is(.stats-bars,.congestion-bars):not(:has(> div:hover)) > div:last-child :is(.stats-bar-track span,.congestion-track i),
+#modal[data-kind=statistics] :is(.stats-bars,.congestion-bars) > div:hover :is(.stats-bar-track span,.congestion-track i) {
+  background: var(--sg-accent,var(--blue));
+}
+@media (max-width: 760px) {
+  #modal[data-kind=statistics] #statsTherapyFilter .backup-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #modal[data-kind=statistics] #statsTherapyFilter .therapy-choice-grid {
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,144px),1fr)) !important;
+  }
+  #modal[data-kind=statistics] .stats-sections { grid-template-columns: minmax(0,1fr); }
+  #modal[data-kind=statistics] .modal-footer {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr)) auto;
+  }
+  #modal[data-kind=statistics] .modal-footer > button.btn { min-width: 44px; padding-inline: 8px; }
+}
+/* Refresh expands "all treatments" into a label listing every selected treatment. */
+#modal[data-kind=statistics] .stats-header > .pill {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.5;
+  border-radius: var(--rf-ui-btn) !important;
+  padding: 4px 8px;
+}

@@ -1,0 +1,149 @@
+/* SIGNAL and its embedded work pane. Leave the chat, game and resize surfaces to their own layouts. */
+#work #r9QuickLayout .titlebar .m180Bar {
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--rf-ui-card,12px) !important;
+}
+#work #r9QuickLayout .titlebar :is(.m180Bar,.title-tools) > button,
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) :is(.query input,.query .call,.presets button,.panel-actions button,.cardhead button,.queue button,#quick-bed-menu button) {
+  border-radius: var(--rf-ui-btn,8px) !important;
+}
+#work #r9QuickLayout .r9-narrow-tabs > button {
+  gap: 8px;
+  padding: 4px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+#work #r9QuickLayout .r9-narrow-tabs button:is([aria-selected=true],[aria-pressed=true]) {
+  box-shadow:none !important;
+  border-bottom: 4px solid var(--sg-accent) !important;
+}
+/* Consistent 18 px line icons. Preserve the existing accessible names and unread counters. */
+@supports (mask-image: linear-gradient(black,black)) {
+  #work #r9QuickLayout .r9-narrow-tabs > button > :is(.chat-icon,span[aria-hidden],img[alt=""]) { display:none }
+  #work #r9QuickLayout .r9-narrow-tabs > :is(button[data-tab],button.rfPad)::before {
+    content: "";
+    width:18px; height:18px;
+    background:currentColor;
+    mask:var(--rf-tab-icon) center/contain no-repeat;
+  }
+  #work #r9QuickLayout button[data-tab=work] {
+    --rf-tab-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='3'/%3E%3Cpath d='M3 10h18M10 10v11'/%3E%3C/svg%3E");
+  }
+  #work #r9QuickLayout button[data-tab=chat] {
+    --rf-tab-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M3 7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-7l-6 4v-5a4 4 0 0 1-1-3z'/%3E%3C/svg%3E");
+  }
+  #work #r9QuickLayout .rfPad {
+    --rf-tab-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M8 5h8q4 0 5 5l1 6a2.4 2.4 0 0 1-4 2.4L15 15H9l-3 3.4A2.4 2.4 0 0 1 2 16l1-6q1-5 5-5zM6 10h4M8 8v4M15 11h.1M18 9h.1'/%3E%3C/svg%3E");
+  }
+}
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .workbar { padding: 8px 12px !important }
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .query { row-gap: 4px !important }
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .presets { margin-top: 0; padding-top:8px }
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .preset-shelf > button {
+  min-height:36px !important;
+  padding-inline: 4px !important;
+  font-weight: 600;
+}
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar)[data-font=standard] .preset-shelf > button { font-size:12px }
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .panel-actions { gap:8px; padding: 4px 12px !important }
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .workbar .panel-actions { padding:8px 0 0 !important }
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .panel-actions button {
+  padding-inline: 8px !important;
+  font-weight: 600;
+  min-height: 36px !important;
+}
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .workspace { padding: 8px !important; gap:8px }
+html[data-sage] #work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .workspace .card:is(.board,[data-area=queue]) {
+  border-radius: var(--rf-ui-card,12px) !important;
+  padding-inline:0 !important;
+}
+html[data-sage] #work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .workspace .cardhead,
+html[data-sage] body #work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .workspace .cardhead h2 {
+  gap:8px !important;
+  font-weight:650 !important;
+}
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .cardhead small { font-weight: 400; color:var(--subtle,#52675c) }
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .cardhead :is(small,button) {
+  font-size:12px;
+}
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .cardhead button { font-weight:600; padding:4px 8px }
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .cardhead .row-call { height: 36px; min-height:36px }
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .cardhead .segment { border-radius: var(--rf-ui-card,12px); padding:4px }
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .cardhead .p185-icon { color:inherit !important }
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .column-labels,
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .queue li[data-queue-id] {
+  padding-inline:4px;
+  column-gap:8px;
+  row-gap:4px;
+}
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .queue .person-info {
+  gap:4px;
+  min-width:0;
+}
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .queue .person {
+  align-content:center;
+  min-width:0;
+}
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .queue .person strong {
+  font-weight:650;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar)[data-font=standard] .queue .person strong { font-size:14px }
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .queue .patient-id {
+  color:var(--subtle,#52675c);
+  font-weight: 500;
+}
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .queue .rf186rowstate { grid-column:1/-1 }
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .queue .person-info .wardPick {
+  min-height:32px !important;
+  margin:0;
+}
+@container queue (max-width:339px) {
+  #work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .queue .person-info .note-action { grid-area:1/2 }
+}
+@media(max-width:355px) {
+  #work #r9QuickLayout .r9-narrow-tabs > button[data-badge]::before { display:none }
+  html[data-m180-mode=mini] body .m180Mini .m180MiniBar button[data-m180-open=timer] { flex-grow:1.85 }
+  #work #r9QuickLayout .r9-narrow-tabs > button { gap:4px }
+  #work #r9QuickLayout .titlebar .m180Bar { gap:0; padding:0 }
+}
+@media(max-width:310px) {
+  #work #r9QuickLayout .r9-narrow-tabs > button::before { display:none }
+}
+/* Keep assignment inline only when the actual queue column leaves room for the patient. */
+@container queue (min-width:340px) {
+  #work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .queue .person-info:has(.wardPick):not(:has(.r186draft)) {
+    grid-template-columns:minmax(0,1fr) auto auto;
+  }
+  #work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .queue .person-info:not(:has(.r186draft)) .wardPick {
+    grid-column:3 !important;
+    grid-row:1 !important;
+  }
+}
+#work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .card.board .legend {
+  gap:4px 8px;
+  padding:0 4px 8px;
+  font-size:12px;
+  flex-wrap:wrap;
+}
+html[data-sage] body #work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .card.board .map { margin-inline:0; padding:4px !important; gap:8px !important }
+html[data-sage] body #work :is(#r9QuickLayout .quick-green,.quick-green.quick-flow-sidebar) .card.board .map button.bed {
+  padding:8px !important;
+  min-height:44px !important;
+  border-radius:var(--rf-ui-card,12px) !important;
+}
+#work :is(#r9QuickLayout,.quick-flow-sidebar) #quick-bed-menu,
+#work :is(#r9QuickLayout,.quick-flow-sidebar) #quick-bed-menu .txTimer { border-radius:var(--rf-ui-card,12px) !important }
+#work :is(#r9QuickLayout,.quick-flow-sidebar) #quick-bed-menu .txDetail { padding:8px 12px; gap:8px }
+#work :is(#r9QuickLayout,.quick-flow-sidebar) #quick-bed-menu .txTimer { padding:12px; gap:12px }
+#work :is(#r9QuickLayout,.quick-flow-sidebar) #quick-bed-menu :is(.txOps,.sgBedButtons,.bed-menu-head) { gap: 8px !important }
+#work :is(#r9QuickLayout,.quick-flow-sidebar) #quick-bed-menu .txOps .txOp { min-height:36px !important }
+/* The native app measures the 62px strip. Retain the dimensions, drag zone and compact breakpoints. */
+html[data-m180-mode=mini] body .m180Mini .m180MiniBar button { border-radius:var(--rf-ui-btn,8px) }
+@media(min-width:400px) {
+  html[data-m180-mode=mini] body .m180Mini .m180MiniBar { gap:4px; padding-inline:8px }
+  html[data-m180-mode=mini] body .m180Mini .m180MiniBar button[data-m180-open] { font-size:12px; font-weight:500 }
+  html[data-m180-mode=mini] body .m180Mini .m180MiniBar b { font-size:16px; font-weight:650 }
+}

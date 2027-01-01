@@ -1,0 +1,184 @@
+/* FLOW, SIGNAL and their WebView hosts use the same spacing and corner sizes.
+   Timers, progress tracks, clinical status colours and user tints are independent. */
+:root {
+  --rf-ui-revision: 195;
+  --rf-ui-btn: 8px;
+  --rf-ui-card: 12px;
+}
+html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] {
+  padding-inline: 12px;
+  gap: 4px;
+}
+html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] > button:not([hidden]) {
+  gap: 8px;
+  font-weight: 600;
+}
+html[data-sage] body #workStatusSurface :is(#sgNav,.work-status-top) svg,
+html[data-sage] body #boardArea :is(.board-heading,.rb-card-tools,.rb65-tools) svg {
+  color: inherit;
+  flex-shrink: 0;
+  stroke-width: 1.75;
+}
+html[data-sage] body #workStatusSurface :is(#rfTopStrip,#stdDock) {
+  gap: 4px;
+}
+html[data-sage] body #workStatusSurface #stdDock {
+  right: 16px !important;
+  bottom: 16px !important;
+  padding: 4px;
+  border-radius: var(--rf-ui-card);
+}
+html[data-sage] body #workStatusSurface #stdDock button {
+  border-radius: var(--rf-ui-btn);
+  min-height: 36px;
+  gap: 4px;
+  font-weight: 600;
+}
+html[data-sage].flow-polish body :is(#workStatusSurface #rfTopStrip,#stdRoomLinks,#boardArea .board-heading,#boardArea .care-area-heading) button:not([hidden]) {
+  border-radius: var(--rf-ui-btn) !important;
+}
+html[data-sage].flow-polish body #flowToolLayout #boardArea :is(.board-heading,.care-area-heading) {
+  gap: 8px !important;
+}
+html[data-sage].flow-polish body #flowToolLayout #boardArea .care-area-heading {
+  padding: 4px 8px !important;
+  border-radius: var(--rf-ui-card) !important;
+}
+html[data-sage].flow-polish body #flowToolLayout #boardArea #sgStrip:not([hidden]) {
+  margin: 4px 0 8px !important;
+  padding: 0 4px 4px !important;
+  gap: 8px !important;
+}
+html[data-sage].flow-polish body #boardArea #sgStrip button {
+  padding-inline: 8px;
+  gap: 4px;
+  min-height: 32px;
+}
+html[data-sage].flow-polish body #boardArea #sgStrip button b { gap: 4px; }
+html[data-sage] body #boardArea #board.rb-board article.rb-card[data-rb-view=standard] {
+  border-radius: var(--rf-ui-card) !important;
+  padding: 12px !important;
+  gap: 8px;
+}
+html[data-sage] body #boardArea #board.rb-board .rb-card[data-rb-view=standard] .rb-head .rb-bed-name {
+  border-radius: var(--rf-ui-btn) !important;
+  padding: 4px 8px !important;
+  min-height: 32px;
+  font-weight: 650 !important;
+}
+html[data-sage] body #boardArea #board.rb-board .rb-card[data-rb-view=standard][data-rb-status=available] .rb-bed-name {
+  margin: 0 !important;
+}
+html[data-sage] body #boardArea #board.rb-board .rb-card[data-rb-view=standard] .rb-head .rb-patient {
+  font-weight: 650 !important;
+  min-height: 24px;
+}
+html[data-sage] body #boardArea #board.rb-board .rb-card[data-rb-view=standard] .rb-head .rb-identity { gap: 8px; }
+html[data-sage] body #boardArea #board.rb-board .rb-card[data-rb-view=standard] :is(.rb65-tools,.rb-treatment-identity,.actions191) {
+  gap: 4px !important;
+}
+html[data-sage] body #boardArea #board.rb-board .rb-card[data-rb-view=standard] :is(.rb-control,.rb-status,.wardUndo) {
+  border-radius: var(--rf-ui-btn) !important;
+  min-height: 24px !important;
+}
+html[data-sage] body #boardArea #board.rb-board .rb-card[data-rb-view=standard] .rb65-tools .rb-control-more {
+  width: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+}
+html[data-sage] body #boardArea #board.rb-board .rb-card[data-rb-view=standard] .actions191 .wardUndo {
+  font: 600 13px/1.4 var(--rf-ui-ko);
+  background: var(--std-paper);
+  color: var(--std-key);
+  padding: 4px 12px;
+  border: 1px solid var(--std-rule);
+}
+html[data-sage] body #boardArea #board.rb-board .actions191 .wardUndo:hover { border-color: currentColor; }
+html[data-sage].flow-polish body #boardArea #board.rb-board article.rb-card[data-rb-view=standard] footer.rb-card-tools {
+  justify-content: flex-start !important;
+  gap: 4px !important;
+}
+html[data-sage].flow-polish body #boardArea #board.rb-board article.rb-card[data-rb-view=standard] footer.rb-card-tools button.rb-control {
+  min-height: 32px !important;
+  min-width: 28px;
+  gap: 4px;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+/* Keep the exit command apart from additions whenever there is spare space. */
+html[data-sage].flow-polish body #boardArea #board.rb-board article.rb-card[data-rb-view=standard] footer.rb-card-tools > button.danger {
+  margin-inline-start: auto !important;
+}
+html[data-sage].flow-polish body #flowToolLayout :is(#flowToolsSide,#sidePanelList) #waitingDock {
+  border-radius: var(--rf-ui-card) !important;
+}
+html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock :is(.waiting-dock-heading .flex,.waiting-ticket-actions) {
+  gap: 4px !important;
+}
+html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock :is(.waiting-dock-heading,.waiting-ticket-actions) button {
+  border-radius: var(--rf-ui-btn) !important;
+}
+html[data-sage].flow-polish body #flowToolLayout #flowToolsSide.stdChat #waitingDock .waiting-ticket-copy {
+  flex-flow: row wrap !important;
+  align-items: center;
+  gap: 4px 8px !important;
+}
+html[data-sage] body #flowToolsSide.stdChat .flow-tools-header { border-radius: 12px 12px 0 0; }
+html[data-sage] body #flowToolsSide.stdChat #flowToolStack { border-radius: 0 0 12px 12px; }
+
+/* The board scrolls above the measured dock. Keep the sidebar and chat at full height. */
+@media (min-height: 540px) {
+  html[data-sage].flow-polish body:not(.frontdesk-mode) #flowToolLayout[data-tools] > #flowToolMain:has(#board.rb-board) {
+    max-height: max(200px, calc(100dvh - var(--rf-board-top, 0px) - var(--r91-access-reserve, 0px))) !important;
+    overflow-y: auto;
+    scroll-padding-block: 8px;
+    scrollbar-width: thin;
+  }
+}
+html[data-sage].flow-polish body:has(#stdDock) :is(#flowDockCall,#r9Access) {
+  border-radius: var(--rf-ui-card) !important;
+  padding: 8px !important;
+}
+html[data-sage].flow-polish body:has(#stdDock) #flowDockCall .flow-dock-row { gap: 4px !important; }
+html[data-sage].flow-polish body:has(#stdDock) #flowDockCall .flow-dock-row :is(input,.btn) {
+  border-radius: var(--rf-ui-btn) !important;
+}
+html[data-sage].flow-polish body:has(#stdDock) #flowDockCall .flow-dock-row .sgHandle { width: 24px; }
+html[data-sage].flow-polish body:has(#stdDock) #flowDockCall .flow-dock-row .flow-dock-input {
+  min-height: 44px;
+  padding-block: 0 !important;
+}
+html[data-sage].flow-polish body:has(#stdDock) #flowDockCall .flow-dock-row .flow-dock-input input {
+  box-shadow: none !important;
+}
+@media (max-width: 960px) {
+  html[data-sage].flow-polish body #workStatusSurface #stdDock { bottom: 12px !important; right: 12px !important; }
+  html[data-sage].flow-polish body:has(#stdDock) #r9Access { padding: 4px !important; gap: 4px; }
+  html[data-sage].flow-polish body:has(#stdDock) #r9Access :is(button, summary) { border-radius: var(--rf-ui-btn); }
+}
+@media (max-width: 600px) {
+  html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] { padding: 0 4px; gap: 0; }
+  html[data-sage].flow-polish body #workStatusSurface #sgNav[data-standard] > button:not([hidden]) {
+    min-width: 48px;
+    padding: 0 4px;
+    gap: 4px;
+  }
+  html[data-sage].flow-polish body #workStatusSurface #stdDock button { padding-inline: 4px; }
+  html[data-sage].flow-polish body:has(#stdDock) #r9Access > button span,
+  html[data-sage].flow-polish body:has(#stdDock) #r9Access summary span { display: none; }
+  html[data-sage].flow-polish body:has(#stdDock) #r9Access > button,
+  html[data-sage].flow-polish body:has(#stdDock) #r9Access summary { padding: 4px; width: 32px; min-height: 36px; }
+}
+html[data-sage].flow-polish body #flowToolMain > .app-footer {
+  padding: 8px 4px;
+  margin: 0;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--std-muted);
+}
+@media (max-width: 960px) {
+  html[data-sage].flow-polish body:has(#stdDock) #r9Access .r91-more { position: static; }
+  html[data-sage].flow-polish body:has(#stdDock) #r9Access .r91-more-list { left: 0; right: auto; }
+}
