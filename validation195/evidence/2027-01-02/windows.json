@@ -1,0 +1,96 @@
+{
+  "windowsCommit": "5b7b4431e5419072fa27ed620df249cbd4faaed9",
+  "runId": 53170271590,
+  "inventory": {
+    "FLOW_1.9.195": "b773e2a9d7f4744e88a9b3aa6a40464475b4c0042ee96f745d90c76ac010bdc3",
+    "SIGNAL_1.9.195": "f23ef4b1acf3208750cc76371945dd274c644dc143384508b8919fbe4142d4aa"
+  },
+  "prePackProofsVerified": 53,
+  "nativeAudio": {
+    "windowsEndpointExitCode": 2,
+    "syntheticDispatchContract": true,
+    "windowsEndpointVerified": false,
+    "physicalAudibilityVerified": false,
+    "passed": true
+  },
+  "archives": {
+    "REFOUM_FLOW_v1.9.195_Update.zip": "22a64cb5990c13bbed72aed0f0ea9b732968fc2789de10a030d699e06c058c11",
+    "REFOUM_SIGNAL_v1.9.195_Install_Update.zip": "c4c1594fd96006da8c103ad40bcdae3aff48711da2e41e1960f0588d7d76695a"
+  },
+  "sealedResults": {
+    "workspace": {
+      "logSHA256": "0f4821ca1214bd2d361e85486e63b05d2c3625ed56e976ce3e12de8fa100ccbe",
+      "base": 193
+    },
+    "current": {
+      "logSHA256": "9433ddc805501c51fe243a2a4845a8ddb69f28388ab4dbfe5a4539a237d4a088",
+      "base": 193,
+      "staffChecks": 20,
+      "rollback": true,
+      "mixed": true
+    },
+    "from184": {
+      "logSHA256": "268ad264ddc43b3de82a6f17eab9b1cb37e7b635f48eeea13b982b8ab70029d9",
+      "base": 184,
+      "staffChecks": 20,
+      "rollback": true,
+      "mixed": true
+    },
+    "from185": {
+      "logSHA256": "4e38acb898e2152a0797a6de467561cdaf399817eb06a706507f490dbcaf7321",
+      "base": 185,
+      "staffChecks": 20,
+      "rollback": true,
+      "mixed": true
+    },
+    "from186": {
+      "logSHA256": "32ca520a4fa1970591a4f0c65622d33da6b6144205a512d8cbdb0247e55054f1",
+      "base": 186,
+      "staffChecks": 20,
+      "rollback": true,
+      "mixed": true
+    },
+    "from187": {
+      "logSHA256": "4efa775e94af7674e300a383a202018fd1549d683b1eeaa075a2a8c7889ba5c2",
+      "base": 187,
+      "staffChecks": 20,
+      "rollback": true,
+      "mixed": true
+    },
+    "from188": {
+      "logSHA256": "6c32cbf35eab7b4b80d4b03b0f881c08578ef208d1e571c6fca5f1558ceb1295",
+      "base": 188,
+      "staffChecks": 20,
+      "rollback": true,
+      "mixed": true
+    },
+    "from189": {
+      "logSHA256": "b57a6f049cf9dd81fdeab14eda33b488186223135bb818ce7bf298d6ac1aa02a",
+      "base": 189,
+      "staffChecks": 20,
+      "rollback": true,
+      "mixed": true
+    },
+    "from190": {
+      "logSHA256": "b7006907e987673ec2bffd9580d6b1792c5dc7f39eb8f85be95f51d9382ec33e",
+      "base": 190,
+      "staffChecks": 20,
+      "rollback": true,
+      "mixed": true
+    },
+    "from191": {
+      "logSHA256": "9810a7838c43c404b3be9291440e267f328f71ec9ab90fd154d4cae3c986a5ac",
+      "base": 191,
+      "staffChecks": 20,
+      "rollback": true,
+      "mixed": true
+    },
+    "from192": {
+      "logSHA256": "e15102d3f5fb9fd3f7e85babbda004702bb815cacf716178f2fded29e1a1a0fe",
+      "base": 192,
+      "staffChecks": 20,
+      "rollback": true,
+      "mixed": true
+    }
+  }
+}

@@ -33,6 +33,19 @@ def audit(root, commit, run):
     names = ["REFOUM_FLOW_v1.9.195_Update.zip", "REFOUM_SIGNAL_v1.9.195_Install_Update.zip"]
     archives = bundle("REFOUM-1.9.195-candidate-archives")
     assert set(archives) == set(names+["SHA256SUMS.txt"])
+    functional = bundle("functional195")
+    gui = bundle("evidence195-gui")
+    reports = {**functional,**gui}
+    for group in ["workspace","current"]+[f"from{i}" for i in range(184,193)]:
+        candidate = bundle("evidence195-"+group)
+        proof = read(candidate["matrix-"+group+".json"])
+        assert proof["commit"] == commit and proof["final"] is False
+        assert proof["log"] == sha(candidate["matrix-"+group+".txt"])
+        reports.update(candidate)
+    functionalEvidence = read(reports["functional-evidence.json"])
+    assert functionalEvidence["exitCode"] == 0 and functionalEvidence["commit"] == commit
+    assert functionalEvidence["logSha256"] == sha(functional["server-web-regression.txt"])
+    assert read(gui["candidate-cycles.json"])["sha256"] == sha(gui["candidate-cycles.txt"])
     inventory = {}
     with tempfile.TemporaryDirectory() as folder:
         out = Path(folder)
@@ -44,6 +57,11 @@ def audit(root, commit, run):
         for pkg,name in zip(["FLOW_1.9.195","SIGNAL_1.9.195"], names, strict=True):
             with zipfile.ZipFile(out/name) as z:
                 approval = read(z.read(pkg+"/RELEASE_APPROVAL.json"))
+                if pkg.startswith("FLOW"):
+                    assert functionalEvidence["candidateSha256"] == sha(z.read(pkg+"/files/public/index.html"))
+                assert len(approval["evidenceSha256"]) >= 40
+                for file,digest in approval["evidenceSha256"].items():
+                    assert sha(reports[file]) == digest, file
                 sums = z.read(pkg+"/SHA256SUMS.txt").decode("utf-8").splitlines()
                 lines = sorted(line for line in sums if line[66:].split("/")[-1] not in
                                ("SHA256SUMS.txt","RELEASE_APPROVAL.json"))
@@ -53,6 +71,8 @@ def audit(root, commit, run):
                 assert approval["windowsProductionBaselines"] == list(range(193,183,-1))
                 assert set(approval["checks"].values()) == {"pass"}
 
+    assert all(read(reports[f])[key] == digest for key,digest in inventory.items()
+               for f in reports if f.startswith("matrix-") and f.endswith(".json"))
     verified = {}
     for group in ["workspace","current"]+[f"from{i}" for i in range(184,193)]:
         n = int(group[4:]) if group.startswith("from") else 193
@@ -80,6 +100,8 @@ def audit(root, commit, run):
             assert "actual Windows integrated workspace" in message and "ℹ pass 0" not in message
         verified[group] = record
     return {"windowsCommit":commit,"runId":run,"inventory":inventory,
+            "prePackProofsVerified":len(approval["evidenceSha256"]),
+            "nativeAudio":read(gui["dock-native-audio.json"]),
             "archives":{n:sha(archives[n]) for n in names},"sealedResults":verified}
 
 
