@@ -1,0 +1,255 @@
+name: REFOUM 1.9.195 Windows and web - Call delivery, recovery and 184-193 upgrades
+on:
+  push:
+    branches: ['verify/v1.9.195-acceptance']
+    paths: ['validation195/prepare.py', 'validation195/harness.py', 'validation195/check_archives.py', 'validation195/acceptance/**', '.github/workflows/windows-stability195.yml']
+concurrency:
+  group: refoum-195-candidate-isolated
+  cancel-in-progress: true
+env:
+  PYTHONUTF8: 1
+permissions:
+  contents: read
+jobs:
+  functional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 10
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: 1024
+          GIT_HTTP_LOW_SPEED_TIME: 90
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python validation195/harness.py
+      - run: node --test validation195/mini.test.cjs
+      - run: python validation195/prepare.py releases/v1.9.193 "$RUNNER_TEMP/part-check" && node validation195/part.cjs "$RUNNER_TEMP/part-check/FLOW_1.9.195/files"
+      - run: node validation195/checksum-regression.cjs "$RUNNER_TEMP/part-check/FLOW_1.9.195"
+      - run: python validation195/functional.py "$RUNNER_TEMP/runtime195" reports/functional
+      - name: Check new persistence and backup boundaries
+        run: RF_RUNTIME="$RUNNER_TEMP/runtime195" node --test validation195/regression195.cjs
+      - run: node --test validation168/arcade.test.cjs
+      - run: REFOUM_RUNTIME="$RUNNER_TEMP/runtime195" node --test validation195/party.test.cjs validation195/pc180.test.cjs validation195/device.test.cjs validation195/ordering.test.cjs
+      - name: Verify the three new game suites against the assembled runtime
+        run: |
+          cd "$RUNNER_TEMP/runtime195"
+          node --test tests/game-rules190.test.cjs tests/mafia190.test.cjs tests/spot-memory190.test.cjs
+      - run: REFOUM_RUNTIME="$RUNNER_TEMP/runtime195" node --test validation195/arcade.test.cjs validation195/mini.test.cjs
+      - run: node validation195/travel.test.cjs "$RUNNER_TEMP/runtime195"
+      - name: Test web audio playback readiness without a physical output claim
+        run: |
+          python -m venv "$RUNNER_TEMP/browser159"
+          "$RUNNER_TEMP/browser159/bin/pip" -q install playwright==1.55.0
+          if ! fc-list :lang=ko | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk; fi
+          "$RUNNER_TEMP/browser159/bin/python" -m playwright install --with-deps chromium
+          "$RUNNER_TEMP/browser159/bin/python" validation195/ui/browser.py "$RUNNER_TEMP/runtime195" "$RUNNER_TEMP/browser-proof/flow"
+          "$RUNNER_TEMP/browser159/bin/python" validation195/admission-browser.py "$RUNNER_TEMP/runtime195"
+          if test -f validation195/care-browser.py; then
+            "$RUNNER_TEMP/browser159/bin/python" validation195/care-browser.py "$RUNNER_TEMP/runtime195"
+          fi
+          mkdir -p "$RUNNER_TEMP/runtime195/layout"
+          cp validation195/layout/* "$RUNNER_TEMP/runtime195/layout/"
+          "$RUNNER_TEMP/browser159/bin/python" "$RUNNER_TEMP/runtime195/layout/sage.py"
+          cp validation195/clinic.py "$RUNNER_TEMP/runtime195/layout/"
+          RF_OUTPUT="$RUNNER_TEMP/browser-proof" "$RUNNER_TEMP/browser159/bin/python" "$RUNNER_TEMP/runtime195/layout/clinic.py"
+          "$RUNNER_TEMP/browser159/bin/python" "$RUNNER_TEMP/runtime195/layout/care.py" "$RUNNER_TEMP/care-shots"
+          "$RUNNER_TEMP/browser159/bin/python" "$RUNNER_TEMP/runtime195/layout/arcade.py" "$RUNNER_TEMP/arcade-shots"
+          "$RUNNER_TEMP/browser159/bin/python" validation195/cases.py "$RUNNER_TEMP/runtime195"
+          "$RUNNER_TEMP/browser159/bin/python" validation195/ui_smoke.py "$RUNNER_TEMP/runtime195" reports/functional/ui-linux.json
+          for case in gesture lease signal muted same-station dismissed; do
+            "$RUNNER_TEMP/browser159/bin/python" validation159/browser.py "$RUNNER_TEMP/runtime195" "$case"
+          done
+          REFOUM_RUNTIME="$RUNNER_TEMP/runtime195" REFOUM_PROOF_DIR=reports/browser "$RUNNER_TEMP/browser159/bin/python" validation195/check_browser.py all
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: functional195, path: reports/functional/, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: Web-195, path: "${{ runner.temp }}/browser-proof/*.png", if-no-files-found: warn}
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 10
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: 1024
+          GIT_HTTP_LOW_SPEED_TIME: 90
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: python validation195/harness.py
+      - run: node --test validation195/mini.test.cjs
+      - shell: powershell
+        run: |
+          python validation195/prepare.py releases/v1.9.193 "$env:RUNNER_TEMP/part195"
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node "$env:RUNNER_TEMP/part195/FLOW_1.9.195/VERIFY_PACKAGE.cjs"
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node validation195/checksum-regression.cjs "$env:RUNNER_TEMP/part195/FLOW_1.9.195"
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node validation195/part.cjs "$env:RUNNER_TEMP/part195/FLOW_1.9.195/files"
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          & "$env:RUNNER_TEMP/part195/SIGNAL_1.9.195/STAFF_FIX67_QUICK_WORK.ps1" -Mode VerifyBuild
+      - name: Exercise the actual 195 receiver against 14000 synthetic visits, reconnect and persistence failures
+        shell: powershell
+        run: ./validation195/connection/windows-test.ps1
+      - name: Verify approved staff install, tamper rejection and recovery
+        shell: powershell
+        run: ./validation195/update-test.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Win32-195
+          path: ${{ runner.temp }}/part195/frames/*.png
+          if-no-files-found: error
+  candidate:
+    runs-on: windows-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [workspace, current, from184, from185, from186, from187, from188, from189, from190, from191, from192]
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 10
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: 1024
+          GIT_HTTP_LOW_SPEED_TIME: 90
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python validation195/harness.py
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - shell: powershell
+        if: matrix.group == 'workspace'
+        run: |
+          $env:PLAYWRIGHT_BROWSERS_PATH=Join-Path $env:RUNNER_TEMP "refoum-playwright159"
+          "PLAYWRIGHT_BROWSERS_PATH=$env:PLAYWRIGHT_BROWSERS_PATH" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip -q install playwright==1.55.0
+          if($LASTEXITCODE -ne 0){throw "Playwright install failed"}
+          python -m playwright install chromium
+          if($LASTEXITCODE -ne 0){throw "Chromium install failed"}
+      - run: python validation195/matrix.py ${{ matrix.group }} candidate
+      - shell: powershell
+        run: ./validation195/run-group.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence195-${{ matrix.group }}
+          path: |
+            reports/v195/matrix-*
+            reports/v195/staff-v*-update-result.json
+            reports/v195/baseline-*-result.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: matrix.group == 'workspace'
+        with:
+          name: evidence195-gui
+          path: |
+            reports/v195/*.inventory
+            reports/v195/oneclick/result.json
+            reports/v195/first-frame-staff/first-paint-and-queue.json
+            reports/v195/standalone-result.json
+            reports/v195/connected-*/workspace-result.json
+            reports/v195/connected-*/duplicate-call-result.json
+            reports/v195/connected-*/dock-result.json
+            reports/v195/connected-*/dock-scale.json
+            reports/v195/connected-*/result.txt
+            reports/v195/candidate-cycles.*
+            reports/v195/native-builds.json
+            reports/v195/dock-native-audio.json
+            reports/v195/web-call-audio-windows.txt
+            reports/v195/call-integrity-windows.txt
+            reports/v195/reply-reconnect-windows.txt
+            reports/v195/ui-windows.json
+            reports/v195/glass/glass-smoke.txt
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.group == 'workspace'
+        with:
+          name: candidate-webview-games
+          path: reports/v195/connected-*/mini-*.png
+          if-no-files-found: warn
+  package:
+    runs-on: windows-latest
+    needs: [candidate, functional, windows-build]
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 10
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: 1024
+          GIT_HTTP_LOW_SPEED_TIME: 90
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python validation195/harness.py
+      - uses: actions/download-artifact@v4
+        with: {name: functional195, path: reports/v195}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: evidence195-*
+          path: reports/v195
+          merge-multiple: true
+      - run: python validation195/matrix.py bind
+      - run: python validation195/prepare.py releases/v1.9.193 "$env:RUNNER_TEMP/assembled"
+      - run: python validation195/promote.py "$env:RUNNER_TEMP/assembled" reports/v195 final195
+      - name: Verify both archives, the immutable payload and Windows metadata
+        run: python validation195/check_archives.py final195
+      - uses: actions/upload-artifact@v4
+        with: {name: REFOUM-1.9.195-candidate-archives, path: final195, if-no-files-found: error}
+  sealed:
+    needs: package
+    runs-on: windows-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [workspace, current, from184, from185, from186, from187, from188, from189, from190, from191, from192]
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 10
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: 1024
+          GIT_HTTP_LOW_SPEED_TIME: 90
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python validation195/harness.py
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - uses: actions/download-artifact@v4
+        with: {name: REFOUM-1.9.195-candidate-archives, path: sealed}
+      - run: python validation195/matrix.py ${{ matrix.group }} sealed
+      - shell: powershell
+        run: ./validation195/run-group.ps1
+
+      - name: Exercise the actual sealed 195 staff ZIP with the installed 193 updater
+        if: matrix.group == 'current'
+        shell: powershell
+        run: ./validation195/final-agent.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tested195-${{ matrix.group }}
+          path: |
+            reports/v195/matrix-*
+            reports/v195/staff-v*-update-result.json
+            reports/v195/baseline-*-result.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.group == 'workspace'
+        with:
+          name: sealed-webview-games
+          path: reports/v195/connected-*/mini-*.png
+          if-no-files-found: warn
