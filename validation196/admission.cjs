@@ -20,7 +20,7 @@ module.exports=({patch,admit,local})=>{
  select196.setAttribute('aria-label','미확인 재알림');
  const title=node('label','미확인 재알림 ');
  for(const val of reminders196){
-  const o=node('option',val==='off'?'끄기':val==='auto'?'기본':val+'초');
+  const o=node('option',val==='off'?'끄기':val==='auto'?'기본 ('+(slow?'1분':'30초')+')':val+'초');
   o.value=val;select196.append(o);
  }
  select196.value=reminders196.includes(current)?current:'auto';
@@ -117,9 +117,9 @@ function ring196(id,text){`);
   modal.scrollTop=scroll;
   if(refocus196)select196.focus({preventScroll:true});
  }`);
- edit(" prefs.append(node('div','이 PC 알림 시간 · '+(slow?'30초 / 1분 / 2분 / 도착 5분':'15초 / 30초 / 1분 / 도착 3분')),select);",` const [warn196,remind196,late196,arrival196]=limits();
+ edit(" prefs.append(node('div','이 PC 알림 시간 · '+(slow?'30초 / 1분 / 2분 / 도착 5분':'15초 / 30초 / 1분 / 도착 3분')),select);",` const [warn196,,late196,arrival196]=limits();
  const sec196=t=>t%60000===0?t/60000+'분':t/1000+'초';
- prefs.append(node('div','이 PC 알림 시간 · '+sec196(warn196)+' / '+(Number.isFinite(remind196)?sec196(remind196):'재알림 끔')+' / '+sec196(late196)+' / 도착 '+sec196(arrival196)),select);`);
+ prefs.append(node('div','이 PC 알림 시간 · 미답신 '+sec196(warn196)+' / 직접 확인 '+sec196(late196)+' / 도착 '+sec196(arrival196)),select);`);
  // Reuse the header when the count and folded state did not change. Its
  // handlers are scoped to the session and are discarded on restore/logout.
  edit(" const head=node('div','','r186row');\n head.append(node('strong',sent.length?",` const header196=[sent.length,list.length,folded].join('/');

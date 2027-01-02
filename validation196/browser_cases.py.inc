@@ -33,6 +33,22 @@
    expect(reminder).to_have_value('15')
    assert a.evaluate("localStorage.getItem('rf196:remind')")== '15'
    a.screenshot(path=str(out/'acknowledged.png'))
+   d.evaluate("RF186.history()")
+   narrow=d.locator('dialog.rf186history[open]')
+   expect(narrow).to_contain_text("기기 전달")
+   expect(narrow).to_contain_text("직원 확인")
+   for w in (400,320):
+    d.set_viewport_size({'width':w,'height':680})
+    assert narrow.evaluate('''dialog=>{
+     const r=dialog.getBoundingClientRect();
+     const lines=Array.from(dialog.querySelectorAll('.r186event>small')).map(e=>e.getBoundingClientRect());
+     return r.left>=0 && r.right<=innerWidth && dialog.scrollWidth<=dialog.clientWidth+1
+      && lines.length>=2 && lines[0].bottom<lines[1].top;
+    }''')
+   d.screenshot(path=str(out/'desk-narrow196.png'))
+   narrow.get_by_role('button',name='닫기').click()
+   d.set_viewport_size({'width':400,'height':880})
+   print("PASS narrow 320/400 desk history, separate device and acknowledgement lines")
    history.get_by_role('button',name='닫기').click()
    a.evaluate("RFRecovery188.connection196(false,'fixture')")
    expect(a.locator('.rf196status')).to_be_visible()
