@@ -12,9 +12,19 @@ module.exports=({patch})=>{
   if(received&&Number.isSafeInteger(first)&&Number.isSafeInteger(sentAt)&&first>=sentAt)result.deliveryMs=first-sentAt;
   return result;`);
  patch(server,'callDelivery.displayStatus(id,station);','callDelivery.displayStatus(id,station,Date.now(),row.at);');
- patch(server,'callDelivery.displayStatus(d.id,d.targetStation)','callDelivery.displayStatus(d.id,d.targetStation,Date.now(),d.at)');
- patch(server,'callDelivery.displayStatus(callId,station)','callDelivery.displayStatus(callId,station,Date.now(),row.at)');
+ patch(server,'callDelivery.displayStatus(d.id,d.targetStation)',"callDelivery.displayStatus(d.id,d.targetStation,Date.now(),url.searchParams.get('time196')==='1'?d.at:undefined)");
+ patch(server,'callDelivery.displayStatus(callId,station)',"callDelivery.displayStatus(callId,station,Date.now(),url.searchParams.get('time196')==='1'?row.at:undefined)");
+ patch(server,'const client={res,user,station,originRoute:',"const client={res,user,station,time196:url.searchParams.get('time196')==='1',originRoute:");
+ patch(server,"     const packet='event: call-receipt191",`     const {deliveryMs,...legacy196}=status;
+     const packet='event: call-receipt191`);
+ patch(server,'       try{c.res.write(packet)}catch{}',String.raw`       try{c.res.write(c.time196||deliveryMs===undefined?packet:'event: call-receipt191\ndata: '+JSON.stringify({id:item.id,callId:id,station,...legacy196})+'\n\n')}catch{}`);
+ for(const file of ['src/app.js','public/index.html','public/training-board.html']){
+  patch(file,'/api/events?fix34=1&station=', '/api/events?fix34=1&time196=1&station=');
+ }
+ patch('public/fix67/transport.js','?status=signal&id=','?status=signal&time196=1&id=');
+ patch(quick,'chatOnly=1&duel=1&admission186=1&diag187=1&station=', 'chatOnly=1&duel=1&admission186=1&diag187=1&time196=1&station=');
  for(const file of ['src/interaction-r9.js','public/index.html','public/training-board.html']){
+  patch(file,"encodeURIComponent(id)+'&status=1'","encodeURIComponent(id)+'&status=1&time196=1'");
   patch(file,"status.title='기기 도착'+(receipt.popup?",`status.title='기기 도착'+(Number.isSafeInteger(receipt.deliveryMs)?' · '+receipt.deliveryMs+'ms':'')+(receipt.popup?`);
  }
  patch(quick,"'호출 저장 · 수신 PC 확인'+(row.audioDispatched?' · 재생 시작'",`'호출 저장 · 수신 PC 확인'+(Number.isSafeInteger(row.deliveryMs)?' · '+row.deliveryMs+'ms':'')+(row.audioDispatched?' · 재생 요청'`);

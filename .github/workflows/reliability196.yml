@@ -33,5 +33,7 @@ jobs:
         with:
           name: development-196
           path: |
-            ${{ runner.temp }}/reports196/
+            ${{ runner.temp }}/reports196/ui/
+            ${{ runner.temp }}/reports196/regression/
+            ${{ runner.temp }}/reports196/delta.json
             proof/
