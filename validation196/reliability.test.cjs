@@ -120,3 +120,56 @@ test('desk and SIGNAL latency uses the intended station, first evidenced arrival
  assert.equal(d.displayStatus('trial','therapy',2200,2000).deliveryMs,undefined);
  assert.equal(d.displayStatus('trial','therapy',2200).deliveryMs,undefined);
 });
+
+test('admission drafts share frozen history only and can never mutate the source active visit',()=>{
+ const H=require(dir+'/server/history191.cjs');
+ const sample={visits:[],sessions:[],patients:[],audit:[],queue:[{id:'q',memo:{a:1}}]};
+ for(let i=0;i<242;i++){
+  sample.visits.push({id:i,patientId:i,dischargedAt:i<240?500:0});
+  sample.sessions.push({id:i,visitId:i,status:i<240?'completed':'running',checks:[1]});
+  sample.patients.push({id:i,chart:String(i),memo:{a:1}});
+ }
+ const s=H.draft(sample);
+ H.committed196(s);
+ const before=JSON.stringify(s),draft=H.admissionDraft196(s);
+ assert.deepEqual(draft,s);
+ for(const name of ['visits','sessions','patients']){
+  assert.notEqual(s[name],draft[name]);
+  assert(Object.isFrozen(s[name][1]));
+  assert.equal(s[name][1],draft[name][1]);
+  assert.notEqual(s[name][241],draft[name][241]);
+  assert.throws(()=>{draft[name][1].id='invalid'},TypeError);
+ }
+ draft.queue[0].memo.a=2;
+ draft.visits[241].dischargedAt=40;
+ draft.sessions[241].checks.push(2);
+ draft.patients[241].memo.a=2;
+ draft.sessions.splice(0,80);
+ draft.audit.push('test');
+ assert.equal(JSON.stringify(s),before);
+ const small={visits:[],queue:[{id:'q'}]};
+ assert.notEqual(H.admissionDraft196(small).queue[0],small.queue[0]);
+});
+test('flush after a call keeps the worker serialized and preserves assignment and restore barriers',async()=>{
+ const scheduler=require(dir+'/server/priority191.cjs').scheduler();
+ let active=0;
+ const done=[],pending=[];
+ function add(id,kind){
+  pending.push(scheduler(async()=>{
+   assert.equal(active++,0);
+   try{
+    done.push(id);
+    await new Promise(resolve=>setImmediate(resolve));
+    if(id==='failed')throw Error('fixture');
+    return id;
+   }finally{active--}
+  },kind));
+ }
+ add('t1','timer');add('t2','timer');add('c1','call');add('fence','barrier');
+ add('bed',{kind:'assign',queue:'q',bed:'b'});add('request',{kind:'request',queue:'q',bed:'x'});
+ add('failed','call');add('restore','barrier');add('last','call');
+ const r=await Promise.allSettled(pending);
+ assert.deepEqual(done,['c1','t1','t2','fence','bed','request','failed','restore','last']);
+ assert.deepEqual(r.filter(x=>x.status==='rejected').map(x=>x.reason.message),['fixture']);
+ assert.equal(active,0);
+});

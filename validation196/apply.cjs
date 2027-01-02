@@ -45,7 +45,7 @@ for(const name of keys(versions)){
 }
 const css='public/sage/speed189.css',admit='public/sage/admit186.js',recovery='public/sage/recovery188.js';
 patch(css,'--rf-ui-revision: 195;','--rf-ui-revision: 196;');
-for(const part of ['server','admission','recovery','delivery']){
+for(const part of ['server','admission','recovery','delivery','responsive']){
  require('./'+part+'.cjs')({root,read,write,patch,local,admit,recovery,css});
 }
 const template=read('src/training-shell.html');

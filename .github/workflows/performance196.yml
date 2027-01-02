@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: python validation196/ci.py prepare
-      - name: Alternate 195 and 196 on a dedicated worker
+      - name: Alternate 195 and 196 with the tested admission changes on a dedicated worker
         run: python validation196/compare.py proof196
       - uses: actions/upload-artifact@v4
         if: always()

@@ -26,6 +26,8 @@ def inspect(out):
 
 def profile(out):
     tmp=Path(os.environ['RUNNER_TEMP'])
+    if "'delivery','responsive'" in (root/'apply.cjs').read_text():
+        raise ValueError('For the three-way experiment use commit 3ba18a6db6ed5fc652129abf8212f911d301d9e8 before integration')
     versions=[tmp/'part195/runtime',tmp/'runtime196',tmp/'responsive']
     out.mkdir()
     # The experiment is a clone, never the tested 195 or 196 base.
