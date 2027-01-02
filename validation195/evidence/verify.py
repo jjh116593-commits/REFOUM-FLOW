@@ -36,7 +36,10 @@ def soak(root):
     assert len(trail) == 484 and trail[-1] == end
     assert [x["status"] for x in trail] == ["starting"] + ["running"]*481 + ["verifying","passed"]
     start = datetime.fromisoformat(end["startedAt"])
-    assert (datetime.fromisoformat(end["earliestEndAt"])-start).total_seconds() == 28800
+    # startedAt and earliestEndAt are sampled by separate clock reads.
+    # Require the full monotonic duration AND the later wall-clock deadline.
+    deadline = datetime.fromisoformat(end["earliestEndAt"])
+    assert 28800 <= (deadline-start).total_seconds() <= 28801
     assert end["verifiedShutdownBackup"] and end["verifiedRequestSet"] and end["verifiedHourlyBackups"] >= 8
     assert end["intervalSeconds"] == 60 and end["targetSeconds"] == 28800 and end["plannedCycles"] == 480
     assert end["inventorySHA256"] == sha(acceptance / "runtime.sha256")
@@ -70,7 +73,7 @@ def soak(root):
         if 0 < i <= 480:
             assert 60*(i-1) <= elapsed < 60*i+30
         if i > 480:
-            assert elapsed >= 28800 and stamp >= 28800
+            assert elapsed >= 28800 and stamp >= 28800 and datetime.fromisoformat(x["at"]) >= deadline
     trend = []
     for h in range(8):
         hour = [x["live"] for x in trail[2+h*60:2+(h+1)*60]]

@@ -1,0 +1,70 @@
+name: FLOW 195 paired latency and clean restart trials
+on:
+  push:
+    branches: [verify/v1.9.195-acceptance]
+    paths: ['.github/workflows/durability195.yml']
+permissions:
+  contents: read
+concurrency:
+  group: isolated-durability-195
+  cancel-in-progress: false
+jobs:
+  verify:
+    name: Synthetic trial (${{ matrix.variant }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [comparison, replay]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Assemble and verify both versions against the tested inventories
+        run: |
+          git diff --exit-code 5b7b4431e5419072fa27ed620df249cbd4faaed9 -- validation194 validation195/acceptance validation195/patch.cjs validation195/ui validation195/evidence/replay.cjs
+          python validation194/gen_ci.py
+          python validation194/prepare.py releases/v1.9.193 "$RUNNER_TEMP/stage"
+          python validation195/ui/windows.py "$RUNNER_TEMP/stage"
+          new="$RUNNER_TEMP/stage/runtime"
+          cp -r "$new" "$RUNNER_TEMP/old"
+          cp -r "$RUNNER_TEMP/stage/FLOW_1.9.194/files/." "$RUNNER_TEMP/old/"
+          python - <<'PY'
+          import os,hashlib,json,pathlib
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          m=json.loads((root/'stage/FLOW_1.9.194/manifest.json').read_bytes())
+          old={**{f['path']:f['after'] for f in m['files']},**m['prerequisites']}
+          assert len(old)==302
+          for k,v in old.items():assert hashlib.sha256((root/'old'/k).read_bytes()).hexdigest()==v,k
+          PY
+          node validation195/ui/apply.cjs "$new"
+          node validation195/acceptance/complete.cjs "$new"
+          (cd "$new" && sha256sum --quiet -c "$GITHUB_WORKSPACE/validation195/acceptance/runtime.sha256")
+          mkdir -p "proof/${{ matrix.variant }}"
+          echo "RF_RUNTIME=$new" >> "$GITHUB_ENV"
+      - name: Same runner, fresh samples in alternating order
+        if: matrix.variant == 'comparison'
+        run: |
+          python validation195/acceptance/compare.py "$RUNNER_TEMP/old" "$RF_RUNTIME" proof/comparison
+          PYTHONPATH=validation195/evidence python -c 'import verify;print(verify.compare(verify.Path("proof")))'
+      - name: Twelve independent workers across the receipt archive boundary
+        if: matrix.variant == 'replay'
+        run: |
+          export RF_PROOF="$PWD/proof/replay"
+          node validation195/evidence/replay.cjs "$RF_RUNTIME"
+          node validation195/evidence/replay.cjs "$RF_RUNTIME" --previous-day
+          PYTHONPATH=validation195/evidence python -c 'import verify;print([verify.replay(verify.Path("proof"),p) for p in (False,True)])'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-195-${{ matrix.variant }}
+          path: proof/
+          if-no-files-found: error
