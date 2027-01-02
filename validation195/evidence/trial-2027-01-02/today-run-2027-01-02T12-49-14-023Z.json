@@ -1,0 +1,257 @@
+{
+  "startedAt": "2027-01-02T12:49:14.024Z",
+  "version": "1.9.195",
+  "node": "v24.22.3",
+  "synthetic": true,
+  "previousDay": false,
+  "staffSessions": 12,
+  "memory": [
+    {
+      "phase": "initial",
+      "elapsedSec": 2,
+      "writes": 0,
+      "replays": 0,
+      "rssMiB": 87,
+      "heapMiB": 18
+    },
+    {
+      "phase": "writes",
+      "elapsedSec": 7.2,
+      "writes": 600,
+      "replays": 0,
+      "rssMiB": 177,
+      "heapMiB": 61
+    },
+    {
+      "phase": "writes",
+      "elapsedSec": 15.8,
+      "writes": 1200,
+      "replays": 0,
+      "rssMiB": 281,
+      "heapMiB": 87
+    },
+    {
+      "phase": "writes",
+      "elapsedSec": 29.2,
+      "writes": 1800,
+      "replays": 0,
+      "rssMiB": 312,
+      "heapMiB": 71
+    },
+    {
+      "phase": "writes",
+      "elapsedSec": 44.2,
+      "writes": 2400,
+      "replays": 0,
+      "rssMiB": 328,
+      "heapMiB": 45
+    },
+    {
+      "phase": "writes",
+      "elapsedSec": 63,
+      "writes": 3000,
+      "replays": 0,
+      "rssMiB": 348,
+      "heapMiB": 48
+    },
+    {
+      "phase": "writes",
+      "elapsedSec": 84.9,
+      "writes": 3600,
+      "replays": 0,
+      "rssMiB": 357,
+      "heapMiB": 39
+    },
+    {
+      "phase": "writes",
+      "elapsedSec": 109.7,
+      "writes": 4200,
+      "replays": 0,
+      "rssMiB": 367,
+      "heapMiB": 63
+    },
+    {
+      "phase": "writes",
+      "elapsedSec": 136.4,
+      "writes": 4800,
+      "replays": 0,
+      "rssMiB": 377,
+      "heapMiB": 75
+    },
+    {
+      "phase": "stored",
+      "elapsedSec": 148.5,
+      "writes": 5060,
+      "replays": 0,
+      "rssMiB": 381,
+      "heapMiB": 80
+    },
+    {
+      "phase": "stored-idle60",
+      "elapsedSec": 208.5,
+      "writes": 5060,
+      "replays": 0,
+      "rssMiB": 381,
+      "heapMiB": 81
+    },
+    {
+      "phase": "restarted",
+      "elapsedSec": 209.3,
+      "writes": 5060,
+      "replays": 0,
+      "rssMiB": 99,
+      "heapMiB": 17
+    },
+    {
+      "phase": "replays",
+      "elapsedSec": 209.9,
+      "writes": 5060,
+      "replays": 600,
+      "rssMiB": 124,
+      "heapMiB": 24
+    },
+    {
+      "phase": "replays",
+      "elapsedSec": 210.1,
+      "writes": 5060,
+      "replays": 1200,
+      "rssMiB": 127,
+      "heapMiB": 33
+    },
+    {
+      "phase": "replays",
+      "elapsedSec": 210.3,
+      "writes": 5060,
+      "replays": 1800,
+      "rssMiB": 128,
+      "heapMiB": 28
+    },
+    {
+      "phase": "replays",
+      "elapsedSec": 210.5,
+      "writes": 5060,
+      "replays": 2400,
+      "rssMiB": 129,
+      "heapMiB": 35
+    },
+    {
+      "phase": "replays",
+      "elapsedSec": 210.8,
+      "writes": 5060,
+      "replays": 3000,
+      "rssMiB": 132,
+      "heapMiB": 27
+    },
+    {
+      "phase": "replays",
+      "elapsedSec": 270.6,
+      "writes": 5060,
+      "replays": 3600,
+      "rssMiB": 159,
+      "heapMiB": 33
+    },
+    {
+      "phase": "replays",
+      "elapsedSec": 270.9,
+      "writes": 5060,
+      "replays": 4200,
+      "rssMiB": 161,
+      "heapMiB": 38
+    },
+    {
+      "phase": "replays",
+      "elapsedSec": 271.2,
+      "writes": 5060,
+      "replays": 4800,
+      "rssMiB": 162,
+      "heapMiB": 44
+    },
+    {
+      "phase": "replayed",
+      "elapsedSec": 271.3,
+      "writes": 5060,
+      "replays": 5060,
+      "rssMiB": 162,
+      "heapMiB": 43
+    },
+    {
+      "phase": "replayed-idle60",
+      "elapsedSec": 331.3,
+      "writes": 5060,
+      "replays": 5060,
+      "rssMiB": 102,
+      "heapMiB": 19
+    }
+  ],
+  "network": "loopback only",
+  "clinicalEndpoint": "/api/fix67/quick-action",
+  "uniqueTarget": 5060,
+  "successful": 5060,
+  "operations": {
+    "start": 2520,
+    "pause": 2516,
+    "check": 12,
+    "end": 12
+  },
+  "replayAcknowledged": 5060,
+  "httpStatus": {
+    "200": 10504
+  },
+  "paceWaitMs": 59651,
+  "inventorySHA256": "ee13ca350da21761b221a24e5a338d767fbb606bc2ff8e86ca39d78f66d7be9d",
+  "runnerSHA256": "1840d51ea066c99652622ff8ec042d3545d1ac2fcaf1d979bd1f46ae2521b084",
+  "serverSrcFiles": 172,
+  "serverSrcInventorySha256": "b5c4b1d00602fbb9347035882791f929bfe917ff6576e330ece2de4c7c8358e1",
+  "activeVisits": 12,
+  "activeBeds": 12,
+  "historicalVisits": 0,
+  "restart": "clean SIGTERM and new server process with the original encrypted data",
+  "initialRevision": 16,
+  "stage": "passed",
+  "asOf": "2027-01-02T12:54:45.468Z",
+  "elapsedSec": 331.4,
+  "commitElapsedSec": 146.3,
+  "commitMs": {
+    "count": 5060,
+    "p50": 159.6,
+    "p95": 464.5,
+    "p99": 537.6,
+    "max": 1393.6
+  },
+  "waves": 422,
+  "confirmedBeforeRestart": 5060,
+  "beforeRestart": {
+    "revision": 5076,
+    "auditRows": 5060,
+    "currentReceipts": 4096,
+    "archiveReceipts": 1024,
+    "sameReceiptInBothStorageWindows": 60,
+    "uniqueStoredIDs": 5060,
+    "missing": 0,
+    "duplicate": 0,
+    "mismatch": 0,
+    "unexpected": 0,
+    "backupMatches": true
+  },
+  "confirmedAfterRestart": 5060,
+  "replayMs": {
+    "count": 5060,
+    "p50": 2.7,
+    "p95": 5.2,
+    "p99": 6.6,
+    "max": 11.5
+  },
+  "afterReplays": {
+    "revision": 5076,
+    "auditRows": 5060,
+    "currentReceipts": 4096,
+    "archiveReceipts": 1024,
+    "sameReceiptInBothStorageWindows": 60,
+    "uniqueStoredIDs": 5060,
+    "missing": 0,
+    "duplicate": 0,
+    "mismatch": 0,
+    "unexpected": 0,
+    "backupMatches": true
+  }
+}
