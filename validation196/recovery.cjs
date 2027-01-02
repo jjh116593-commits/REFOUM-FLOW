@@ -33,6 +33,7 @@ module.exports=({patch,local,read,write,recovery,css})=>{
   if(op?.stats){`);
  patch(speed,'live195:r.live195,delays:slow','live195:r.live195,resources196:r.resources196,delays:slow');
  write(css,read(css)+`
+.rf186history .r186prefs select{font:inherit;color:inherit;max-width:100%;background:inherit;padding:4px 8px;border:1px solid currentColor;border-radius:8px}
 .rf196status{position:fixed;inset:6px auto auto 50%;transform:translateX(-50%);max-width:calc(100vw - 24px);z-index:2147482980;pointer-events:none;box-sizing:border-box;background:var(--rf-title,#365647);color:white;border-radius:8px;padding:5px 12px;box-shadow:0 2px 8px #1233;font:600 13px/1.35 var(--rf-ui-ko,sans-serif);white-space:normal}
 `);
 };

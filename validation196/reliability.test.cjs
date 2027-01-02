@@ -107,3 +107,16 @@ test('process report holds an eight-hour numeric window and prunes backward jump
  assert(r.resourceReport196().peakRSS>0);
  r.sampleResources196(1000);assert.equal(r.resourceReport196().samples.length,1);
 });
+test('desk and SIGNAL latency uses the intended station, first evidenced arrival and server time',()=>{
+ const {CallDelivery}=require(dir+'/server/call-delivery.cjs');
+ const d=new CallDelivery(),e=[{data:{id:'trial'}}],ids=['trial'];
+ d.recordDisplay(e,ids,'other','manual',true,true,1100);
+ d.recordDisplay(e,ids,'tab1','therapy',false,false,1200);
+ assert(!d.displayStatus('trial','therapy',2000,1000).received);
+ d.recordDisplay(e,ids,'tab1','therapy',true,false,1750);
+ d.recordDisplay(e,ids,'tab3','therapy',false,true,1900);
+ const r=d.displayStatus('trial','therapy',2100,1000);
+ assert.equal(r.deliveryMs,750);
+ assert.equal(d.displayStatus('trial','therapy',2200,2000).deliveryMs,undefined);
+ assert.equal(d.displayStatus('trial','therapy',2200).deliveryMs,undefined);
+});

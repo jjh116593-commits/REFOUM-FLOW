@@ -10,8 +10,11 @@
    expect(history).to_contain_text("수신 세션")
    expect(history).to_contain_text("기기 전달")
    expect(history).to_contain_text("직원 확인")
-   history.get_by_role('button',name='15초로 변경').click()
-   expect(history).to_contain_text("미확인 재알림 · 15초")
+   reminder=history.get_by_role('combobox',name='미확인 재알림')
+   expect(reminder).to_have_value('auto')
+   reminder.select_option('15')
+   expect(reminder).to_have_value('15')
+   assert a.evaluate("localStorage.getItem('rf196:remind')")== '15'
    a.screenshot(path=str(out/'acknowledged.png'))
    history.get_by_role('button',name='닫기').click()
    a.evaluate("RFRecovery188.connection196(false,'fixture')")

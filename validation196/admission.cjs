@@ -16,10 +16,19 @@ module.exports=({patch,admit,local})=>{
   if(times.length)line.append(node('small',times.join(' · ')));
   modal.append(line);`);
  edit(" modal.append(prefs);",` const key='rf196:remind',current=store(key);
- const next=reminders196[(reminders196.indexOf(current)+1)%reminders196.length];
- const timeLabel=val=>val==='off'?'끄기':val==='auto'?'기본':val+'초';
- prefs.append(node('div','미확인 재알림 · '+timeLabel(reminders196.includes(current)?current:'auto')),
-  button(timeLabel(next)+'로 변경',()=>{store(key,next);tick(true)}));
+ const select196=node('select');
+ select196.setAttribute('aria-label','미확인 재알림');
+ const title=node('label','미확인 재알림 ');
+ for(const val of reminders196){
+  const o=node('option',val==='off'?'끄기':val==='auto'?'기본':val+'초');
+  o.value=val;select196.append(o);
+ }
+ select196.value=reminders196.includes(current)?current:'auto';
+ select196.onchange=()=>{
+  store(key,select196.value);tick(true);
+  modal.querySelector('[aria-label="미확인 재알림"]')?.focus({preventScroll:true});
+ };
+ title.append(select196);prefs.append(title);
  modal.append(prefs);`);
  edit("r.playedAt,r.claim","r.playedAt,r.confirmedAt,r.claim");
  edit("   if(warn)box.append",`   if(r.confirmedAt)box.append(node('small','직원 확인 · '+when(r.confirmedAt)));
