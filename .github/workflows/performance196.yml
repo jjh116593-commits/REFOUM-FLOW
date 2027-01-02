@@ -1,0 +1,27 @@
+name: FLOW 196 paired development benchmark
+on:
+  push:
+    branches: [verify/v1.9.196-reliability]
+    paths: ['.github/workflows/performance196.yml']
+permissions:
+  contents: read
+jobs:
+  comparison:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python validation196/ci.py prepare
+      - name: Alternate 195 and 196 on a dedicated worker
+        run: python validation196/compare.py proof196
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paired-196
+          path: proof196/
+          if-no-files-found: error

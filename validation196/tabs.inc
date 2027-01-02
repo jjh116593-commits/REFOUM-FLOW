@@ -25,3 +25,27 @@ test('196 reminder disabled still allows the first delivery',()=>{
  c.packet(snapshot(2,[{...row,playedAt:1}],{now:calledAt+180000}));
  assert.equal(c.tones(),1);c.rf.stop();
 });
+test('196 a delayed audio lock may update device evidence but cannot replay a desk action',async()=>{
+ const queue=[],requests=[],calledAt=Date.now(),row={queueId:'x',calledAt,status:'sent',signalKey196:'e'.repeat(32)};
+ const api=async (_route,req)=>{
+  requests.push(req);
+  return snapshot(2,[{...row,receivedAt:calledAt+2,audioAt:req.toneStarted?calledAt+12:0}]);
+ };
+ const c=client('frontdesk',api,{sound:()=>1,mask:()=>false});
+ // The lock mock is installed on the synthetic browser window before open.
+ const win=c.window196;
+ win.navigator={locks:{request:(_key,fn)=>{queue.push(fn);return Promise.resolve()}}};
+ c.open();c.packet(snapshot(1,[row]));
+ await c.fire(0);
+ assert.deepEqual(requests.map(r=>[r.action,r.toneStarted]),[['received',false]]);
+ for(const task of queue.splice(0))task();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(c.tones(),1);
+ assert.deepEqual(requests.map(r=>[r.action,r.toneStarted]),[['received',false],['received',true]]);
+ assert.equal(c.rf.find('x').audioAt,calledAt+12);
+ c.packet(snapshot(3,[{...row,calledAt:calledAt+100,signalKey196:'b'.repeat(32)}]));
+ c.drop();for(const task of queue)task();
+ assert.equal(c.tones(),1);
+ assert.equal(requests.length,2);
+ c.rf.stop();
+});

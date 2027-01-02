@@ -73,18 +73,61 @@ function ring196(id,text){`);
  if(first)window.RFRecovery188?.connection196?.(true,'admission');`);
  edit("if(c===cfg){disconnect(c);tick(true)}","if(c===cfg){disconnect(c);window.RFRecovery188?.connection196?.(false,'admission');tick(true)}");
  edit("doc.addEventListener('visibilitychange',()=>{if(!doc.hidden&&cfg)tick()});",`function refresh196(){
-  if(!cfg||doc.hidden)return;
-  if(cfg.source.readyState===1)void sync();
-  tick();
+  if(!cfg||doc.hidden||window.navigator?.onLine===false)return;
+  window.RFRecovery188?.connection196?.(true,'network');
+  if(cfg.source.readyState===1)void sync().then(()=>tick());
+  else tick();
  }
  doc.addEventListener('visibilitychange',refresh196);
- window.addEventListener('online',refresh196);`);
+ window.addEventListener('online',refresh196);
+ window.addEventListener('offline',()=>{
+  if(!cfg)return;
+  window.RFRecovery188?.connection196?.(false,'network');
+  tick(true);
+ });`);
+ edit("const connected=()=>!!cfg?.stream?.ready&&cfg.source.readyState===1;", "const connected=()=>!!cfg?.stream?.ready&&cfg.source.readyState===1&&window.navigator?.onLine!==false;");
  edit('    if(stream!==cfg?.stream||stream.ready)return;\n   await sync();retry(i+1);'.trimStart(),`if(stream!==cfg?.stream||stream.ready)return;
    window.RFRecovery188?.connection196?.(false,'admission');
    await sync();retry(i+1);`);
- edit("function stop(){","function stop(){\n if(cfg)window.RFRecovery188?.connection196?.(true,'admission',false);");
+ edit("function stop(){","function stop(){\n if(cfg){window.RFRecovery188?.connection196?.(true,'admission',false);window.RFRecovery188?.connection196?.(true,'network',false)}");
  edit("if(action==='call'&&!online())throw Error('안내데스크 수신 PC가 연결되지 않았습니다.');","if(action==='call'&&!online())throw Error('전달 실패 · 안내데스크 수신 PC가 연결되지 않았습니다.');");
  edit("  throw err;\n }finally{active.delete(queueId)}",`  if(action==='call'&&err.status>=400&&err.status<500&&err.status!==408)err.message='전달 실패 · '+err.message;
   throw err;
  }finally{active.delete(queueId)}`);
+ // A delayed browser audio lock must not hold the original device receipt.
+ edit('function receive(r){',local('receipts.js')+'\nfunction receive(r){');
+ edit('return c.stream={ready,receipts:new Set()};','return c.stream={ready,receipts:new Set(),tones196:new Set()};');
+ edit('  ring196(id,text);\n  if(played189.has(id)',`  ring196(id,text);
+  if(id.startsWith('call'))audioReceipt196(row,scope);
+  if(played189.has(id)`);
+ edit("  send('received',r.queueId,hidden?{calledAt:at(r),masked:true}:{calledAt:at(r),toneStarted:played189.has('call'+at(r)+'-'+r.queueId)}).catch(()=>{}).finally(()=>{if(stream===cfg?.stream)pending.delete(k)});",`
+  const toneStarted=!hidden&&played189.has('call'+at(r)+'-'+r.queueId);
+  send('received',r.queueId,hidden?{calledAt:at(r),masked:true}:{calledAt:at(r),toneStarted}).catch(()=>{}).finally(()=>{
+   if(stream!==cfg?.stream)return;
+   pending.delete(k);
+   if(!hidden&&!toneStarted)audioReceipt196(r,stream);
+  });`);
+ edit("r.status==='sent'?'입실 요청':r.status==='moving'", "r.status==='sent'?(r.confirmedAt&&r.changedAt===r.confirmedAt?'직원 확인':'입실 요청'):r.status==='moving'");
+ edit("if(['moving','away'].includes(r.status))times.push('답신 완료 '", "if(['moving','away'].includes(r.status)&&r.changedAt)times.push('답신 완료 '");
+ // Keep the original control text for the default. Show actual configured
+ // thresholds after an override. Preserve focus across a live history update.
+ edit(" const scroll=modal.scrollTop,head=",` const refocus196=modal.open&&!focusId&&doc.activeElement?.getAttribute?.('aria-label')==='미확인 재알림';
+ const scroll=modal.scrollTop,head=`);
+ edit(" else modal.scrollTop=scroll;",` else{
+  modal.scrollTop=scroll;
+  if(refocus196)select196.focus({preventScroll:true});
+ }`);
+ edit(" prefs.append(node('div','이 PC 알림 시간 · '+(slow?'30초 / 1분 / 2분 / 도착 5분':'15초 / 30초 / 1분 / 도착 3분')),select);",` const [warn196,remind196,late196,arrival196]=limits();
+ const sec196=t=>t%60000===0?t/60000+'분':t/1000+'초';
+ prefs.append(node('div','이 PC 알림 시간 · '+sec196(warn196)+' / '+(Number.isFinite(remind196)?sec196(remind196):'재알림 끔')+' / '+sec196(late196)+' / 도착 '+sec196(arrival196)),select);`);
+ // Reuse the header when the count and folded state did not change. Its
+ // handlers are scoped to the session and are discarded on restore/logout.
+ edit(" const head=node('div','','r186row');\n head.append(node('strong',sent.length?",` const header196=[sent.length,list.length,folded].join('/');
+ const prevHead196=card.firstElementChild;
+ const reuseHead196=prevHead196?.stamp196===header196;
+ const head=reuseHead196?prevHead196:node('div','','r186row');
+ head.stamp196=header196;
+ if(!reuseHead196)head.append(node('strong',sent.length?`);
+ edit("if(folded){card.replaceChildren(head);return}", "if(folded){if(!reuseHead196)card.replaceChildren(head);return}");
+ edit("if(!r||!online())throw Error('안내데스크 수신 PC를 확인하세요.');","if(!r||!online())throw Error('전달 실패 · 안내데스크 수신 PC를 확인하세요.');");
 };

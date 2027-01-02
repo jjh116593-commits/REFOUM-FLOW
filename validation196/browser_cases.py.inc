@@ -1,7 +1,24 @@
    ready(a,"RF186.rows().some(r=>r.status==='sent'&&r.receivedAt&&!r.confirmedAt)")
    desk_confirm=d.get_by_role('button',name='직원 확인',exact=True)
    expect(desk_confirm).to_be_visible()
-   desk_confirm.click()
+   # Keep the sender offline across a real confirmation, then let its
+   # stream catch up. A reconnect must not issue another admission command.
+   sent196=[]
+   def observe196(req):
+    if req.method=='POST' and 'admission186' in req.url:sent196.append(req.method)
+   a.on("request",observe196)
+   a.context.set_offline(True)
+   try:
+    expect(a.locator('.rf196status')).to_contain_text('연결 불안정',timeout=7000)
+    desk_confirm.click()
+    expect(desk_confirm).to_have_count(0)
+   finally:
+    a.context.set_offline(False)
+   ready(a,'RF186.online()')
+   expect(a.locator('.rf196status')).to_have_count(0,timeout=8500)
+   assert sent196==[]
+   a.remove_listener("request",observe196)
+   print("PASS sender offline during explicit acknowledgement and no automatic repeat")
    ready(a,"RF186.rows().some(r=>r.status==='sent'&&r.confirmedAt&&RF186.label(r)==='직원 확인')")
    expect(answer).to_be_visible()
    expect(desk_confirm).to_have_count(0)

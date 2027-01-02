@@ -20,7 +20,11 @@ def prepare():
     run('node',base/'acceptance/complete.cjs',stage/'runtime')
     run('node',here/'apply.cjs',stage/'runtime',runtime,proof/'delta.json')
     shutil.copytree(here.parent/'validation194/integration',runtime/'qa')
-    with (runtime/"qa/admission194.test.cjs").open("a") as stream:stream.write((here/"tabs.inc").read_text())
+    fixture=runtime/'qa/admission194.test.cjs'
+    existing=fixture.read_text()
+    token="return {rf,alerts,speech,"
+    assert existing.count(token)==1
+    fixture.write_text(existing.replace(token,"return {window196:window,rf,alerts,speech,")+(here/'tabs.inc').read_text())
     for name in ['browser.py','admission-browser.py','simulation.cjs']:
         src={'browser.py':base/'ui/browser.py','simulation.cjs':base/'clinic/simulation.cjs'}.get(name,base/name)
         txt=src.read_text(encoding='utf-8-sig').replace('1.9.195','1.9.196')

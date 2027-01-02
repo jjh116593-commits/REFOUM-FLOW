@@ -19,7 +19,7 @@ module.exports=({patch})=>{
      const packet='event: call-receipt191`);
  patch(server,'       try{c.res.write(packet)}catch{}',String.raw`       try{c.res.write(c.time196||deliveryMs===undefined?packet:'event: call-receipt191\ndata: '+JSON.stringify({id:item.id,callId:id,station,...legacy196})+'\n\n')}catch{}`);
  for(const file of ['src/app.js','public/index.html','public/training-board.html']){
-  patch(file,'/api/events?fix34=1&station=', '/api/events?fix34=1&time196=1&station=');
+  patch(file,"encodeURIComponent(queueCallStation)+'&duel=1'", "encodeURIComponent(queueCallStation)+'&duel=1&time196=1'");
  }
  patch('public/fix67/transport.js','?status=signal&id=','?status=signal&time196=1&id=');
  patch(quick,'chatOnly=1&duel=1&admission186=1&diag187=1&station=', 'chatOnly=1&duel=1&admission186=1&diag187=1&time196=1&station=');
