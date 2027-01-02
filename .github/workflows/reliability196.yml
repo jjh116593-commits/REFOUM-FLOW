@@ -1,0 +1,37 @@
+name: FLOW 196 development checks
+on:
+  push:
+    branches: ['verify/v1.9.196-reliability']
+    paths: ['validation196/**', '.github/workflows/reliability196.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python validation196/ci.py prepare
+        id: prepared
+      - name: Check FLOW and SIGNAL in Chromium
+        run: |
+          python -m pip install -q playwright==1.55.0
+          python -m playwright install --with-deps chromium
+          if ! fc-list :lang=ko | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk; fi
+          python "$RUNNER_TEMP/browser.py" "$RUNNER_TEMP/runtime196" "$RUNNER_TEMP/reports196/ui"
+          python "$RUNNER_TEMP/admission-browser.py" "$RUNNER_TEMP/runtime196"
+      - name: Verify the inherited regression suite with 196 sources
+        if: always() && steps.prepared.outcome == 'success'
+        run: python validation196/ci.py suite
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: development-196
+          path: |
+            ${{ runner.temp }}/reports196/
+            proof/
