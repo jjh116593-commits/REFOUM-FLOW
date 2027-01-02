@@ -47,7 +47,7 @@ def report(out):
         w.writerows(records)
     print("152 samples checked",digest(source),flush=True)
 
-def sample(tmp,out):
+def sample(tmp,out,specs=keys):
     roots={versions[0]:tmp/"part195/runtime",versions[1]:tmp/"runtime196"}
     out.mkdir()
     delta=out/"delta.json"
@@ -56,8 +56,8 @@ def sample(tmp,out):
         for ver,k in zip(versions,("before","after"),strict=True):
             assert digest(roots[ver]/name)==values[k]
     with (out/"samples.jsonl").open("x") as log:
-        for i in range(6):
-            for j,spec in enumerate(keys):
+        for i in range(max(spec[3] for spec in specs)):
+            for j,spec in enumerate(specs):
                 n,c,scenario,m=spec
                 if i>=m:continue
                 for v in versions[::(-1 if (i+j)%2 else 1)]:
